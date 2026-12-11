@@ -3,12 +3,14 @@
 > 🇬🇧 Repozitář (spec, dokumentace, changelog) je v angličtině. Tento soubor je český překlad
 > [`README.md`](README.md).
 
-**Platformně agnostický design systém jako správce kontextu.** Morfical popisuje komponenty uživatelského rozhraní
-jednou, nezávisle na platformě: co komponenta je, jaké má props, stavy, přístupnost, vzhled v tokenech a jak se má
-chovat. Podle tohoto popisu si každý projekt vygeneruje vlastní komponenty ve svém stacku (web, iOS, Android, Figma
-nebo cokoli jiného) a sadou conformance testů ověří, že se chovají správně.
+**Zdroj pravdy pro AI agenty, kteří staví komponenty uživatelského rozhraní.** Připojíš svého agenta (Claude Code
+nebo jakýkoli nástroj, který umí spouštět příkazy) k Morficalu a on postaví knihovnu komponent podle popisu nezávislého
+na platformě, místo aby hádal: co každá komponenta je, jaké má props, stavy a přístupnost, jak vypadá v tokenech, jak se
+musí chovat a co se nesmí změnit. Agent komponenty vygeneruje ve tvém stacku (web, iOS, Android, Figma nebo cokoli
+jiného) a sada conformance testů ověří, že odpovídají.
 
-Morfical není knihovna komponent k instalaci. Dodává **kontext**, kterého se projekt drží:
+Morfical není knihovna komponent. Dodává **kontext**, kterého se agent drží, a CLI, které ho přenese do projektu
+([instalace](docs/cli.md)):
 
 - **manifesty:** YAML spec komponent a chování (anatomie, props, stavy, a11y, závislosti, testovací scénáře);
 - **tokeny:** seed značky a recepty, ze kterých vznikne paleta, typografie, mezery a další hodnoty pro světlý,

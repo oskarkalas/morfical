@@ -1,11 +1,13 @@
 # Morfical
 
-**A platform-agnostic design system that works as a context maintainer.** Morfical describes UI components once,
-independently of any platform: what a component is, its props, states, accessibility, its look in design tokens
-and how it should behave. From that description every project generates its own components in its own stack
-(web, iOS, Android, Figma or anything else) and verifies them with a conformance test kit.
+**The source of truth for AI coding agents that build UI components.** Connect your agent (Claude Code or any tool
+that can run commands) to Morfical, and it builds your component library from a platform-agnostic description instead
+of guessing: what each component is, its props, states and accessibility, its look in design tokens, how it must
+behave, and what must never change. The agent generates the components in your stack (web, iOS, Android, Figma or
+anything else), and a conformance test kit proves they match.
 
-Morfical is not a component library you install. It ships **context** that a project follows:
+Morfical is not a component library. It ships **context** that the agent follows, and a CLI that brings it into your
+project ([install](docs/cli.md)):
 
 - **Manifests:** YAML specs of components and behaviors (anatomy, props, states, a11y, dependencies, test scenarios).
 - **Tokens:** a brand seed and recipes that derive the palette, typography, spacing and more for light, dark and

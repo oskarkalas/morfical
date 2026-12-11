@@ -11,6 +11,8 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Changed
 
+- README (both languages) and the GitHub description open with the main purpose: Morfical is the source of truth
+  that an AI coding agent connects to when it builds UI components.
 - Skill `morfical`: the trigger examples in its description are English, with a note that requests in other languages
   apply too.
 
