@@ -43,6 +43,41 @@ and its order are in [`CATALOG.md`](CATALOG.md): a spec can only be written once
    iOS (`npm run test:swift`) and Android (`npm run test:compose`) tests need Xcode or the Android SDK.
    If you cannot run them, say so in the pull request.
 
+## Versioning and releases
+
+Morfical has several version numbers, each for its own purpose:
+
+| What | Where | Changes when |
+|---|---|---|
+| **Package** (CLI, specs, tools) | `package.json`, git tag `vX.Y.Z`, GitHub Release | every release, [SemVer](https://semver.org/) |
+| Spec schema | `specVersion` in each spec | the schema changes (new or changed sections) |
+| Generator contract | `CONTRACT_VERSION` in `tools/generate/lib.mjs` | the contract between generator and components changes |
+| Each spec | `version` in its YAML | that component or behavior changes (major: API, minor: new prop or variant, patch: fix or text) |
+
+Package version rules (while Morfical is `0.x`, a minor version may break compatibility):
+
+- **major** (`1.0.0` onward): a breaking change for projects, e.g. a schema or contract change that needs projects to
+  migrate their manifests or regenerate their code.
+- **minor**: new components, behaviors, commands or schema additions; in `0.x` also breaking changes.
+- **patch**: fixes in specs, tools or docs that need no action in projects.
+
+A schema (`specVersion`) or contract (`CONTRACT_VERSION`) change always bumps at least the minor version and is called
+out at the top of the release notes, because it makes generated code in projects stale.
+
+Projects pin a release: `npm i -D github:oskarkalas/morfical#v0.1.0`. Upgrading = moving the tag, then
+`npx morfical upgrade`.
+
+### Release checklist (maintainers)
+
+1. `npm run check` and the conformance tests of all targets pass (`test:react`, `test:swift`, `test:compose`).
+2. Pick the version by the rules above; set it in `package.json` (`npm version X.Y.Z --no-git-tag-version`).
+3. In `CHANGELOG.md` rename `[Unreleased]` to `[X.Y.Z] - YYYY-MM-DD`, add an empty `[Unreleased]` and update the
+   compare links at the bottom.
+4. Update the pinned version in `docs/cli.md`, both READMEs and `docs/guide.md` (`#vX.Y.Z`).
+5. Commit (`Release X.Y.Z`), tag `git tag -a vX.Y.Z -m "Morfical X.Y.Z"`, push with tags.
+6. `gh release create vX.Y.Z` with the changelog section as notes. CI (once enabled) must be green on the tag.
+7. Update the numbers on morfical.com if they changed (scenarios, components) and rebuild the docs.
+
 ## Developer Certificate of Origin (DCO)
 
 Morfical uses the [Developer Certificate of Origin](https://developercertificate.org/) instead of a CLA.

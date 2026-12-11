@@ -459,8 +459,8 @@ were generated (Morfical decision D9).
 
 **This copy is the source of truth for this project and its AI tools.** It is not synced with Morfical.
 
-The commands below use the Morfical CLI. Install it as a dev dependency (\`npm i -D github:oskarkalas/morfical\`)
-or run it without installing (\`npx github:oskarkalas/morfical <command>\`); \`manifest.json\` (\`source\`) records which
+The commands below use the Morfical CLI. Install it as a dev dependency (\`npm i -D github:oskarkalas/morfical#v0.1.0\`)
+or run it without installing (\`npx github:oskarkalas/morfical#v0.1.0 <command>\`); \`manifest.json\` (\`source\`) records which
 Morfical the manifests came from. Outside Node projects, \`node <morfical checkout>/bin/morfical.mjs\` works the same.
 
 ## Rules for people and AI tools

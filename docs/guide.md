@@ -33,7 +33,7 @@ that pass `check`. From there the procedure is the same for everyone.
   or from a checkout (`node <morfical>/bin/morfical.mjs`):
 
   ```bash
-  npm i -D github:oskarkalas/morfical     # then: npx morfical <command>
+  npm i -D github:oskarkalas/morfical#v0.1.0     # then: npx morfical <command>
   ```
 
   The project folder defaults to the current folder. All commands: [cli.md](cli.md). The commands below are written as `node <morfical>/tools/project.mjs …`,

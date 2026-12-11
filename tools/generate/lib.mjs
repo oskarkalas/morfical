@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import YAML from 'yaml';
 
 export const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
@@ -20,7 +21,6 @@ export const PACKAGE = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'
 export function morficalSource() {
   if (fs.existsSync(path.join(ROOT, '.git'))) {
     try {
-      const { execFileSync } = process.getBuiltinModule('node:child_process');
       return execFileSync('git', ['-C', ROOT, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
     } catch {}
   }

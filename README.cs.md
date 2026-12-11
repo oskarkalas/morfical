@@ -138,7 +138,7 @@ Výstup generování jde do `build/`, výsledky conformance po targetech do `bui
 ### Instalace CLI do projektu
 
 ```bash
-npm i -D github:oskarkalas/morfical          # nebo bez instalace: npx github:oskarkalas/morfical <příkaz>
+npm i -D github:oskarkalas/morfical#v0.1.0          # nebo bez instalace: npx github:oskarkalas/morfical#v0.1.0 <příkaz>
 npx morfical catalog button                  # co Morfical nabízí, ● = už je v projektu
 npx morfical export --target react ACT-01    # manifesty se závislostmi do morfical/, odkaz v AGENTS.md a CLAUDE.md
 npx morfical check                           # lokální manifesty a jejich mantinely

@@ -1,13 +1,27 @@
 # Changelog
 
 Changes in the Morfical project: schemas, specs, tokens, tools and documentation.
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). New changes go into the **Unreleased** section.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package follows
+[Semantic Versioning](https://semver.org/) (rules in [CONTRIBUTING.md](CONTRIBUTING.md#versioning-and-releases)).
+New changes go into the **Unreleased** section; a release turns it into a version section.
 Individual specs (`version` in YAML) have their own semver. This file records that a spec was added or changed and why.
 
 The repository history before the public release (2026-12-11) was private and has been squashed into one initial
 commit. Commit hashes mentioned in the entries below refer to that private history.
 
 ## [Unreleased]
+
+Nothing yet.
+
+## [0.1.0] - 2026-12-11
+
+First public release. It collects everything below up to the public release; the dated sections that follow are the
+private history before it.
+
+### Added
+
+- **Versioning and releases:** rules and the release checklist in `CONTRIBUTING.md`, the changelog sorted by version,
+  and the install pinned to a release tag in the docs (`github:oskarkalas/morfical#v0.1.0`).
 
 ### Changed
 
@@ -657,3 +671,6 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 - `TODO.md`: dependencies refined per spec. FBK-08 + FND-04 (icon size), TYP-01 + FND-01 (color), NAV-05 + BHV-09 (selection) and PRI-12 (tab). Spinner thereby moved to layer 2 and Tabs to layer 3.
 - `TODO.md`: BHV-04, BHV-10 and PRI-12 in state ◐. The BHV-04 item renamed to "Positioning / Floating" to match the name in the spec (`78dd653`).
 - `docs/component-spec.md`: fixed a sentence about schemas (behaviors now have their own schema). The hardcoded MVP layer order replaced with a reference to `npm run validate` (`78dd653`).
+
+[Unreleased]: https://github.com/oskarkalas/morfical/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/oskarkalas/morfical/releases/tag/v0.1.0

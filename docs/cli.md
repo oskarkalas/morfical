@@ -8,10 +8,11 @@ You need **Node.js 20 or newer**. Your project can be in any stack: web, iOS or 
 
 ## Install
 
-In a project with a `package.json`, add Morfical as a dev dependency:
+In a project with a `package.json`, add Morfical as a dev dependency, pinned to a release (see
+[releases](https://github.com/oskarkalas/morfical/releases) for the latest):
 
 ```bash
-npm i -D github:oskarkalas/morfical
+npm i -D github:oskarkalas/morfical#v0.1.0
 npx morfical help
 ```
 
@@ -19,9 +20,10 @@ Other options:
 
 | Situation | Command |
 |---|---|
-| Try it without installing | `npx github:oskarkalas/morfical <command>` |
+| Try it without installing | `npx github:oskarkalas/morfical#v0.1.0 <command>` |
 | Project without Node (Xcode, Gradle) | clone the repository once, then `node <checkout>/bin/morfical.mjs <command>` |
-| Update to the latest Morfical | `npm update morfical`, then `npx morfical upgrade` |
+| Update to a newer release | change the tag (`npm i -D github:oskarkalas/morfical#vX.Y.Z`), then `npx morfical upgrade` |
+| Latest development state (not pinned) | `npm i -D github:oskarkalas/morfical` |
 
 Every command works on the **current folder** as the project. To work on another folder, put its path right after the
 command (`npx morfical check ../my-app`).

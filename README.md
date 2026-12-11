@@ -138,7 +138,7 @@ Generated output goes to `build/`, conformance results per target to `build/conf
 ### Install the CLI in your project
 
 ```bash
-npm i -D github:oskarkalas/morfical          # or without installing: npx github:oskarkalas/morfical <command>
+npm i -D github:oskarkalas/morfical#v0.1.0          # or without installing: npx github:oskarkalas/morfical#v0.1.0 <command>
 npx morfical catalog button                  # what Morfical offers, ● = already in your project
 npx morfical export --target react ACT-01    # manifests with dependencies into morfical/, a pointer in AGENTS.md and CLAUDE.md
 npx morfical check                           # local manifests and their guardrails
