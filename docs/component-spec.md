@@ -1,0 +1,257 @@
+# Component spec
+
+How to write a component spec. Schema: [core/schema/component.schema.json](../core/schema/component.schema.json) (JSON Schema 2020-12, `specVersion: "0.1"`).
+Sample: [core/components/ACT-01.button.yaml](../core/components/ACT-01.button.yaml).
+Context: [generation-flow.md](generation-flow.md).
+
+## Files
+
+- **YAML** format (written and reviewed by people, supports comments). The schema is JSON Schema, so it validates both YAML and JSON.
+- Location and name: `core/components/<ID>.<kebab-name>.yaml`, e.g. `ACT-01.button.yaml`.
+- The first line `# yaml-language-server: $schema=../schema/component.schema.json` turns on completion and checking in the editor.
+- The schema covers primitives, components, patterns and providers. Behaviors (BHV) have their own schema, see [Behavior spec](#behavior-spec-bhv). Tokens (FND) have no spec, recipes cover them.
+
+## Sections
+
+| Section | Purpose | Who reads it |
+|---|---|---|
+| `id`, `name`, `kind`, `version`, `phase`, `status` | Identity and lifecycle | validator, generators |
+| `dependsOn` | Direct dependencies, concrete IDs (without `FND-*`) | validator → graph and generation order |
+| `anatomy` | Named parts (`root` required), role, `parent`, `composes`, `presentWhen`, `repeat` | everything, part names are anchors |
+| `props`, `events` | Public API | generators, Figma |
+| `variants.axes` | Which props form variant axes | generators, Figma (variant properties) |
+| `states` | Interaction states (`from`) and states from props (`when`), `priority`, `suppresses` | visual, a11y, conformance |
+| `behaviors` | Headless behaviors used and their configuration (`config`: behavior option → constant, or `$prop` = binding to a prop, e.g. `isDisabled: $disabled`) | generators (D2) |
+| `visual` | Binding of parts to tokens: `base` → `variants` → `states` | generators, **Figma round trip (D5)** |
+| `a11y` | Role, accessible name, focus, keyboard, attributes, announcements | generators, conformance |
+| `platforms` | Mapping to libraries (react, swiftui) and the Figma component set | generators |
+| `conformance` | Platform-independent scenarios, `covers` names the invariants a scenario verifies | test generators |
+| `rationale`, `invariants`, `mustNot` | Guardrails (D11): why, what always holds, what must never be done | the project's LLM, review, `project.mjs check` |
+| `adapters` | Escape hatch (D13): typed extension points for code the manifest cannot express | the project's LLM, `project.mjs check` |
+| `deviations` | Only in a project copy: deliberate departures from guarded entries, with a reason | `project.mjs check` |
+
+## Conventions
+
+**Dependencies** (`dependsOn` and the "Depends on" column in the catalog):
+
+- Only what the component cannot be specified without belongs here: what it composes (`composes`), where it takes states or behavior from, which tokens it uses.
+- **An optional extension from a later phase is not a dependency.** The component is first specified without it (for example as a slot with default content), and the extension is added as a minor spec version once the later component exists. Examples: EmptyState has a `media` slot with an icon, and the illustration comes later; ImageUpload has no cropping until ImageCropper exists.
+- **A dependency that has no spec yet** (a later layer of the same phase) can be worked around the same way: the component is specified without it and the extension comes as a minor version. Example: Link (0.1) announced an external link only with hidden text and Checkbox (0.1) drew the check mark as its own part. In version 0.2 both moved to Icon (PRI-15). Use this only where the substitute fully meets the a11y contract.
+- A native platform capability (e.g. dragging files from the OS) is not a dependency on a headless behavior. It belongs in `platforms`.
+- An item must not depend on a later phase. The validator reports this as a warning.
+
+**Names.** Component in PascalCase, parts, props and states in camelCase, events `onXxx`.
+
+**Conditions** (`presentWhen`, `when`, `suppressedWhen`, `skipWhen`, `exclude`): an object in which all keys must hold.
+
+```yaml
+{ loading: true }                     # equality
+{ intent: { in: [primary, danger] } } # one of the values
+{ leadingIcon: { not: null } }        # negation
+{ $state: [disabled, loading] }       # active state (any from the list)
+```
+
+**Unset prop in a token reference.** When the prop in `$prop` has no value (no `default`), the property is not applied. That is why Box has no default spacing or background. In conformance this is verified with `expect: style, value: none`.
+
+**Token references** in the W3C DTCG style: `"{radius.control.md}"`. A `$prop` segment is replaced with the current prop value, so
+`"{color.intent.$intent.$emphasis.bg}"` for `intent: primary, emphasis: solid` means `{color.intent.primary.solid.bg}`.
+The token recipe must then produce values for all axis combinations the spec refers to (the check belongs in the validator).
+Besides tokens, only the layout keywords `fill`, `hug`, `none` are allowed. Specs contain no concrete numbers or colors.
+
+**Style application order:** `visual.base` → `visual.variants` (in written order) → `visual.states` (by `priority`, higher wins).
+A state listed in `suppresses` of another active state is not applied.
+
+**Variant-dependent state.** A state style in `visual.states` has no condition on props. When a state should be drawn differently in different variants, introduce a derived state with a condition on both the state and the prop, with a higher priority:
+
+```yaml
+selected:         { from: BHV-09, priority: 30 }
+selectedPill:     { when: { $state: selected, variant: pill }, priority: 32 }
+```
+
+Example: Tabs (NAV-05), where the selected tab has a background in the pill variant and only an underline in the line variant.
+
+**Repeated parts.** An anatomy part can stand for each item of a collection (tab and panel in Tabs, a Listbox item) and has `repeat: true`. States such as `selected` or `disabled` then apply to a specific item: state styles on a repeated part are carried by the item (its `data-state`), not the root, and state conditions are evaluated with the component's props for each item separately. In a scenario, the item state is verified with a `state` assertion with `target` on a scene part (`{ expect: state, target: tabC, name: selected, active: true }`) and in addition with the abstract state that carries it for screen readers (`{ expect: attribute, name: selected }`).
+
+**Part group.** When several parts are stacked or placed side by side differently from the root (title and message in Alert,
+title and description in the Dialog header), the group is its own part with `role: container` and with `direction`, `gap` and `align` in `visual`.
+Without it, each target invents the structure and spacing on its own (generation revealed this as a hard-coded 4 px on two targets and a different tree
+on the third). A container without `align` is aligned `center`, so a column of texts needs `align: stretch`.
+
+**Part tree (`parent`).** A part that does not sit directly in the root names its parent: `parent: content` (Alert title),
+`parent: trigger` (Select chevron). Without it, the parent is the root. `parent: none` means outside the root: an overlay trigger,
+a dialog scrim, a panel in a portal. The validator checks that the parent exists, the root has no parent and the tree has no cycle. React tests
+verify the nesting in the DOM after each scenario, Figma in the layers of each variant (`mfStructure`). Parts of a nested component
+(inside an instance or `composes`) are not listed.
+
+**Overlay arrow** is an isosceles triangle, its base lies on the panel edge and its tip points to the anchor. `width` is the base
+(`size.arrow.<size>.width`), `height` the height (`size.arrow.<size>.height`). On the start/end sides it is rotated by 90°.
+
+**Visual properties** are shared by all platforms: `background`, `foreground`, `borderColor`, `borderWidth`, `radius`,
+`paddingX`, `paddingY`, `gap`, `width`, `height`, `minWidth`, `maxWidth`, `typography`, `iconSize`, `opacity`, `shadow`, `focusRing`, `transition`, `distance` (movement distance in a transition, `motion.distance.*`).
+The value is a token or a layout keyword (`fill`, `hug`, `none`).
+
+**Keyword properties** have no tokens, their value is a fixed word:
+
+| Property | Values | Use |
+|---|---|---|
+| `direction` | `horizontal`, `vertical` | Stack, Inline |
+| `align` | `start`, `center`, `end`, `stretch`, `baseline` | alignment on the cross axis |
+| `justify` | `start`, `center`, `end`, `between` | distribution on the main axis |
+| `wrap` | `wrap`, `nowrap` | Inline |
+| `textDecoration` | `underline`, `none` | Link |
+
+The value can also be `$prop` (e.g. `align: $align`): the value of the enum prop is used. The validator checks that all prop values are allowed words for the property. The `style` assertion in a scenario also accepts these words (`expect: style, property: direction, value: horizontal`).
+
+**A conformance scenario** is a list of steps. A step is either an action (`do`) or an expectation (`expect`):
+
+- actions: `render`, `unmount`, `setProps`, `press`, `longPress`, `pointerDown`, `pointerUp`, `pointerLeave`, `pointerCancel`, `pressOutside`, `keyDown`, `type`, `focus`, `blur`, `tab`, `hover`, `unhover`, `wait`, `scroll` (`target` + `to`: `intoView`, `outOfView`, `nearTop`, `nearBottom`, `nearStart`, `nearEnd`), `resize` (`width`: `narrow` 360 px, `medium` 768 px, `wide` 1280 px); optionally `pointer` (input type) and `modifiers` (`shift`, `ctrl` = the platform's primary modifier, `alt`, `meta`)
+- expectations: `event` (optionally `with` = payload), `attribute` (abstract state, see Accessibility semantics), `role` (abstract role), `accessibleName`, `focused`, `state` (`active` for a boolean state, otherwise `value`; optionally `target` = item), `present` (is in the tree), `visible` (is visible), `announced`, `style`, `geometry` (`relation` to `of`: `inside`, `above`, `below`, `before`, `after`, `sameWidth`, `centeredOn`; `of` is a part, a scene part or `viewport`)
+
+`target` is the name of an anatomy part (default `root`), or of a test scene part (`fixture`) when the scenario needs elements outside the component: a child for Slot or surrounding elements for VisuallyHidden. A `node` prop in `given` then refers to a scene part (`children: child`). Scenarios with `expect: style` can also be verified in Figma. Runtime scenarios exclude Figma through `platforms.exclude`.
+
+**Accessibility semantics (D8).** The spec describes accessibility with a platform-independent vocabulary (since `specVersion: "0.2"`; the current version is `"0.3"`, which adds the guardrails),
+not the web vocabulary:
+
+- **roles** (`a11y.role`, `{ expect: role }`): `a11yRole` in the schema: `button`, `link`, `image`, `progressBar`,
+  `checkbox`, `textField`, `heading`, `tab`, `tabList`, `tabPanel`, `dialog`, `tooltip`, `listBox`, `option`,
+  `comboBox`, `separator`, `group`, `article`, `none` (no role);
+- **states** (`a11y.attributes[].name`, `{ expect: attribute, name }`): `a11yState`: `busy`, `checked`, `disabled`,
+  `expanded`, `hidden`, `invalid`, `level`, `live`, `modal`, `multiSelectable`, `orientation`, `readOnly`,
+  `required`, `selected`, `valueNow`.
+
+The platform profile translates them for the target (`core/platforms/<id>.yaml`, see [targets.md](targets.md)): web `expanded` →
+`aria-expanded`, iOS `disabled` → `isEnabled`. A new word in the vocabulary = a schema extension and a translation in all profiles
+(or `{ na }` with a reason). Platform differences (keyboard, pointer) are not written into scenarios, the profile handles them; the exclusion
+`platforms.exclude` is only for intentionally different behavior. General prose (descriptions, notes, scenario names) uses abstract words: roles and states from the vocabulary, relations
+in words (name from the heading, the text describes the field, the trigger is linked to the panel). A concrete platform mechanism
+(`aria-describedby`, `accessibilityLabel`) belongs in `platforms.<target>.notes`. A mention of `aria-*` outside `platforms`
+is reported by the validator as an error.
+
+**Figma mapping (D5).** A generated element is recognized by its layer name (anatomy part), variant name (`intent=primary, emphasis=solid, size=md, state=hover`)
+and component set description (`ACT-01 Button 0.1.0`), see [targets/figma.md](targets/figma.md).
+The reverse import from Figma may change only values in `visual` (and tokens), never anatomy, props, a11y or conformance.
+
+## Guardrails (D11)
+
+A manifest says not only what a component is, but what must never change when a model is asked for something else.
+Example: [ACT-09.close-button.yaml](../core/components/ACT-09.close-button.yaml), [ACT-01.button.yaml](../core/components/ACT-01.button.yaml).
+
+```yaml
+rationale: Closing looks, works and is announced the same in every overlay, so people recognize it instantly.
+
+props:
+  label:
+    type: string
+    default: null
+    change: fixed                 # fixed | extendable (default) | overridable
+    rationale: The label only refines the name, the default comes from localization.
+
+invariants:
+  - id: name-always-present
+    rule: The accessible name is always present, the label or else the localized Close.
+  - id: fixed-look
+    rule: The icon is close, the intent neutral and the emphasis ghost. No prop changes them.
+    rationale: Composition narrows the choice on purpose, the less freedom the fewer surprises.
+
+mustNot:
+  - Expose icon, intent or emphasis as props.
+  - Add visible text next to the icon.
+
+conformance:
+  - id: default-name
+    covers: [name-always-present]
+    steps: …
+```
+
+- **`invariants`** (`id`, `rule`, optional `rationale` and `verifiedBy`): what always holds. `verifiedBy: conformance`
+  (default) requires at least one scenario with the invariant in `covers`, otherwise the validator fails: an invariant
+  without a test cannot be locked. `review` is for structural rules no scenario can express. Behaviors use their `rules`
+  the same way.
+- **`mustNot`**: explicit prohibitions in plain language for whoever generates or changes the component. Prefer concrete
+  ones that a reviewer can check in the code ("do not use the native disabled state while loading").
+- **`rationale`**: one or two sentences of why, on the spec, invariants, props, events, states and parts. Write it where a
+  request could reasonably go either way.
+- **`change`** on props (behavior options), events, states and parts: what a project may do with the entry in its copy
+  of the manifest (D9). `fixed` = stays as adopted (descriptions and rationale may change); `extendable` (default) = the
+  existing definition stays, additions are allowed (enum values, keys); `overridable` = free. Mark as `fixed` what an
+  invariant or the accessibility contract depends on.
+
+In a project, `project.mjs check` compares a modified manifest with its adopted original (`morfical/origin/`). Invariants,
+the scenarios that cover them, `mustNot` and `a11y` can only grow. A guarded change is accepted only as a deviation:
+
+```yaml
+deviations:
+  - { path: props.label, reason: Our product copy says Close everywhere. }
+```
+
+Core manifests have no `deviations`; the validator rejects them.
+
+**Adapters (D13).** What a manifest cannot express goes through a named extension point with a typed interface:
+
+```yaml
+adapters:
+  renderLeadingIcon:
+    description: Brand icon set instead of the Icon component.
+    params: { name: { type: string }, size: { type: enum, values: [sm, md, lg] } }
+    returns: node                 # node | boolean | string | number | void
+    fallback: Icon (PRI-15)
+```
+
+A project copy adds `implementations: { react: custom/brand-icon.tsx }`; the file lives outside generated folders, and
+`check` verifies it exists, is not a generated file and lists it. Core manifests declare adapters, never implementations.
+The adapter interface is part of the component interface (a change makes dependents stale, D12).
+
+## Behavior spec (BHV)
+
+Schema: [core/schema/behavior.schema.json](../core/schema/behavior.schema.json). Files: `core/behaviors/<ID>.<kebab-name>.yaml`, e.g. [BHV-01.interactions.yaml](../core/behaviors/BHV-01.interactions.yaml).
+
+A behavior has no appearance, so it has no `anatomy`, `visual` or `a11y`. It describes a **contract**:
+
+| Section | Purpose |
+|---|---|
+| `options` | Configuration from the component (same shape as `props`) |
+| `state` | State the behavior exposes (`isPressed`, `selectedKeys`…). The component takes it over through `states.*.from` |
+| `events`, `keyboard` | Events and handled keys |
+| `rules` | Normative rules with IDs. `verifiedBy: conformance` (default) = at least one scenario must verify them (`covers`); `review` = structural rules and usage errors, verified in review |
+| `fixture` | Test scene: named elements that `target` points to (every press/focus action must have a target) |
+| `platforms` | Hints for targets, key = profile id from `core/platforms` (React Aria, native SwiftUI). With D6, recommendations for the project's LLM. Figma only a note, because a behavior shows up in Figma as state variants |
+| `conformance` | Scenarios in the same language as for components, plus `covers` |
+
+**Conventions for behaviors:**
+
+- **No numbers in options.** Distances and durations are given as an enum (`none`/`sm`/`md`/`lg`, `fast`/`normal`/`slow`) mapped to a token. The mapping is in the option description, e.g. `offset` → `{space.inline.$offset}` (BHV-04), `speed` → `{motion.duration.$speed}` (BHV-10).
+- **Input from the system as an option.** What the platform takes from the environment (reduced motion, text direction) is exposed as an option with the default `system`, so it can be set in `given` and verified by a scenario. Example: `reducedMotion: system | always | never` (BHV-10).
+- **Timing in scenarios.** `wait` waits longer than the longest token value across all seeds (for transitions 1000 ms versus 420 ms). The scenario thus does not depend on the seed. The wait value also belongs in the `fixture` description.
+- **What a scenario cannot do, review verifies.** Rules that cannot be verified by a scenario have `verifiedBy: review`: usage errors, structural rules and things the scenario language has no means for (RTL text direction, exact dimensions such as `availableHeight`). Scenarios can handle position, scroll and resize (`geometry`, `scroll`, `resize`), see BHV-04.
+- **Fixture as a single scene.** All scenarios share one fixture. Different situations are set up with options in `given`, not with a different scene. That is why in BHV-04 the anchor is at the viewport edge and the side is chosen with `side`.
+
+Token foundations (FND) have no spec of their own. They are covered by [recipes.yaml](../core/tokens/recipes.yaml) (section `covers`: FND → token groups) and their "conformance" is the contrast and reference checks in `npm run tokens`.
+
+## What the schema checks and what the validator checks
+
+**Schema** (one file): structure, types, allowed values, format of IDs and token references, `values` of enum props, shape of conditions and steps.
+
+**Validator** ([tools/validate.mjs](../tools/validate.mjs)) checks relations across files:
+
+```bash
+npm run validate
+```
+
+```bash
+npm run check
+```
+
+`validate` checks specs and the graph. `check` runs validation and then token derivation including the token reference check. Validator options: `--specs`, `--catalog`, `--phase MVP|1|2|3` (which phase to compute the order for), `--quiet`.
+
+| Area | Checks |
+|---|---|
+| Catalog (CATALOG.md) | row shape, duplicate IDs, dependencies exist, no item depends on itself |
+| Guardrails (D11) | every invariant (rule of a behavior) with `verifiedBy: conformance` is covered by a scenario (invariant without one = error, behavior rule = warning); `covers` names existing invariants or rules; no `deviations` and no adapter `implementations` in core manifests |
+| Spec internals | schema; file name `<ID>.<kebab-name>.yaml`; conditions, `visual`, `a11y`, Figma and conformance refer only to existing props, parts, states and events; values in conditions and `given` match the type/enum; `default` matches the type; variant axes are enum/boolean; `$prop` in tokens is an enum; scenario IDs are unique; required props are in every `given`; keys of `platforms` and `platforms.exclude` are existing profiles; `of` in a `geometry` assertion is an existing target or `viewport`, and relations other than `inside` have it; general prose (outside `platforms`) does not mention `aria-*` |
+| Spec × catalog | ID is in the catalog, phase matches (name = warning); `dependsOn` contains everything the catalog lists and nothing outside the catalog; `composes` is directly in `dependsOn`; `states.*.from` and `behaviors` are among the dependencies directly or transitively; `behaviors.*.config` uses only existing behavior options and `$prop` refers to an existing prop; `$prop` on keyword properties is an enum prop with allowed values; the keyword in a `style` assertion belongs to the property |
+| Graph | cycles (error); dependency on a later phase (warning); generation order layers for the chosen phase |
+| Tokens | references exist in all modes after substituting all axis values, done by `npm run tokens` |
+
+**The graph** is built from `dependsOn` for items that already have a spec, and from catalog dependencies for the rest. Wildcards in the catalog (`FND-*`, `TYP-01–10`) do not enter the graph and the validator lists them as ambiguous. The result goes to `build/graph.json`: layers (layer n depends only on layers < n, so items in one layer can be generated in parallel), nodes with dependencies and a link to the spec.
+
+**The current order** is printed by `npm run validate` (layers, ✓ = the item has a spec). It is not copied into the documentation, because it changes with every new spec: once a spec refines the catalog dependencies, the item can move to a different layer.

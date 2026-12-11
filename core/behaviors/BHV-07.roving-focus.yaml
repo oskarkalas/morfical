@@ -1,0 +1,166 @@
+# yaml-language-server: $schema=../schema/behavior.schema.json
+specVersion: "0.3"
+id: BHV-07
+name: RovingFocus
+version: 0.2.0
+phase: MVP
+status: draft
+summary: Arrow key navigation in a group of elements with a single tab stop.
+description: >
+  For Tabs, RadioGroup, ToggleGroup, Toolbar, Listbox, Menu. Tab passes the group as one element,
+  inside it the arrow keys move.
+rationale: >
+  A group of related items is one Tab stop with arrow navigation inside, so keyboard users are not forced to tab through every item.
+
+dependsOn: []
+
+options:
+  orientation:
+    type: enum
+    values: [horizontal, vertical, both]
+    default: horizontal
+    change: fixed
+  loop:
+    type: boolean
+    default: true
+    description: Arrow from the last item to the first and back.
+
+state:
+  activeKey: { type: key, description: "The item that is the group's tab stop." }
+
+keyboard:
+  - keys: [ArrowRight, ArrowDown]
+    action: Next item (by orientation).
+  - keys: [ArrowLeft, ArrowUp]
+    action: Previous item (by orientation).
+  - keys: [Home]
+    action: First item.
+  - keys: [End]
+    action: Last item.
+
+rules:
+  - id: single-tab-stop
+    rule: The group has one tab stop, the active item. Tab always passes the group in one step.
+  - id: arrows
+    rule: The arrow keys move focus by orientation. horizontal responds to ←/→, vertical to ↑/↓, both to all of them. Other arrow keys are ignored.
+  - id: rtl
+    rule: In right-to-left text direction ← and → swap. BHV-14 (phase 1) provides the direction; until then LTR applies.
+    verifiedBy: review
+  - id: loop
+    rule: With loop, an arrow moves from the last item to the first and back. Without loop, focus stays at the edge.
+  - id: home-end
+    rule: Home moves to the first item, End to the last.
+  - id: skip-disabled
+    rule: Disabled items are skipped during navigation.
+  - id: remember
+    rule: When Tab returns into the group, the last active item gets focus. On first entry it is the selected item, otherwise the first enabled one.
+
+mustNot:
+  - Make every item of the group a Tab stop.
+  - Move focus onto a disabled item with arrows, Home or End.
+  - Respond to arrow keys outside the configured orientation.
+  - Forget the last active item when Tab returns into the group.
+
+fixture:
+  description: A group of three items (the middle one disabled) between two standalone elements.
+  parts:
+    before: Focusable element before the group.
+    item0: First item.
+    item1: Second item, disabled.
+    item2: Third item.
+    after: Focusable element after the group.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: useSelectableCollection / useToolbar (per component) }
+    notes: Roving tabindex, active item 0, others -1.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "@FocusState + onKeyPress (arrows) / focusSection" }
+    notes: On iOS without a keyboard it has no effect; VoiceOver moves through items with gestures.
+  figma:
+    notes: Has no effect in Figma.
+
+conformance:
+  - id: single-tab-stop
+    title: Tab enters the first item and the next Tab leaves the group.
+    covers: [single-tab-stop, remember]
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: before }
+      - { do: tab }
+      - { expect: focused, target: item0 }
+      - { do: tab }
+      - { expect: focused, target: after }
+
+  - id: arrows-skip-disabled
+    title: An arrow skips the disabled item.
+    covers: [arrows, skip-disabled]
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: item0 }
+      - { do: keyDown, key: ArrowRight }
+      - { expect: focused, target: item2 }
+      - { expect: state, name: activeKey, value: item2 }
+
+  - id: loop
+    title: From the last item to the first.
+    covers: [loop]
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: item2 }
+      - { do: keyDown, key: ArrowRight }
+      - { expect: focused, target: item0 }
+
+  - id: no-loop
+    title: Without loop, focus stays at the edge.
+    covers: [loop]
+    given: { loop: false }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: item2 }
+      - { do: keyDown, key: ArrowRight }
+      - { expect: focused, target: item2 }
+
+  - id: home-end
+    title: Home and End jump to the edges.
+    covers: [home-end]
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: item0 }
+      - { do: keyDown, key: End }
+      - { expect: focused, target: item2 }
+      - { do: keyDown, key: Home }
+      - { expect: focused, target: item0 }
+
+  - id: remember-last
+    title: Returning with Tab restores the last active item.
+    covers: [remember]
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: item0 }
+      - { do: keyDown, key: End }
+      - { do: tab }
+      - { expect: focused, target: after }
+      - { do: tab, modifiers: [shift] }
+      - { expect: focused, target: item2 }
+
+  - id: orientation
+    title: A vertical group ignores horizontal arrow keys.
+    covers: [arrows]
+    given: { orientation: vertical }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: item0 }
+      - { do: keyDown, key: ArrowRight }
+      - { expect: focused, target: item0 }
+      - { do: keyDown, key: ArrowDown }
+      - { expect: focused, target: item2 }

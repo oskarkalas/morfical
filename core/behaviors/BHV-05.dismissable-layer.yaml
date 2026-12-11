@@ -1,0 +1,139 @@
+# yaml-language-server: $schema=../schema/behavior.schema.json
+specVersion: "0.3"
+id: BHV-05
+name: DismissableLayer
+version: 0.2.0
+phase: MVP
+status: draft
+summary: Closes a layer on Escape, a press outside or focus loss, with a stack of nested layers.
+description: >
+  Shared by Popover, Menu, Dialog, Drawer, Tooltip. It decides only WHEN to close the layer.
+  The closing itself (animation, unmount) is up to the component after onDismiss.
+rationale: >
+  Closing must be predictable across all layers: Escape and outside presses act only on the topmost layer, so nested overlays never collapse at once by accident.
+
+dependsOn: []
+
+options:
+  closeOnEscape: { type: boolean, default: true, change: fixed }
+  closeOnInteractOutside: { type: boolean, default: true, change: fixed }
+  closeOnBlur:
+    type: boolean
+    default: false
+    description: Close when focus leaves the layer (Tooltip, non-modal Popover).
+
+state:
+  isTopmost: { type: boolean, description: The layer is the topmost in the stack of open layers. }
+
+events:
+  onDismiss:
+    description: The layer requests to be closed.
+    change: fixed
+    payload: { reason: string }
+
+keyboard:
+  - keys: [Escape]
+    action: Closes the topmost layer (onDismiss with reason escape).
+    when: { closeOnEscape: true }
+
+rules:
+  - id: escape
+    rule: Escape fires onDismiss (reason escape) only for the topmost open layer.
+  - id: outside
+    rule: A press outside the layer fires onDismiss (reason outside). The start of the press decides, not its end.
+  - id: trigger-excluded
+    rule: A press on the element that opened the layer does not close it through outside. The trigger toggles it itself, so otherwise it would close and immediately reopen.
+  - id: stack
+    rule: Open layers form a stack. Escape and a press outside close only the topmost layer. A press into a lower layer closes all layers above it.
+  - id: blur
+    rule: With closeOnBlur, focus moving outside the layer (including into a non-nested layer) fires onDismiss (reason blur).
+  - id: options
+    rule: A disabled option (closeOnEscape, closeOnInteractOutside) does not fire the corresponding onDismiss.
+
+mustNot:
+  - Close a lower layer on Escape while a layer above it is open.
+  - Close and reopen the layer when its own trigger is pressed.
+  - Unmount or animate the layer inside the behavior instead of firing onDismiss.
+  - Fire onDismiss for a disabled option.
+
+fixture:
+  description: An open layer with a nested layer, a trigger and an element outside.
+  parts:
+    trigger: Element that opened the layer.
+    layer: Layer with the DismissableLayer behavior.
+    nested: Nested layer opened from layer (in scenarios where it is open).
+    outside: Element outside all layers.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: useOverlay / useInteractOutside }
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: ".popover / .sheet + interactiveDismissDisabled + onKeyPress(.escape)" }
+    notes: Native presentations handle a press outside and the dismiss gesture themselves. onDismiss = the presentation's onDismiss.
+  figma:
+    notes: In the prototype "Close overlay" on a click outside (Close when clicking outside).
+
+conformance:
+  - id: escape
+    title: Escape closes the layer.
+    covers: [escape]
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: layer }
+      - { do: keyDown, key: Escape }
+      - { expect: event, name: onDismiss, times: 1, with: { reason: escape } }
+
+  - id: outside
+    title: A press outside closes the layer.
+    covers: [outside]
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: outside }
+      - { expect: event, name: onDismiss, times: 1, with: { reason: outside } }
+
+  - id: trigger-excluded
+    title: A press on the trigger does not close the layer through outside.
+    covers: [trigger-excluded]
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: trigger }
+      - { expect: event, name: onDismiss, times: 0 }
+
+  - id: nested-escape
+    title: Escape closes only the nested layer.
+    covers: [stack, escape]
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: nested }
+      - { expect: state, name: isTopmost, active: false }
+      - { do: keyDown, key: Escape }
+      - { expect: present, target: nested, value: false }
+      - { expect: present, target: layer, value: true }
+
+  - id: escape-disabled
+    title: With closeOnEscape off, Escape closes nothing.
+    covers: [options]
+    given: { closeOnEscape: false }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: layer }
+      - { do: keyDown, key: Escape }
+      - { expect: event, name: onDismiss, times: 0 }
+
+  - id: blur
+    title: With closeOnBlur, focus leaving closes the layer.
+    covers: [blur]
+    given: { closeOnBlur: true }
+    platforms: { exclude: [figma, swiftui], reason: SwiftUI presentations do not close on focus loss. }
+    steps:
+      - { do: render }
+      - { do: focus, target: layer }
+      - { do: focus, target: outside }
+      - { expect: event, name: onDismiss, times: 1, with: { reason: blur } }

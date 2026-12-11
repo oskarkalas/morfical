@@ -1,0 +1,327 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: ACT-01
+name: Button
+kind: component
+version: 0.2.0
+phase: MVP
+status: draft
+summary: Triggers an action. Variants by intent, emphasis and size, a loading state and optional icons.
+description: >
+  Button is for actions (save, submit, open a dialog), not for navigation. Use Link (TYP-05) for navigation.
+  A button with only an icon is a separate component, IconButton (ACT-02), because it has a different a11y contract.
+rationale: >
+  One button contract on every platform: the action is blocked while loading or disabled and the name never changes,
+  so people using assistive technology always know what the button does and where focus is.
+
+dependsOn:
+  - PRI-12   # Pressable – interaction, hover/pressed/focusVisible states
+  - PRI-15   # Icon
+  - FBK-08   # Spinner
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-04   # Sizing
+  - FND-05   # Radius
+  - FND-06   # Border
+  - FND-08   # Opacity
+  - FND-09   # Motion
+  - FND-16   # Focus ring
+
+anatomy:
+  root:
+    role: control
+    composes: PRI-12
+    description: Interactive area of the button.
+  leadingIcon:
+    role: icon
+    composes: PRI-15
+    a11yHidden: true
+    presentWhen: { leadingIcon: { not: null }, loading: false }
+  spinner:
+    role: indicator
+    composes: FBK-08
+    a11yHidden: true          # root carries the state (busy)
+    description: Replaces leadingIcon while loading so the button width does not change.
+    presentWhen: { loading: true }
+  label:
+    role: text
+    description: Button text. Stays visible while loading.
+  trailingIcon:
+    role: icon
+    composes: PRI-15
+    a11yHidden: true
+    presentWhen: { trailingIcon: { not: null } }
+
+props:
+  label:
+    type: string
+    required: true
+    change: fixed
+    rationale: The label is the accessible name. An action without visible text is IconButton (ACT-02).
+    description: Button text and also its accessible name.
+  intent:
+    type: enum
+    values: [neutral, primary, danger]
+    default: neutral
+    description: Meaning of the action. danger for destructive actions.
+  emphasis:
+    type: enum
+    values: [solid, soft, outline, ghost]
+    default: solid
+    description: Visual emphasis. A screen should have at most one primary solid button.
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+  loading:
+    type: boolean
+    default: false
+    description: The action is in progress. The button stays focusable but cannot be triggered.
+  disabled:
+    type: boolean
+    default: false
+    description: The action is not available. The button drops out of the tab order.
+  fullWidth:
+    type: boolean
+    default: false
+    description: Stretches the button to the width of its parent.
+  leadingIcon:
+    type: icon
+    default: null
+  trailingIcon:
+    type: icon
+    default: null
+  type:
+    type: enum
+    values: [button, submit, reset]
+    default: button
+    description: Behavior inside a form (web only).
+
+events:
+  onPress:
+    description: The user activated the button (mouse, touch, keyboard, assistive technology).
+    payload: { pointerType: pointerType }
+    suppressedWhen: { $state: [disabled, loading] }
+    change: fixed
+
+variants:
+  axes: [intent, emphasis, size]
+
+states:
+  hover:
+    from: PRI-12
+    priority: 10
+  focusVisible:
+    from: PRI-12
+    priority: 15
+  pressed:
+    from: PRI-12
+    priority: 20
+  loading:
+    when: { loading: true }
+    priority: 30
+    change: fixed
+    rationale: Keyboard and screen reader users must not lose their place while the action runs.
+    suppresses: [hover, pressed]
+  disabled:
+    when: { disabled: true }
+    priority: 40
+    suppresses: [hover, pressed, focusVisible, loading]
+    change: fixed
+
+visual:
+  base:
+    root:
+      # $intent, $emphasis and $size are replaced by prop values.
+      # The token recipe must therefore produce bg/fg/border/bgHover/bgPressed for every intent × emphasis combination.
+      background: "{color.intent.$intent.$emphasis.bg}"
+      foreground: "{color.intent.$intent.$emphasis.fg}"
+      borderColor: "{color.intent.$intent.$emphasis.border}"
+      borderWidth: "{border.width.control}"
+      radius: "{radius.control.$size}"
+      height: "{size.control.$size.height}"
+      paddingX: "{space.control.$size.paddingX}"
+      gap: "{space.control.$size.gap}"
+      typography: "{typography.label.$size}"
+      transition: "{motion.transition.fast}"
+      width: hug
+    leadingIcon:
+      iconSize: "{size.icon.$size}"
+    trailingIcon:
+      iconSize: "{size.icon.$size}"
+    spinner:
+      iconSize: "{size.icon.$size}"
+  variants:
+    - when: { fullWidth: true }
+      parts:
+        root:
+          width: fill
+  states:
+    hover:
+      root:
+        background: "{color.intent.$intent.$emphasis.bgHover}"
+    pressed:
+      root:
+        background: "{color.intent.$intent.$emphasis.bgPressed}"
+    focusVisible:
+      root:
+        focusRing: "{focus.ring.default}"
+    disabled:
+      root:
+        opacity: "{opacity.disabled}"
+
+behaviors:
+  - id: BHV-01
+    description: Unified press/hover/focus across inputs (through Pressable).
+
+a11y:
+  role: button
+  accessibleName:
+    required: true
+    sources: [label]
+  focus:
+    focusable: true
+    skipWhen: { disabled: true }
+    indicator: "{focus.ring.default}"
+  keyboard:
+    - keys: [Enter, Space]
+      action: Calls onPress.
+      when: { disabled: false, loading: false }
+  attributes:
+    - name: busy
+      value: true
+      when: { loading: true }
+    - name: disabled
+      value: true
+      when: { loading: true }
+  minTargetSize: "{size.target.min}"
+  notes: >
+    Native disabled is not used while loading: focus would be lost the moment the user pressed the button.
+    Instead the element stays focusable, is announced as unavailable and onPress is suppressed. The accessible name does not change while loading.
+
+invariants:
+  - id: press-once
+    rule: One activation calls onPress exactly once, whatever the input (pointer, keyboard, assistive technology).
+  - id: blocked-when-unavailable
+    rule: onPress never fires while disabled or loading.
+    rationale: A double submit or an action on an unavailable button is a data bug, not a styling issue.
+  - id: loading-keeps-focus
+    rule: Loading never moves or drops focus and never changes the accessible name.
+  - id: name-from-label
+    rule: The role is button and the accessible name is the label.
+  - id: keyboard-activation
+    rule: Enter and Space activate the button.
+
+mustNot:
+  - Use the button for navigation. Navigation is TYP-05 Link.
+  - Render a button with an icon only. That is ACT-02 IconButton, with its own accessibility contract.
+  - Use the platform's native disabled state while loading, it drops focus.
+  - Change the label or the accessible name while loading.
+  - Write color, size or spacing values into the code. Every look comes from the tokens in visual.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: useButton }
+    element: button
+    notes: Prop type maps to button[type]. loading → aria-disabled instead of the disabled attribute.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: Button + ButtonStyle }
+    unsupportedProps: [type]
+    notes: Style as MorficalButtonStyle; loading through .disabled(false) plus custom action suppression so VoiceOver focus stays.
+  compose:
+    implementation:
+      - { library: Morfical, api: "MorficalPressable (PRI-12) + Row styled from the contract" }
+    unsupportedProps: [type]
+    notes: loading blocks the action, the button stays focusable. The nested spinner and icons have no semantics of their own (clearAndSetSemantics), they inherit color through LocalMorficalContentColor.
+  figma:
+    componentSetName: Button
+    stateAxis: [hover, pressed, focusVisible, loading, disabled]
+    booleanProps: [fullWidth]
+    textProps: [label]
+    instanceSwapProps: [leadingIcon, trailingIcon]
+    unsupportedProps: [type]
+
+conformance:
+  - id: press-fires-once
+    title: A press calls onPress exactly once.
+    covers: [press-once]
+    given: { label: Save }
+    steps:
+      - { do: render }
+      - { do: press }
+      - { expect: event, name: onPress, times: 1 }
+
+  - id: keyboard-activation
+    title: Both Enter and Space activate the button.
+    covers: [keyboard-activation, press-once]
+    given: { label: Save }
+    platforms:
+      exclude: [figma]
+      reason: Figma has no runtime behavior.
+    steps:
+      - { do: render }
+      - { do: focus }
+      - { do: keyDown, key: Enter }
+      - { do: keyDown, key: Space }
+      - { expect: event, name: onPress, times: 2 }
+
+  - id: role-and-name
+    title: The role is button and the accessible name matches label.
+    covers: [name-from-label]
+    given: { label: Save }
+    steps:
+      - { do: render }
+      - { expect: role, value: button }
+      - { expect: accessibleName, value: Save }
+
+  - id: disabled-blocks-and-skips-focus
+    title: A disabled button cannot be triggered and Tab skips it.
+    covers: [blocked-when-unavailable]
+    given: { label: Save, disabled: true }
+    platforms:
+      exclude: [figma]
+    steps:
+      - { do: render }
+      - { do: press }
+      - { expect: event, name: onPress, times: 0 }
+      - { do: tab }
+      - { expect: focused, value: false }
+
+  - id: loading-keeps-focus
+    title: While loading, focus stays, the action is blocked and the state is announced.
+    covers: [loading-keeps-focus, blocked-when-unavailable]
+    given: { label: Save }
+    platforms:
+      exclude: [figma]
+    steps:
+      - { do: render }
+      - { do: focus }
+      - { do: setProps, props: { loading: true } }
+      - { expect: focused }
+      - { expect: attribute, name: busy, value: true }
+      - { expect: accessibleName, value: Save }
+      - { expect: present, target: spinner, value: true }
+      - { do: keyDown, key: Enter }
+      - { expect: event, name: onPress, times: 0 }
+
+  - id: focus-ring-on-keyboard
+    title: Keyboard focus shows the focus ring.
+    given: { label: Save }
+    platforms:
+      exclude: [figma]
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: state, name: focusVisible, active: true }
+      - { expect: style, property: focusRing, value: "{focus.ring.default}" }
+
+  - id: primary-solid-tokens
+    title: The primary/solid variant is bound to the correct tokens (applies to Figma too).
+    given: { label: Save, intent: primary, emphasis: solid, size: md }
+    steps:
+      - { do: render }
+      - { expect: style, property: background, value: "{color.intent.primary.solid.bg}" }
+      - { expect: style, property: radius, value: "{radius.control.md}" }

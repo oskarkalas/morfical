@@ -1,0 +1,26 @@
+# Platform capabilities and what requires them (D8). The generator derives a scenario's requirements from its steps:
+# when a target lacks a capability (unsupported) or it is out of scope (outOfScope), the scenario does not apply there (N/A);
+# when it has it but the test tool cannot verify it (testable: false), the scenario is untestable. Both count as passed for ☑.
+keyboard:
+  description: Hardware keyboard and keyboard focus (Tab, arrows, Enter, typing).
+  actions: [focus, blur, tab, keyDown, type]
+  expectations: [focused]
+pointer:
+  description: Pointer (mouse, pen, trackpad) including hover.
+  actions: [hover, unhover, pointerDown, pointerUp, pointerLeave]
+  pointers: [mouse, pen]
+touch:
+  description: Touch.
+  pointers: [touch]
+announcements:
+  description: Screen reader announcements (live region, VoiceOver, TalkBack).
+  expectations: [announced]
+viewport:
+  description: Window or surface resize at runtime.
+  actions: [resize]
+scrolling:
+  description: Programmatic content scrolling.
+  actions: [scroll]
+geometry:
+  description: Measuring element position and size.
+  expectations: [geometry]

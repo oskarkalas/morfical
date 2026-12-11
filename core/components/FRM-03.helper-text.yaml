@@ -1,0 +1,128 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: FRM-03
+name: HelperText
+kind: component
+version: 0.2.0
+phase: MVP
+status: draft
+summary: Helper text below a field (format, constraints, hint). It is the field's accessible description.
+description: >
+  Describes what the field expects ("At least 8 characters"). A validation error is an ErrorMessage (FRM-04).
+  When the field has an error, HelperText stays (the hint is not lost), FormField (FRM-02) puts the error before it.
+  FormField links it to the field (the text is the field's description).
+rationale: A hint about format or constraints must stay readable and reach screen readers with the field, so it is a separate quiet text that FormField links to the field as its description.
+
+dependsOn:
+  - TYP-01   # Text
+  - FND-01   # Color
+  - FND-02   # Typography
+
+anatomy:
+  root:
+    role: text
+    composes: TYP-01
+    description: Helper text.
+
+props:
+  children:
+    type: node
+    required: true
+  size:
+    type: enum
+    values: [sm, md]
+    default: sm
+  disabled:
+    type: boolean
+    default: false
+    description: The field is disabled. The text is muted.
+
+variants:
+  axes: [size]
+
+states:
+  disabled:
+    when: { disabled: true }
+    priority: 40
+
+visual:
+  base:
+    root:
+      typography: "{typography.body.$size}"
+      foreground: "{color.fg.muted}"
+      width: fill
+  states:
+    disabled:
+      root:
+        foreground: "{color.fg.disabled}"
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: >
+    The text is the field's description, the screen reader reads it after the field name. The text should not change
+    while typing (that is the job of a live region, BHV-12). It is not used for error messages.
+
+fixture:
+  description: Helper text and the text field it describes.
+  parts:
+    text: Text "At least 8 characters".
+    field: Text field that has the helper text as its description.
+
+invariants:
+  - id: not-focusable
+    rule: Helper text is visible and never in the tab order.
+  - id: muted-tokens
+    rule: Helper text has small text and the muted color, the disabled color when the field is disabled.
+  - id: describes-field
+    rule: The text is the field's accessible description, linked by FormField (FRM-02), and it stays when the field becomes invalid.
+    verifiedBy: review
+
+mustNot:
+  - Show validation errors in HelperText. Use ErrorMessage (FRM-04).
+  - Change the text while the user types. Announcing changes is the job of a live region (BHV-12).
+  - Remove the helper text when the field becomes invalid. FormField puts the error before it.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useField (descriptionProps)" }
+    element: div
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Text below the field + .accessibilityHint on the field" }
+  figma:
+    componentSetName: HelperText
+    stateAxis: [disabled]
+
+conformance:
+  - id: present-and-not-focusable
+    title: Helper text is visible and not in the tab order.
+    covers: [not-focusable]
+    given: { children: text }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: visible, target: text, value: true }
+      - { do: tab }
+      - { expect: focused, value: false }
+
+  - id: tokens
+    title: Default helper text has small text and a muted color (applies to Figma too).
+    covers: [muted-tokens]
+    given: { children: text }
+    steps:
+      - { do: render }
+      - { expect: style, property: typography, value: "{typography.body.sm}" }
+      - { expect: style, property: foreground, value: "{color.fg.muted}" }
+
+  - id: disabled-tokens
+    title: Disabled helper text has the disabled color.
+    covers: [muted-tokens]
+    given: { children: text, disabled: true }
+    steps:
+      - { do: render }
+      - { expect: style, property: foreground, value: "{color.fg.disabled}" }

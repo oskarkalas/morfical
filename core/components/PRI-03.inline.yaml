@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: PRI-03
+name: Inline
+kind: primitive
+version: 0.2.0
+phase: MVP
+status: draft
+summary: A wrapping row of children with the same gap horizontally and between rows (tags, buttons, metadata).
+description: >
+  For groups that should wrap when they do not fit (tags, footer actions, filters). A row without wrapping
+  is a Stack with direction horizontal. Builds on Box (PRI-01).
+rationale: Groups of short items (tags, actions, filters) must wrap when space runs out and keep the same spacing in both directions.
+
+dependsOn:
+  - PRI-01   # Box
+  - FND-03   # Spacing
+
+anatomy:
+  root:
+    role: container
+    composes: PRI-01
+    description: Container of the children.
+
+props:
+  children:
+    type: node
+  gap:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+    description: Gap between children and between rows (space.inline.*).
+  align:
+    type: enum
+    values: [start, center, end, baseline]
+    default: center
+    description: Vertical alignment within a row.
+  justify:
+    type: enum
+    values: [start, center, end, between]
+    default: start
+  wrap:
+    type: enum
+    values: [wrap, nowrap]
+    default: wrap
+
+visual:
+  base:
+    root:
+      direction: horizontal
+      align: $align
+      justify: $justify
+      wrap: $wrap
+      gap: "{space.inline.$gap}"
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: Reading order follows the source order, even when rows wrap. List semantics (ul) come from the parent when the content is a list.
+
+invariants:
+  - id: wraps-by-default
+    rule: Without props an Inline is a horizontal row that wraps, with gap md.
+  - id: one-gap
+    rule: One gap token (space.inline) is used both between items and between rows, and alignment and distribution follow the props.
+  - id: source-order
+    rule: Reading order follows the source order, even when rows wrap.
+    verifiedBy: review
+
+mustNot:
+  - Use different gaps between items and between rows.
+  - Put margins on children to space them. The gap belongs to the Inline.
+  - Add list semantics itself. They come from the parent when the content is a list.
+
+platforms:
+  react:
+    element: div
+    notes: display flex, flex-wrap, gap (row and column) from a token.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "custom Layout (flow) with HorizontalAlignment, iOS 16+" }
+    notes: SwiftUI has no built-in flow layout, the generator provides a shared FlowLayout.
+  figma:
+    notes: Auto layout horizontal with Wrap, item spacing and row gap bound to a variable.
+
+conformance:
+  - id: defaults
+    title: The default Inline is horizontal, wraps and has gap md (also applies to Figma).
+    covers: [wraps-by-default, one-gap]
+    steps:
+      - { do: render }
+      - { expect: style, property: direction, value: horizontal }
+      - { expect: style, property: wrap, value: wrap }
+      - { expect: style, property: gap, value: "{space.inline.md}" }
+
+  - id: props-map
+    title: Alignment and gap follow the props.
+    covers: [one-gap]
+    given: { gap: sm, align: baseline, justify: between }
+    steps:
+      - { do: render }
+      - { expect: style, property: gap, value: "{space.inline.sm}" }
+      - { expect: style, property: align, value: baseline }
+      - { expect: style, property: justify, value: between }

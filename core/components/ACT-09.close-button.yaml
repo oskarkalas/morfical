@@ -1,0 +1,155 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: ACT-09
+name: CloseButton
+kind: component
+version: 0.2.0
+phase: MVP
+status: draft
+summary: Standard close button (close icon, localized name "Close") for Dialog, Alert, Toast and Drawer.
+description: >
+  IconButton with a fixed icon, intent and emphasis, so closing looks and works the same everywhere.
+  The name comes from localization (key close), label only refines it ("Dismiss notification").
+rationale: Closing looks, works and is announced the same in every overlay, so people recognize it instantly.
+
+dependsOn:
+  - ACT-02   # IconButton
+
+anatomy:
+  root:
+    role: control
+    composes: ACT-02
+    description: IconButton with icon close, intent neutral, emphasis ghost.
+
+props:
+  label:
+    type: string
+    default: null
+    description: Accessible name. Without a value, the localized "Close".
+    change: fixed
+    rationale: The label only refines the name, the default comes from localization.
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+  disabled:
+    type: boolean
+    default: false
+
+events:
+  onPress:
+    payload: { pointerType: pointerType }
+    suppressedWhen: { disabled: true }
+
+states:
+  hover:
+    from: PRI-12
+    priority: 10
+  focusVisible:
+    from: PRI-12
+    priority: 15
+  pressed:
+    from: PRI-12
+    priority: 20
+  disabled:
+    when: { disabled: true }
+    priority: 40
+    suppresses: [hover, pressed, focusVisible]
+
+variants:
+  axes: [size]
+
+visual:
+  base:
+    root:
+      background: "{color.intent.neutral.ghost.bg}"
+      foreground: "{color.fg.muted}"
+      width: "{size.control.$size.height}"
+      height: "{size.control.$size.height}"
+      radius: "{radius.control.$size}"
+  states:
+    hover:
+      root:
+        background: "{color.intent.neutral.ghost.bgHover}"
+        foreground: "{color.fg.default}"
+    pressed:
+      root:
+        background: "{color.intent.neutral.ghost.bgPressed}"
+    focusVisible:
+      root:
+        focusRing: "{focus.ring.default}"
+
+a11y:
+  role: button
+  accessibleName:
+    required: false
+    sources: [label]
+  focus:
+    focusable: true
+    skipWhen: { disabled: true }
+    indicator: "{focus.ring.default}"
+  minTargetSize: "{size.target.min}"
+  notes: The name is always present (label, otherwise the localized close text). Tooltip with the name as in IconButton.
+
+invariants:
+  - id: name-always-present
+    rule: The accessible name is always present, the label or else the localized Close.
+  - id: fixed-look
+    rule: The icon is close, the intent neutral and the emphasis ghost. No prop changes them.
+    rationale: Composition narrows the choice on purpose, the less freedom the fewer surprises.
+  - id: press-calls-once
+    rule: A press calls onPress exactly once.
+
+mustNot:
+  - Expose icon, intent or emphasis as props.
+  - Add visible text next to the icon.
+  - Hard-code the name Close. It comes from localization (key close).
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useButton + useLocalizedStringFormatter" }
+    element: button
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Button(role: .cancel) { Image(systemName: xmark) } .accessibilityLabel" }
+  figma:
+    componentSetName: CloseButton
+    stateAxis: [hover, pressed, focusVisible, disabled]
+    unsupportedProps: [label]
+
+conformance:
+  - id: default-name
+    title: Without label it has the localized name Close.
+    covers: [name-always-present]
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: role, value: button }
+      - { expect: accessibleName, value: Close }
+
+  - id: custom-name
+    title: label refines the name.
+    covers: [name-always-present]
+    given: { label: Dismiss notification }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, value: Dismiss notification }
+
+  - id: press
+    title: A press calls onPress.
+    covers: [press-calls-once]
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press }
+      - { expect: event, name: onPress, times: 1 }
+
+  - id: tokens
+    title: Muted icon on a transparent background (applies to Figma too).
+    covers: [fixed-look]
+    steps:
+      - { do: render }
+      - { expect: style, property: foreground, value: "{color.fg.muted}" }
+      - { expect: style, property: width, value: "{size.control.md.height}" }

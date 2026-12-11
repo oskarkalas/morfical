@@ -1,0 +1,184 @@
+# yaml-language-server: $schema=../schema/behavior.schema.json
+specVersion: "0.3"
+id: BHV-09
+name: CollectionSelection
+version: 0.2.0
+phase: MVP
+status: draft
+summary: A collection model with keys and selection of one, several or a range of items, including disabled keys.
+description: >
+  For Listbox, Select, Tabs, Menu, Table, TreeView. The selection is a controlled/uncontrolled state (BHV-02)
+  over a set of keys.
+rationale: >
+  Selection is held by keys in one shared model, so Listbox, Select, Tabs and tables agree on what selected means and reordering never loses it.
+
+dependsOn: [BHV-02]
+
+options:
+  selectionMode:
+    type: enum
+    values: [none, single, multiple]
+    default: single
+    change: fixed
+  selectedKeys:
+    type: string
+    description: Controlled selection, a list of keys.
+    controllable: { defaultProp: defaultSelectedKeys, changeEvent: onSelectionChange }
+  defaultSelectedKeys:
+    type: string
+    description: Initial selection, a list of keys.
+  disabledKeys:
+    type: string
+    description: A list of keys that cannot be selected or navigated to.
+  disallowEmptySelection:
+    type: boolean
+    default: false
+
+state:
+  selectedKeys: { type: keys }
+  focusedKey: { type: key }
+
+events:
+  onSelectionChange:
+    payload: { keys: value }
+    change: fixed
+
+keyboard:
+  - keys: [Space]
+    action: Toggles the selection of the focused item.
+    when: { selectionMode: { not: none } }
+  - keys: [Shift+ArrowDown, Shift+ArrowUp]
+    action: Extends the selection by the adjacent item.
+    when: { selectionMode: multiple }
+  - keys: [Mod+A]
+    action: Selects all enabled items (Mod = Ctrl, ⌘ on Apple).
+    when: { selectionMode: multiple }
+
+rules:
+  - id: model
+    rule: A collection is an ordered list of items with a unique key and a text value (for typeahead and screen readers), optionally in sections.
+    verifiedBy: review
+  - id: stable-keys
+    rule: The selection is held by keys, not indexes. Reordering or adding items does not change the selection.
+    verifiedBy: review
+  - id: none
+    rule: In none mode nothing is selected and onSelectionChange does not fire.
+  - id: single
+    rule: In single mode selecting an item replaces the previous selection.
+  - id: disallow-empty
+    rule: With disallowEmptySelection the last selected item cannot be deselected.
+  - id: multiple-toggle
+    rule: In multiple mode a press adds the item to the selection or removes it.
+  - id: range
+    rule: In multiple mode Shift + press selects a range from the anchor (the last pressed item) to the pressed one, without disabled items.
+  - id: select-all
+    rule: In multiple mode Mod+A selects all enabled items.
+  - id: disabled-keys
+    rule: Disabled items cannot be selected or receive focus.
+
+mustNot:
+  - Hold the selection by index.
+  - Select or focus a disabled item, including through a range or Mod+A.
+  - Fire onSelectionChange in none mode.
+  - Deselect the last item when disallowEmptySelection is on.
+
+fixture:
+  description: A list of four items with keys a–d. The harness maps the ctrl modifier to the platform's primary modifier (Ctrl / ⌘).
+  parts:
+    a: Item with key a.
+    b: Item with key b.
+    c: Item with key c.
+    d: Item with key d.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-stately, api: useListState / useMultipleSelectionState }
+      - { library: react-aria, api: useSelectableList }
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "List(selection: Binding<Set<Key>>) / Binding<Key?>" }
+  figma:
+    notes: In Figma the selection shows up as an item state variant (selected).
+
+conformance:
+  - id: single-replaces
+    title: In single mode a new selection replaces the previous one.
+    covers: [single]
+    given: { selectionMode: single }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: a }
+      - { expect: state, name: selectedKeys, value: [a] }
+      - { do: press, target: b }
+      - { expect: state, name: selectedKeys, value: [b] }
+      - { expect: event, name: onSelectionChange, times: 2, with: { keys: [b] } }
+
+  - id: disallow-empty
+    title: The last selected item cannot be deselected.
+    covers: [disallow-empty]
+    given: { selectionMode: single, disallowEmptySelection: true, defaultSelectedKeys: [a] }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: a }
+      - { expect: state, name: selectedKeys, value: [a] }
+      - { expect: event, name: onSelectionChange, times: 0 }
+
+  - id: multiple-toggle
+    title: In multiple mode a press toggles the item.
+    covers: [multiple-toggle]
+    given: { selectionMode: multiple }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: a }
+      - { do: press, target: b }
+      - { expect: state, name: selectedKeys, value: [a, b] }
+      - { do: press, target: a }
+      - { expect: state, name: selectedKeys, value: [b] }
+
+  - id: range-skips-disabled
+    title: Shift + press selects a range without disabled items.
+    covers: [range, disabled-keys]
+    given: { selectionMode: multiple, disabledKeys: [b] }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: a }
+      - { do: press, target: d, modifiers: [shift] }
+      - { expect: state, name: selectedKeys, value: [a, c, d] }
+
+  - id: disabled-not-selectable
+    title: A disabled item cannot be selected.
+    covers: [disabled-keys]
+    given: { selectionMode: multiple, disabledKeys: [d] }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: d }
+      - { expect: state, name: selectedKeys, value: [] }
+      - { expect: event, name: onSelectionChange, times: 0 }
+
+  - id: select-all
+    title: Mod+A selects all enabled items.
+    covers: [select-all]
+    given: { selectionMode: multiple, disabledKeys: [d] }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: a }
+      - { do: keyDown, key: a, modifiers: [ctrl] }
+      - { expect: state, name: selectedKeys, value: [a, b, c] }
+
+  - id: none-mode
+    title: In none mode nothing is selected.
+    covers: [none]
+    given: { selectionMode: none }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: a }
+      - { expect: state, name: selectedKeys, value: [] }
+      - { expect: event, name: onSelectionChange, times: 0 }

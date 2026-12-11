@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=../schema/behavior.schema.json
+specVersion: "0.3"
+id: BHV-03
+name: Portal
+version: 0.2.0
+phase: MVP
+status: draft
+summary: Renders content into an overlay layer outside the parent tree while keeping the parent's context.
+description: >
+  The basis of overlay layers (Popover, Tooltip, Dialog, Toast). The parent's overflow must not clip the content
+  and a sibling with a higher z-index must not cover it.
+rationale: >
+  Floating content must escape clipping and stacking of its parents, yet keep their theme and event flow, or every overlay breaks in a different container.
+
+dependsOn: []
+
+options:
+  layer:
+    type: enum
+    values: [dropdown, sticky, overlay, modal, toast, tooltip]
+    default: overlay
+    change: fixed
+    rationale: The layer order is shared by all overlays, a project may not reorder or rename the layers.
+    description: The layer the content renders into. Z-index tokens (FND-10, phase 1) will set the layer order; until then the order is fixed by the enumeration.
+  isDisabled:
+    type: boolean
+    default: false
+    description: Render the content in place (without a portal).
+
+state:
+  layer: { type: string, description: "The layer the content is rendered in (none when the portal is disabled)." }
+
+rules:
+  - id: render-outside
+    rule: The content renders into the chosen layer outside the parent tree. The parent's overflow does not clip it and an element with a higher z-index in the parent tree does not cover it.
+  - id: context-preserved
+    rule: The content still inherits the parent's context (theme, mode, locale, density).
+    verifiedBy: review
+  - id: logical-events
+    rule: Events from the content bubble through the logical tree, that is to the parent, not by physical placement.
+    verifiedBy: review
+  - id: layer-order
+    rule: Layers stack in the order dropdown < sticky < overlay < modal < toast < tooltip. Within a layer, content opened later covers content opened earlier.
+    verifiedBy: review
+  - id: no-a11y-fix
+    rule: The portal does not handle screen reader and Tab order. That is the job of the focus scope (BHV-06) and the component.
+    verifiedBy: review
+  - id: cleanup
+    rule: When the content is removed, its container in the layer disappears too.
+
+mustNot:
+  - Render overlay content in place inside a clipping parent unless isDisabled is set.
+  - Lose the parent's theme, mode, locale or density in portaled content.
+  - Leave an empty layer container behind after the content is removed.
+  - Rely on the portal for focus order or screen reader order (that is FocusScope, BHV-06).
+
+fixture:
+  description: A parent that clips overflowing content, and content in a portal.
+  parts:
+    parent: Parent that clips overflowing content (overflow hidden).
+    content: Content in the portal, larger than the parent.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-dom, api: createPortal }
+      - { library: react-aria, api: OverlayContainer / UNSAFE_PortalProvider }
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: ".overlay / .popover / .sheet / .fullScreenCover" }
+    notes: SwiftUI has no portal. Presentation modifiers render content above the hierarchy themselves. The layer option maps to the presentation type.
+  figma:
+    notes: In Figma this corresponds to an overlay in the prototype (Open overlay).
+
+conformance:
+  - id: renders-outside
+    title: The content renders into the layer and the parent does not clip it.
+    covers: [render-outside]
+    given: { layer: modal }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: state, name: layer, value: modal }
+      - { expect: visible, target: content, value: true }
+
+  - id: disabled-inline
+    title: A disabled portal renders the content in place.
+    covers: [render-outside]
+    given: { isDisabled: true }
+    platforms: { exclude: [figma, swiftui], reason: SwiftUI has no in-place rendering as an alternative. }
+    steps:
+      - { do: render }
+      - { expect: state, name: layer, value: none }
+
+  - id: cleanup
+    title: After removal both the content and the container disappear.
+    covers: [cleanup]
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: present, target: content, value: true }
+      - { do: unmount }
+      - { expect: present, target: content, value: false }

@@ -1,0 +1,34 @@
+/* @morfical-generated DAT-14 Collapsible 0.2.0 inputs:a55b67f9ac890ad8 output:6ae1442913282dad */
+/* The trigger is a part (not the root), so the native button reset is not in the generated CSS. Chevron rotation. */
+@layer mf-reset {
+  .mf-Collapsible .mf-Collapsible__trigger {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0 solid transparent;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: start;
+    cursor: pointer;
+    outline: none;
+  }
+}
+@layer mf-base {
+  .mf-Collapsible .mf-Collapsible__chevron {
+    transition-property: rotate, color;
+  }
+}
+@layer mf-states {
+  .mf-Collapsible[data-state~="open"] .mf-Collapsible__chevron {
+    rotate: 180deg;
+  }
+  .mf-Collapsible[data-state~="disabled"] .mf-Collapsible__trigger {
+    cursor: default;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mf-Collapsible .mf-Collapsible__chevron {
+    transition: none;
+  }
+}

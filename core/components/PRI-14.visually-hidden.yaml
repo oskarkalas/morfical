@@ -1,0 +1,105 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: PRI-14
+name: VisuallyHidden
+kind: primitive
+version: 0.2.0
+phase: MVP
+status: draft
+summary: Content hidden visually but available to screen readers (optionally shown on focus).
+description: >
+  For labels that only assistive technologies see (the name of an icon button, a status announcement),
+  and for the "skip to content" link (SkipLink, NAV-16) that appears only on focus.
+rationale: Some names and announcements matter only to assistive technologies. Hiding them visually instead of removing them keeps them readable and reachable.
+
+dependsOn: []
+
+anatomy:
+  root:
+    role: container
+    description: Wrapper that hides the content visually but keeps it in the accessibility tree.
+
+props:
+  children:
+    type: node
+    required: true
+  revealOnFocus:
+    type: boolean
+    default: false
+    description: Show the content when focus moves inside (skip link).
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: >
+    Hidden only visually (clipped to 1×1 px), never by removing it from rendering or from the accessibility tree (hidden).
+    The content stays readable and its focusable elements stay reachable with Tab.
+
+fixture:
+  description: Hidden content with a focusable link and an element before it.
+  parts:
+    before: Focusable element before the hidden content.
+    link: Link "Skip to content" inside the hidden content.
+
+invariants:
+  - id: hidden-not-removed
+    rule: The content is not visible but stays in the accessibility tree with its name.
+  - id: focusable-reachable
+    rule: Focusable elements inside stay reachable with Tab.
+  - id: reveal-on-focus
+    rule: With revealOnFocus the content is shown while focus is inside and hidden again when focus leaves.
+
+mustNot:
+  - Hide the content by not rendering it or by marking it hidden from the accessibility tree.
+  - Take focusable content inside out of the tab order.
+  - Leave a focusable element that sighted keyboard users land on invisible. A skip link uses revealOnFocus.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: VisuallyHidden / useVisuallyHidden }
+  swiftui:
+    notes: >
+      The native equivalent is accessibilityLabel / accessibilityValue on a visible element. Standalone hidden text:
+      Text(…).accessibilityElement() in .frame(width: 0, height: 0) without removing it from the accessibility tree.
+  figma:
+    notes: Not drawn. The generator turns it into a developer annotation (text for screen readers).
+
+conformance:
+  - id: hidden-but-present
+    title: The content is not visible but is in the accessibility tree.
+    covers: [hidden-not-removed]
+    given: { children: link }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: present, target: link, value: true }
+      - { expect: visible, target: link, value: false }
+      - { expect: accessibleName, target: link, value: Skip to content }
+
+  - id: reachable-by-tab
+    title: Focusable content is reachable with Tab.
+    covers: [focusable-reachable]
+    given: { children: link }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: before }
+      - { do: tab }
+      - { expect: focused, target: link }
+
+  - id: reveal-on-focus
+    title: With revealOnFocus the content shows on focus and hides again when focus leaves.
+    covers: [reveal-on-focus]
+    given: { children: link, revealOnFocus: true }
+    platforms: { exclude: [figma, swiftui], reason: Skip links are not used on iOS. }
+    steps:
+      - { do: render }
+      - { do: focus, target: before }
+      - { do: tab }
+      - { expect: visible, target: link, value: true }
+      - { do: blur, target: link }
+      - { expect: visible, target: link, value: false }

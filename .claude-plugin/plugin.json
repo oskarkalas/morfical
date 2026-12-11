@@ -1,0 +1,12 @@
+{
+  "name": "morfical",
+  "version": "0.1.0",
+  "description": "Optional guide for Morfical, a platform-agnostic design system distributed as context: set up a project from an image, a Figma file or a conversation, add or design components as manifests, change them manifest-first, and generate and verify React, SwiftUI and Compose code against conformance tests. The process and tools live in the repository (docs/guide.md, tools/project.mjs); the skills only walk you through them.",
+  "author": {
+    "name": "Oskar Kalaš"
+  },
+  "homepage": "https://morfical.com",
+  "repository": "https://github.com/oskarkalas/morfical",
+  "license": "Apache-2.0",
+  "keywords": ["design-system", "design-tokens", "components", "accessibility", "react", "swiftui", "compose", "conformance"]
+}

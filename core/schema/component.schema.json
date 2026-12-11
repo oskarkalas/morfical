@@ -1,0 +1,869 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://morfical.dev/schema/component.schema.json",
+  "title": "Morfical component specification",
+  "description": "Platform-agnostic component specification (PRI, TYP, ACT, FRM, SEL, DTM, NAV, OVL, FBK, DAT, VIZ, MED, LAY, COM, AIX, MKT, SYS, PAT). Tokens (FND) and behaviors (BHV) have their own schemas. Structural checks across files (dependency existence, cycles, references to anatomy parts and props) are done by the validator, not by this schema.",
+  "type": "object",
+  "required": [
+    "specVersion",
+    "id",
+    "name",
+    "kind",
+    "version",
+    "phase",
+    "status",
+    "summary",
+    "dependsOn",
+    "anatomy",
+    "a11y",
+    "conformance"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": {
+      "description": "Free-form extensions (tools, notes). Generators ignore them unless they explicitly support them."
+    }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "specVersion": {
+      "description": "Version of this schema the spec is written against. 0.2 = abstract semantics (a11yRole, a11yState) and an open platform registry; 0.3 = guardrails (invariants, mustNot, rationale, change rules, adapters, deviations).",
+      "const": "0.3"
+    },
+    "id": {
+      "description": "ID from the catalog (CATALOG.md). The prefix sets the category.",
+      "type": "string",
+      "pattern": "^(PRI|TYP|ACT|FRM|SEL|DTM|NAV|OVL|FBK|DAT|VIZ|MED|LAY|COM|AIX|MKT|SYS|PAT)-[0-9]{2}$"
+    },
+    "name": {
+      "description": "Component name in PascalCase. Generators derive names from it (Button → Button.tsx, MorficalButton, Figma component set \"Button\").",
+      "type": "string",
+      "pattern": "^[A-Z][A-Za-z0-9]*$"
+    },
+    "kind": {
+      "description": "primitive = building block (PRI), component = regular component, pattern = screen template (PAT), provider = infrastructure (SYS).",
+      "enum": ["primitive", "component", "pattern", "provider"]
+    },
+    "version": {
+      "description": "Spec version (semver). API change = major, new variant/prop = minor, description fix = patch.",
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "phase": { "enum": ["MVP", "1", "2", "3"] },
+    "status": {
+      "description": "draft = work in progress, review = awaiting approval, stable = approved and passed conformance, deprecated = replaced.",
+      "enum": ["draft", "review", "stable", "deprecated"]
+    },
+    "summary": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "description": { "type": "string" },
+    "rationale": {
+      "description": "Why the component exists in this form (D11), one or two sentences.",
+      "type": "string"
+    },
+    "dependsOn": {
+      "description": "Direct dependencies (components, behaviors, tokens). The validator builds the graph and the generation order from them. No wildcards (FND-*), always concrete IDs.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/catalogId" }
+    },
+    "anatomy": {
+      "description": "Named parts of the component. The \"root\" part is required. Part names are anchors for visual, a11y, conformance and Figma mapping.",
+      "type": "object",
+      "required": ["root"],
+      "properties": { "root": { "$ref": "#/$defs/part" } },
+      "propertyNames": { "$ref": "#/$defs/identifier" },
+      "additionalProperties": { "$ref": "#/$defs/part" }
+    },
+    "props": {
+      "description": "Public API of the component.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/identifier" },
+      "additionalProperties": { "$ref": "#/$defs/prop" }
+    },
+    "events": {
+      "description": "Events the component fires. The name starts with \"on\".",
+      "type": "object",
+      "propertyNames": { "type": "string", "pattern": "^on[A-Z][A-Za-z0-9]*$" },
+      "additionalProperties": { "$ref": "#/$defs/event" }
+    },
+    "variants": {
+      "description": "Which props form the variant axes. In Figma they become variant properties; in code, visual is composed from them.",
+      "type": "object",
+      "required": ["axes"],
+      "additionalProperties": false,
+      "properties": {
+        "axes": {
+          "description": "Names of enum or boolean props.",
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/identifier" }
+        },
+        "exclude": {
+          "description": "Disallowed combinations (the generator does not create them, Figma will not have them).",
+          "type": "array",
+          "items": { "$ref": "#/$defs/condition" }
+        }
+      }
+    },
+    "states": {
+      "description": "Component states. Interaction states come from behaviors or primitives (from); states derived from props have when.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/identifier" },
+      "additionalProperties": { "$ref": "#/$defs/state" }
+    },
+    "behaviors": {
+      "description": "Headless behaviors used and their configuration. Each ID must also be in dependsOn (the validator checks this).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^BHV-[0-9]{2}$" },
+          "config": { "type": "object" },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "visual": { "$ref": "#/$defs/visual" },
+    "a11y": { "$ref": "#/$defs/a11y" },
+    "invariants": {
+      "description": "What always holds, whatever the request (D11). Each invariant must be verified: verifiedBy conformance (default) needs at least one scenario listing it in covers. A project copy may add invariants, never change or remove them without a deviation.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "rule"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/identifierKebab" },
+          "rule": { "type": "string", "minLength": 1 },
+          "rationale": {
+            "description": "Why it is this way, in one sentence. Helps a model decide an unclear request instead of guessing (D11).",
+            "type": "string"
+          },
+          "verifiedBy": {
+            "description": "conformance = at least one scenario covers it (the validator checks this); review = checked during review (structure, usage).",
+            "enum": ["conformance", "review"],
+            "default": "conformance"
+          }
+        }
+      }
+    },
+    "mustNot": {
+      "description": "Explicit prohibitions for whoever generates or changes the component (D11). Models follow explicit prohibitions more reliably than implicit assumptions. A project copy may add entries, never remove them.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "adapters": {
+      "description": "Controlled escape hatch (D13): named extension points where a project plugs in its own code that the manifest cannot express. The interface is typed here, the implementation lives outside generated files (project custom/ folder) and the project copy points to it. Conformance runs on the composed component.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][A-Za-z0-9]*$" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["description"],
+        "additionalProperties": false,
+        "properties": {
+          "description": { "type": "string" },
+          "params": {
+            "description": "Typed input of the adapter.",
+            "type": "object",
+            "additionalProperties": { "$ref": "#/$defs/prop" }
+          },
+          "returns": {
+            "description": "What the adapter produces: node (content), value of a prop type, or void.",
+            "enum": ["node", "boolean", "string", "number", "void"]
+          },
+          "fallback": { "description": "What the component does without an implementation.", "type": "string" },
+          "implementations": {
+            "description": "Only in a project copy: target → path of the project file, relative to the project root.",
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+          }
+        }
+      }
+    },
+    "deviations": {
+      "description": "Only in a project copy (D11): deliberate departures from the adopted manifest that touch a fixed entry or an invariant. Each names the path and the reason; check rejects such a change without a deviation. Core manifests have none.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "description": "Dot path of the entry, e.g. props.size or invariants.name-always-present.",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]+$"
+          },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "platforms": {
+      "description": "Hints for targets (D2: mapping to libraries). Key = profile id from core/platforms (the validator checks it exists). With D6 these are recommendations for the project's LLM, not obligations.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+      "properties": { "figma": { "$ref": "#/$defs/figmaPlatform" } },
+      "additionalProperties": { "$ref": "#/$defs/codePlatform" }
+    },
+    "fixture": {
+      "description": "Test scene for conformance when scenarios need elements outside the anatomy (a child, surrounding elements). target may then also point to these parts.",
+      "type": "object",
+      "required": ["description", "parts"],
+      "additionalProperties": false,
+      "properties": {
+        "description": { "type": "string" },
+        "parts": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "#/$defs/identifier" },
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "conformance": {
+      "description": "Platform-independent scenarios. Each generator must convert them into tests for its platform and pass them.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/scenario" }
+    }
+  },
+  "$defs": {
+    "identifier": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" },
+    "catalogId": {
+      "type": "string",
+      "pattern": "^(FND|BHV|PRI|TYP|ACT|FRM|SEL|DTM|NAV|OVL|FBK|DAT|VIZ|MED|LAY|COM|AIX|MKT|SYS|PAT)-[0-9]{2}$"
+    },
+    "tokenRef": {
+      "description": "Token reference in W3C DTCG style: {group.subgroup.name}. A $prop segment is replaced with the current prop value (e.g. {color.intent.$intent.$emphasis.bg}).",
+      "type": "string",
+      "pattern": "^\\{[a-z][A-Za-z0-9]*(\\.(\\$?[A-Za-z0-9][A-Za-z0-9-]*))+\\}$"
+    },
+    "scalar": { "type": ["string", "number", "boolean", "null"] },
+    "condition": {
+      "description": "Condition over props (AND of all keys). The value is a scalar, {in: [...]} or {not: x}. The $state key tests an active state (name or list, OR).",
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "$state": {
+          "oneOf": [
+            { "$ref": "#/$defs/identifier" },
+            { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/identifier" } }
+          ]
+        }
+      },
+      "propertyNames": { "anyOf": [{ "const": "$state" }, { "$ref": "#/$defs/identifier" }] },
+      "additionalProperties": {
+        "oneOf": [
+          { "$ref": "#/$defs/scalar" },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["in"],
+            "properties": { "in": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/scalar" } } }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["not"],
+            "properties": { "not": { "$ref": "#/$defs/scalar" } }
+          }
+        ]
+      }
+    },
+    "part": {
+      "type": "object",
+      "required": ["role"],
+      "additionalProperties": false,
+      "properties": {
+        "description": { "type": "string" },
+        "role": {
+          "description": "Abstract role of the part. container = wrapper, control = interactive element, text, icon, indicator = status element (spinner, dot), slot = arbitrary content, decoration = purely visual.",
+          "enum": ["container", "control", "text", "icon", "indicator", "slot", "decoration"]
+        },
+        "parent": {
+          "description": "The part this part sits inside (parent in the tree). If omitted, it is root. none = outside root (overlay trigger, scrim). Root has no parent.",
+          "$ref": "#/$defs/identifier"
+        },
+        "composes": {
+          "description": "Part formed by another component from the catalog (must be in dependsOn).",
+          "$ref": "#/$defs/catalogId"
+        },
+        "presentWhen": {
+          "description": "When the part renders. Without a condition, always.",
+          "$ref": "#/$defs/condition"
+        },
+        "repeat": {
+          "description": "The part repeats for each collection item (tab, list item). States that style it are evaluated per item and carried by the item, not by root.",
+          "type": "boolean",
+          "default": false
+        },
+        "a11yHidden": {
+          "description": "Hide the part from assistive technologies (decorative icons, a spinner whose state root carries).",
+          "type": "boolean",
+          "default": false
+        },
+        "change": {
+          "description": "What a project may do with this entry in its own copy of the manifest (D11). fixed = must stay as adopted (changing it needs a deviation with a reason); extendable (default) = existing definition stays, additions are allowed (more enum values, more keys); overridable = may be changed freely.",
+          "enum": ["fixed", "extendable", "overridable"]
+        },
+        "rationale": {
+          "description": "Why it is this way, in one sentence. Helps a model decide an unclear request instead of guessing (D11).",
+          "type": "string"
+        }
+      }
+    },
+    "prop": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "description": "boolean, string, number, integer, enum (requires values), node = nested content, icon = reference to an icon from the set (FND-13).",
+          "enum": ["boolean", "string", "number", "integer", "enum", "node", "icon"]
+        },
+        "values": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" }
+        },
+        "default": { "$ref": "#/$defs/scalar" },
+        "required": { "type": "boolean", "default": false },
+        "description": { "type": "string" },
+        "controllable": {
+          "description": "Controlled/uncontrolled state (BHV-02): name of the default-value prop and the change event.",
+          "type": "object",
+          "required": ["defaultProp", "changeEvent"],
+          "additionalProperties": false,
+          "properties": {
+            "defaultProp": { "$ref": "#/$defs/identifier" },
+            "changeEvent": { "type": "string", "pattern": "^on[A-Z][A-Za-z0-9]*$" }
+          }
+        },
+        "deprecated": { "type": "string", "description": "Reason and replacement." },
+        "change": {
+          "description": "What a project may do with this entry in its own copy of the manifest (D11). fixed = must stay as adopted (changing it needs a deviation with a reason); extendable (default) = existing definition stays, additions are allowed (more enum values, more keys); overridable = may be changed freely.",
+          "enum": ["fixed", "extendable", "overridable"]
+        },
+        "rationale": {
+          "description": "Why it is this way, in one sentence. Helps a model decide an unclear request instead of guessing (D11).",
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "enum" } } },
+          "then": { "required": ["values"] },
+          "else": { "not": { "required": ["values"] } }
+        }
+      ]
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "description": { "type": "string" },
+        "payload": {
+          "description": "Data passed with the event: name → type.",
+          "type": "object",
+          "additionalProperties": { "enum": ["boolean", "string", "number", "integer", "pointerType", "key", "value"] }
+        },
+        "suppressedWhen": { "description": "When the event does not fire.", "$ref": "#/$defs/condition" },
+        "change": {
+          "description": "What a project may do with this entry in its own copy of the manifest (D11). fixed = must stay as adopted (changing it needs a deviation with a reason); extendable (default) = existing definition stays, additions are allowed (more enum values, more keys); overridable = may be changed freely.",
+          "enum": ["fixed", "extendable", "overridable"]
+        },
+        "rationale": {
+          "description": "Why it is this way, in one sentence. Helps a model decide an unclear request instead of guessing (D11).",
+          "type": "string"
+        }
+      }
+    },
+    "state": {
+      "type": "object",
+      "required": ["priority"],
+      "additionalProperties": false,
+      "properties": {
+        "description": { "type": "string" },
+        "from": {
+          "description": "Source of the interaction state: the behavior (BHV) or component (PRI) that provides it.",
+          "$ref": "#/$defs/catalogId"
+        },
+        "when": { "description": "Condition for a state derived from props.", "$ref": "#/$defs/condition" },
+        "priority": {
+          "description": "On a style conflict, the state with higher priority wins.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "suppresses": {
+          "description": "States that are inactive while this state is active (e.g. disabled suppresses hover and pressed).",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/identifier" }
+        },
+        "change": {
+          "description": "What a project may do with this entry in its own copy of the manifest (D11). fixed = must stay as adopted (changing it needs a deviation with a reason); extendable (default) = existing definition stays, additions are allowed (more enum values, more keys); overridable = may be changed freely.",
+          "enum": ["fixed", "extendable", "overridable"]
+        },
+        "rationale": {
+          "description": "Why it is this way, in one sentence. Helps a model decide an unclear request instead of guessing (D11).",
+          "type": "string"
+        }
+      },
+      "oneOf": [{ "required": ["from"] }, { "required": ["when"] }]
+    },
+    "styleValue": {
+      "description": "Token, or a layout keyword (fill = stretch, hug = fit content, none = no value).",
+      "oneOf": [{ "$ref": "#/$defs/tokenRef" }, { "enum": ["fill", "hug", "none"] }]
+    },
+    "propKeyword": {
+      "description": "Keyword taken from an enum prop: \"$align\" = value of the align prop. The validator checks that all prop values are allowed keywords.",
+      "type": "string",
+      "pattern": "^\\$[a-z][A-Za-z0-9]*$"
+    },
+    "partStyle": {
+      "description": "Visual properties of one part. The property set is shared by all platforms.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "background": { "$ref": "#/$defs/styleValue" },
+        "foreground": { "$ref": "#/$defs/styleValue" },
+        "borderColor": { "$ref": "#/$defs/styleValue" },
+        "borderWidth": { "$ref": "#/$defs/styleValue" },
+        "radius": { "$ref": "#/$defs/styleValue" },
+        "paddingX": { "$ref": "#/$defs/styleValue" },
+        "paddingY": { "$ref": "#/$defs/styleValue" },
+        "gap": { "$ref": "#/$defs/styleValue" },
+        "width": { "$ref": "#/$defs/styleValue" },
+        "height": { "$ref": "#/$defs/styleValue" },
+        "minWidth": { "$ref": "#/$defs/styleValue" },
+        "maxWidth": { "$ref": "#/$defs/styleValue" },
+        "typography": { "$ref": "#/$defs/styleValue" },
+        "iconSize": { "$ref": "#/$defs/styleValue" },
+        "opacity": { "$ref": "#/$defs/styleValue" },
+        "shadow": { "$ref": "#/$defs/styleValue" },
+        "focusRing": { "$ref": "#/$defs/styleValue" },
+        "transition": { "$ref": "#/$defs/styleValue" },
+        "distance": {
+          "description": "Motion distance during a transition (content slide), token motion.distance.*.",
+          "$ref": "#/$defs/styleValue"
+        },
+        "textDecoration": {
+          "description": "Dekorace textu (odkazy).",
+          "anyOf": [{ "enum": ["underline", "none"] }, { "$ref": "#/$defs/propKeyword" }]
+        },
+        "direction": {
+          "description": "Direction in which children are laid out.",
+          "anyOf": [{ "enum": ["horizontal", "vertical"] }, { "$ref": "#/$defs/propKeyword" }]
+        },
+        "align": {
+          "description": "Alignment of children on the cross axis.",
+          "anyOf": [{ "enum": ["start", "center", "end", "stretch", "baseline"] }, { "$ref": "#/$defs/propKeyword" }]
+        },
+        "justify": {
+          "description": "Distribution of children on the main axis.",
+          "anyOf": [{ "enum": ["start", "center", "end", "between"] }, { "$ref": "#/$defs/propKeyword" }]
+        },
+        "wrap": {
+          "description": "Wrapping of children onto the next line.",
+          "anyOf": [{ "enum": ["wrap", "nowrap"] }, { "$ref": "#/$defs/propKeyword" }]
+        }
+      }
+    },
+    "partStyles": {
+      "description": "Anatomy part name → styles.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/identifier" },
+      "additionalProperties": { "$ref": "#/$defs/partStyle" }
+    },
+    "visual": {
+      "description": "Binding of parts to tokens. This is the visual layer that can be changed from Figma (D5). Application order: base → variants (in written order) → states (by priority).",
+      "type": "object",
+      "required": ["base"],
+      "additionalProperties": false,
+      "properties": {
+        "base": { "$ref": "#/$defs/partStyles" },
+        "variants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["when", "parts"],
+            "additionalProperties": false,
+            "properties": { "when": { "$ref": "#/$defs/condition" }, "parts": { "$ref": "#/$defs/partStyles" } }
+          }
+        },
+        "states": {
+          "description": "State name → styles.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/identifier" },
+          "additionalProperties": { "$ref": "#/$defs/partStyles" }
+        }
+      }
+    },
+    "a11y": {
+      "type": "object",
+      "required": ["role", "accessibleName", "focus"],
+      "additionalProperties": false,
+      "properties": {
+        "role": { "$ref": "#/$defs/a11yRole" },
+        "accessibleName": {
+          "type": "object",
+          "required": ["required"],
+          "additionalProperties": false,
+          "properties": {
+            "required": { "type": "boolean" },
+            "sources": {
+              "description": "Props the name is composed from, in priority order.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/identifier" }
+            }
+          }
+        },
+        "focus": {
+          "type": "object",
+          "required": ["focusable"],
+          "additionalProperties": false,
+          "properties": {
+            "focusable": { "type": "boolean" },
+            "skipWhen": { "description": "When the element drops out of the tab order.", "$ref": "#/$defs/condition" },
+            "indicator": { "description": "Token indikace fokusu (FND-16).", "$ref": "#/$defs/tokenRef" }
+          }
+        },
+        "keyboard": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["keys", "action"],
+            "additionalProperties": false,
+            "properties": {
+              "keys": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+              "action": { "type": "string" },
+              "when": { "$ref": "#/$defs/condition" }
+            }
+          }
+        },
+        "attributes": {
+          "description": "Abstract a11y states (a11yState vocabulary). The platform profile (core/platforms) translates them to the target. A $prop value is replaced with the prop value.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "value"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "$ref": "#/$defs/a11yState" },
+              "value": { "$ref": "#/$defs/scalar" },
+              "target": { "$ref": "#/$defs/identifier" },
+              "when": { "$ref": "#/$defs/condition" }
+            }
+          }
+        },
+        "announcements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["when", "message"],
+            "additionalProperties": false,
+            "properties": {
+              "when": { "$ref": "#/$defs/condition" },
+              "message": { "type": "string" },
+              "politeness": { "enum": ["polite", "assertive"], "default": "polite" }
+            }
+          }
+        },
+        "minTargetSize": { "$ref": "#/$defs/tokenRef" },
+        "notes": { "type": "string" }
+      }
+    },
+    "a11yRole": {
+      "description": "Abstract role (platform-independent vocabulary). The platform profile translates it to the target (core/platforms/<id>.yaml, semantics.roles). none = no role (generic wrapper, presentational element).",
+      "enum": [
+        "button",
+        "link",
+        "image",
+        "progressBar",
+        "checkbox",
+        "textField",
+        "heading",
+        "tab",
+        "tabList",
+        "tabPanel",
+        "dialog",
+        "tooltip",
+        "listBox",
+        "option",
+        "comboBox",
+        "separator",
+        "group",
+        "article",
+        "none"
+      ]
+    },
+    "a11yState": {
+      "description": "Abstract a11y state or property. The platform profile translates it to the target (semantics.states), e.g. web expanded → aria-expanded.",
+      "enum": [
+        "busy",
+        "checked",
+        "disabled",
+        "expanded",
+        "hidden",
+        "invalid",
+        "level",
+        "live",
+        "modal",
+        "multiSelectable",
+        "orientation",
+        "readOnly",
+        "required",
+        "selected",
+        "valueNow"
+      ]
+    },
+    "codePlatform": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "implementation": {
+          "description": "Na co se komponenta mapuje (D2).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["library", "api"],
+            "additionalProperties": false,
+            "properties": { "library": { "type": "string" }, "api": { "type": "string" } }
+          }
+        },
+        "element": { "type": "string", "description": "Default native element / type." },
+        "unsupportedProps": {
+          "description": "Props the platform does not support (the generator omits them).",
+          "type": "array",
+          "items": { "$ref": "#/$defs/identifier" }
+        },
+        "notes": { "type": "string" }
+      }
+    },
+    "figmaPlatform": {
+      "description": "How to generate the component as a Figma component set. Each element carries an ID/part/variant/state identifier (plugin data) for reverse import.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "componentSetName": { "type": "string" },
+        "stateAxis": {
+          "description": "States that become values of the \"state\" variant property (except the default).",
+          "type": "array",
+          "items": { "$ref": "#/$defs/identifier" }
+        },
+        "booleanProps": { "type": "array", "items": { "$ref": "#/$defs/identifier" } },
+        "textProps": { "type": "array", "items": { "$ref": "#/$defs/identifier" } },
+        "instanceSwapProps": { "type": "array", "items": { "$ref": "#/$defs/identifier" } },
+        "unsupportedProps": { "type": "array", "items": { "$ref": "#/$defs/identifier" } },
+        "notes": { "type": "string" }
+      }
+    },
+    "target": { "description": "Anatomy part name. Default is root.", "$ref": "#/$defs/identifier" },
+    "action": {
+      "type": "object",
+      "required": ["do"],
+      "properties": {
+        "do": {
+          "description": "pointerDown/pointerUp/pointerLeave/pointerCancel = individual press phases; pressOutside = press outside the component; type = typing text; unmount = removal from the tree; scroll = scrolling the page so the target ends up in position to; resize = change of viewport width.",
+          "enum": [
+            "render",
+            "unmount",
+            "setProps",
+            "press",
+            "longPress",
+            "pointerDown",
+            "pointerUp",
+            "pointerLeave",
+            "pointerCancel",
+            "pressOutside",
+            "keyDown",
+            "type",
+            "focus",
+            "blur",
+            "tab",
+            "hover",
+            "unhover",
+            "wait",
+            "scroll",
+            "resize"
+          ]
+        },
+        "target": { "$ref": "#/$defs/target" },
+        "props": { "type": "object" },
+        "key": { "type": "string" },
+        "text": { "type": "string" },
+        "modifiers": { "type": "array", "uniqueItems": true, "items": { "enum": ["shift", "ctrl", "alt", "meta"] } },
+        "pointer": { "enum": ["mouse", "touch", "pen", "keyboard", "virtual"] },
+        "ms": { "type": "integer", "minimum": 0 },
+        "to": {
+          "description": "Scroll destination: where the target ends up relative to the viewport. intoView = fully visible, outOfView = fully outside, near* = at the given edge (start/end logical).",
+          "enum": ["intoView", "outOfView", "nearTop", "nearBottom", "nearStart", "nearEnd"]
+        },
+        "width": {
+          "description": "Viewport width (resize). The harness maps it to fixed widths: narrow 360 px, medium 768 px, wide 1280 px.",
+          "enum": ["narrow", "medium", "wide"]
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        { "if": { "properties": { "do": { "const": "keyDown" } } }, "then": { "required": ["key"] } },
+        { "if": { "properties": { "do": { "const": "setProps" } } }, "then": { "required": ["props"] } },
+        { "if": { "properties": { "do": { "const": "wait" } } }, "then": { "required": ["ms"] } },
+        { "if": { "properties": { "do": { "const": "type" } } }, "then": { "required": ["text"] } },
+        { "if": { "properties": { "do": { "const": "scroll" } } }, "then": { "required": ["target", "to"] } },
+        { "if": { "properties": { "do": { "const": "resize" } } }, "then": { "required": ["width"] } }
+      ]
+    },
+    "assertion": {
+      "type": "object",
+      "required": ["expect"],
+      "oneOf": [
+        {
+          "properties": {
+            "expect": { "const": "event" },
+            "name": { "type": "string", "pattern": "^on[A-Z]" },
+            "times": { "type": "integer", "minimum": 0 },
+            "with": { "description": "Expected payload of the last call (subset).", "type": "object" }
+          },
+          "required": ["name", "times"]
+        },
+        {
+          "properties": {
+            "expect": { "const": "attribute" },
+            "target": { "$ref": "#/$defs/target" },
+            "name": { "$ref": "#/$defs/a11yState" },
+            "value": { "$ref": "#/$defs/scalar" }
+          },
+          "required": ["name", "value"]
+        },
+        {
+          "properties": {
+            "expect": { "const": "role" },
+            "target": { "$ref": "#/$defs/target" },
+            "value": { "$ref": "#/$defs/a11yRole" }
+          },
+          "required": ["value"]
+        },
+        {
+          "properties": {
+            "expect": { "const": "accessibleName" },
+            "target": { "$ref": "#/$defs/target" },
+            "value": { "type": "string" }
+          },
+          "required": ["value"]
+        },
+        {
+          "properties": {
+            "expect": { "const": "focused" },
+            "target": { "$ref": "#/$defs/target" },
+            "value": { "type": "boolean", "default": true }
+          }
+        },
+        {
+          "properties": {
+            "expect": { "const": "state" },
+            "target": {
+              "description": "Item the state applies to (repeated part, e.g. a tab in the scene). Without target, the component state.",
+              "$ref": "#/$defs/target"
+            },
+            "name": { "$ref": "#/$defs/identifier" },
+            "active": { "type": "boolean" },
+            "value": { "description": "Value of a state that is not just on/off (e.g. selected keys, layer)." }
+          },
+          "required": ["name"],
+          "anyOf": [{ "required": ["active"] }, { "required": ["value"] }]
+        },
+        {
+          "properties": {
+            "expect": { "const": "visible" },
+            "target": { "$ref": "#/$defs/target" },
+            "value": { "type": "boolean" }
+          },
+          "required": ["value"]
+        },
+        {
+          "properties": {
+            "expect": { "const": "present" },
+            "target": { "$ref": "#/$defs/target" },
+            "value": { "type": "boolean" }
+          },
+          "required": ["target", "value"]
+        },
+        {
+          "properties": {
+            "expect": { "const": "announced" },
+            "text": { "type": "string" },
+            "politeness": { "enum": ["polite", "assertive"] }
+          },
+          "required": ["text"]
+        },
+        {
+          "properties": {
+            "expect": { "const": "style" },
+            "target": { "$ref": "#/$defs/target" },
+            "property": { "type": "string" },
+            "value": {
+              "description": "Token, fill/hug/none, or a property keyword (direction, align, justify, wrap, textDecoration).",
+              "anyOf": [{ "$ref": "#/$defs/styleValue" }, { "type": "string", "pattern": "^[a-z]+$" }]
+            }
+          },
+          "required": ["property", "value"]
+        },
+        {
+          "description": "Geometry: position of the target relative to element of (default viewport). inside = fully inside (with collisionPadding); above/below/before/after = on the given side, adjacent (start/end logical); sameWidth = same width; centeredOn = center on the cross axis matches the center of of.",
+          "properties": {
+            "expect": { "const": "geometry" },
+            "target": { "$ref": "#/$defs/target" },
+            "relation": { "enum": ["inside", "above", "below", "before", "after", "sameWidth", "centeredOn"] },
+            "of": {
+              "description": "Element the position is measured against: an anatomy part, a scene part, or the viewport.",
+              "$ref": "#/$defs/identifier"
+            }
+          },
+          "required": ["relation"]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "scenario": {
+      "type": "object",
+      "required": ["id", "title", "steps"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Unique within the spec (the validator checks this).",
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "title": { "type": "string" },
+        "covers": {
+          "description": "IDs of the invariants the scenario verifies (D11).",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" }
+        },
+        "given": { "description": "Initial props (options for behaviors) at render.", "type": "object" },
+        "platforms": {
+          "description": "Exclusions: targets where the scenario does not apply even though the platform profile allows it (intentionally different behavior). Common platform differences (keyboard, pointer) belong in the profile, not here.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "exclude": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" } },
+            "reason": { "type": "string" }
+          }
+        },
+        "steps": {
+          "description": "Actions and expectations in order. A step is either an action (do) or an expectation (expect).",
+          "type": "array",
+          "minItems": 1,
+          "items": { "oneOf": [{ "$ref": "#/$defs/action" }, { "$ref": "#/$defs/assertion" }] }
+        }
+      }
+    },
+    "identifierKebab": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" }
+  }
+}

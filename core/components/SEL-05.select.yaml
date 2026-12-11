@@ -1,0 +1,335 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: SEL-05
+name: Select
+kind: component
+version: 0.2.0
+phase: MVP
+status: draft
+summary: Selection of one option from a drop-down list. Trigger in a FormField, Listbox in a Popover, full keyboard support.
+description: >
+  For choosing from 5 to about 15 options. Fewer options: RadioGroup (SEL-02). Many options or search:
+  Combobox (SEL-06). The platform's native select is NativeSelect (phase 1). A single value is selected, selecting
+  multiple values is MultiSelect (phase 1).
+rationale: A custom select keeps the look of a form field and full keyboard support on every platform, while the list itself is the shared Listbox.
+
+dependsOn:
+  - FRM-02   # FormField
+  - OVL-01   # Popover
+  - SEL-08   # Listbox
+  - PRI-12   # Pressable – trigger
+  - PRI-15   # Icon – chevron
+  - BHV-08   # Typeahead – selection by typing on the closed trigger
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-04   # Sizing
+  - FND-05   # Radius
+  - FND-06   # Border
+  - FND-08   # Opacity
+  - FND-16   # Focus ring
+
+anatomy:
+  root:
+    role: container
+    composes: FRM-02
+  trigger:
+    role: control
+    composes: PRI-12
+    description: Trigger with the selected value or a placeholder.
+    change: fixed
+    rationale: The trigger carries the comboBox role, the name and the expanded state.
+  valueText:
+    parent: trigger
+    role: text
+    description: Text of the selected item, otherwise the placeholder (muted).
+  chevron:
+    parent: trigger
+    role: icon
+    composes: PRI-15
+    a11yHidden: true
+  popover:
+    parent: none
+    role: container
+    composes: OVL-01
+    description: Panel with the list, as wide as the trigger.
+  listbox:
+    parent: popover
+    role: container
+    composes: SEL-08
+
+props:
+  label:
+    type: string
+    required: true
+  children:
+    type: node
+    required: true
+    description: Items (collection model BHV-09).
+  selectedKey:
+    type: string
+    controllable: { defaultProp: defaultSelectedKey, changeEvent: onSelectionChange }
+  defaultSelectedKey:
+    type: string
+  placeholder:
+    type: string
+    description: Text shown with no selection (“Select a country”).
+  description:
+    type: string
+    default: null
+  errorMessage:
+    type: string
+    default: null
+  invalid:
+    type: boolean
+    default: false
+  required:
+    type: boolean
+    default: false
+  disabled:
+    type: boolean
+    default: false
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+
+events:
+  onSelectionChange:
+    payload: { key: key }
+    change: fixed
+    suppressedWhen: { disabled: true }
+  onOpenChange:
+    payload: { open: boolean }
+
+variants:
+  axes: [size]
+
+states:
+  hover:
+    from: PRI-12
+    priority: 10
+  focusVisible:
+    from: PRI-12
+    priority: 15
+  pressed:
+    from: PRI-12
+    priority: 20
+  invalid:
+    when: { invalid: true }
+    priority: 30
+  disabled:
+    when: { disabled: true }
+    priority: 40
+    suppresses: [hover, pressed, focusVisible]
+
+behaviors:
+  - id: BHV-08
+    description: Typing on the closed trigger selects an item by its text (like a native select).
+
+visual:
+  base:
+    trigger:
+      height: "{size.control.$size.height}"
+      paddingX: "{space.control.$size.paddingX}"
+      gap: "{space.control.$size.gap}"
+      radius: "{radius.control.$size}"
+      background: "{color.bg.default}"
+      borderColor: "{color.border.default}"
+      borderWidth: "{border.width.control}"
+      typography: "{typography.body.$size}"
+      foreground: "{color.fg.default}"
+      direction: horizontal
+      align: center
+      justify: between
+      width: fill
+    chevron:
+      iconSize: "{size.icon.$size}"
+      foreground: "{color.fg.muted}"
+    popover:
+      paddingX: "{space.0}"
+      paddingY: "{space.1}"
+  variants:
+    - when: { selectedKey: null }
+      parts:
+        valueText:
+          foreground: "{color.fg.subtle}"
+  states:
+    hover:
+      trigger:
+        borderColor: "{color.border.strong}"
+    focusVisible:
+      trigger:
+        focusRing: "{focus.ring.default}"
+    invalid:
+      trigger:
+        borderColor: "{color.intent.danger.solid.bg}"
+    disabled:
+      trigger:
+        background: "{color.bg.muted}"
+        opacity: "{opacity.disabled}"
+
+a11y:
+  role: comboBox
+  accessibleName:
+    required: true
+    sources: [label]
+  focus:
+    focusable: true
+    skipWhen: { disabled: true }
+    indicator: "{focus.ring.default}"
+  keyboard:
+    - keys: [Enter, Space, ArrowDown, ArrowUp]
+      action: On the trigger opens the list with focus on the selected item (otherwise the first, or the last for ArrowUp).
+    - keys: [Enter, Space]
+      action: In the list selects the item, closes the list and returns focus to the trigger.
+    - keys: [Escape]
+      action: Closes the list without changing the selection.
+    - keys: [Tab]
+      action: Closes the list without changing the selection and moves on.
+    - keys: ["letter"]
+      action: Typeahead on the trigger and in the list.
+  attributes:
+    - name: invalid
+      value: true
+      target: trigger
+      when: { invalid: true }
+    - name: required
+      value: true
+      target: trigger
+      when: { required: true }
+  minTargetSize: "{size.target.min}"
+  notes: >
+    The trigger is a select without text input (role comboBox, expanded state, linked to the listBox it opens),
+    name from the label, value = text of the selected item. The Popover has the trigger's width (matchTriggerWidth).
+    On mobile the generator may use a bottom sheet instead of the Popover (phase 1).
+
+invariants:
+  - id: trigger-is-combobox
+    rule: The trigger is a comboBox named by the label, with an expanded state that matches the open list.
+  - id: select-returns-focus
+    rule: Selecting an item by pointer or keyboard calls onSelectionChange once, closes the list and returns focus to the trigger.
+  - id: escape-keeps-selection
+    rule: Escape closes the list without changing the selection and returns focus to the trigger.
+  - id: typeahead-on-trigger
+    rule: Typing on the closed trigger selects an item by its text.
+  - id: disabled-inert
+    rule: A disabled select cannot be opened and is skipped in the focus order.
+
+mustNot:
+  - Allow text input in the trigger. Filtering or search is a Combobox (SEL-06).
+  - Select multiple values. That is a MultiSelect.
+  - Leave focus in the closed list or on the page after selection instead of returning it to the trigger.
+  - Reimplement the list. The panel holds a Listbox (SEL-08) in a Popover (OVL-01).
+
+fixture:
+  description: Four items as in Listbox (apple, banana disabled, lemon, date) and an element after the select.
+  parts:
+    items: Items Apple, Banana (disabled), Lemon, Date.
+    optApple: Item Apple.
+    optLemon: Item Lemon.
+    optDate: Item Date.
+    after: Focusable element after the select.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useSelect + HiddenSelect (react-stately useSelectState)" }
+    notes: HiddenSelect for forms and autofill.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Picker(selection:) { … } .pickerStyle(.menu)" }
+    notes: Native menu picker, Popover and Listbox are not generated.
+  figma:
+    componentSetName: Select
+    stateAxis: [hover, pressed, focusVisible, invalid, disabled]
+    textProps: [label, placeholder, description, errorMessage]
+    unsupportedProps: [selectedKey, defaultSelectedKey]
+
+conformance:
+  - id: role-and-name
+    title: The trigger is a comboBox named by the label.
+    covers: [trigger-is-combobox]
+    given: { label: Fruit, children: items }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: role, target: trigger, value: comboBox }
+      - { expect: accessibleName, target: trigger, value: Fruit }
+      - { expect: attribute, target: trigger, name: expanded, value: false }
+
+  - id: pick-with-pointer
+    title: A press opens the list, selecting an item closes it and returns focus.
+    covers: [trigger-is-combobox, select-returns-focus]
+    given: { label: Fruit, children: items }
+    platforms: { exclude: [figma, swiftui], reason: SwiftUI uses the native menu. }
+    steps:
+      - { do: render }
+      - { do: press, target: trigger }
+      - { expect: attribute, target: trigger, name: expanded, value: true }
+      - { expect: present, target: listbox, value: true }
+      - { do: press, target: optLemon }
+      - { expect: event, name: onSelectionChange, times: 1, with: { key: lemon } }
+      - { expect: attribute, target: trigger, name: expanded, value: false }
+      - { expect: focused, target: trigger }
+
+  - id: keyboard
+    title: ArrowDown opens the list, an arrow key and Enter select.
+    covers: [select-returns-focus]
+    given: { label: Fruit, children: items }
+    platforms: { exclude: [figma, swiftui] }
+    steps:
+      - { do: render }
+      - { do: focus, target: trigger }
+      - { do: keyDown, key: ArrowDown }
+      - { expect: focused, target: optApple }
+      - { do: keyDown, key: ArrowDown }
+      - { expect: focused, target: optLemon }
+      - { do: keyDown, key: Enter }
+      - { expect: event, name: onSelectionChange, times: 1, with: { key: lemon } }
+      - { expect: focused, target: trigger }
+
+  - id: escape-no-change
+    title: Escape closes the list without changing the selection.
+    covers: [escape-keeps-selection]
+    given: { label: Fruit, children: items }
+    platforms: { exclude: [figma, swiftui] }
+    steps:
+      - { do: render }
+      - { do: focus, target: trigger }
+      - { do: keyDown, key: ArrowDown }
+      - { do: keyDown, key: ArrowDown }
+      - { do: keyDown, key: Escape }
+      - { expect: event, name: onSelectionChange, times: 0 }
+      - { expect: focused, target: trigger }
+
+  - id: typeahead-closed
+    title: Typing on the closed trigger selects an item.
+    covers: [typeahead-on-trigger]
+    given: { label: Fruit, children: items }
+    platforms: { exclude: [figma, swiftui] }
+    steps:
+      - { do: render }
+      - { do: focus, target: trigger }
+      - { do: type, text: d }
+      - { expect: event, name: onSelectionChange, times: 1, with: { key: date } }
+
+  - id: disabled
+    title: A disabled select cannot be opened and Tab skips it.
+    covers: [disabled-inert]
+    given: { label: Fruit, children: items, disabled: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: trigger }
+      - { expect: event, name: onOpenChange, times: 0 }
+      - { do: tab }
+      - { expect: focused, target: after }
+
+  - id: tokens
+    title: The trigger has the field height and border (applies to Figma too).
+    given: { label: Fruit, children: items, size: md }
+    steps:
+      - { do: render }
+      - { expect: style, target: trigger, property: height, value: "{size.control.md.height}" }
+      - { expect: style, target: trigger, property: borderColor, value: "{color.border.default}" }

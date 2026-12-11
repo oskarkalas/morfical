@@ -1,0 +1,135 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: SYS-01
+name: ThemeProvider
+kind: provider
+version: 0.2.0
+phase: MVP
+status: draft
+summary: Applies the brand tokens and the mode (light, dark, highContrast, system) to a subtree at runtime.
+description: >
+  The app root and places with a different mode (inverse sections, theme preview). Components are not generated for each
+  brand or mode (D4): they reference semantic tokens, and ThemeProvider sets which values they resolve to.
+  A nested provider overrides its parent only for its own subtree.
+rationale: Components reference only semantic tokens, so one provider switches brand and mode for a whole subtree without regenerating anything.
+
+dependsOn:
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-15   # Theme modes
+
+anatomy:
+  root:
+    role: container
+    description: Wrapper of the subtree with the theme applied. Draws the default surface and text.
+
+props:
+  children:
+    type: node
+    required: true
+  mode:
+    type: enum
+    values: [system, light, dark, highContrast]
+    default: system
+    change: fixed
+    rationale: The modes match the generated token modes. A new mode starts in the seed, not here.
+    description: >
+      system = follows the device settings (color scheme and increased contrast). Increased contrast takes precedence
+      over dark mode. The mode must exist in the generated tokens (seed modes).
+  brand:
+    type: string
+    description: Brand id (brand.id from the seed). Without a value, the parent provider's brand, the default one at the root.
+
+states:
+  dark:
+    when: { mode: dark }
+    priority: 10
+  highContrast:
+    when: { mode: highContrast }
+    priority: 20
+
+visual:
+  base:
+    root:
+      background: "{color.bg.default}"
+      foreground: "{color.fg.default}"
+      typography: "{typography.body.md}"
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: >
+    Changing the mode must not move focus or re-render the content in a way that loses state (tokens as variables,
+    not new components). The system mode reacts to settings changes at runtime. On the web it sets color-scheme,
+    so native elements (scrollbars, forms) match the mode.
+
+invariants:
+  - id: surface-from-tokens
+    rule: The provider draws the default surface and text color from semantic tokens.
+  - id: explicit-mode-wins
+    rule: An explicit mode applies regardless of the device settings.
+  - id: switch-keeps-state
+    rule: Switching the mode at runtime moves no focus and keeps the content in the tree.
+    rationale: Tokens change as values, components are not replaced.
+    verifiedBy: review
+  - id: nested-scope
+    rule: A nested provider overrides its parent only for its own subtree.
+    verifiedBy: review
+
+mustNot:
+  - Generate separate components per brand or mode. Components resolve semantic tokens through the provider.
+  - Remount or replace the subtree when the mode changes.
+  - Offer a mode that does not exist in the generated tokens.
+  - Take focus or carry a role of its own.
+
+fixture:
+  description: App content inside the provider.
+  parts:
+    content: Text and a button inside.
+
+platforms:
+  react:
+    element: div
+    notes: >
+      Tokens as CSS custom properties, the mode through the data-theme attribute and color-scheme.
+      system = @media (prefers-color-scheme) and (prefers-contrast: more). Values from build/tokens/<brand>/<mode>.json.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "EnvironmentKey with tokens + .preferredColorScheme / @Environment(\\.colorScheme, \\.colorSchemeContrast)" }
+    notes: Colors as dynamic Color from the asset catalog (light, dark, high contrast variants).
+  figma:
+    notes: Variable modes (light, dark, highContrast) on the frame. A brand = a separate variable collection.
+
+conformance:
+  - id: surface-tokens
+    title: The provider draws the default surface and text from tokens (also applies to Figma).
+    covers: [surface-from-tokens]
+    given: { children: content, mode: light }
+    steps:
+      - { do: render }
+      - { expect: style, property: background, value: "{color.bg.default}" }
+      - { expect: style, property: foreground, value: "{color.fg.default}" }
+
+  - id: explicit-mode
+    title: An explicit mode applies regardless of the system.
+    covers: [explicit-mode-wins]
+    given: { children: content, mode: dark }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: state, name: dark, active: true }
+
+  - id: switch-keeps-focus
+    title: Switching the mode at runtime changes neither focus nor content.
+    given: { children: content, mode: light }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: focused, target: content }
+      - { do: setProps, props: { mode: dark } }
+      - { expect: focused, target: content }
+      - { expect: present, target: content, value: true }

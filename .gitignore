@@ -1,0 +1,15 @@
+node_modules/
+build/
+.DS_Store
+.idea/
+# generator output (tools/generate); only the hand-written and LLM parts are committed
+packages/react/src/generated/
+packages/react/src/index.ts
+packages/react/test/conformance/
+packages/swiftui/Sources/Morfical/Generated/
+packages/swiftui/.build/
+packages/swiftui/Conformance/Host/Generated/
+packages/swiftui/Conformance/UITests/Generated/
+packages/react/.vitest/
+# private tasks (not part of the public repository)
+TODO.md

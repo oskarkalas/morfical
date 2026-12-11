@@ -1,0 +1,171 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: PRI-01
+name: Box
+kind: primitive
+version: 0.2.0
+phase: MVP
+status: draft
+summary: Basic container whose appearance is set only through tokens (spacing, background, border, radius, shadow).
+description: >
+  Building block for Stack, Surface, Card and others. All visual props are token enums,
+  so Box cannot be styled outside the design system. An unset prop is not applied (no default spacing or background).
+  Box has no semantics. Landmarks (section, nav, main) come from the layout components (LAY).
+rationale: Box is the one container whose look can only come from tokens, so nothing built on it can drift outside the design system.
+
+dependsOn:
+  - FND-01   # Color
+  - FND-03   # Spacing
+  - FND-05   # Radius
+  - FND-06   # Border
+  - FND-07   # Elevation
+
+anatomy:
+  root:
+    role: container
+    description: Container with content.
+
+props:
+  children: { type: node }
+  padding:
+    type: enum
+    values: [sm, md, lg]
+    description: Inner padding on all sides (space.inset.*).
+  paddingX:
+    type: enum
+    values: [sm, md, lg]
+    description: Horizontal inner padding. Overrides padding.
+  paddingY:
+    type: enum
+    values: [sm, md, lg]
+    description: Vertical inner padding. Overrides padding.
+  background:
+    type: enum
+    values: [default, subtle, muted, inverse]
+  foreground:
+    type: enum
+    values: [default, muted, subtle, inverse]
+    description: Color of text and icons inside (inherited).
+  borderColor:
+    type: enum
+    values: [subtle, default, strong]
+    description: Turns on a border in the given color.
+  borderWidth:
+    type: enum
+    values: [thin, thick]
+    default: thin
+    description: Border width. Applies only with borderColor.
+  radius:
+    type: enum
+    values: [none, sm, md, lg, xl, full]
+  shadow:
+    type: enum
+    values: [sm, md, lg, xl]
+
+visual:
+  # A reference with $prop is not applied when the prop is not set.
+  base:
+    root:
+      background: "{color.bg.$background}"
+      foreground: "{color.fg.$foreground}"
+      paddingX: "{space.inset.$padding}"
+      paddingY: "{space.inset.$padding}"
+      radius: "{radius.$radius}"
+      shadow: "{shadow.$shadow}"
+  variants:
+    - when: { paddingX: { not: null } }
+      parts:
+        root:
+          paddingX: "{space.inset.$paddingX}"
+    - when: { paddingY: { not: null } }
+      parts:
+        root:
+          paddingY: "{space.inset.$paddingY}"
+    - when: { borderColor: { not: null } }
+      parts:
+        root:
+          borderColor: "{color.border.$borderColor}"
+          borderWidth: "{border.width.$borderWidth}"
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: Box adds no semantics or focus. Text contrast comes from the background/foreground token pair.
+
+invariants:
+  - id: token-only-styling
+    rule: Every visual prop is a token enum and maps to its token. Free values are not accepted.
+  - id: unset-not-applied
+    rule: An unset prop applies nothing. There is no default spacing, background or border.
+  - id: axis-overrides-padding
+    rule: paddingX and paddingY override padding only on their own axis.
+  - id: no-semantics
+    rule: Box has no role, no name and no focus.
+    rationale: Landmarks and roles come from the layout components (LAY) and the composing component.
+
+mustNot:
+  - Accept raw colors, sizes or inline styles instead of the token enums.
+  - Give unset props a default spacing, background or border.
+  - Draw a border without borderColor.
+  - Add a role, a landmark or focus to Box. Landmarks come from the layout components (LAY).
+
+platforms:
+  react:
+    element: div
+    notes: Props map to token CSS variables, not to inline values.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "ViewModifier: .padding / .background / .foregroundStyle / .clipShape / .overlay(stroke) / .shadow" }
+  figma:
+    notes: Not generated as a component. Corresponds to an auto-layout frame with bound variables (padding, fill, stroke, radius, effect).
+
+conformance:
+  - id: token-binding
+    title: Props map to tokens.
+    covers: [token-only-styling]
+    given: { background: subtle, padding: md, radius: md }
+    steps:
+      - { do: render }
+      - { expect: style, property: background, value: "{color.bg.subtle}" }
+      - { expect: style, property: paddingX, value: "{space.inset.md}" }
+      - { expect: style, property: radius, value: "{radius.md}" }
+
+  - id: axis-overrides-padding
+    title: paddingX overrides padding only in the horizontal direction.
+    covers: [axis-overrides-padding]
+    given: { padding: md, paddingX: lg }
+    steps:
+      - { do: render }
+      - { expect: style, property: paddingX, value: "{space.inset.lg}" }
+      - { expect: style, property: paddingY, value: "{space.inset.md}" }
+
+  - id: unset-not-applied
+    title: Unset props are not applied.
+    covers: [unset-not-applied]
+    steps:
+      - { do: render }
+      - { expect: style, property: background, value: none }
+      - { expect: style, property: paddingX, value: none }
+      - { expect: style, property: borderWidth, value: none }
+
+  - id: border-needs-color
+    title: The border turns on only with borderColor.
+    covers: [token-only-styling]
+    given: { borderColor: default }
+    steps:
+      - { do: render }
+      - { expect: style, property: borderColor, value: "{color.border.default}" }
+      - { expect: style, property: borderWidth, value: "{border.width.thin}" }
+
+  - id: no-semantics
+    title: Box has no role or focus.
+    covers: [no-semantics]
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: role, value: none }
+      - { do: tab }
+      - { expect: focused, value: false }

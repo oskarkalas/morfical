@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://morfical.dev/schema/platform.schema.json",
+  "title": "Profil platformy (target)",
+  "description": "What a target supports and how the abstract semantics of a spec translate to it (D8). From the profile, the generator and the project learn which scenarios do not apply on the target (N/A), what cannot be tested, and what is translation debt.",
+  "type": "object",
+  "required": [
+    "specVersion",
+    "id",
+    "name",
+    "platform",
+    "kind",
+    "status"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "specVersion": {
+      "const": "0.1"
+    },
+    "id": {
+      "description": "Target key (platforms.<id> in a spec, scenario exclusions).",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "platform": {
+      "description": "Platform family. Capabilities belong to the platform, test limits to the target.",
+      "enum": [
+        "web",
+        "ios",
+        "android",
+        "desktop",
+        "design"
+      ]
+    },
+    "kind": {
+      "description": "code = components in code, conformance scenarios; design = design tool (figmaScenarios scenarios).",
+      "enum": [
+        "code",
+        "design"
+      ]
+    },
+    "status": {
+      "description": "reference = reference target in the repo (verifies the context), draft = profile without a generator.",
+      "enum": [
+        "reference",
+        "draft"
+      ]
+    },
+    "description": {
+      "type": "string"
+    },
+    "testTool": {
+      "description": "What verifies conformance on the target.",
+      "type": "string"
+    },
+    "capabilities": {
+      "description": "Capabilities from core/platforms/_capabilities.yaml. A missing capability = supported and testable.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][A-Za-z]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/capability"
+      }
+    },
+    "semantics": {
+      "description": "Translation of abstract semantics (roles, states) to the target. Value = counterpart on the target, { na } = the platform lacks the concept, { untestable } = the platform has it but the tool cannot verify it. A missing entry = untranslated (debt).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "roles": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/mapping"
+          }
+        },
+        "states": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/mapping"
+          }
+        }
+      }
+    },
+    "conventions": {
+      "description": "Established platform behavior that changes the meaning of expectations in scenarios (neither a capability nor semantics).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pressFocus": {
+          "description": "Focus after a pointer press. Default (missing) = a press focuses the element, as on the web. { na: reason } = the platform does not focus the pressed element: an expectation focused: true on the element pressed last (with no keyboard focus in between) is N/A. Focus that a press moves elsewhere (label → field) still applies.",
+          "type": "object",
+          "required": [
+            "na"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "na": {
+              "$ref": "#/$defs/reason"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "reason": {
+      "type": "string",
+      "minLength": 3
+    },
+    "capability": {
+      "oneOf": [
+        {
+          "enum": [
+            "supported",
+            "unsupported",
+            "outOfScope"
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
+            "support"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "support": {
+              "description": "supported = the platform supports it; unsupported = the platform lacks it (N/A); outOfScope = it has it, but we decided not to test it (N/A).",
+              "enum": [
+                "supported",
+                "unsupported",
+                "outOfScope"
+              ]
+            },
+            "testable": {
+              "description": "false = the platform supports it, the test tool does not (untestable).",
+              "type": "boolean",
+              "default": true
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          }
+        }
+      ]
+    },
+    "mapping": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "na"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "na": {
+              "$ref": "#/$defs/reason"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "untestable"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "untestable": {
+              "$ref": "#/$defs/reason"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

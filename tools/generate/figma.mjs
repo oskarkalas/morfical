@@ -1,0 +1,363 @@
+// Figma target (D5, role 2): Plugin API scripts (build/figma/*.js) from specs and tokens.
+// A script runs through the Figma MCP (use_figma) and is idempotent: it looks up collections, variables, styles and components
+// by name and updates them, it duplicates nothing. Nothing is edited by hand in Figma (D3).
+import fs from 'node:fs';
+import path from 'node:path';
+import { ROOT, MODES, loadTokens, loadSpecs, inputHash, cssVar, writeFile, GENERATED_HEADER } from './lib.mjs';
+import { ICONS, lucideSvg } from './icons.mjs';
+import { swiftName } from './tokens.mjs';
+
+
+// Code names of a variable (WEB, iOS) from its name: the same rules as cssVar and swiftName. The functions are also inlined into the script.
+const COLS = ['Primitives', 'Theme', 'Dimension'];
+function splitSuffix(name) {
+  const p = name.split('/');
+  if (p[0] === 'focus' && p.length === 4) return [p.slice(0, 3), p[3], true];
+  if (p[0] === 'shadow' && p.length === 3) return [p.slice(0, 2), p[2], false];
+  return [p, null, false];
+}
+function webOf(name) {
+  const [p, suffix, keep] = splitSuffix(name);
+  const parts = keep ? [...p, suffix] : p;
+  return 'var(--mf-' + parts.map((x) => x.replace(/([a-z0-9])([A-Z])/g, '$1-$2').replace(/[._\s]+/g, '-').toLowerCase()).join('-') + ')';
+}
+function iosOf(name) {
+  const [p, suffix] = splitSuffix(name);
+  let n = p.map((x, i) => { const s = x.replace(/[^A-Za-z0-9]/g, ''); return i === 0 ? s.charAt(0).toLowerCase() + s.slice(1) : s.charAt(0).toUpperCase() + s.slice(1); }).join('');
+  if (/^[0-9]/.test(n)) n = '_' + n;
+  return 'tokens.' + n + (suffix ? '.' + suffix : '');
+}
+
+const MODE_NAMES = { light: 'Light', dark: 'Dark', highContrast: 'High contrast' };
+
+// Token tree including the alias ($extensions.dev.morfical.alias), which flattenTokens drops.
+function walkTokens(tree) {
+  const out = [];
+  const walk = (node, p) => {
+    if (node && typeof node === 'object' && '$value' in node) {
+      const alias = node.$extensions?.['dev.morfical']?.alias;
+      out.push({ path: p, type: node.$type, value: node.$value, alias: alias ? alias.slice(1, -1).split('.') : null });
+      return;
+    }
+    for (const k of Object.keys(node)) if (!k.startsWith('$')) walk(node[k], [...p, k]);
+  };
+  walk(tree, []);
+  return out;
+}
+
+const isPrimitive = (p) => p[0] === 'color' && ['palette', 'white', 'black', 'transparent'].includes(p[1]);
+const varName = (p, suffix) => [...p, ...(suffix ? [suffix] : [])].join('/');
+
+// Variable scope (where Figma offers it). Primitives are hidden ([]).
+function scopesOf(p, suffix) {
+  if (isPrimitive(p)) return [];
+  const last = p[p.length - 1];
+  if (p[0] === 'color') {
+    if (p[1] === 'fg' || last === 'fg') return ['TEXT_FILL', 'SHAPE_FILL'];
+    if (p[1] === 'border' || last === 'border') return ['STROKE_COLOR'];
+    return ['FRAME_FILL', 'SHAPE_FILL'];
+  }
+  if (p[0] === 'focus') return suffix === 'color' ? ['STROKE_COLOR', 'EFFECT_COLOR'] : ['STROKE_FLOAT'];
+  if (p[0] === 'shadow') return suffix === 'color' ? ['EFFECT_COLOR'] : ['EFFECT_FLOAT'];
+  if (p[0] === 'space') return ['GAP'];
+  if (p[0] === 'size') return ['WIDTH_HEIGHT'];
+  if (p[0] === 'radius') return ['CORNER_RADIUS'];
+  if (p[0] === 'border') return ['STROKE_FLOAT'];
+  if (p[0] === 'opacity') return ['OPACITY'];
+  if (p[0] === 'typography' && p[1] === 'size') return ['FONT_SIZE'];
+  if (p[0] === 'typography' && p[1] === 'weight') return ['FONT_WEIGHT'];
+  if (p[0] === 'typography' && p[1] === 'family') return ['FONT_FAMILY'];
+  return [];
+}
+
+const px = (d) => (typeof d === 'object' ? d.value : d);
+
+/** Variables with values per mode. A value is a number, string, hex or "@name" (alias). */
+export function figmaVariables() {
+  const byMode = Object.fromEntries(MODES.map((m) => [m, walkTokens(loadTokens(m))]));
+  const out = [];
+  byMode.light.forEach((t, i) => {
+    const per = MODES.map((m) => byMode[m][i]);
+    const modal = per.some((x) => JSON.stringify(x.value) !== JSON.stringify(t.value) || JSON.stringify(x.alias) !== JSON.stringify(t.alias));
+    const collection = isPrimitive(t.path) ? 'Primitives' : modal || ['color', 'focus', 'border', 'opacity', 'shadow'].includes(t.path[0]) ? 'Theme' : 'Dimension';
+    const add = (suffix, type, pick, web) => {
+      // Figma reads a variable bound to opacity as a percentage (0–100), the token is 0–1.
+      const pct = t.path[0] === 'opacity' ? (v) => (typeof v === 'number' ? Math.round(v * 1000) / 10 : v) : (v) => v;
+      const values = per.map((x) => (x.alias && !suffix ? `@${varName(x.alias)}` : pct(pick(x.value))));
+      out.push({ collection, name: varName(t.path, suffix), type, scopes: scopesOf(t.path, suffix), web: `var(${web})`, ios: `tokens.${swiftName(t.path)}${suffix ? '.' + suffix : ''}`, values: collection === 'Theme' ? values : [values[0]] });
+    };
+    switch (t.type) {
+      case 'color': add(null, 'COLOR', (v) => v, cssVar(t.path)); break;
+      case 'dimension': add(null, 'FLOAT', px, cssVar(t.path)); break;
+      case 'number': case 'fontWeight': add(null, 'FLOAT', (v) => v, cssVar(t.path)); break;
+      case 'fontFamily': add(null, 'STRING', (v) => v[0], cssVar(t.path)); break;
+      case 'string': add(null, 'STRING', (v) => v, cssVar(t.path)); break;
+      case 'focusRing':
+        add('color', 'COLOR', (v) => v.color, cssVar(t.path, 'color'));
+        add('width', 'FLOAT', (v) => px(v.width), cssVar(t.path, 'width'));
+        add('offset', 'FLOAT', (v) => px(v.offset), cssVar(t.path, 'offset'));
+        break;
+      case 'shadow':
+        for (const [s, k] of [['color', 'color'], ['x', 'offsetX'], ['y', 'offsetY'], ['blur', 'blur'], ['spread', 'spread']])
+          add(s, s === 'color' ? 'COLOR' : 'FLOAT', (v) => (s === 'color' ? v[k] : px(v[k])), cssVar(t.path));
+        break;
+      default: break; // typography → text styles, motion → no counterpart in Figma
+    }
+  });
+  return out;
+}
+
+/** Text styles from composite typography tokens. */
+export function figmaTextStyles() {
+  return walkTokens(loadTokens('light'))
+    .filter((t) => t.type === 'typography')
+    .map((t) => ({
+      name: t.path.slice(1).join('/'),
+      family: t.value.fontFamily[0],
+      size: px(t.value.fontSize),
+      weight: t.value.fontWeight,
+      lineHeight: t.value.lineHeight,
+      letterSpacing: px(t.value.letterSpacing),
+      web: `var(${cssVar(t.path, 'font-size')})`,
+    }));
+}
+
+const TOKENS_RUNTIME = String.raw`
+const hex = (h) => { const n = h.replace('#', ''); const c = (i) => parseInt(n.slice(i, i + 2), 16) / 255;
+  return { r: c(0), g: c(2), b: c(4), a: n.length > 6 ? c(6) : 1 }; };
+const WEIGHT = { 400: 'Regular', 500: 'Medium', 600: 'Semi Bold', 700: 'Bold' };
+const cols = {};
+const existing = await figma.variables.getLocalVariableCollectionsAsync();
+for (const [name, modes] of Object.entries(COLLECTIONS)) {
+  let c = existing.find((x) => x.name === name) || figma.variables.createVariableCollection(name);
+  modes.forEach((m, i) => { if (c.modes[i]) { if (c.modes[i].name !== m) c.renameMode(c.modes[i].modeId, m); } else c.addMode(m); });
+  cols[name] = c;
+}
+const all = await figma.variables.getLocalVariablesAsync();
+const byName = {};
+for (const v of all) byName[v.variableCollectionId + '|' + v.name] = v;
+const vars = {};
+let created = 0;
+const TYPES = { C: 'COLOR', F: 'FLOAT', S: 'STRING' };
+for (const [ci, name, t, si] of VARS) {
+  const c = cols[COLS[ci]];
+  const type = TYPES[t];
+  let v = byName[c.id + '|' + name];
+  if (v && v.resolvedType !== type) { v.remove(); v = null; }
+  if (!v) { v = figma.variables.createVariable(name, c, type); created++; }
+  v.scopes = JSON.parse(SCOPES[si]);
+  v.setVariableCodeSyntax('WEB', webOf(name));
+  v.setVariableCodeSyntax('iOS', iosOf(name));
+  vars[name] = v;
+}
+for (const [ci, name, t, , values] of VARS) {
+  const c = cols[COLS[ci]];
+  const type = TYPES[t];
+  values.forEach((val, i) => {
+    const modeId = c.modes[i].modeId;
+    let x = val;
+    if (typeof val === 'string' && val.startsWith('@')) x = { type: 'VARIABLE_ALIAS', id: vars[val.slice(1)].id };
+    else if (type === 'COLOR') x = hex(val);
+    vars[name].setValueForMode(modeId, x);
+  });
+}
+const textStyles = await figma.getLocalTextStylesAsync();
+const fallbacks = [];
+for (const s of TEXT) {
+  // Font from the token; when Figma does not have it, Inter as a fallback (reported in the result).
+  let font = { family: s.family, style: WEIGHT[s.weight] };
+  try { await figma.loadFontAsync(font); } catch (e) { fallbacks.push(s.name + ': ' + s.family); font = { family: 'Inter', style: WEIGHT[s.weight] }; await figma.loadFontAsync(font); }
+  const st = textStyles.find((x) => x.name === s.name) || figma.createTextStyle();
+  st.name = s.name;
+  st.fontName = font;
+  st.fontSize = s.size;
+  st.lineHeight = { unit: 'PERCENT', value: Math.round(s.lineHeight * 1000) / 10 };
+  st.letterSpacing = { unit: 'PIXELS', value: s.letterSpacing };
+  st.description = 'Token typography.' + s.name.replace(/\//g, '.') + ' (' + s.web + ')';
+}
+const effectStyles = await figma.getLocalEffectStylesAsync();
+for (const name of SHADOWS) {
+  const st = effectStyles.find((x) => x.name === name) || figma.createEffectStyle();
+  st.name = name;
+  let e = { type: 'DROP_SHADOW', color: { r: 0, g: 0, b: 0, a: 0.1 }, offset: { x: 0, y: 0 }, radius: 0, spread: 0, visible: true, blendMode: 'NORMAL' };
+  e = figma.variables.setBoundVariableForEffect(e, 'color', vars[name + '/color']);
+  e = figma.variables.setBoundVariableForEffect(e, 'offsetX', vars[name + '/x']);
+  e = figma.variables.setBoundVariableForEffect(e, 'offsetY', vars[name + '/y']);
+  e = figma.variables.setBoundVariableForEffect(e, 'radius', vars[name + '/blur']);
+  e = figma.variables.setBoundVariableForEffect(e, 'spread', vars[name + '/spread']);
+  st.effects = [e];
+}
+return {
+  collections: Object.fromEntries(Object.entries(cols).map(([k, c]) => [k, { id: c.id, modes: c.modes.map((m) => m.name), vars: c.variableIds.length }])),
+  variables: VARS.length, created, textStyles: TEXT.length, effectStyles: SHADOWS.length, fallbacks,
+};
+`;
+
+export function figmaTokensScript() {
+  const vars = figmaVariables();
+  const shadows = [...new Set(vars.filter((v) => v.name.startsWith('shadow/')).map((v) => v.name.split('/').slice(0, 2).join('/')))];
+  const collections = { Primitives: ['Value'], Theme: MODES.map((m) => MODE_NAMES[m]), Dimension: ['Value'] };
+  const scopeSets = [...new Set(vars.map((v) => JSON.stringify(v.scopes)))];
+  // The script derives code names from the variable name; check that the derivation matches the token generator.
+  for (const v of vars) if (webOf(v.name) !== v.web || iosOf(v.name) !== v.ios) throw new Error(`Figma: code name of ${v.name} does not match (${webOf(v.name)} / ${iosOf(v.name)}).`);
+  return `// ${GENERATED_HEADER('tokens → Figma variables, text and effect styles')}\n` +
+    `const COLLECTIONS = ${JSON.stringify(collections)};\n` +
+    `const COLS = ${JSON.stringify(COLS)};\n${splitSuffix}\n${webOf}\n${iosOf}\n` +
+    `const SCOPES = ${JSON.stringify(scopeSets)};\n` +
+    `const VARS = [\n${vars.map((v) => JSON.stringify([COLS.indexOf(v.collection), v.name, v.type[0], scopeSets.indexOf(JSON.stringify(v.scopes)), v.values])).join(',\n')}\n];\n` +
+    `const TEXT = ${JSON.stringify(figmaTextStyles())};\n` +
+    `const SHADOWS = ${JSON.stringify(shadows)};\n` + TOKENS_RUNTIME;
+}
+
+// Reverse import of tokens: compares variables and text styles in Figma with token values, changes nothing.
+const TOKENS_IMPORT_RUNTIME = String.raw`
+const mfHex = (c, a) => '#' + [c.r, c.g, c.b, ...(a !== undefined && a < 1 ? [a] : [])].map((x) => Math.round(x * 255).toString(16).padStart(2, '0')).join('').toUpperCase();
+const mfNum = (x) => Math.round(x * 100) / 100;
+/** Variables and text styles in Figma against token values (VARS, TEXT from the tokens script). */
+async function mfImportTokens() {
+  const cols = {};
+  for (const c of await figma.variables.getLocalVariableCollectionsAsync()) cols[c.name] = c;
+  const all = await figma.variables.getLocalVariablesAsync();
+  const byKey = new Map(all.map((v) => [v.variableCollectionId + '|' + v.name, v]));
+  const byId = new Map(all.map((v) => [v.id, v]));
+  const res = { diffs: [], missing: [], extra: [], text: [] };
+  const known = new Set();
+  const norm = (x) => (typeof x === 'number' ? mfNum(x) : typeof x === 'string' && /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(x) ? x.toUpperCase().replace(/^(#[0-9A-F]{6})FF$/, '$1') : x);
+  for (const [ci, name, , , values] of VARS) {
+    const c = cols[COLS[ci]];
+    const v = c && byKey.get(c.id + '|' + name);
+    known.add(name);
+    if (!v) { res.missing.push(name); continue; }
+    values.forEach((want, i) => {
+      const mode = c.modes[i];
+      let have = v.valuesByMode[mode.modeId];
+      if (have && typeof have === 'object' && have.type === 'VARIABLE_ALIAS') have = '@' + (byId.get(have.id) ? byId.get(have.id).name : have.id);
+      else if (have && typeof have === 'object' && 'r' in have) have = mfHex(have, have.a);
+      if (norm(have) !== norm(want)) res.diffs.push({ name, collection: COLS[ci], mode: mode.name, tokens: want, figma: norm(have) });
+    });
+  }
+  for (const v of all) if (COLS.some((n) => cols[n] && cols[n].id === v.variableCollectionId) && !known.has(v.name)) res.extra.push(v.name);
+  const styles = await figma.getLocalTextStylesAsync();
+  const WEIGHT = { 400: 'Regular', 500: 'Medium', 600: 'Semi Bold', 700: 'Bold' };
+  for (const t of TEXT) {
+    const s = styles.find((x) => x.name === t.name);
+    if (!s) { res.text.push({ name: t.name, prop: 'style', tokens: 'yes', figma: 'missing' }); continue; }
+    const lh = s.lineHeight.unit === 'PERCENT' ? mfNum(s.lineHeight.value / 100) : s.lineHeight.unit === 'PIXELS' ? mfNum(s.lineHeight.value / s.fontSize) : 'auto';
+    const cmp = [['size', t.size, s.fontSize], ['weight', WEIGHT[t.weight], s.fontName.style], ['lineHeight', mfNum(t.lineHeight), lh], ['letterSpacing', t.letterSpacing, s.letterSpacing.value]];
+    for (const [p, want, have] of cmp) if (norm(want) !== norm(have)) res.text.push({ name: t.name, prop: p, tokens: want, figma: norm(have) });
+  }
+  return res;
+}
+
+return await mfImportTokens();
+`;
+
+export function figmaTokensImportScript() {
+  const vars = figmaVariables();
+  return `// ${GENERATED_HEADER('Figma → tokens: comparison of variables and text styles (read only)')}\n` +
+    `const COLS = ${JSON.stringify(COLS)};\n` +
+    `const VARS = [\n${vars.map((v) => JSON.stringify([COLS.indexOf(v.collection), v.name, v.type[0], 0, v.values])).join(',\n')}\n];\n` +
+    `const TEXT = ${JSON.stringify(figmaTextStyles())};\n` + TOKENS_IMPORT_RUNTIME;
+}
+
+export async function generateFigma() {
+  const tokens = writeFile('build/figma/tokens.js', figmaTokensScript());
+  const tokensImport = writeFile('build/figma/import/tokens.js', figmaTokensImportScript());
+  const { written, report } = await generateFigmaComponents();
+  return { written: [tokens, tokensImport, ...written], report };
+}
+
+// --- components ------------------------------------------------------------------------------------------------------
+
+
+const FIGMA_PKG = 'packages/figma';
+const HEADER_RE = /@morfical-generated\s+(\S+)\s+(\S+)\s+(\S+)\s+inputs:(\S+)/;
+const PAGE = 'Components';
+
+// Scripts in dependency order (instances reference sets built earlier). One script = one page section.
+export const FIGMA_GROUPS = [
+  { file: '1-zaklad', section: 'Foundation', foundation: true, ids: ['PRI-15', 'FBK-08', 'PRI-07', 'PRI-10', 'TYP-04', 'FRM-03', 'FRM-04', 'OVL-06'] },
+  { file: '2-akce', section: 'Actions', ids: ['ACT-01', 'ACT-02', 'ACT-09', 'TYP-05'] },
+  { file: '3-formulare', section: 'Forms', ids: ['SEL-01', 'FRM-02', 'FRM-06', 'SEL-08', 'SEL-05'] },
+  { file: '4-navigace-data', section: 'Navigation and data', ids: ['NAV-05', 'DAT-06', 'DAT-14'] },
+  { file: '5-overlaye', section: 'Feedback and overlays', ids: ['FBK-01', 'OVL-01', 'OVL-02', 'OVL-07'] },
+];
+
+
+const figmaOn = (sc) => {
+  const p = sc.platforms;
+  if (!p) return true;
+  if (p.only) return p.only.includes('figma');
+  return !(p.exclude ?? []).includes('figma');
+};
+
+/** Contract for the script: only what the runtime layer needs (no descriptions, no scenarios for other targets). */
+function figmaContract(spec) {
+  const props = {};
+  for (const [k, p] of Object.entries(spec.props ?? {})) {
+    props[k] = { type: p.type, ...(p.values ? { values: p.values } : {}), ...('default' in p ? { default: p.default } : {}) };
+  }
+  const anatomy = {};
+  for (const [k, a] of Object.entries(spec.anatomy ?? {})) anatomy[k] = { role: a.role, ...(a.presentWhen ? { presentWhen: a.presentWhen } : {}), ...(a.parent ? { parent: a.parent } : {}) };
+  const states = {};
+  for (const [k, s] of Object.entries(spec.states ?? {})) states[k] = { priority: s.priority, ...(s.from ? { from: s.from } : {}), ...(s.when ? { when: s.when } : {}), ...(s.suppresses ? { suppresses: s.suppresses } : {}) };
+  const figmaScenarios = (spec.conformance ?? []).filter(figmaOn).map((sc) => ({
+    id: sc.id, given: sc.given ?? {}, steps: sc.steps.filter((st) => st.expect === 'style' || st.expect === 'present'),
+  })).filter((sc) => sc.steps.length);
+  const description = (spec.description ?? '').split(/(?<=\.)\s/)[0].replace(/\s+/g, ' ').trim();
+  return { id: spec.id, name: spec.name, version: spec.version, description, anatomy, props, states, visual: spec.visual ?? {}, variants: spec.variants ?? null, figma: spec.platforms?.figma ?? {}, figmaScenarios };
+}
+
+export function figmaLlmFiles() {
+  const dir = path.join(ROOT, FIGMA_PKG, 'components');
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir).filter((f) => f.endsWith('.js')).map((f) => {
+    const src = fs.readFileSync(path.join(dir, f), 'utf8');
+    const m = src.match(HEADER_RE);
+    if (!m) throw new Error(`${FIGMA_PKG}/components/${f}: missing @morfical-generated header.`);
+    return { file: f, id: m[1], name: m[2], hash: m[4], src };
+  });
+}
+
+async function minify(code) {
+  const { minifySync } = await import('rolldown/experimental');
+  const out = minifySync('figma.js', code, { compress: false, mangle: { toplevel: false } });
+  if (out.errors?.length) throw new Error(`Figma: minification failed: ${out.errors[0].message}`);
+  return out.code;
+}
+
+export async function generateFigmaComponents() {
+  const specs = loadSpecs();
+  const files = new Map(figmaLlmFiles().map((f) => [f.id, f]));
+  const report = { ok: [], stale: [], missing: [], scenarios: 0 };
+  const written = [];
+  const runtime = await minify(fs.readFileSync(path.join(ROOT, FIGMA_PKG, 'runtime.js'), 'utf8'));
+  for (const g of FIGMA_GROUPS) {
+    const contracts = {};
+    let builders = '';
+    for (const id of g.ids) {
+      const spec = specs.get(id).spec;
+      const f = files.get(id);
+      if (!f) { report.missing.push(id); continue; }
+      (f.hash === inputHash(id) ? report.ok : report.stale).push(id);
+      contracts[id] = figmaContract(spec);
+      report.scenarios += contracts[id].figmaScenarios.length;
+      builders += f.src.replace(/^\/\/.*$/gm, '') + '\n';
+    }
+    const ids = Object.keys(contracts);
+    const icons = g.foundation ? Object.fromEntries(Object.entries(ICONS).map(([k, v]) => [k, lucideSvg(v)])) : null;
+    const main = `await mfInit(${JSON.stringify(PAGE)});\nconst out = [];\n` +
+      (icons ? `out.push(mfIcons(ICONS, ${JSON.stringify(g.section)}));\n` : '') +
+      `for (const id of ${JSON.stringify(ids)}) out.push(mfBuild(SPECS[id], BUILDERS[id], ${JSON.stringify(g.section)}));\nreturn out;\n`;
+    const body = await minify(`const SPECS = ${JSON.stringify(contracts)};\nconst BUILDERS = {};\n${icons ? `const ICONS = ${JSON.stringify(icons)};\n` : ''}${builders}`);
+    const script = `// ${GENERATED_HEADER(`Figma: section ${g.section} (${ids.join(', ')})`)}\n${runtime}\n${body}\n${main}`;
+    if (script.length > 50000) throw new Error(`Figma: script ${g.file} has ${script.length} characters, the use_figma limit is 50,000 (split the group).`);
+    written.push(writeFile(`build/figma/${g.file}.js`, script));
+    // Reverse import of a group: the same data and builders, a comparison instead of a build (changes nothing, deletes virtual variants).
+    const imp = `// ${GENERATED_HEADER(`Figma → project: comparison of section ${g.section} (${ids.join(', ')}), read only`)}\n${runtime}\n${body}\n` +
+      `await mfInit(${JSON.stringify(PAGE)});\nreturn ${JSON.stringify(ids)}.map((id) => mfImport(SPECS[id], BUILDERS[id]));\n`;
+    if (imp.length > 50000) throw new Error(`Figma: script import/${g.file} has ${imp.length} characters, the use_figma limit is 50,000.`);
+    written.push(writeFile(`build/figma/import/${g.file}.js`, imp));
+  }
+  return { written, report };
+}

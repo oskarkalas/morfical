@@ -1,0 +1,8 @@
+specVersion: "0.1"
+id: figma
+name: Figma (component library)
+platform: design
+kind: design
+status: reference
+description: Optional target (D7). Component sets with variants and states, verified via figmaScenarios and a part tree check; conformance scenarios for runtime behavior are not verified here.
+testTool: Plugin API (use_figma)

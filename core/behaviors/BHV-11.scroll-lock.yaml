@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=../schema/behavior.schema.json
+specVersion: "0.3"
+id: BHV-11
+name: ScrollLock
+version: 0.2.0
+phase: MVP
+status: draft
+summary: Locks page scrolling under a modal layer without a layout shift.
+description: For Dialog, Drawer, BottomSheet. Locks are counted, so nested modals work correctly.
+rationale: >
+  The page under a modal layer must not move, and nested modals must not unlock it early, so locks are counted and restored exactly.
+
+dependsOn: []
+
+options:
+  isDisabled: { type: boolean, default: false }
+
+state:
+  pageScrollLocked: { type: boolean, description: The page is locked (at least one lock is active). }
+
+rules:
+  - id: lock
+    rule: While at least one lock is active, the page under it cannot be scrolled with the wheel, touch or keys.
+  - id: counted
+    rule: Locks are counted. The page unlocks when the last lock is released.
+  - id: no-layout-shift
+    rule: Locking must not shift the page content (scrollbar width compensation).
+    verifiedBy: review
+  - id: inner-scroll
+    rule: Scrolling inside the locking layer keeps working.
+    verifiedBy: review
+  - id: touch-overscroll
+    rule: On touch devices the background does not move even when dragging past the layer edge (overscroll).
+    verifiedBy: review
+  - id: restore
+    rule: After unlocking, the original scroll position and the original page styles are restored.
+
+mustNot:
+  - Release the page lock while another lock is still active.
+  - Block scrolling inside the locking layer itself.
+  - Shift the page content when the scrollbar disappears.
+  - Leave the page at a different scroll position or with changed styles after unlocking.
+
+fixture:
+  description: A long page and two locking layers (the second nested in the first).
+  parts:
+    page: Long page with a scrollbar, scrolled to the middle.
+    lockA: First locking layer.
+    lockB: Second, nested locking layer.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: usePreventScroll }
+  swiftui:
+    notes: Modal presentations in SwiftUI block background scrolling natively. The behavior is not generated.
+  figma:
+    notes: Has no effect in Figma.
+
+conformance:
+  - id: lock-and-restore
+    title: The layer locks the page and unlocks it after removal.
+    covers: [lock, restore]
+    platforms: { exclude: [figma, swiftui], reason: "SwiftUI handles this natively, Figma has no runtime." }
+    steps:
+      - { do: render }
+      - { expect: state, name: pageScrollLocked, active: true }
+      - { do: unmount }
+      - { expect: state, name: pageScrollLocked, active: false }
+
+  - id: counted
+    title: The page unlocks only after the last lock is released.
+    covers: [counted]
+    platforms: { exclude: [figma, swiftui] }
+    steps:
+      - { do: render }
+      - { do: unmount, target: lockB }
+      - { expect: state, name: pageScrollLocked, active: true }
+      - { do: unmount, target: lockA }
+      - { expect: state, name: pageScrollLocked, active: false }
+
+  - id: disabled
+    title: A disabled lock does not lock the page.
+    covers: [lock]
+    given: { isDisabled: true }
+    platforms: { exclude: [figma, swiftui] }
+    steps:
+      - { do: render }
+      - { expect: state, name: pageScrollLocked, active: false }

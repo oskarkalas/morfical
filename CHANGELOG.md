@@ -1,0 +1,653 @@
+# Changelog
+
+Changes in the Morfical project: schemas, specs, tokens, tools and documentation.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). New changes go into the **Unreleased** section.
+Individual specs (`version` in YAML) have their own semver. This file records that a spec was added or changed and why.
+
+The repository history before the public release (2026-12-11) was private and has been squashed into one initial
+commit. Commit hashes mentioned in the entries below refer to that private history.
+
+## [Unreleased]
+
+### Changed
+
+- Skill `morfical`: the trigger examples in its description are English, with a note that requests in other languages
+  apply too.
+
+### Added
+
+- **Public release:** the repository history is squashed into one initial commit (the private history held work notes and
+  early commit messages in Czech and a private Figma file key); the content is unchanged.
+- **Installable CLI (`morfical` 0.1.0):** `package.json` is now a package (`bin`, `files`, metadata; reference
+  implementations stay out, only the runtime and scaffold files `generate` copies ship). `npm i -D github:oskarkalas/morfical`
+  then `npx morfical <command>`: `catalog` (new: the catalog with spec availability and ● for what the project has),
+  `export`, `check`, `generate`, `stamp`, `verify`, `upgrade`, `tokens`. The project folder defaults to the current
+  folder; flag parsing no longer mistakes an ID for the project. `export` records `source` (package, commit or version,
+  path, repository) in `manifest.json` and writes a Morfical block (between markers, nothing else touched) into the
+  project's `AGENTS.md` and `CLAUDE.md`, so AI tools find the manifests and look in the catalog before writing their own
+  component (`--no-agents` skips it). Exporting a catalog item without a spec explains how to write it as an own
+  manifest. Icon data vendored to `core/icons/lucide.json` (`npm run icons:vendor`, ISC license kept). Verified by
+  packing (124 files, 458 kB) and installing into a scratch app: catalog, export, check, generate for React, SwiftUI and
+  Compose, stamp, verify, upgrade. Guide, skill `morfical`, both READMEs and the README written into projects use `npx morfical`.
+
+- **Scenarios for review-only invariants (D11):** seven new scenarios (OVL-07 `alert-press-outside`, TYP-02
+  `size-keeps-level`, FRM-02 `part-order`, FRM-04 `icon-hidden`, PRI-10 `no-padding`, TYP-05 `underlined`) and a
+  narrowed TYP-04 invariant; 144 invariants, 17 left to review (listed in `docs/review-mvp.md` §4). OVL-07 spec: the
+  CloseButton is absent for the alert variant (`presentWhen`), the BHV-05 entry documents that the alert variant ignores
+  a press outside, and the old `alert-variant` invariant was split (safe focus stays review). Patch versions bumped.
+  React 167/167, SwiftUI 142 XCUITests (48 skipped, 0 failures), Compose 167 (2 N/A, 0 failures).
+
+- **Guardrails for all MVP specs (D11):** the remaining 32 components and 11 behaviors got `rationale`, `mustNot` and
+  `change: fixed` on the entries their contract depends on; components got `invariants` with `covers` on existing
+  scenarios (no scenario steps changed), behaviors keep their `rules` as invariants. In total 142 component invariants
+  (120 verified by scenarios, 22 by review), 80 behavior rules, 172 prohibitions, 68 fixed entries. Minor version bump
+  of every spec; all implementations re-stamped after review, no code change; React 161/161, SwiftUI 139 (0 failures),
+  Compose green. Invariants that existing scenarios verify only partly are marked review and listed in
+  `docs/review-mvp.md` (section 4), including a spec gap in the OVL-07 alert variant.
+
+- **Guardrails in the manifest (D11, schema 0.3):** `invariants` (each verified by a scenario through `covers`, otherwise
+  a validator error), `mustNot` prohibitions, `rationale` (spec, invariants, props, events, states, parts) and change rules
+  `change: fixed | extendable | overridable` on props, events, states and parts. `deviations` (path and reason) record a
+  deliberate departure in a project copy; the core validator rejects them. Shown on ACT-01 Button 0.2.0 (five invariants,
+  five prohibitions, fixed `label`, `onPress`, `loading`, `disabled`) and ACT-09 CloseButton 0.2.0 (three invariants,
+  three prohibitions). `docs/component-spec.md` (Guardrails), `docs/generation-flow.md` (D11–D13).
+- **Generated code as build output (D12):** every LLM file header carries an output hash next to the input hash
+  (`inputs:… output:…`), `stamp` writes both and the lockfile `morfical.lock.json` (ID, version, hashes, model, skill or
+  prompt, date, generator commit; `--model`, `--via`). New `npm run verify` (part of `npm run check`) and
+  `project.mjs verify <project>` fail on a file edited after stamping, unstamped, missing from the lockfile or stale.
+  All 230 reference files stamped and recorded as `reference implementation (pre-D12)`.
+- **Project tools for the guardrails and upgrades (D11, D13):** `export` keeps snapshots of adopted manifests in
+  `morfical/origin/` (filled in for older exports while the core has the same file). `check` compares every modified
+  manifest with its snapshot (fixed entries unchanged, extendable ones only extended, invariants, their scenarios,
+  `mustNot` and `a11y` only extended, otherwise a deviation with a reason), checks invariant coverage, reports the
+  interface hash (`--json`) and lists adapters in use. New `upgrade <project> [--apply] [--accept ID…]`: updates
+  unchanged manifests, writes proposals for modified ones to `morfical/upgrade/`, never merges silently.
+  Tried on a scratch project: extension accepted, a changed fixed prop, a removed invariant and a removed prohibition
+  rejected, a deviation accepted; a hand edit and a stale file caught by `verify`; upgrade fast-forward, proposal and accept.
+- **Adapters (D13):** named extension points with a typed interface in the manifest (`params`, `returns`, `fallback`);
+  a project copy points to its own implementation (`implementations`), which `check` requires outside generated files.
+
+### Changed
+
+- **Input hash over dependency interfaces (D12):** the hash covers the component's own manifest and the interface of each
+  direct dependency (`interfaceOf` in `tools/generate/lib.mjs`: props, events, parts, states, role, adapters,
+  invariants), not the full dependency specs recursively. A change inside a dependency (look, scenarios, descriptions)
+  makes only the dependency stale: a Spinner summary change now marks FBK-08 only, a new Spinner prop FBK-08 and ACT-01.
+  New `dependentsOf` for the impact set. All implementations re-stamped after review (no code change).
+- **specVersion 0.3** in all 57 specs and both schemas (backward compatible additions only). D3 now says how it is enforced.
+  The open question on `extensions/overrides` and core upgrades is closed by D11 and D13. Guide steps 6 to 8, the
+  `morfical` and platform skills (guardrails, patch regeneration, `--model`/`--via`, `verify`, `upgrade`),
+  `morfical-new-target`, `docs/targets.md` (input and output hash, lockfile, verify, upgrade, Angular as the next
+  target), both READMEs and the README written into projects updated.
+
+### Verified
+
+- After the changes: `npm run check` clean (verify 230 files OK), React 161/161, SwiftUI 139 XCUITests (47 skipped,
+  0 failures), Compose `testDebugUnitTest` green.
+
+- **`tools/docs-data.mjs` (`npm run docs:data`):** one JSON for the documentation website with the catalog (sections
+  and items), every spec (components and behaviors, full content plus dependents) and the conformance results per
+  target (React, SwiftUI, Compose; Figma library coverage). Output `build/docs/morfical-docs.json`.
+- **Accent color in the seed** (`color.accent`, seed schema): a second brand color, primary when no value is set. New palette
+  `color.palette.accent.*` and intent `color.intent.accent.*` (341 tokens instead of 310, 93 contrast checks instead of 81).
+  The default brand keeps all other values unchanged; React 161/161, Compose and the Swift type check passed, Figma
+  updated through `tokens.js` (see Verified). On GardenHut: the lime `#C7E37A` lands exactly on step 200
+  of the palette, the solid intent background is olive `#647A00` for contrast. MVP components do not offer the intent yet.
+  `docs/tokens.md` and the guide (image → seed table) updated.
+- **Guide skills (D10)** in `skills/` (`SKILL.md` format, in English): `morfical` (two opening questions and the guide
+  steps with confirmation points), `morfical-react`, `morfical-swiftui`, `morfical-compose` (writing and changing components,
+  verification by tests, based on `docs/targets/<platform>.md`) and `morfical-new-target` (a new platform or stack).
+- **Claude Code plugin and marketplace** (`.claude-plugin/plugin.json`, `marketplace.json`, icon): the whole
+  repository is a plugin, so the skills have the tools available. The hook `hooks/check-manifest.mjs` runs
+  `project.mjs check` after a manifest, seed or profile in `<project>/morfical/` changes; it returns the result to the agent
+  and asks it to fix any error. `claude plugin validate .` passed (only the warning that `CLAUDE.md` is not loaded from
+  a plugin remains). Described in `docs/guide.md` (Skills in this repository), a section in both READMEs, layout in `CLAUDE.md`.
+- **Generation from the local set for SwiftUI and Compose too:** `project.mjs generate|stamp --target swiftui|compose`.
+  The `swiftui.mjs` and `compose.mjs` generators read paths from `CTX` like React (core output unchanged, compared).
+  The `TARGETS` table in `project.mjs`: package configuration (`package.json` and Vitest, `Package.swift` and the Xcode project,
+  Gradle) is copied only on the first run and then belongs to the project, runtime support and the harness every time. Verified
+  in a project with all three targets: 34/34 current on each, SwiftUI and Compose output identical to core, React tests 161/161,
+  Compose 161 (2 N/A), SwiftUI 139 XCUITests (47 skipped) with no failures after a retry. "In a project" sections
+  in `docs/targets/swiftui.md` and `compose.md`, guide steps 7 and 8, README and `CLAUDE.md` updated.
+- **Generation from the project's local set (D9), React for now:** `project.mjs generate <project> --target react --into
+  <folder>` runs the check, derives tokens from the project's seed and generates tokens (CSS), component CSS and contracts,
+  conformance tests, the index, `runtime.ts` and the harness into a package in the project; it reports current, stale and missing
+  implementations (`--strict` = error). `project.mjs stamp <project> [--reviewed ID…]` fills in the hash from the local set.
+  Verified end to end: export of the whole set + reference implementations → 34 current, typecheck and 161/161 tests in Chromium;
+  a change to the PRI-12 manifest in the project marked 12 components as stale, `stamp --reviewed` cleared them.
+- `tools/generate/lib.mjs`: `CTX` and `configure()`, where the generator reads from (manifests, profiles, tokens, contract version)
+  and where it writes. Defaults = core, core output is unchanged (verified by comparing all targets).
+  `tools/generate/stamp.mjs` exports `stamp(dirs, reviewed)`.
+- **Guide `docs/guide.md`:** a step-by-step process from any input (image, Figma, conversation, catalog)
+  through the seed and local manifests to components in the project. An "image → seed" table, questions for the brand and for
+  a custom component, changes per D9, confirmation points, support status of each step and an overview of gaps in the tools
+  (generation from the local set, checking internal references in the project, token preview, mapping from Figma).
+- **Decision D10: a guide, not a dependency** (`docs/generation-flow.md`). An AI skill or plugin is optional,
+  the process is in `guide.md` and the logic in the tools. Links in both READMEs (step 0 of the process, documentation) and `CLAUDE.md`.
+- **`tools/project.mjs` (`npm run project`): manifests in the project (D9).** `export --to <project> [--target …] [ID…]`
+  copies into `<project>/morfical/` the component manifests with their dependencies, schemas, platform profiles, token
+  recipes, the seed, a `README.md` with rules for AI tools and a `manifest.json` with provenance (ID, version, hash, commit).
+  It never overwrites existing files, a repeated export only adds. `check <project>` verifies the local set (schema,
+  file name, dependencies, cycles, layers), shows adopted, modified and own manifests and the input hash of each
+  component. The project's own components use numbers 90–99. Described in `docs/targets.md`, linked from `generation-flow.md`,
+  README and `CLAUDE.md`.
+- `tools/generate/lib.mjs`: `hashInputs(specs, id, contractVersion)`, input hash computation over any set of specs
+  (used by `inputHash` and the project check).
+- **Decision D9: manifests in the project** (`docs/generation-flow.md`). Generation also carries the manifests of components
+  and their dependencies into the project. From then on the local copy is the source of truth for the project and its AI
+  tools: project-specific changes go into the local manifest first, then into the code and tests, the dependency graph is held
+  by the local set. The original manifest in core is not consulted again, provenance (ID, version, hash) is recorded for information only.
+  Reflected in D3, the open questions (folder structure in the project, optional manual adoption of core changes instead of
+  `extensions/overrides`), `docs/targets.md` (input hash over the local set), both READMEs and `CLAUDE.md`.
+- **Apache 2.0 license** (`LICENSE`) and `NOTICE`: the Morfical name and logo are not part of the license (section 6).
+- **`README.md` in English** for the open source release. The Czech version moved to `README.cs.md`,
+  both link to each other and now have sections on contributing and the license.
+- **`CONTRIBUTING.md`** (in English): project status (0.x, specs in `draft`), language (issues and PRs in English or Czech),
+  what helps most, how to make a change and the DCO sign-off (`git commit -s`) instead of a CLA.
+- `CLAUDE.md`: layout extended with `README.cs.md`, `CONTRIBUTING.md`, `LICENSE` and `NOTICE`; `package.json` with `"license": "Apache-2.0"`.
+- `TODO.md`: tasks for releasing the project as open source (license, English README, CONTRIBUTING, demo, switching the repo).
+- `TODO.md`: result of the repository check before release (no secrets in files or history) and open
+  decisions (author's email in the commit history, Figma file key, internal notes in `CLAUDE.md`).
+  The email stays in history, later commits will use a Morfical email.
+- **Website: dark mode.** Follows the system setting, a toggle in the header (moon/sun) stores the choice in
+  `localStorage` and applies it before the first render. Colors are tokens on `:root` (light by default, dark through
+  `prefers-color-scheme` and `data-theme`). In dark mode the logo is white and the butterfly and the hero heading shift
+  into lighter shades. Smaller header spacing on mobile, buttons do not wrap. Described in `docs/site.md`.
+
+### Fixed
+
+- **Compose Dialog** ignored the alert variant: it closed on a scrim press and showed the close button. **Compose
+  ErrorMessage** exposed its decorative icon to accessibility services. Both found by the new scenarios and fixed as
+  patches of the LLM files (`stamp --reviewed`, `via: morfical-compose (patch)`).
+
+- **Modes from the seed in a project:** `project.mjs generate` always generated light, dark and highContrast, and with a seed
+  `modes: [light, dark]` it failed on a missing `highContrast.json` (found by a trial session with the plugin). `MODES`
+  in `tools/generate/lib.mjs` is now a live binding set through `configure({ modes })`, the project takes it from the seed
+  (light required). Core unchanged. Guide: without highContrast, modify the local SYS-01 manifest.
+- **Guide, grays:** `{ chroma }` tints the grays with the hue of the primary color; grays with a different hue (warm next to petrol)
+  are given as hex. The "image → seed" table and the conversation question now say so.
+- **Heading font (`typography.fontFamily.display`) was not applied:** the seed had the key, the recipe did not use it
+  and headings took `family.sans` (found by the session with the GardenHut image, Lora for headings). New token
+  `typography.family.display` (without `display` = `sans`), `typography.heading.*` reference it. The default brand keeps
+  its values (310 tokens instead of 309). React 161/161, Compose and the Swift type check passed. Figma updated
+  through `tokens.js` (see Verified). `docs/tokens.md`: accent color, overriding part of a composite
+  token and an intermediate shape step as open questions; the guide mentions them for images.
+
+### Verified
+
+- **Figma after the new tokens:** `tokens.js` run unchanged in the library file created 32 variables (accent palette
+  and intent, `typography/family/display`), 335 in total. Groups 1–5 were not rebuilt (neither specs nor builders
+  changed): 5 sections, 23 component sets, 11,540 variable bindings, 0 broken. `docs/targets/figma.md`: a change only
+  in tokens needs only `tokens.js`.
+- **Plugin for real:** a Claude Code session with `--plugin-dir` in an empty project (input: conversation, React, ACT-01).
+  The `morfical` skill loaded on its own, ran export, seed, tokens, `generate`, then `morfical-react` wrote 4 components
+  and 2 fixtures, `stamp`, 21/21 tests in Chromium (40 steps, 2.5 min). The session's findings are fixed above.
+- **Plugin with an image as input** (GardenHut UI sample, React, ACT-01, SEL-01, DAT-06): a seed with a rationale for every
+  value (primary `#2E6B2E`, green-tinted grays as hex, cream background and text through `overrides`, Inter, scale 1.25),
+  contrast 81/81, 12 manifests, 10 components, 48/48 tests (28 steps, 2.5 min). After the heading font fix the headings use
+  Lora and the tests pass 48/48 again.
+
+### Changed
+
+- `CLAUDE.md`: the Figma test file key is gone (it is the author's private test instance, not part of the
+  repository); the note says the file still has Czech page and section names.
+- **Repository translated to English** (specs, schemas, profiles, recipes, catalog, docs, tool messages, code comments,
+  sample UI strings, changelog). Czech remains only in `README.cs.md`. Commit messages are in English from now on.
+  Sample keys in Select and Listbox scenarios and fixtures renamed too (`apple`, `banana`, `lemon`, `date`,
+  `optApple`…). Tool output is English (`implementations 34 current…`, `ready for ☑`); `project.mjs check` reports
+  manifests as `adopted`, `modified` or `own`; the reverse import from Figma uses the marker `(layer)` and the values
+  `yes`/`missing` (re-capture older `build/figma-import/*.json`). The Figma page is `Components` with sections
+  Foundation, Actions, Forms, Navigation and data, Feedback and overlays. All 230 LLM files restamped after review
+  (`stamp --reviewed`, prose-only changes); scenario results unchanged: React 161/161, SwiftUI 80 full,
+  12 partial, 60 N/A, 7 untestable, Compose 145 full, 14 partial, 2 N/A, 0 debt everywhere.
+- **`docs/targets.md` split by platform.** The shared base stays in `targets.md` (D1 template × LLM, input
+  hash, manifests in the project, profiles and conformance results, status) with a new Platforms section. The process for each
+  target is in `docs/targets/react.md`, `swiftui.md`, `compose.md` and `figma.md` (tokens in the platform format,
+  contract, behavior, tests, harness). Each document is the source for a platform skill (D10). Compose and SwiftUI pitfalls
+  moved from `CLAUDE.md` into the Pitfalls sections of the platform documents. The outdated intro ("Compose is a vertical slice so far")
+  fixed. Links in docs, README, `CLAUDE.md` and `tools/test-compose.mjs` updated.
+- `tools/derive-tokens.mjs`: paths in `--seed`, `--recipes`, `--specs`, `--out` are relative to the current folder
+  (previously to the repository root), so tokens can be derived from a project too. Defaults do not change.
+- **Component catalog renamed from `TODO.md` to `CATALOG.md`** (heading "Component catalog"). The validator
+  reads it as the default catalog (`--catalog CATALOG.md`), references in README, CONTRIBUTING, `CLAUDE.md`, `docs/`,
+  the component schema and the changelog hook are updated. Tasks outside the catalog (release, promotion) are
+  in a private `TODO.md`, which is in `.gitignore` and does not belong in the public repo.
+- `CLAUDE.md`, profile `core/platforms/swiftui.yaml`: "user's decision" → "author's decision" (clear
+  to outside contributors too).
+- Website: the heading "Your design system, generated." in upright type (no italics) and on one line.
+- Website: the closing section heading "Your design system, generated." 25% smaller (`clamp(2.25rem, 5.25vw, 4.5rem)`).
+- Website: hero moved further from the header (~52 px instead of ~22 px on a MacBook), the butterfly smaller by the same amount.
+- Website: hero content 20% larger (heading, lead, buttons, tags), smaller vertical spacing so everything fits on
+  a MacBook screen. The heading may extend past the column, so it stays on two lines even on a wide monitor.
+- Website: the header with the logo and menu is a full-width bar, always white (dark mode too); content stays
+  in a centered column aligned with the page. `theme-color` white only.
+
+### Removed
+
+- The morfical.com website moved to a separate repository `../morfical_web` (`site/`, `tools/serve-site.mjs` → `tools/serve.mjs`,
+  `docs/site.md`, the `npm run site` preview). Links in `README.md` and `CLAUDE.md` updated.
+
+## 2026-12-09 (README, Figma from current specs, website hero, `f73ad1c`)
+
+### Added
+
+- `README.md`: what Morfical is, how the flow works (seed → tokens → components, optionally Figma), target status,
+  repository layout, commands and the process for using it in a project and for adding a component.
+
+### Changed
+
+- Website: the cards in the Platforms section are centered and the dividers (bars) all have the same height even when a description
+  wraps to two lines (shared rows through CSS `subgrid`).
+- Website: in the Platforms section each platform has a butterfly in its typical color (React blue, Swift orange, Android
+  green, Figma colors). The black and white butterfly below the section removed.
+- Figma: library rebuilt in all five groups from the current spec versions (set descriptions match the specs,
+  all scenarios passed, part tree check with no findings). `docs/targets.md` and notes in `CLAUDE.md` updated.
+- Website: the line "Generate everywhere." uses the same type as the first heading line (upright, weight 500, no italics).
+- Website: the whole second heading line "Generate everywhere." is colored with one gradient (previously only "Generate").
+- Website: larger hero heading line height (`line-height` 0.98 → 1.1), the lines are no longer so close together.
+- Website: new hero heading "One spec to rule them all. *Generate* everywhere." (also in `og:description`).
+- Website: slightly larger letter spacing in the hero heading (`-0.04em` → `-0.03em`).
+- Website: the hero butterfly no longer moves when the colors change (no hover animation and fixed gradient centers). The word
+  "Generate" in the heading is colored with the same colors as the butterfly (shared `@property` colors on `.hero-fold`).
+- The description in `package.json` matches the project direction (context maintainer, Compose among the reference targets).
+
+## 2026-12-09 (morfical.com website, spec prose without `aria-*`, `979a97a`, `44ce34b`)
+
+### Changed
+
+- Website: the hero (butterfly and text) fits on the first screen of a MacBook Pro and grows on larger resolutions.
+  Fluid font size on `html`, all dimensions in `rem`/`em`, the butterfly takes the height the text leaves. Shorter
+  intro paragraph (2 lines). Described in `docs/site.md`.
+
+### Fixed
+
+- Website: the bottom of the butterfly wings was clipped (the crop ended 3 px above the end of the wings). New crop 834 × 467 with the same
+  margin on all sides for all variants (hero mask, white, logo, favicon).
+
+### Changed
+
+- Website: the hero butterfly slowly shifts into random shades (CSS mask from `mark-black.png`, animated `@property`
+  colors and gradients, shade selection in JS). With reduced motion it stays black. Described in `docs/site.md`.
+- Website: the logo in the header and footer is a solid black butterfly without a gradient and without ®, the same silhouette in the favicon.
+  The gradient illustration remains only in the hero and the dark section.
+- **Spec prose without `aria-*`:** descriptions, accessibility notes, fixture parts and scenario titles of 20 components use
+  abstract roles, states and relations in words (for example "the text is the field's description" instead of `aria-describedby`, `tabList` instead of
+  `tablist`, alert dialog instead of `alertdialog`). The web mechanism remains only in `platforms.react`. Patch versions:
+  ACT-01, ACT-02, DAT-06, DAT-14, FBK-01, FBK-08, FRM-02, FRM-03, FRM-04, FRM-06, NAV-05, OVL-01, OVL-02, OVL-06,
+  OVL-07, PRI-14, SEL-05, SEL-08, TYP-02, TYP-04. The code did not change, implementations are reviewed (`stamp --reviewed`).
+
+### Added
+
+- **The morfical.com website** (`site/`): a static landing page in a black and white editorial style (hero with the logo, the flow
+  seed → tokens → library → conformance, a manifest sample, platforms, principles, catalog). The logo is a butterfly
+  with a transparent background for light and dark surfaces. Described in `docs/site.md`.
+- `npm run site` and `tools/serve-site.mjs`: a local static server for previewing the website.
+- The validator reports a mention of `aria-*` in general spec prose (outside `platforms`) as an error.
+
+## 2026-12-09 (SwiftUI without debt, MVP ☑, `79711a3`)
+
+### Added
+
+- **SwiftUI without debt:** 80 full, 12 partial, 60 N/A, 7 untestable, 0 debt (33/33 ready for ☑, PRI-13 Slot
+  is a modifier on iOS with no scenarios). The whole XCUITest suite passes (139 tests, 47 skipped per the profile).
+- The SwiftUI harness translates `visible`: an element in the tree with a frame in the window larger than 1 × 1 point whose snapshot is not
+  a single color. XCUITest reports the frame without ancestor clipping, so only the snapshot reveals visually hidden content.
+- Profile `swiftui`: `valueNow` → accessibility value (progress in percent, an indeterminate indicator has no percentage).
+- SwiftUI inspector: `MorficalInspect(…, item:)` and `inspect(…, item:)` in contracts. A part repeated for collection items
+  is also reported under the item's identifier, so the state of a specific tab or option can be checked (`fixture.<name>`).
+
+### Changed
+
+- **`TODO.md`: all 34 MVP components ☑** (conformance without debt on React, SwiftUI and Compose, Figma for components
+  with a visual look). Behaviors and foundations stay ◐ (verified through components). The ☑ legend clarified.
+- SwiftUI Tabs: the panel is a container, the panel content keeps its own identifier. Tabs and Listbox report item states.
+
+## 2026-12-09 (Compose: MVP complete, `ba72dd9`)
+
+### Added
+
+- **Compose: the remaining 13 MVP components** (Card, Collapsible, IconButton, CloseButton, FormField, TextField, Alert, Tooltip,
+  Tabs, Listbox, Popover, Dialog, Select). Compose has **34/34 components, 161 scenarios (145 full, 14 partial, 2 N/A),
+  0 debt, all ready for ☑**.
+- Behaviors on Compose: collections and selection (BHV-09, `behaviors/Collection.kt`: `MorficalItem` and `MorficalPanel` registry,
+  `morficalSelect`, roving focus `MorficalRoving`, typeahead) and field context (FRM-02, `behaviors/Field.kt`:
+  `LocalMorficalField`, `Modifier.morficalField()`).
+- `LocalMorficalTrigger` (`Support.kt`): the trigger modifier in a slot (Popover, Select), used by Pressable
+  and `FixtureAction`. `MorficalAnchoredPosition`: popup position next to the trigger with flipping and shifting into the window.
+- The Compose harness translates `announced` (live region), `geometry` (on-screen rectangles across windows), `resize`
+  (display size), `type` character by character, and state and style on scene parts (`fixture.<name>`).
+- Platform profile: optional `conventions.pressFocus` (schema `platform.schema.json`). On Android, focus on
+  the pressed element, and its return after closing, is N/A (touch mode). The rule is in `buildScenario` (`tools/generate/lib.mjs`).
+
+### Changed
+
+- The Compose harness emulates Android windows: keys go to the topmost focusable window (popup, dialog), a press outside
+  a popup sends `ACTION_OUTSIDE`, touch mode applies in all windows, a press targets the uncovered part of the element.
+  `setProps` immediately announces the state write (`Snapshot.sendApplyNotifications`).
+- Compose generator: `inspect(…, tag)` gives a part its own test tag and a `MorficalPartKey` key, the harness looks up both.
+- Presence (Compose) attaches content in the same composition as `present`, not later in an effect.
+
+### Removed
+
+- The helper script `tools/_dump.mjs` (dumping generated tests while debugging).
+
+## 2026-12-09 (Compose: layers 0 to 2, `408affa`)
+
+### Added
+
+- **Compose: 17 more components** (layers 0 to 2: Box, Stack, Inline, Surface, Text, ThemeProvider, Slot,
+  VisuallyHidden, Divider, Heading, Label, HelperText, ErrorMessage, Link, Checkbox, Transition, Overlay) and the
+  Presence behavior (BHV-10). Compose 21/34 components, 74 full, 4 partial, 1 N/A, all ready for ☑.
+- `Support.kt`: shared style and layout (`morficalStyle`, `MorficalProvide`, `MorficalFlex`, `MorficalPlainText`),
+  linking a label to a field (`LocalMorficalFields`, `morficalFieldId`).
+- Compose harness: name from content, `FixtureAction` and `FixtureText` for fixtures.
+
+### Changed
+
+- The Compose harness imitates an Android window: touch mode (a press turns it on, a key turns it off, a navigation key that
+  thereby focuses the first element is consumed), a manual animation clock (`wait`), Robolectric native graphics. Visibility
+  is visual, independent of hiding from TalkBack. Pressable has a `keys` parameter (Link activates only on Enter, Checkbox on Space).
+- The previous batch (Compose generator and vertical slice) is in commit `3054c06`.
+
+## 2026-12-09 (Android, phase 2)
+
+### Added
+
+- **Compose (Android) reference target** – a vertical slice of PRI-12 Pressable, PRI-15 Icon, FBK-08 Spinner, ACT-01 Button,
+  21/21 scenarios (20 full, 1 partial: Android has no `busy`), 4/4 ready for ☑. Gradle project `packages/compose`
+  (Android library `:morfical`, compileSdk 37.1, Compose BOM 2026.12, no Material) with a wrapper.
+- Generator `tools/generate/compose.mjs`: tokens in Kotlin (the `MorficalTokens` interface and an object per mode,
+  because of the JVM limit of 255 parameters), lucide icons as `ImageVector` (`MorficalIcons`), contracts for all 34 components
+  (`Morfical<Name>Contract`), conformance tests (Compose UI test on the JVM through Robolectric) and `build/conformance/compose.json`.
+- Runtime support `Support.kt` (composite token types, `MorficalPartStyle`, `LocalMorficalTokens`,
+  `LocalMorficalContentColor`, an inspector through custom semantics keys) and the harness `conformance/Harness.kt`.
+- `npm run test:compose` (`tools/test-compose.mjs`): generation with `--strict` and `./gradlew :morfical:testDebugUnitTest`,
+  finds the JDK and Android SDK on its own.
+- A shared icon set `tools/generate/icons.mjs` (lucide, used by Figma and Compose).
+
+### Changed
+
+- The `compose` profile is a reference profile: it promises only translations the harness verifies (for example `progressBar` → `ProgressBarRangeInfo`,
+  `hidden` → `HideFromAccessibility`), concepts Android does not have (`busy`, `required`, `level`, `group`, …) are N/A with a reason.
+- PRI-12, PRI-15, FBK-08 and ACT-01 0.1.1: `platforms.compose` hints (ACT-01 `unsupportedProps: [type]`). Implementations
+  on the other targets restamped after review (`stamp --reviewed`, a change with no impact on code), React 161/161.
+- `stamp` and stale implementation reports cover Compose too. `docs/targets.md`: Compose section, tokens in Kotlin,
+  Compose column in the status table.
+- The previous batch (agnostic core, phase 1) is in commit `fa3c3aa`.
+
+## 2026-12-09 (agnostic core, phase 1)
+
+### Added
+
+- **Platform profiles (D8):** `core/platforms/<id>.yaml` with the schema `platform.schema.json` and the list of capabilities
+  `_capabilities.yaml`. Profiles `react` (web), `swiftui` (ios), `figma` (design) and a draft `compose` (android, no generator).
+  A profile carries the platform capabilities, test tool limits and the translation of abstract roles and states.
+- **Conformance results per D8:** full, partial, debt, N/A, untestable, untranslated (`buildScenario` in
+  `tools/generate/lib.mjs`, shared by targets). `npm run generate` reports counts and components ready for ☑,
+  details in `build/conformance/<target>.json`. React 161 full (34/34 ready), SwiftUI 75 full, 10 partial,
+  7 debt, 60 N/A, 7 untestable (27/33 ready; debt: `visible`, fixture part state, `valueNow`).
+- Validator: profiles against the schema, known capabilities, translation only of words from the vocabulary, debt of reference profiles as
+  a warning; `platforms` and `platforms.exclude` keys must be existing profiles.
+
+### Changed
+
+- **Abstract accessibility semantics** (`specVersion` 0.2, `CONTRACT_VERSION` 0.3.0): `a11y.role` and `expect: role`
+  from the `a11yRole` vocabulary (instead of WAI-ARIA roles, for example `textField`, `tabList`, `none`), `a11y.attributes` and
+  `expect: attribute` from the `a11yState` vocabulary (instead of `aria-*`, for example `expanded`, `selected`). All 45 specs converted
+  (a structural check that only these fields changed), implementations restamped after review (React 161/161, SwiftUI tests).
+- **Platform registry:** `platforms` in specs and scenario exclusions take keys from `core/platforms` instead of a fixed enum
+  react/swiftui/figma. The React and SwiftUI generators translate roles and states through the profile, hardcoded exclusions (keyboard,
+  pointer, `ROLE`, `ATTRIBUTES`) are gone. The SwiftUI harness takes abstract state names.
+- `docs/targets.md` (new section Platform profiles and conformance results, status table from `build/conformance`),
+  `docs/component-spec.md` (Accessibility semantics), D8 in `docs/generation-flow.md`.
+
+- **Project direction** (`docs/generation-flow.md`): Morfical is a context maintainer (D6), the project generates the components,
+  React, SwiftUI and Figma are reference targets. The output can be any platform with this kind of interface.
+  Revised decisions D1 (the project generates) and D4 (seed from a UI sample too), new D7 (Figma optional) and D8 (platform
+  profiles, an N/A scenario = passed, an untranslated one blocks ☑). Process B is the context build, ☑ defined per D8.
+- The previous batch (reverse import from Figma) is in commit `04ef29a`, the project direction (D6–D8) in `9464e92`.
+
+## 2026-12-09
+
+### Added
+
+- **Reverse import from Figma (role 3):** comparison scripts `build/figma/import/tokens.js` and `import/<group>.js` (read only).
+  Components are compared against a virtual build from the current spec (`mfImport`, `mfReadFull` with raw values),
+  tokens against token values. `npm run figma:import` writes a review diff from the results (`build/figma-import/review.md`),
+  `--apply` writes approved token changes into `overrides` in `brand/seed.yaml`. Verified on groups 2 and 5 and on tokens:
+  test edits (a variable, detached padding, a different color, a new layer) were found, no false differences.
+- **Part tree** (`2324e96`): optional `anatomy.<part>.parent` (parent, root by default, `none` = outside root). The validator checks existence,
+  a root without a parent and cycles. The React contract exports `<name>Parents`, every test checks nesting in the DOM (`h.structure()`),
+  Figma `mfStructure` in variant layers. `CONTRACT_VERSION` 0.2.0, all implementations restamped after review.
+- **Tokens** `size.arrow.sm/md.width/height` (overlay arrow, triangle), `size.tooltip.maxWidth` (320 px),
+  `motion.distance.sm` (8 px). 309 tokens in total.
+- **Property `distance`** in the schema (`partStyle`): the movement distance of a transition. React `--mf-motion-distance`,
+  SwiftUI `MorficalPartStyle.distance`.
+- `npm run stamp -- --reviewed ID…`: restamping an implementation that a dependency or contract change does not affect (after review).
+- Figma: helper `h.arrow` (a triangle from a polygon, placed after rotation by `absoluteBoundingBox`).
+- `docs/review-mvp.md` (`b2482d0`): findings from generating on three targets for spec review (dimensions without a token, anatomy without hierarchy,
+  Surface `padding` in Figma, fields in Figma without FormField, uncovered SwiftUI scenarios).
+- `docs/component-spec.md`: the Part group convention (a column or row of parts is its own part with `direction`, `gap`, `align`).
+- **Figma target** (`39b6f5c`, `tools/generate/figma.mjs`): `npm run generate` writes into `build/figma/` a token script (Primitives variables,
+  Theme with three modes, Dimension, text styles and shadows) and five library section scripts for the Plugin API. It reports stale
+  and missing builders by input hash. A script over 50,000 characters is an error.
+- **Figma runtime layer** `packages/figma/runtime.js`: variants from axes and states, style from `visual`, mapping properties to
+  bound variables and styles, component properties (TEXT, BOOLEAN, INSTANCE_SWAP), `_Slot` slots, lucide icons
+  and the scenario check `mfVerify` (reading bindings back as tokens).
+- **Figma builders** `packages/figma/components/` for 24 components with their own look. Library in the file "morfical UI":
+  28 scenarios passed, 1 skipped (PRI-10 `padding`), DAT-14 without scenarios.
+- `docs/targets.md`: Figma section (scripts and their order, template and LLM, mapping, check, Figma quirks) and a Figma column
+  in the status table.
+- **SwiftUI components, overlays:** ACT-02 IconButton, ACT-09 CloseButton, FBK-01 Alert (announcement through
+  AccessibilityNotification), OVL-02 Tooltip (`.help`), OVL-01 Popover (`.popover`), OVL-07 Dialog (`.sheet`), SEL-05 Select
+  (`Menu` + `Picker`) (`e00dee0`). **SwiftUI has all 34 MVP components:** 75 scenarios full, 17 partial, 47 skipped, 0 errors.
+- **SwiftUI components** (`cd041d3`): FRM-02 FormField, FRM-06 TextField, NAV-05 Tabs, SEL-08 Listbox and the collection behavior (BHV-09,
+  `morficalItem`, `morficalPanel`, `morficalSelect`) and field context (`morficalField`). 27/34 components in total,
+  60 scenarios full, 13 partial, 37 skipped, 0 errors.
+- **SwiftUI generator:** a scenario with an unsupported prop in `given` or `setProps` is skipped with a reason. The role `tablist`
+  is a note (SwiftUI has no tabBar container). `MorficalLength.points` in the runtime layer.
+- **SwiftUI components** (`5e6ec51`): TYP-05 Link, FRM-03 HelperText, FRM-04 ErrorMessage, SEL-01 Checkbox (Toggle for VoiceOver,
+  mixed state "partially"), PRI-17 Transition, OVL-06 Overlay, DAT-14 Collapsible, DAT-06 Card and the BHV-10 Presence behavior
+  (`Sources/Morfical/Behaviors/`). 23/34 components in total, 48 scenarios full, 8 partial, 26 skipped, 0 errors.
+- **SwiftUI harness:** `aria-checked` as a toggle value, `fixturePart` (fixture presence through the inspector),
+  `setProps` confirmation by a revision from the host.
+- **SwiftUI components, primitives layer** (`7df8f6b`): PRI-01 Box, PRI-02 Stack, PRI-03 Inline, PRI-07 Divider, PRI-10 Surface,
+  PRI-14 VisuallyHidden, TYP-01 Text, TYP-02 Heading, TYP-04 Label, SYS-01 ThemeProvider, PRI-13 Slot as the modifier
+  `morficalSlot(onPress:)`. 15 components in total, 30 scenarios full, 4 partial, 17 skipped, 0 errors.
+- **SwiftUI runtime layer:** `morficalStyle(_:)` (applying `MorficalPartStyle`), `MorficalFlexLayout` (a flexbox counterpart),
+  `morficalContainer()`, `MorficalLabelPair` (accessibilityLabeledPair).
+- **SwiftUI target** (`tools/generate/swiftui.mjs`): a `Morfical<Name>Contract.swift` contract for each component (props as
+  Decodable with defaults, slots, events, states with suppression, style from `visual` with token paths), a host registry
+  and conformance scenarios as XCUITest. The contracts of all 34 components compile.
+- **Conformance project** `packages/swiftui/Conformance/`: the Host app (props from a file, event log, inspector),
+  XCUITest harness, `npm run test:swift` (latest iOS simulator). Keyboard and pointer steps are skipped with a reason.
+- **SwiftUI runtime layer** (`Support.swift`): `MorficalPartStyle`, `MorficalLength`, `MorficalPointerType`, the inspector
+  and the `MorficalInspect` modifier, tokens in the environment (`morficalTokens`).
+- **SwiftUI components:** PRI-12 Pressable, PRI-15 Icon (mapped to SF Symbols), FBK-08 Spinner, ACT-01 Button
+  (8 scenarios full, 1 partial, 12 skipped) (`0e2698a`).
+- `docs/targets.md`: SwiftUI section (contract, host, translation of steps and expectations, status).
+- **`packages/react`, overlay batch:** OVL-02 Tooltip, ACT-02 IconButton, ACT-09 CloseButton, FBK-01 Alert, OVL-01 Popover,
+  OVL-07 Dialog, SEL-05 Select (42 scenarios). React has all 34 MVP components, 161/161 scenarios (`02a8a30`).
+- **Overlay hooks** `src/behaviors/`: `Portal` (BHV-03), `usePositioning` (BHV-04), `useDismissableLayer` (BHV-05),
+  `useFocusScope` (BHV-06), `useScrollLock` (BHV-11).
+- **Harness and generator:** translation of the `resize` and `scroll` steps and the `geometry` and `announced` expectations. The root and fixture parts
+  are also looked up in a portal, a mouse `press` targets the point where the target is on top.
+- **Generator:** a part composing a component in a portal (dependency on BHV-03 or BHV-04) has the selector `.mf-<Composed>.mf-<Name>__<part>`.
+- `docs/targets.md`: overlay behavior, new steps and expectations, component status.
+
+### Changed
+
+- **Specs with `parent`:** ACT-02 0.1.1, DAT-14 0.1.1, FBK-01 0.2.1, FRM-06 0.1.1, NAV-05 0.1.3, OVL-01 0.1.2, OVL-02 0.1.2,
+  OVL-07 0.2.1, SEL-01 0.2.1, SEL-05 0.1.1, SEL-08 0.1.3.
+- **OVL-02 Tooltip 0.1.2, OVL-01 Popover 0.1.2:** arrow and maximum width from tokens (previously px in CSS, a rotated square in Figma).
+  Popover in React has an arrow for the start/end sides too.
+- **PRI-17 Transition 0.1.1:** the slide effect offset from the `motion.distance.sm` token (previously 0.5 rem and 8 pt hardcoded).
+- **PRI-10 Surface 0.1.1:** `padding` in `figma.unsupportedProps`, the `padding` scenario excluded from Figma (Figma 28/28 scenarios).
+- `docs/review-mvp.md`: resolved items (dimensions without a token, anatomy hierarchy, Surface in Figma) moved to Fixed.
+- **FBK-01 Alert 0.2.0** (`b2482d0`): a `content` part (a column of heading, message and actions, `gap: {space.1}`). Implementations on all targets
+  use it instead of their own column (SwiftUI and Figma had 4 px hardcoded, SwiftUI also had an action offset).
+- **OVL-07 Dialog 0.2.0:** a `heading` part in the header (heading and description next to close). React had the description below the header.
+- **TYP-05 Link 0.2.1:** `gap: {space.1}` between the text and the external link icon (React 0, SwiftUI 2 px hardcoded).
+- **Figma `mfRead`:** the foreground of a container with text is read from the text, not from the first icon (Link failed after skipping was removed).
+- `docs/component-spec.md`: Figma mapping by layer and variant names instead of an identifier in plugin data.
+- `docs/generation-flow.md`: mapping Figma elements through layer names, variant names and the component set description instead of plugin data
+  (MCP does not support it).
+- `docs/tokens.md`: opacity is written to Figma in percent.
+- `npm run stamp` stamps Figma builders too.
+- **SwiftUI package:** minimum iOS 18 and macOS 15 (`Group(subviews:)` and container values for collections), swift-tools 6.0
+  in Swift 5 language mode. `check:swift` checks `Behaviors/` too.
+- **SwiftUI tokens:** the transition token type `MorficalTransition` → `MorficalTransitionToken` (clash with the PRI-17 component).
+- **SwiftUI harness:** scenario readiness is detected by the host taking it over, not by the presence of the root (a component
+  may start hidden). A name composed of several texts is compared without the joining comma.
+- **SwiftUI conformance:** the host launches once for the whole run and scenarios are switched by `scenario.json` with a run id
+  (tests from 88 s to 28 s). Keyboard and focus are not tested on iOS (a decision), the skip reason says so.
+- **SwiftUI harness:** a property the visual does not set is `none` for the `style` expectation (as in CSS). The special
+  case for `foreground` in the generator is gone.
+- **SwiftUI generator:** a component with no SwiftUI scenario has no registry, fixture or tests.
+- **TYP-04 Label 0.1.1:** the `names-field` and `required-indicator` scenarios excluded for SwiftUI (on iOS the label is part of
+  the element, a standalone label does not name a field, accessibilityLabeledPair does not work on iOS). Implementations of dependent components
+  in React (Label, FormField, TextField, Select) do not change, they only got a new hash.
+- `npm run check:swift` type checks for the iOS simulator including components, `npm run stamp` knows the SwiftUI folders.
+- **OVL-07 Dialog 0.1.2:** the root has `direction: vertical` and `align: stretch` (without them the window was a row), the `escape-restores` scenario
+  has `open: false` in `given` (BHV-02 forbids switching from uncontrolled to controlled state at runtime).
+
+- **`packages/react`, batch 3:** FRM-02 FormField, FRM-06 TextField, NAV-05 Tabs, SEL-08 Listbox (29 scenarios, 27 components and 119/119 in total) (`918599e`).
+- **Collection hooks** `src/behaviors/`: `useRovingFocus` (BHV-07), `useTypeahead` (BHV-08), `useSelection` and `collectItems` (BHV-09).
+- **Component schema:** `repeat` on an anatomy part (the part repeats for each collection item).
+- **Generator:** state styles of a repeated part go to the item's `data-state`, the contract has `<name>ItemState` (`resolveItemState` in `runtime.ts`).
+- **`packages/react`, batch 2:** TYP-05 Link, FRM-03 HelperText, FRM-04 ErrorMessage, SEL-01 Checkbox, PRI-17 Transition,
+  OVL-06 Overlay, DAT-14 Collapsible, DAT-06 Card (33 scenarios, 23 components and 90/90 in total) (`64b3964`).
+- **Behavior hooks** `src/behaviors/`: `usePresence` (BHV-10) and `useControllableState` (BHV-02), with a hash header like components.
+- `npm run stamp` (`tools/generate/stamp.mjs`): fills the input hash into the headers of new LLM files (`inputs:HASH`).
+- `docs/targets.md`: section on behaviors and presets (Presence, Transition effects, icon map, deviations from platform hints).
+- **`packages/react`, batch without overlays:** PRI-01 Box, PRI-02 Stack, PRI-03 Inline, PRI-07 Divider, PRI-10 Surface,
+  PRI-13 Slot, PRI-14 VisuallyHidden, TYP-01 Text, TYP-02 Heading, TYP-04 Label, SYS-01 ThemeProvider (36 scenarios, 57/57 in total) (`a7626e7`).
+- `docs/targets.md`: fixture convention (a part for a string-typed prop is the id of a scene element), component status.
+
+### Fixed
+
+- **Harness:** `visible` takes clipping by ancestors into account (visually hidden content is not visible), `role` treats an element without an implicit role
+  as `generic`, `accessibleName` on an element with the `generic` role compares the text read from the content.
+- **Generator:** the expected style `gap: none` is `normal` (the default), not `0px`.
+- **Contract:** a prop with `default: null` has the type `… | null` and `c.props` is not narrowed to the literals of the defaults (`Resolved<P, D>`).
+
+### Changed
+
+- **NAV-05 Tabs 0.1.2, SEL-08 Listbox 0.1.2:** `tab`, `panel` and `option` have `repeat: true` (without it the state of one tab would color all of them).
+- `docs/component-spec.md`, `docs/targets.md`: repeated parts, collection hooks, FormField and composition.
+- **DAT-06 Card 0.1.1:** the root has `direction: vertical` and `align: stretch` (without them the card content was in a row and centered).
+- **Generator:** the staleness check covers all LLM files (components, their CSS, behavior hooks, fixtures).
+  Data attributes from `presentWhen` only for enum and boolean props (a node produced `data-children="[object Object]"`).
+- **PRI-15 Icon** (regenerated): a map from abstract names to lucide for names that are called differently in the set.
+- **Harness:** navigation of the test page is canceled through the Navigation API; `present` can be checked on a detached root too.
+
+## 2026-12-03
+
+### Added
+
+- **Target generator (`tools/generate/`, `npm run generate`):**
+  - Tokens → CSS variables (`--mf-*`, modes through `data-theme`, `@layer` layers) and Swift constants (`MorficalTokens`).
+  - Spec → component CSS from the `visual` section (expanding `$prop`, conditions to selectors, states by priority).
+  - Spec → component contract for React (prop types, defaults, states with suppression, classes, data attributes).
+  - Conformance scenarios → tests in Vitest browser mode (Chromium through Playwright), harness `packages/react/test/harness.tsx`.
+  - Input hash in the header of LLM files, stale implementation reports (`--strict` in `npm run test:react`).
+- **`packages/react`:** PRI-12 Pressable, PRI-15 Icon, FBK-08 Spinner, ACT-01 Button. All 21 scenarios pass.
+- **`packages/swiftui`:** a Swift Package with tokens, `npm run check:swift`.
+- `docs/targets.md`: what the template generates and what the LLM writes, the component contract, style mapping, scenario translation.
+- **Scenario language: position, scroll, resize and item state** (`c9a22b3`):
+  - Actions `scroll` (`target`, `to`) and `resize` (`width`: narrow, medium, wide).
+  - Assertion `geometry` (`inside`, `above`, `below`, `before`, `after`, `sameWidth`, `centeredOn` relative to a part, a scene part or the viewport).
+  - Assertion `state` with an optional `target` for the state of a single collection item.
+  - Validator: `of` in a `geometry` assertion must be an existing target or `viewport`, relations other than `inside` require it.
+  - **BHV-04 Positioning 0.2.0:** the shift, match-width, arrow, track and detached rules are verified by scenarios instead of review (7 new scenarios).
+  - **NAV-05 Tabs 0.1.1, SEL-08 Listbox 0.1.1:** item state through a `state` assertion with `target`.
+  - **OVL-02 Tooltip 0.1.1, OVL-01 Popover 0.1.1, OVL-07 Dialog 0.1.1:** position and narrow viewport scenarios.
+  - `docs/component-spec.md`: the new actions and assertions described, conventions for repeated parts and `verifiedBy: review` updated.
+- **Layers 6 and 7, MVP complete (57/57)** (`3d0a698`):
+  - **ACT-09 CloseButton:** an IconButton with the close icon and the localized name "Close".
+  - **FRM-06 TextField:** a text field in FormField, types text/email/password/search/tel/url, autocomplete, readOnly, icon, focus visible after a click too.
+  - **SEL-05 Select:** a select-only combobox, a Listbox in a Popover as wide as the trigger, full keyboard support, typeahead on the closed trigger.
+  - **FBK-01 Alert:** an info/success/warning/danger message on `soft` surfaces, icon, heading, actions, close, `live` (off/polite/assertive).
+  - **OVL-07 Dialog:** a modal window (Overlay, modal portal, focus trap, scroll lock), sizes sm/md/lg, alert variant, `dismissible`.
+  - Tokens `size.dialog.sm/md/lg` (400, 560, 720 px).
+  - Component schema: visual property `maxWidth`.
+  - `docs/component-spec.md` and `docs/tokens.md`: `maxWidth` and `size.dialog.*`.
+- **Layers 4 and 5** (`2916bd2`):
+  - **DAT-06 Card:** media, heading (Heading), description, content, footer. Interactive variant: only the heading is focusable, a press anywhere on the card activates it, footer actions do not activate the card.
+  - **FRM-04 ErrorMessage:** a field error with an icon and the danger color, the field description through aria-describedby.
+  - **OVL-01 Popover:** a non-modal panel (Surface overlay) next to the trigger, focus in and back, Escape, press outside, toggling by the trigger.
+  - **ACT-02 IconButton:** a square button on top of Button, a required name from `label` also shown in a tooltip.
+  - **FRM-02 FormField:** label, field, error and hint linked to the field (name, description, aria-invalid, aria-required, disabled).
+- **Layer 3** (`2eb2de0`):
+  - **PRI-15 Icon:** an icon from the seed's set (abstract name → lucide / SF Symbols), size `size.icon.*`, color inherited or `color.fg.*`, decorative without `label`.
+  - **PRI-02 Stack:** vertical or horizontal stacking, gap `space.stack.*` / `space.inline.*`, alignment and distribution.
+  - **PRI-03 Inline:** a horizontal row with wrapping and a gap `space.inline.*`.
+  - **PRI-10 Surface:** flat, raised and overlay surfaces (border, shadow), background, radius, padding.
+  - **DAT-14 Collapsible:** an expandable region with a trigger (aria-expanded), controlled and uncontrolled, collapse transition, `keepMounted` for searching in the content.
+  - **TYP-05 Link 0.2.0:** external link icon (PRI-15).
+  - **SEL-01 Checkbox 0.2.0:** the check mark as an Icon (check, minus).
+  - Component schema: visual properties with the keywords `direction`, `align`, `justify`, `wrap` (alongside `textDecoration`), the value can be `$prop`. The `style` assertion accepts keywords.
+  - Validator: `$prop` for keywords must be an enum prop with allowed values, a keyword in a `style` assertion must belong to the property.
+  - `docs/component-spec.md`: a table of properties with keywords, an updated example of the convention for a missing dependency.
+- **Layer 2, second batch** (`dbcb831`):
+  - **PRI-17 Transition:** named effects (fade, scale, slide, collapse) on top of Presence, duration from `motion.transition.*`, instant change with reduced motion.
+  - **OVL-06 Overlay:** a `color.overlay.scrim` scrim with a fade, hidden from screen readers. Closing and focus are handled by the modal layer.
+  - **OVL-02 Tooltip:** an inverse bubble with a delay on hover, immediate on keyboard focus, Escape, not shown on touch, warm-up (WCAG 1.4.13).
+  - **SEL-01 Checkbox:** checked, unchecked and indeterminate (`aria-checked=mixed`), controlled and uncontrolled, Space yes, Enter no, invalid state.
+  - **SEL-08 Listbox:** selection none (actions), single and multiple, arrows without changing the selection, typeahead, disabled items.
+  - **SYS-01 ThemeProvider:** system, light, dark and highContrast mode for a subtree, brand, switching at runtime without losing focus.
+  - `docs/component-spec.md`: convention for a dependency that does not have a spec yet (Link and Checkbox wait for PRI-15).
+- **Layer 2, first batch** (`07c4129`):
+  - **TYP-02 Heading:** a semantic level 1–6 independent of the visual size xs–xxl. Without `size` the size is derived from the level.
+  - **TYP-04 Label:** a label with a required indicator (hidden from screen readers), a press moves focus to the field.
+  - **TYP-05 Link:** a link with an underline, primary or inherited color, an external link announces a new window with hidden text (the icon comes with PRI-15). Enter activates, Space does not.
+  - **FRM-03 HelperText:** a hint below a field, the field's accessible description through aria-describedby.
+  - **PRI-07 Divider:** a horizontal and vertical divider, an optional label in the middle, decorative by default.
+  - Tokens `typography.heading.xs–xxl` (recipe in `recipes.yaml`, scale steps md–4xl).
+  - Component schema: visual property `textDecoration` (`underline`, `none`).
+  - `docs/component-spec.md` and `docs/tokens.md`: the `textDecoration` property and heading tokens described.
+- **Layer 1, second part** (`4e5c76d`):
+  - **FBK-08 Spinner:** an indeterminate loading indicator (role progressbar without a value), size from `size.icon.*`, color inherited from the parent.
+  - **TYP-01 Text:** typographic style `{typography.$variant.$size}` (body, label, code), color `{color.fg.$tone}`, truncation to one line while keeping the full text for screen readers.
+  - **NAV-05 Tabs:** tabs with line, enclosed and pill variants, horizontal and vertical, automatic or manual activation, controlled value, lazy panels (`keepMounted`).
+  - `docs/component-spec.md`: conventions for variant-dependent state (derived state with `$state` + prop) and for repeated collection parts.
+  - `docs/tokens.md`: an open question about a token for looping animations (Spinner, Skeleton).
+- **Layer 1, first part** (`78dd653`):
+  - **BHV-04 Positioning:** placing floating content relative to an anchor (side, alignment, flipping, shifting into bounds, arrow, width matching the anchor, hiding a scrolled-away anchor). Exposes the actual side, alignment and available space.
+  - **BHV-10 Presence:** mounting and unmounting content with a transition (phases `closed`/`entering`/`open`/`exiting`, `onEnterComplete`, `onExitComplete`). Options `appear`, `keepMounted` and `reducedMotion`.
+  - **PRI-12 Pressable:** an unstyled interactive element on top of BHV-01. Hover, pressed, focusVisible and disabled states for composing components (Button, Link), default role button.
+  - Validator: check of `behaviors.*.config` (the option exists in the behavior, `$prop` references an existing prop).
+  - `docs/component-spec.md`: conventions for behaviors (tokens instead of numbers, input from the system as an option, scenario timing, `verifiedBy: review`, one fixture per spec) and writing `config` under `behaviors`.
+  - `CHANGELOG.md`.
+  - `.claude/settings.json` + `.claude/hooks/check-changelog.sh`: a Claude Code hook that blocks a `git commit` changing `core/`, `tools/`, `docs/`, `brand/` or `TODO.md` without an entry in `CHANGELOG.md`.
+- `CLAUDE.md`: project context, commands, rules and running notes between sessions (`84ebaf9`).
+- **MVP layer 0** (`e0f529c`):
+  - `core/schema/behavior.schema.json`: the headless behavior contract (options, state, events, keyboard, rules with `verifiedBy`, fixture, conformance).
+  - Behaviors BHV-01 Interactions, 02 ControllableState, 03 Portal, 05 DismissableLayer, 06 FocusScope, 07 RovingFocus, 08 Typeahead, 09 CollectionSelection, 11 ScrollLock.
+  - Primitives PRI-01 Box, PRI-13 Slot, PRI-14 VisuallyHidden.
+  - Component schema: optional fixture, `covers` in scenarios, new actions (press phases, `type`, `unmount`, modifiers) and assertions (`visible`, event payload, state value).
+  - `recipes.covers` maps FND items to token groups.
+  - Validator: behavior specs, targets in the fixture, rule coverage by scenarios, FND coverage by recipes.
+- **Initial structure** (`5ac6a4c`):
+  - `TODO.md`: a catalog of 323 items with dependencies and phases.
+  - `docs/`: generation flow (decisions D1–D5), component spec conventions, tokens.
+  - `core/schema`: `component.schema.json` and `seed.schema.json` (v0.1).
+  - `core/components/ACT-01.button.yaml`: the sample spec.
+  - `brand/seed.yaml` and `core/tokens/recipes.yaml`: deriving tokens from the seed.
+  - `tools/derive-tokens.mjs`: the token engine with a contrast check and spec reference check.
+  - `tools/validate.mjs`: catalog and spec validator, cycle detection, generation order.
+
+### Changed
+
+- `npm run check` runs generation too. New scripts `generate`, `test:react`, `check:swift`.
+- `docs/generation-flow.md`: React tests through Vitest browser mode, the open question about the scenario format resolved for React.
+- CHANGELOG: filled in the hash `c9a22b3` for the scenario language extension.
+- `TODO.md`: ACT-09, FRM-06, SEL-05, FBK-01 and OVL-07 in state ◐, dependencies per spec. All 57 MVP items have a spec, next steps: review and verifying generation.
+- `TODO.md`: DAT-06, FRM-04, OVL-01, ACT-02 and FRM-02 in state ◐, dependencies per spec (Card + PRI-12 and TYP-01, Popover + BHV-10, IconButton + PRI-15 and OVL-02).
+- `TODO.md`: PRI-15, PRI-02, PRI-03, PRI-10 and DAT-14 in state ◐, TYP-05 and SEL-01 dependencies extended with PRI-15. Layer 3 done, Collapsible, Link and Checkbox are now in layer 4.
+- `TODO.md`: PRI-17, OVL-06, OVL-02, SEL-01, SEL-08 and SYS-01 in state ◐, dependencies per spec, layer 2 done. Checkbox and Listbox moved to layer 3.
+- `TODO.md`: TYP-02, TYP-04, TYP-05, FRM-03 and PRI-07 in state ◐. Dependencies refined per spec (FND tokens, Link + PRI-14 and FND-16). Link thereby moved to layer 3.
+- `TODO.md`: FBK-08, TYP-01 and NAV-05 in state ◐, layer 1 done.
+- `TODO.md`: dependencies refined per spec. FBK-08 + FND-04 (icon size), TYP-01 + FND-01 (color), NAV-05 + BHV-09 (selection) and PRI-12 (tab). Spinner thereby moved to layer 2 and Tabs to layer 3.
+- `TODO.md`: BHV-04, BHV-10 and PRI-12 in state ◐. The BHV-04 item renamed to "Positioning / Floating" to match the name in the spec (`78dd653`).
+- `docs/component-spec.md`: fixed a sentence about schemas (behaviors now have their own schema). The hardcoded MVP layer order replaced with a reference to `npm run validate` (`78dd653`).

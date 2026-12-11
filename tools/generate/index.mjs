@@ -1,0 +1,43 @@
+#!/usr/bin/env node
+// Builds targets from spec and tokens (process B in docs/generation-flow.md).
+// Usage: node tools/generate/index.mjs [--strict]
+//   --strict  a stale implementation (input hash does not match) is an error, not a warning
+import { generateTokens } from './tokens.mjs';
+import { generateReact } from './react.mjs';
+import { generateSwift } from './swiftui.mjs';
+import { generateFigma } from './figma.mjs';
+import { generateCompose } from './compose.mjs';
+import { statsLine } from './lib.mjs';
+
+const ready = (c) => `${Object.values(c).filter((x) => x.ready).length}/${Object.keys(c).length} ready for ☑`;
+
+const strict = process.argv.includes('--strict');
+try {
+  const tokens = generateTokens();
+  const { written, report, stats: rs, conformance: rc } = generateReact();
+  const swift = generateSwift();
+  const compose = generateCompose();
+  const figma = await generateFigma();
+  console.log(`tokens      ${tokens.length} files (CSS, Swift)`);
+  console.log(`react       ${written.length} files (CSS, contracts, tests, index)`);
+  console.log(`implementations ${report.ok.length} current, ${report.stale.length} stale, ${report.missing.length} missing`);
+  console.log(`scenarios   ${statsLine(rs)} (${ready(rc)})`);
+  for (const s of report.stale) console.log(`  ⚠ stale: ${s}`);
+  const st = swift.stats;
+  console.log(`swiftui     ${swift.written.length} files (contracts, registry, tests)`);
+  console.log(`implementations ${swift.report.ok.length} current, ${swift.report.stale.length} stale, ${swift.report.missing.length} missing`);
+  console.log(`scenarios   ${statsLine(st)} (${ready(swift.conformance)})`);
+  for (const s of swift.report.stale) console.log(`  ⚠ stale: ${s}`);
+  console.log(`compose     ${compose.written.length} files (tokens, icons, contracts, tests)`);
+  console.log(`implementations ${compose.report.ok.length} current, ${compose.report.stale.length} stale, ${compose.report.missing.length} missing`);
+  console.log(`scenarios   ${statsLine(compose.stats)} (${ready(compose.conformance)})`);
+  for (const s of compose.report.stale) console.log(`  ⚠ stale: ${s}`);
+  const fr = figma.report;
+  console.log(`figma       ${figma.written.length} scripts (tokens, library sections) in build/figma/`);
+  console.log(`implementations ${fr.ok.length} current, ${fr.stale.length} stale, ${fr.missing.length} missing; scenarios ${fr.scenarios}`);
+  for (const s of fr.stale) console.log(`  ⚠ stale: ${s}`);
+  if (strict && (report.stale.length || swift.report.stale.length || compose.report.stale.length || fr.stale.length)) process.exit(1);
+} catch (e) {
+  console.error(`✗ ${e.message}`);
+  process.exit(1);
+}

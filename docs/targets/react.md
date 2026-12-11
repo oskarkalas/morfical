@@ -1,0 +1,191 @@
+# React (web)
+
+Reference target for the web (profile `core/platforms/react.yaml`). The shared generator contract, input hash,
+platform profiles and conformance results are in [targets.md](../targets.md).
+
+## Tokens (CSS)
+
+Each token is a CSS variable `--mf-<path>` (camelCase → kebab-case):
+`color.intent.primary.solid.bgHover` → `--mf-color-intent-primary-solid-bg-hover`.
+
+Composite tokens have several variables with a suffix:
+
+| Type | Variables |
+|---|---|
+| `typography` | `-font-family`, `-font-size`, `-font-weight`, `-line-height`, `-letter-spacing` |
+| `focusRing` | `-color`, `-width`, `-offset` |
+| `transition` | `-duration`, `-delay`, `-timing-function` |
+| `shadow` | one variable with a `box-shadow` value |
+
+The mode is selected by the `data-theme` attribute (`light`, `dark`, `highContrast`), the default is light on `:root` (SYS-01).
+The file declares the layer order `@layer mf-reset, mf-base, mf-variants, mf-states`.
+
+## Component contract
+
+| Element | Form |
+|---|---|
+| Root | class `mf-<Name>` (`mf-Button`) |
+| Anatomy part | class `mf-<Name>__<part>` (`mf-Button__label`) |
+| Props the visuals depend on | `data-<prop>` on the root (`data-intent="primary"`, `data-full-width="true"`); the default value is written out too |
+| Active states | `data-state` on the root, a space-separated list (`data-state="hover focusVisible"`) |
+| Item states of a repeated part (`repeat`) | `data-state` on the item element, computed by `<name>ItemState(props, interaction)` from the contract |
+
+The prop types from the contract match the spec: a prop with `default: null` has the type `… | null`. After defaults
+are filled in (`c.props`, type `Resolved<P, D>` from `runtime.ts`), a prop with a default value is not `undefined`, but the type is not narrowed to the literal of the default value.
+
+States are computed by `use<Name>Contract(props, interaction)` from the contract: the component supplies interaction states (`from`),
+conditional ones (`when`) are evaluated from props, then `suppresses` is applied. `data-state` contains only the states after suppression,
+so the CSS needs no negations.
+
+### CSS from `visual`
+
+- `base` goes to the `mf-base` layer, `variants` to `mf-variants`, `states` to `mf-states` sorted by priority
+  (higher priority comes later and wins at equal specificity). The layer order guarantees that a state overrides a variant
+  regardless of selector specificity.
+- `$prop` in a token path expands to all enum values: `{color.intent.$intent.$emphasis.bg}` →
+  a rule for each combination `[data-intent][data-emphasis]`. A prop without a value (without a default) has no rule,
+  so the property is inherited (e.g. `tone` on Icon).
+- Conditions (`when`) are translated into selectors: scalar `[data-x="v"]`, `null` `:not([data-x])`,
+  `{in: …}` `:is(…)`, `{not: …}` `:not(…)`, `$state` `[data-state~="s"]`.
+- A root with a `button` or `a` element gets a native appearance reset in the `mf-reset` layer.
+- Default layout by role: a root with the `control` role is a centered `inline-flex`, a part with `gap`, `direction`, `align`,
+  `justify` or `wrap` is a flex container, a root with the `icon` or `indicator` role is `inline-block` (so `iconSize` applies).
+
+| Spec property | CSS |
+|---|---|
+| `background` | `background-color` (`none` → `transparent`) |
+| `foreground` | `color` (`none` → nothing, the color is inherited) |
+| `borderColor`, `borderWidth` | `border-color`; `border-style: solid` + `border-width` |
+| `radius` | `border-radius` |
+| `paddingX`, `paddingY`, `gap` | `padding-inline`, `padding-block`, `gap` |
+| `width`, `height` | `inline-size`, `block-size` (`fill` → 100 %, `hug` → `fit-content` / `auto`) |
+| `minWidth`, `maxWidth` | `min-inline-size`, `max-inline-size` |
+| `distance` | `--mf-motion-distance` (offset of slide effects in Transition) |
+| `typography` | `font-family`, `font-size`, `font-weight`, `line-height`, `letter-spacing` |
+| `iconSize` | `inline-size` + `block-size` |
+| `opacity`, `shadow` | `opacity`, `box-shadow` |
+| `focusRing` | `outline` (style, color, width) + `outline-offset` |
+| `transition` | `transition-*` for colors, opacity and shadow |
+| `textDecoration` | `text-decoration-line` |
+| `direction`, `align`, `justify`, `wrap` | `flex-direction`, `align-items`, `justify-content`, `flex-wrap` |
+
+A part that composes a component rendered in a portal (its spec depends on BHV-03 or BHV-04, e.g. Popover in Select,
+Tooltip in IconButton) is not a descendant of the root. Its style has the selector `.mf-<Composed>.mf-<Name>__<part>` (higher specificity
+than the composed component's own style) and must not depend on props or state of the root, otherwise the generator fails with an error.
+The component gives the element in the portal the part class through `className`.
+
+Styles the spec does not describe (the Spinner animation, icon stroke width) belong in `src/components/<Name>.css` next to
+the logic. It is LLM output with a header and hash.
+
+## Behaviors and preferences
+
+- **Presence (BHV-10, `usePresence`):** returns the phase (`status`), mounting (`mounted`) and the target appearance (`shown`).
+  On enter, the first frame is in the initial appearance and the target comes two frames later, so the CSS transition has
+  a starting point. The end of the phase is set by a timer based on the token `--mf-motion-duration-<speed>` read in the element's context (subtree theme),
+  not by `transitionend`. The component exposes `data-shown`, `data-status` and, with reduced motion, `data-reduced` (transitions off).
+  Content in the exiting phase is `inert`, content kept only because of `keepMounted` is `hidden`.
+- **Transition (PRI-17):** the effects are in `Transition.css`: fade (opacity), scale (0.96), slide* (offset `--mf-motion-distance` from the `distance` token,
+  start/end by text direction), collapse (height through `interpolate-size`). Curve `motion.easing.enter` on enter,
+  `motion.easing.exit` on exit.
+- **Controlled state (BHV-02, `useControllableState`):** the mode is decided at the first render, `onChange` only when the value changes.
+- **Collections (BHV-07 to 09):** `useRovingFocus` (tab stop, arrows, Home/End, loop, memory), `useTypeahead`, `useSelection`
+  and `collectItems`. Items are elements that carry data: `<Tab id>`, `<TabPanel id>` (Tabs), `<Option id>` (Listbox).
+  Extra attributes (`data-fixture`) go to the rendered item element. The spec does not have a key list type yet,
+  so Listbox takes `selectedKeys` as a list or a single key and reports `{ keys: string[] }`.
+- **Portal (BHV-03, `Portal`):** a `data-mf-layer` container at the end of `body` with a z-index by layer (dropdown < sticky <
+  overlay < modal < toast < tooltip, until the FND-10 tokens arrive). It takes over `data-theme`, `data-brand`, `dir` and `lang` from the nearest
+  ancestor of the place where the portal stands (a hidden marker element) and follows their changes.
+- **Positioning (BHV-04, `usePositioning`):** its own computation with `position: fixed`: side and alignment (start/end logically by text direction),
+  offset from `--mf-space-inline-<offset>`, flip to the opposite side, shift into the viewport with padding
+  `--mf-space-inset-<collisionPadding>` (always overlapping the anchor), anchor width, arrow centered on the anchor away from rounded corners.
+  Recomputed on scroll, window resize and anchor or content size changes. On the floating element it sets `data-side` and the variables
+  `--mf-available-width` and `--mf-available-height`. It takes elements, not refs, so it reacts to content mounted into the portal later.
+- **Dismissable layer (BHV-05, `useDismissableLayer`):** a shared layer stack. Escape and a press outside close only the top layer,
+  a press into a lower layer closes the layers above it, a press on the trigger does not close the layer (the trigger toggles it itself), `pointerdown` decides.
+- **Focus scope (BHV-06, `useFocusScope`):** initial focus (`initialFocus`, `[data-autofocus]`, the first focusable, otherwise the container),
+  trapping with Tab and `focusin` (only the top scope), focus return. The return runs in a microtask after commit: after the mutation phase, React
+  returns focus to the element that had it at the start of the commit, and would overwrite focus moved in a layout effect cleanup.
+- **Scroll lock (BHV-11, `useScrollLock`):** counted locks on `html` with scrollbar width compensation.
+- **Overlays:** Popover (non-modal, Tab from the end of the panel goes to the element after the trigger and closes the panel), Dialog (modal: trapped focus,
+  locked scroll, page content outside the layers is `inert`), Tooltip (delay on hover, immediate on keyboard focus, not on touch,
+  warm-up 500 ms, the pointer can move onto the bubble). A composing component passes Popover its own trigger attributes, the panel role
+  and initial focus (Select), IconButton turns off `aria-describedby` on the Tooltip (the tooltip text is its name).
+- **Alert:** `role` by `live` (`off` → `group`, `polite` → `status`, `assertive` → `alert`) and always `aria-live`. With a live region,
+  the content is inserted one frame after mounting, so the screen reader announces it.
+- **FormField:** the field gets its attributes by cloning `children`; a composing component (TextField) instead passes
+  `renderControl(field)` and its classes and `data-state` through `rootProps` (one root for both components).
+- **Icons:** abstract name → lucide through a map in `Icon.tsx` (`close` → X, `alertCircle` → CircleExclamationPoint,
+  `alertTriangle`, `checkCircle`), others PascalCase.
+- **Deviations from platform hints:** Checkbox has the `checkbox` role and focus on the root (spec contract and scenarios), not a native
+  `input` in a `label`. For forms it submits a hidden field `name=value`. A trigger part that is a `button` inside the component
+  (Collapsible) has a native appearance reset in the component's own CSS, the generator resets only the root.
+
+## Conformance tests
+
+Tests run in Chromium through Vitest browser mode (Playwright), so focus, Tab, hover, computed styles and dimensions
+are real. The browser is downloaded once: `npx playwright install chromium-headless-shell`.
+Run: `npm run test:react` (generation with `--strict`, typecheck, tests).
+
+Each scenario is one test. `mount` renders the component with `given` into a scene with `data-theme="light"`, attaches
+`vi.fn()` to each event from the spec and replaces `given` values that are a fixture part name with content from the fixture.
+
+**Part tree:** the contract exports `<name>Parents` (part → parent from `anatomy.parent`, default root) and each test calls
+`h.structure()` before `unmount`: every rendered part element must have an ancestor with the parent's class (`none` is not checked).
+
+**Targets:** without `target` the root; an anatomy part by the class `mf-<Name>__<part>`; a fixture part by `data-fixture="<name>"`.
+The root and fixture parts are looked up first in the scene, then in the whole document (overlays and their content are in a portal).
+
+**Fixture** (`src/fixtures/<Name>.fixture.tsx`): `parts` are values for `given`, `Scene` is a wrapper around the component.
+A part used in a `node` prop is an element. A part used in a `string` prop that refers to a scene element
+(`for: field` on Label) is its id, and the element in the scene carries the same id and `data-fixture`. When a scene element refers to
+the component (`aria-describedby` on HelperText), the scene gives it an id through `cloneElement`.
+
+The test page must not navigate away: for the duration of the test, the harness cancels navigation through the Navigation API (`navigate`).
+The component still sees an uncanceled `click` on the link.
+
+| Step | Execution |
+|---|---|
+| `press` | mouse: a real click at a point where the target is on top (center, otherwise corners and edges: the scrim under the dialog window); touch and pen: pointer events + click, after touch a 500 ms pause (emulated mouse events) |
+| `focus`, `blur` | `focus()`; `blur` returns focus to the start of the scene, so a following `tab` enters the scene from the start |
+| `tab`, `keyDown`, `type` | real keyboard; `keyDown` is a key press and release |
+| `hover`, `unhover` | mouse: real pointer movement; other pointer: pointer events |
+| `pointerDown`, `pointerUp`, `pointerLeave` | pointer events with the target's coordinates (for `pointerLeave` outside it) |
+| `setProps`, `wait` | a new render with merged props; waiting |
+| `resize` | viewport narrow 360, medium 768, wide 1280 px (height 800), back to wide after the test |
+| `scroll` | page scroll: `intoView` to the center, `outOfView` past the target, `nearTop`/`nearBottom`/`nearStart`/`nearEnd` to the edge with an 8 px margin |
+
+| Expectation | Verification |
+|---|---|
+| `event` | call count and payload of the last call (subset) |
+| `role`, `accessibleName` | role translated through `semantics.roles` of the `react` profile (none → `generic`); `dom-accessibility-api` (implicit roles, name computation per the specification); an element without an implicit role (`div`, `span`) has the role `generic`. An element with the role `generic` must not have a name, so the text the screen reader reads from the content is compared instead (without `aria-hidden` and hidden elements) |
+| `focused`, `attribute`, `present` | `document.activeElement`; `getAttribute` of the `aria-*` attribute from `semantics.states` of the `react` profile (`null` = missing); existence (also of the root, `present: false` after unmount) |
+| `visible` | `checkVisibility` (display, visibility, opacity) and more than 1×1 px remains after clipping by ancestors (`overflow`, `clip-path`, `clip`), so visually hidden content (VisuallyHidden) is not visible |
+| `state` | `data-state` on the target (boolean state), otherwise `data-<name>` |
+| `style` | declarations from the same mapping as the CSS are set on a helper element next to the target and the computed values are compared (`none` for `gap` = `normal`, the default of a flex container) |
+| `geometry` | rectangles with a 1 px tolerance: `inside`, `above`, `below`, `before`, `after` (fully on the given side), `sameWidth`, `centeredOn` (matching centers on the axis where the elements do not overlap). `of` is a part, a fixture part or `viewport` |
+| `announced` | a live region (`aria-live`, or role `status` = polite, `alert` = assertive) with the given urgency contains the text |
+
+Positive expectations are retried for up to 1 s (`expect.poll`), so transitions and asynchronous state do not cause false failures.
+Before each test the pointer is moved outside the scene, so hover from the previous test does not affect the next one.
+
+A step or expectation without a translation stops generation with an error once a component with an implementation uses it. After the test, the
+viewport and page scroll are restored.
+
+
+## In the project (D9)
+
+`node <morfical>/tools/project.mjs generate <project> --target react --into <folder>` generates the template part
+from the project's local manifests. The package folder has the same layout as `packages/react`:
+
+| Path in `<folder>` | Who | Commit |
+|---|---|---|
+| `src/generated/` (tokens.css, `<Name>.css`, `<Name>.contract.ts`) | template | no |
+| `src/index.ts` | template | no |
+| `src/runtime.ts`, `test/harness.tsx` | part of the generator, copied on every `generate` | no |
+| `package.json`, `tsconfig.json`, `vitest.config.ts` | copied on the first `generate`, then they belong to the project | yes |
+| `test/conformance/` | template | no |
+| `src/components/`, `src/behaviors/`, `src/fixtures/` | the project's LLM, header with hash (`stamp`) | yes |
+
+The project needs dependencies like `packages/react/package.json`: `react`, `react-dom`, `react-aria`, `lucide-react`
+and for tests `vitest`, `@vitest/browser-playwright`, `playwright`, `vitest-browser-react`, `dom-accessibility-api`,
+`@vitejs/plugin-react`. Tests: `vitest run` in the package folder.

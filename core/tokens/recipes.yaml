@@ -1,0 +1,380 @@
+# Recipes for deriving tokens from the seed (brand/seed.yaml).
+# The format is described in docs/tokens.md. In short:
+#   - rules apply in order, a later rule overrides an earlier one on the same path,
+#   - each: intents | { var: [values] } → $variables in paths and values,
+#   - value: "{alias}", literal, $seed.path, { light/dark/highContrast/default }, { fn: ... }, composite object,
+#   - functions: choose, grid, typeScale, pickContrast, alpha.
+specVersion: "0.1"
+
+grid: 4   # px; all spacing and control sizes are multiples
+
+# Which catalog items (FND) the recipe covers and with which token groups. The validator counts them as
+# specified, the engine verifies that each group has tokens. $modes = modes from the seed.
+covers:
+  FND-01: [color]
+  FND-02: [typography]
+  FND-03: [space]
+  FND-04: [size]
+  FND-05: [radius]
+  FND-06: [border]
+  FND-07: [shadow]
+  FND-08: [opacity]
+  FND-09: [motion]
+  FND-13: [icon]
+  FND-15: [$modes]
+  FND-16: [focus]
+
+palette:
+  # 50–950 palette in OKLCH: hue from the anchor, lightness from the table, chroma = anchor chroma × multiplier.
+  steps: [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]
+  lightness: { 50: 0.975, 100: 0.945, 200: 0.89, 300: 0.82, 400: 0.72, 500: 0.63, 600: 0.55, 700: 0.48, 800: 0.40, 900: 0.33, 950: 0.26 }
+  chroma:    { 50: 0.12,  100: 0.22,  200: 0.40, 300: 0.60, 400: 0.85, 500: 1.0,  600: 1.0,  700: 0.92, 800: 0.80, 900: 0.65, 950: 0.50 }
+
+# Intent → palette. Each intent gets a token set color.intent.<intent>.<emphasis>.*
+intents: { neutral: neutral, primary: primary, danger: danger, success: success, warning: warning, info: info, accent: accent }
+
+rules:
+  # ── Colors: base ───────────────────────────────────────────────
+  - type: color
+    set:
+      color.white: "#FFFFFF"
+      color.black: "#000000"
+      color.transparent: "#00000000"
+      color.bg.default:  { light: "{color.white}",              dark: "{color.palette.neutral.950}", highContrast: "{color.white}" }
+      color.bg.subtle:   { light: "{color.palette.neutral.50}", dark: "{color.palette.neutral.900}", highContrast: "{color.white}" }
+      color.bg.muted:    { light: "{color.palette.neutral.100}", dark: "{color.palette.neutral.800}", highContrast: "{color.palette.neutral.100}" }
+      color.bg.inverse:  { light: "{color.palette.neutral.900}", dark: "{color.palette.neutral.50}",  highContrast: "{color.black}" }
+      color.fg.default:  { light: "{color.palette.neutral.900}", dark: "{color.palette.neutral.50}",  highContrast: "{color.black}" }
+      color.fg.muted:    { light: "{color.palette.neutral.700}", dark: "{color.palette.neutral.300}", highContrast: "{color.palette.neutral.900}" }
+      color.fg.subtle:   { light: "{color.palette.neutral.600}", dark: "{color.palette.neutral.400}", highContrast: "{color.palette.neutral.800}" }
+      color.fg.inverse:  { light: "{color.white}",              dark: "{color.palette.neutral.950}", highContrast: "{color.white}" }
+      color.fg.disabled: { light: "{color.palette.neutral.400}", dark: "{color.palette.neutral.600}", highContrast: "{color.palette.neutral.500}" }
+      color.border.subtle:  { light: "{color.palette.neutral.100}", dark: "{color.palette.neutral.900}", highContrast: "{color.palette.neutral.700}" }
+      color.border.default: { light: "{color.palette.neutral.200}", dark: "{color.palette.neutral.800}", highContrast: "{color.palette.neutral.900}" }
+      color.border.strong:  { light: "{color.palette.neutral.500}", dark: "{color.palette.neutral.500}", highContrast: "{color.black}" }
+      color.overlay.scrim:
+        light: { fn: alpha, color: "{color.black}", amount: 0.5 }
+        dark: { fn: alpha, color: "{color.black}", amount: 0.6 }
+        highContrast: { fn: alpha, color: "{color.black}", amount: 0.7 }
+
+  # ── Colors: intents × emphasis ─────────────────────────────────
+  - type: color
+    each: intents   # $intent, $palette
+    set:
+      color.intent.$intent.solid.bg:        { light: "{color.palette.$palette.600}", dark: "{color.palette.$palette.400}", highContrast: "{color.palette.$palette.800}" }
+      color.intent.$intent.solid.bgHover:   { light: "{color.palette.$palette.700}", dark: "{color.palette.$palette.300}", highContrast: "{color.palette.$palette.900}" }
+      color.intent.$intent.solid.bgPressed: { light: "{color.palette.$palette.800}", dark: "{color.palette.$palette.200}", highContrast: "{color.palette.$palette.950}" }
+      color.intent.$intent.solid.fg:
+        fn: pickContrast
+        bg: "{color.intent.$intent.solid.bg}"
+        candidates: ["{color.white}", "{color.palette.$palette.950}"]
+      color.intent.$intent.solid.border: "{color.transparent}"
+
+      color.intent.$intent.soft.bg:        { light: "{color.palette.$palette.100}", dark: "{color.palette.$palette.900}", highContrast: "{color.palette.$palette.100}" }
+      color.intent.$intent.soft.bgHover:   { light: "{color.palette.$palette.200}", dark: "{color.palette.$palette.800}", highContrast: "{color.palette.$palette.200}" }
+      color.intent.$intent.soft.bgPressed: { light: "{color.palette.$palette.300}", dark: "{color.palette.$palette.700}", highContrast: "{color.palette.$palette.300}" }
+      color.intent.$intent.soft.fg:        { light: "{color.palette.$palette.800}", dark: "{color.palette.$palette.200}", highContrast: "{color.palette.$palette.950}" }
+      color.intent.$intent.soft.border:    { default: "{color.transparent}", highContrast: "{color.palette.$palette.900}" }
+
+      color.intent.$intent.outline.bg:        "{color.transparent}"
+      color.intent.$intent.outline.bgHover:   { light: "{color.palette.$palette.50}",  dark: "{color.palette.$palette.900}", highContrast: "{color.palette.$palette.100}" }
+      color.intent.$intent.outline.bgPressed: { light: "{color.palette.$palette.100}", dark: "{color.palette.$palette.800}", highContrast: "{color.palette.$palette.200}" }
+      color.intent.$intent.outline.fg:        { light: "{color.palette.$palette.700}", dark: "{color.palette.$palette.300}", highContrast: "{color.palette.$palette.900}" }
+      color.intent.$intent.outline.border:    { light: "{color.palette.$palette.300}", dark: "{color.palette.$palette.700}", highContrast: "{color.palette.$palette.900}" }
+
+      color.intent.$intent.ghost.bg:        "{color.transparent}"
+      color.intent.$intent.ghost.bgHover:   { light: "{color.palette.$palette.50}",  dark: "{color.palette.$palette.900}", highContrast: "{color.palette.$palette.100}" }
+      color.intent.$intent.ghost.bgPressed: { light: "{color.palette.$palette.100}", dark: "{color.palette.$palette.800}", highContrast: "{color.palette.$palette.200}" }
+      color.intent.$intent.ghost.fg:        { light: "{color.palette.$palette.700}", dark: "{color.palette.$palette.300}", highContrast: "{color.palette.$palette.900}" }
+      color.intent.$intent.ghost.border:    "{color.transparent}"
+
+  # Neutral solid is near black (light mode) / near white (dark mode), not gray.
+  - type: color
+    set:
+      color.intent.neutral.solid.bg:        { light: "{color.palette.neutral.900}", dark: "{color.palette.neutral.100}", highContrast: "{color.black}" }
+      color.intent.neutral.solid.bgHover:   { light: "{color.palette.neutral.800}", dark: "{color.palette.neutral.200}", highContrast: "{color.palette.neutral.900}" }
+      color.intent.neutral.solid.bgPressed: { light: "{color.palette.neutral.700}", dark: "{color.palette.neutral.300}", highContrast: "{color.palette.neutral.800}" }
+
+  # ── Focus ──────────────────────────────────────────────────────
+  - type: focusRing
+    set:
+      focus.ring.default:
+        color: { light: "{color.palette.primary.600}", dark: "{color.palette.primary.400}", highContrast: "{color.black}" }
+        width: { default: 2, highContrast: 3 }
+        offset: 2
+
+  # ── Spacing ────────────────────────────────────────────────────
+  - type: dimension
+    each: { n: [0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24] }
+    set:
+      space.$n: { fn: grid, units: $n }
+
+  - type: dimension
+    set:
+      space.inset.sm: "{space.2}"
+      space.inset.md: "{space.4}"
+      space.inset.lg: "{space.6}"
+      space.stack.sm: "{space.2}"
+      space.stack.md: "{space.4}"
+      space.stack.lg: "{space.8}"
+      space.inline.sm: "{space.1}"
+      space.inline.md: "{space.2}"
+      space.inline.lg: "{space.3}"
+
+  # ── Controls: sizes by density ─────────────────────────────────
+  - type: dimension
+    each: { size: [sm, md, lg] }
+    set:
+      size.control.$size.height:
+        fn: grid
+        units:
+          fn: choose
+          by: [$seed.density, $size]
+          values:
+            compact:     { sm: 7, md: 8,  lg: 10 }
+            comfortable: { sm: 8, md: 10, lg: 12 }
+            spacious:    { sm: 9, md: 11, lg: 13 }
+      space.control.$size.paddingX:
+        fn: grid
+        units:
+          fn: choose
+          by: [$seed.density, $size]
+          values:
+            compact:     { sm: 2, md: 3, lg: 4 }
+            comfortable: { sm: 3, md: 4, lg: 5 }
+            spacious:    { sm: 4, md: 5, lg: 6 }
+      space.control.$size.gap:
+        fn: grid
+        units: { fn: choose, by: $size, values: { sm: 1, md: 2, lg: 2 } }
+      size.icon.$size:
+        fn: grid
+        units: { fn: choose, by: $size, values: { sm: 4, md: 5, lg: 6 } }
+
+  - type: dimension
+    set:
+      size.target.min: 24   # WCAG 2.2 AA (2.5.8); smaller elements must have an extended hit area
+
+  # Maximum width of floating panels (Dialog, OVL-07). On a narrower display the panel takes the window width minus margins.
+  - type: dimension
+    each: { size: [sm, md, lg] }
+    set:
+      size.dialog.$size:
+        fn: grid
+        units: { fn: choose, by: $size, values: { sm: 100, md: 140, lg: 180 } }
+
+  # Maximum width of the Tooltip bubble (OVL-02), longer text wraps. Independent of density.
+  - type: dimension
+    set:
+      size.tooltip.maxWidth: { fn: grid, units: 80 }
+
+  # Floating panel arrow: an isosceles triangle with base width on the panel edge and height height (half the width).
+  # sm for Tooltip (OVL-02), md for Popover (OVL-01).
+  - type: dimension
+    each: { size: [sm, md] }
+    set:
+      size.arrow.$size.width:
+        fn: grid
+        units: { fn: choose, by: $size, values: { sm: 2, md: 3 } }
+      size.arrow.$size.height:
+        fn: choose
+        by: $size
+        values: { sm: 4, md: 6 }
+
+  # ── Radius ─────────────────────────────────────────────────────
+  - type: dimension
+    each: { r: [sm, md, lg, xl] }
+    set:
+      radius.$r:
+        fn: choose
+        by: [$seed.shape, $r]
+        values:
+          sharp: { sm: 0, md: 0, lg: 0, xl: 0 }
+          soft:  { sm: 4, md: 6, lg: 8, xl: 12 }
+          round: { sm: 6, md: 10, lg: 14, xl: 20 }
+          pill:  { sm: 6, md: 10, lg: 14, xl: 20 }
+
+  - type: dimension
+    set:
+      radius.none: 0
+      radius.full: 9999
+
+  - type: dimension
+    each: { size: [sm, md, lg] }
+    set:
+      radius.control.$size:
+        fn: choose
+        by: [$seed.shape, $size]
+        values:
+          sharp: { sm: "{radius.none}", md: "{radius.none}", lg: "{radius.none}" }
+          soft:  { sm: "{radius.sm}",   md: "{radius.md}",   lg: "{radius.lg}" }
+          round: { sm: "{radius.md}",   md: "{radius.lg}",   lg: "{radius.xl}" }
+          pill:  { sm: "{radius.full}", md: "{radius.full}", lg: "{radius.full}" }
+
+  # ── Borders ────────────────────────────────────────────────────
+  - type: dimension
+    set:
+      border.width.none: 0
+      border.width.thin: 1
+      border.width.thick: 2
+      border.width.control: { default: "{border.width.thin}", highContrast: "{border.width.thick}" }
+
+  # ── Opacity ────────────────────────────────────────────────────
+  - type: number
+    set:
+      opacity.disabled: { default: 0.4, highContrast: 0.55 }
+      opacity.muted: 0.7
+
+  # ── Typography ─────────────────────────────────────────────────
+  - type: fontFamily
+    set:
+      typography.family.sans: $seed.typography.fontFamily.sans
+      typography.family.mono: $seed.typography.fontFamily.mono
+      typography.family.display: $seed.typography.fontFamily.display
+
+  - type: fontWeight
+    each: { w: [regular, medium, semibold, bold] }
+    set:
+      typography.weight.$w: $seed.typography.weights.$w
+
+  - type: dimension
+    each: { step: [xs, sm, md, lg, xl, 2xl, 3xl, 4xl] }
+    set:
+      typography.size.$step:
+        fn: typeScale
+        step: { fn: choose, by: $step, values: { xs: -2, sm: -1, md: 0, lg: 1, xl: 2, 2xl: 3, 3xl: 4, 4xl: 5 } }
+
+  - type: number
+    set:
+      typography.lineHeight.tight: 1.2
+      typography.lineHeight.normal: 1.5
+      typography.lineHeight.relaxed: 1.7
+
+  - type: typography
+    each: { size: [sm, md, lg] }
+    set:
+      typography.label.$size:
+        fontFamily: "{typography.family.sans}"
+        fontSize: "{typography.size.$size}"
+        fontWeight: "{typography.weight.medium}"
+        lineHeight: "{typography.lineHeight.tight}"
+        letterSpacing: 0
+      typography.body.$size:
+        fontFamily: "{typography.family.sans}"
+        fontSize: "{typography.size.$size}"
+        fontWeight: "{typography.weight.regular}"
+        lineHeight: "{typography.lineHeight.normal}"
+        letterSpacing: 0
+      typography.code.$size:
+        fontFamily: "{typography.family.mono}"
+        fontSize: "{typography.size.$size}"
+        fontWeight: "{typography.weight.regular}"
+        lineHeight: "{typography.lineHeight.normal}"
+        letterSpacing: 0
+
+  # Headings (TYP-02): visual level xs–xxl maps to scale steps md–4xl. The semantic level (h1–h6) is independent.
+  - type: typography
+    each: { level: [xs, sm, md, lg, xl, xxl] }
+    set:
+      typography.heading.$level:
+        fontFamily: "{typography.family.display}"
+        fontSize:
+          fn: choose
+          by: [$level]
+          values: { xs: "{typography.size.md}", sm: "{typography.size.lg}", md: "{typography.size.xl}", lg: "{typography.size.2xl}", xl: "{typography.size.3xl}", xxl: "{typography.size.4xl}" }
+        fontWeight: "{typography.weight.semibold}"
+        lineHeight: "{typography.lineHeight.tight}"
+        letterSpacing: 0
+
+  # ── Motion ─────────────────────────────────────────────────────
+  - type: duration
+    each: { speed: [fast, normal, slow] }
+    set:
+      motion.duration.$speed:
+        fn: choose
+        by: [$seed.motion, $speed]
+        values:
+          none:       { fast: 0,   normal: 0,   slow: 0 }
+          snappy:     { fast: 80,  normal: 140, slow: 220 }
+          standard:   { fast: 120, normal: 200, slow: 300 }
+          expressive: { fast: 160, normal: 280, slow: 420 }
+
+  # Distance content slides in from (PRI-17 slide*). Not used when motion is reduced.
+  - type: dimension
+    set:
+      motion.distance.sm: { fn: grid, units: 2 }
+
+  - type: cubicBezier
+    set:
+      motion.easing.standard: [0.2, 0, 0, 1]
+      motion.easing.enter: [0, 0, 0.2, 1]
+      motion.easing.exit: [0.4, 0, 1, 1]
+
+  - type: transition
+    each: { speed: [fast, normal, slow] }
+    set:
+      motion.transition.$speed:
+        duration: "{motion.duration.$speed}"
+        delay: 0
+        timingFunction: "{motion.easing.standard}"
+
+  # ── Elevation ──────────────────────────────────────────────────
+  - type: shadow
+    each: { level: [sm, md, lg, xl] }
+    set:
+      shadow.$level:
+        color:
+          light: { fn: alpha, color: "{color.black}", amount: 0.10 }
+          dark: { fn: alpha, color: "{color.black}", amount: 0.45 }
+          highContrast: { fn: alpha, color: "{color.black}", amount: 0.30 }
+        offsetX: 0
+        offsetY:
+          fn: choose
+          by: [$seed.elevation, $level]
+          values:
+            flat:       { sm: 0, md: 0, lg: 0, xl: 0 }
+            subtle:     { sm: 1, md: 2, lg: 4, xl: 8 }
+            pronounced: { sm: 2, md: 4, lg: 8, xl: 16 }
+        blur:
+          fn: choose
+          by: [$seed.elevation, $level]
+          values:
+            flat:       { sm: 0, md: 0, lg: 0, xl: 0 }
+            subtle:     { sm: 2, md: 6, lg: 12, xl: 24 }
+            pronounced: { sm: 4, md: 10, lg: 20, xl: 40 }
+        spread: 0
+
+  # ── Icons ──────────────────────────────────────────────────────
+  - type: string
+    set:
+      icon.set: $seed.icons.set
+  - type: number
+    set:
+      icon.strokeWidth: $seed.icons.strokeWidth
+
+# Checks after derivation. Failure = build error (the seed or a recipe needs adjusting).
+checks:
+  contrast:
+    # text: AA 4.5 / AAA 7 per seed.contrast; in highContrast mode always 7. nonText: 3.
+    - level: text
+      fg: "{color.fg.default}"
+      bg: ["{color.bg.default}", "{color.bg.subtle}", "{color.bg.muted}"]
+    - level: text
+      fg: "{color.fg.muted}"
+      bg: ["{color.bg.default}", "{color.bg.subtle}"]
+    - level: text
+      fg: "{color.fg.subtle}"
+      bg: ["{color.bg.default}"]
+    - level: text
+      fg: "{color.fg.inverse}"
+      bg: ["{color.bg.inverse}"]
+    - level: nonText
+      fg: "{color.border.strong}"
+      bg: ["{color.bg.default}"]
+    - level: nonText
+      fg: "{focus.ring.default.color}"
+      bg: ["{color.bg.default}"]
+    - level: text
+      each: { intent: $intents, emphasis: [solid, soft, outline, ghost] }
+      fg: "{color.intent.$intent.$emphasis.fg}"
+      bg: ["{color.intent.$intent.$emphasis.bg}", "{color.intent.$intent.$emphasis.bgHover}", "{color.intent.$intent.$emphasis.bgPressed}"]
+      over: "{color.bg.default}"   # a transparent background is composited over the page background

@@ -1,0 +1,51 @@
+/* @morfical-generated PRI-17 Transition 0.2.0 inputs:dac7b610246479a0 output:b7cd80fda38095c9 */
+/* Effect presets (PRI-17): the generator defines the progression the same way, duration and slide distance come from tokens
+   (generated/Transition.css sets --mf-motion-distance).
+   Easing per BHV-10: motion.easing.enter on enter, motion.easing.exit on exit. */
+@layer mf-variants {
+  .mf-Transition {
+    transition-property: opacity, translate, scale, block-size, padding-block;
+  }
+  .mf-Transition[data-shown="true"] {
+    transition-timing-function: var(--mf-motion-easing-enter);
+  }
+  .mf-Transition[data-shown="false"] {
+    transition-timing-function: var(--mf-motion-easing-exit);
+  }
+  .mf-Transition[data-shown="false"]:not([data-effect="collapse"]) {
+    opacity: 0;
+  }
+  .mf-Transition[data-effect="scale"][data-shown="false"] {
+    scale: 0.96;
+  }
+  .mf-Transition[data-effect="slideUp"][data-shown="false"] {
+    translate: 0 var(--mf-motion-distance);
+  }
+  .mf-Transition[data-effect="slideDown"][data-shown="false"] {
+    translate: 0 calc(-1 * var(--mf-motion-distance));
+  }
+  .mf-Transition[data-effect="slideStart"][data-shown="false"] {
+    translate: calc(-1 * var(--mf-motion-distance)) 0;
+  }
+  .mf-Transition[data-effect="slideEnd"][data-shown="false"] {
+    translate: var(--mf-motion-distance) 0;
+  }
+  .mf-Transition[data-effect="slideStart"][data-shown="false"]:dir(rtl) {
+    translate: var(--mf-motion-distance) 0;
+  }
+  .mf-Transition[data-effect="slideEnd"][data-shown="false"]:dir(rtl) {
+    translate: calc(-1 * var(--mf-motion-distance)) 0;
+  }
+  .mf-Transition[data-effect="collapse"] {
+    overflow: hidden;
+    interpolate-size: allow-keywords;
+  }
+  .mf-Transition[data-effect="collapse"][data-shown="false"] {
+    block-size: 0;
+    padding-block: 0;
+  }
+  /* Reduced motion: instant change (BHV-10 reduced-motion). */
+  .mf-Transition[data-reduced] {
+    transition: none;
+  }
+}

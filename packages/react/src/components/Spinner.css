@@ -1,0 +1,24 @@
+/* @morfical-generated FBK-08 Spinner 0.2.0 inputs:18813a9839c76420 output:b5409e932608c432
+   Implementation supplement (D1): animation. Rotation duration is not a token yet (open question in docs/tokens.md),
+   so a fixed value is used here. With reduced motion the circle does not rotate and slowly pulses its opacity. */
+@layer mf-base {
+  .mf-Spinner svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    animation: mf-spinner-rotate 0.8s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mf-Spinner svg {
+      animation: mf-spinner-pulse 1.6s ease-in-out infinite;
+    }
+  }
+}
+
+@keyframes mf-spinner-rotate {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes mf-spinner-pulse {
+  50% { opacity: 0.4; }
+}

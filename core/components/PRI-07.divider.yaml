@@ -1,0 +1,172 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: PRI-07
+name: Divider
+kind: primitive
+version: 0.2.0
+phase: MVP
+status: draft
+summary: Horizontal or vertical separator, optionally with a label in the middle.
+description: >
+  Separates groups of content (menu sections, toolbar items, "or" between sign-in methods).
+  By default it is decorative and screen readers skip it. Use a semantic separator (decorative false)
+  only where it separates groups that a screen reader needs to tell apart (menu, toolbar).
+rationale: Most separators are purely visual, so by default screen readers skip them and only separators between real groups are announced.
+
+dependsOn:
+  - FND-01   # Color
+  - FND-02   # Typography (label)
+  - FND-03   # Spacing
+  - FND-06   # Border
+
+anatomy:
+  root:
+    role: container
+    description: Wrapper of the lines and the label.
+  lineStart:
+    role: decoration
+    description: Line (the only one without a label, before the label with one).
+  label:
+    role: text
+    description: Text in the middle ("or").
+    presentWhen: { label: { not: null } }
+  lineEnd:
+    role: decoration
+    description: Line after the label.
+    presentWhen: { label: { not: null } }
+
+props:
+  orientation:
+    type: enum
+    values: [horizontal, vertical]
+    default: horizontal
+  tone:
+    type: enum
+    values: [subtle, default, strong]
+    default: subtle
+    description: Line color (color.border.*).
+  label:
+    type: string
+    default: null
+    description: Text in the middle. Horizontal separator only.
+  decorative:
+    type: boolean
+    default: true
+    description: true = purely visual (screen readers skip it), false = role separator.
+    change: fixed
+    rationale: Decorative by default is the accessibility contract, screen readers would otherwise announce every visual line.
+
+variants:
+  axes: [orientation, tone]
+
+visual:
+  base:
+    root:
+      gap: "{space.inline.md}"
+      width: fill
+    lineStart:
+      background: "{color.border.$tone}"
+      height: "{border.width.thin}"
+      width: fill
+    lineEnd:
+      background: "{color.border.$tone}"
+      height: "{border.width.thin}"
+      width: fill
+    label:
+      typography: "{typography.label.sm}"
+      foreground: "{color.fg.muted}"
+      width: hug
+  variants:
+    - when: { orientation: vertical }
+      parts:
+        root:
+          width: hug
+          height: fill
+        lineStart:
+          width: "{border.width.thin}"
+          height: fill
+
+a11y:
+  role: separator
+  accessibleName:
+    required: false
+    sources: [label]
+  focus:
+    focusable: false
+  attributes:
+    - name: orientation
+      value: $orientation
+      when: { decorative: false }
+    - name: hidden
+      value: true
+      when: { decorative: true }
+  notes: >
+    A decorative separator is hidden from screen readers. A semantic one has the separator role, an orientation and a name from label.
+    The label is not shown on a vertical separator.
+
+invariants:
+  - id: decorative-by-default
+    rule: A divider is decorative by default and hidden from screen readers.
+  - id: semantic-separator
+    rule: A semantic divider (decorative false) has the separator role and its orientation.
+  - id: label-between-lines
+    rule: With a label, two lines are drawn with the label between them.
+  - id: line-from-tokens
+    rule: The line color comes from tone (color.border.*) and its thickness from the thin border width.
+
+mustNot:
+  - Make every divider a semantic separator. Only groups a screen reader needs to tell apart (menu, toolbar) get one.
+  - Show a label on a vertical divider.
+  - Make the divider focusable.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: useSeparator }
+    element: div
+    notes: Decorative as a div with aria-hidden, semantic through useSeparator (hr or role separator).
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Divider() / Rectangle with an overlay for the label" }
+    notes: Divider draws itself vertically inside an HStack. Decorative = .accessibilityHidden(true).
+  figma:
+    componentSetName: Divider
+    textProps: [label]
+    booleanProps: [decorative]
+
+conformance:
+  - id: decorative-hidden
+    title: The default separator is hidden from screen readers.
+    covers: [decorative-by-default]
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: attribute, name: hidden, value: true }
+
+  - id: semantic-separator
+    title: A semantic separator has the separator role and an orientation.
+    covers: [semantic-separator]
+    given: { decorative: false, orientation: vertical }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: role, value: separator }
+      - { expect: attribute, name: orientation, value: vertical }
+
+  - id: label
+    title: With a label, two lines are drawn with the text between them.
+    covers: [label-between-lines]
+    given: { label: or }
+    steps:
+      - { do: render }
+      - { expect: present, target: lineEnd, value: true }
+      - { expect: style, target: label, property: typography, value: "{typography.label.sm}" }
+
+  - id: tokens
+    title: The line has the tone color and the thin width (also applies to Figma).
+    covers: [line-from-tokens]
+    given: { tone: strong }
+    steps:
+      - { do: render }
+      - { expect: style, target: lineStart, property: background, value: "{color.border.strong}" }
+      - { expect: style, target: lineStart, property: height, value: "{border.width.thin}" }

@@ -1,0 +1,221 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: PRI-12
+name: Pressable
+kind: primitive
+version: 0.2.0
+phase: MVP
+status: draft
+summary: Unstyled interactive element. Unified press, hover and focus from BHV-01 and states for composing components.
+description: >
+  Building block for Button, IconButton, Link, Card with an action and list items. It has no appearance: the tokens, touch
+  target size and focus ring come from the component that composes it. Components take the hover, pressed and focusVisible
+  states through states.*.from: PRI-12.
+rationale: Every interactive component gets the same press, hover and focus behavior across mouse, touch, keyboard and assistive technology, instead of reimplementing it.
+
+dependsOn:
+  - BHV-01   # Interactions
+
+anatomy:
+  root:
+    role: control
+    description: Interactive area. The content (children) is inside.
+
+props:
+  children:
+    type: node
+    required: true
+    description: Content of the element. It is also the source of the accessible name, unless the composing component sets it otherwise.
+  disabled:
+    type: boolean
+    default: false
+    description: The element cannot be activated, leaves the tab order and turns on no interaction state.
+    change: fixed
+    rationale: Disabled means inert for every input, composing components rely on it.
+
+events:
+  onPress:
+    description: Completed press (mouse, touch, pen, keyboard, assistive technology).
+    payload: { pointerType: pointerType }
+    suppressedWhen: { disabled: true }
+    change: fixed
+    rationale: One completed press, one call, with the input type. Every composing component builds on this.
+  onPressStart: { payload: { pointerType: pointerType }, suppressedWhen: { disabled: true } }
+  onPressEnd: { payload: { pointerType: pointerType }, suppressedWhen: { disabled: true } }
+  onLongPress: { payload: { pointerType: pointerType }, suppressedWhen: { disabled: true } }
+  onHoverStart: { suppressedWhen: { disabled: true } }
+  onHoverEnd: { suppressedWhen: { disabled: true } }
+
+states:
+  hover:
+    from: BHV-01
+    priority: 10
+    description: isHovered from BHV-01. Touch never turns it on.
+  focusVisible:
+    from: BHV-01
+    priority: 15
+    description: isFocusVisible from BHV-01. Keyboard focus only.
+  pressed:
+    from: BHV-01
+    priority: 20
+    description: isPressed from BHV-01. Turns off when the pointer leaves the element during a press.
+  disabled:
+    when: { disabled: true }
+    priority: 40
+    suppresses: [hover, pressed, focusVisible]
+
+behaviors:
+  - id: BHV-01
+    config: { isDisabled: $disabled }
+    description: All events and interaction states. Pressable only passes them on.
+
+a11y:
+  role: button
+  accessibleName:
+    required: true
+    sources: [children]
+  focus:
+    focusable: true
+    skipWhen: { disabled: true }
+  keyboard:
+    - keys: [Enter, Space]
+      action: Fires onPress (on key release).
+      when: { disabled: false }
+  attributes:
+    - name: disabled
+      value: true
+      when: { disabled: true }
+  notes: >
+    The default role is button. The composing component can change it (Link → link, menu item → menuitem),
+    the press and state contract stays the same. The minimum touch target and the focus ring come from the composing component,
+    Pressable has no appearance.
+
+fixture:
+  description: Pressable with text content and an element outside it.
+  parts:
+    label: Text content "Continue".
+    outside: Non-interactive element next to it.
+
+invariants:
+  - id: press-once
+    rule: A completed press from any input (pointer, touch, Enter or Space) fires onPress exactly once, with the input type.
+  - id: cancel-on-leave
+    rule: Leaving the element during a press turns pressed off, and releasing outside fires no onPress.
+  - id: input-modality
+    rule: Hover is turned on only by a pointer, never by touch. focusVisible is turned on only by keyboard focus.
+  - id: disabled-inert
+    rule: A disabled element fires no events, turns on no interaction state, is announced as disabled and leaves the tab order.
+  - id: name-from-content
+    rule: The default role is button and the accessible name comes from the content, unless the composing component sets it.
+
+mustNot:
+  - Give Pressable its own appearance. Tokens, touch target size and focus ring come from the composing component.
+  - Reimplement press, hover or focus handling in a composing component instead of taking the states from PRI-12.
+  - Fire onPress on pointer down, or when the press is released outside the element.
+  - Turn hover on from touch, or focusVisible from a pointer press.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "usePress + useHover + useFocusRing (or useButton)" }
+    element: button
+    notes: No own style (native button reset). States as data-hovered, data-pressed, data-focus-visible for the composing component's styles.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Button + PrimitiveButtonStyle (configuration.isPressed)" }
+      - { library: SwiftUI, api: "onHover, @FocusState / focusEffectDisabled" }
+    notes: Custom ButtonStyle with no appearance. hover only with a pointer (iPad, Mac).
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "Modifier.clickable with MutableInteractionSource (PressInteraction, HoverInteraction, FocusInteraction)" }
+      - { library: Compose UI, api: "LocalInputModeManager (focusVisible only in Keyboard mode), pointerInput for the pointer type" }
+    notes: Enter and Space both activate through onPreviewKeyEvent (type keyboard). A disabled area uses clickable(enabled = false), a blocked one stays focusable.
+  figma:
+    notes: Not generated as a separate component set. Composing components take the state axis from it (hover, pressed, focusVisible, disabled).
+
+conformance:
+  - id: press
+    title: A press fires onPress exactly once with the input type.
+    covers: [press-once]
+    given: { children: label }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, pointer: mouse }
+      - { expect: event, name: onPress, times: 1, with: { pointerType: mouse } }
+
+  - id: keyboard
+    title: Enter and Space both activate the element.
+    covers: [press-once]
+    given: { children: label }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus }
+      - { do: keyDown, key: Enter }
+      - { do: keyDown, key: Space }
+      - { expect: event, name: onPress, times: 2 }
+
+  - id: pressed-state-and-cancel
+    title: A press turns on pressed, moving off the element cancels it without onPress.
+    covers: [cancel-on-leave]
+    given: { children: label }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: pointerDown }
+      - { expect: state, name: pressed, active: true }
+      - { do: pointerLeave }
+      - { expect: state, name: pressed, active: false }
+      - { do: pointerUp, target: outside }
+      - { expect: event, name: onPress, times: 0 }
+
+  - id: hover-pointer-only
+    title: Hover is turned on only by a pointer, not by touch.
+    covers: [input-modality]
+    given: { children: label }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, pointer: touch }
+      - { expect: state, name: hover, active: false }
+      - { do: hover, pointer: mouse }
+      - { expect: state, name: hover, active: true }
+
+  - id: focus-visible-keyboard-only
+    title: focusVisible turns on only with keyboard focus.
+    covers: [input-modality]
+    given: { children: label }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, pointer: mouse }
+      - { expect: state, name: focusVisible, active: false }
+      - { do: blur }
+      - { do: tab }
+      - { expect: state, name: focusVisible, active: true }
+
+  - id: disabled
+    title: A disabled element cannot be activated, turns on no states and Tab skips it.
+    covers: [disabled-inert]
+    given: { children: label, disabled: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press }
+      - { expect: event, name: onPress, times: 0 }
+      - { do: hover, pointer: mouse }
+      - { expect: state, name: hover, active: false }
+      - { expect: attribute, name: disabled, value: true }
+      - { do: tab }
+      - { expect: focused, value: false }
+
+  - id: role-and-name
+    title: The role is button and the accessible name comes from the content.
+    covers: [name-from-content]
+    given: { children: label }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: role, value: button }
+      - { expect: accessibleName, value: Continue }

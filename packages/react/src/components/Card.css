@@ -1,0 +1,35 @@
+/* @morfical-generated DAT-06 Card 0.2.0 inputs:f74ff10124f12c65 output:0197bb88430a2dac */
+/* Removes native heading and paragraph margins, full-width media, stretched link of the interactive card. */
+@layer mf-reset {
+  .mf-Card :is(h1, h2, h3, h4, h5, h6, p) {
+    margin: 0;
+  }
+  .mf-Card :is(button, a).mf-Card__title {
+    all: unset;
+  }
+}
+@layer mf-base {
+  .mf-Card {
+    position: relative;
+  }
+  .mf-Card .mf-Card__media {
+    margin-inline: calc(-1 * var(--mf-space-inset-md));
+    margin-block-start: calc(-1 * var(--mf-space-inset-md));
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
+    overflow: hidden;
+  }
+  .mf-Card[data-interactive] {
+    cursor: pointer;
+  }
+  .mf-Card :is(button, a).mf-Card__title::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .mf-Card[data-interactive] .mf-Card__footer {
+    position: relative;
+    z-index: 1;
+  }
+}

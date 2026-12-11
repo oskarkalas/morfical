@@ -1,0 +1,231 @@
+{
+  "about": "Icon elements of the abstract icon set (FND-13), vendored from lucide-react so generators need no icon package at run time. Regenerate with npm run icons:vendor.",
+  "source": "lucide-react 1.87.0",
+  "license": "ISC License\n\nCopyright (c) 2026 Lucide Icons and Contributors\n\nPermission to use, copy, modify, and/or distribute this software for any\npurpose with or without fee is hereby granted, provided that the above\ncopyright notice and this permission notice appear in all copies.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES\nWITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF\nMERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR\nANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES\nWHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN\nACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF\nOR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.\n\n---\n\nThe following Lucide icons are derived from the Feather project:\n\nairplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out\n\nThe MIT License (MIT) (for the icons listed above)\n\nCopyright (c) 2013-present Cole Bemis\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
+  "icons": {
+    "check": [
+      [
+        "path",
+        {
+          "d": "M20 6 9 17l-5-5",
+          "key": "1gmf2c"
+        }
+      ]
+    ],
+    "x": [
+      [
+        "path",
+        {
+          "d": "M18 6 6 18",
+          "key": "1bl5f8"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "m6 6 12 12",
+          "key": "d8bk6v"
+        }
+      ]
+    ],
+    "chevron-down": [
+      [
+        "path",
+        {
+          "d": "m6 9 6 6 6-6",
+          "key": "qrunsl"
+        }
+      ]
+    ],
+    "chevron-up": [
+      [
+        "path",
+        {
+          "d": "m18 15-6-6-6 6",
+          "key": "153udz"
+        }
+      ]
+    ],
+    "chevron-left": [
+      [
+        "path",
+        {
+          "d": "m15 18-6-6 6-6",
+          "key": "1wnfg3"
+        }
+      ]
+    ],
+    "chevron-right": [
+      [
+        "path",
+        {
+          "d": "m9 18 6-6-6-6",
+          "key": "mthhwq"
+        }
+      ]
+    ],
+    "external-link": [
+      [
+        "path",
+        {
+          "d": "M15 3h6v6",
+          "key": "1q9fwt"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M10 14 21 3",
+          "key": "gplh6r"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6",
+          "key": "a6xqqp"
+        }
+      ]
+    ],
+    "info": [
+      [
+        "circle",
+        {
+          "cx": "12",
+          "cy": "12",
+          "r": "10",
+          "key": "1mglay"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M12 16v-4",
+          "key": "1dtifu"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M12 8h.01",
+          "key": "e9boi3"
+        }
+      ]
+    ],
+    "circle-exclamation-point": [
+      [
+        "circle",
+        {
+          "cx": "12",
+          "cy": "12",
+          "r": "10",
+          "key": "1mglay"
+        }
+      ],
+      [
+        "line",
+        {
+          "x1": "12",
+          "x2": "12",
+          "y1": "8",
+          "y2": "12",
+          "key": "1pkeuh"
+        }
+      ],
+      [
+        "line",
+        {
+          "x1": "12",
+          "x2": "12.01",
+          "y1": "16",
+          "y2": "16",
+          "key": "4dfq90"
+        }
+      ]
+    ],
+    "triangle-exclamation-point": [
+      [
+        "path",
+        {
+          "d": "m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3",
+          "key": "wmoenq"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M12 9v4",
+          "key": "juzpu7"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M12 17h.01",
+          "key": "p32p05"
+        }
+      ]
+    ],
+    "circle-check": [
+      [
+        "circle",
+        {
+          "cx": "12",
+          "cy": "12",
+          "r": "10",
+          "key": "1mglay"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "m16 9-5.5 5.5L8 12",
+          "key": "xofnsj"
+        }
+      ]
+    ],
+    "minus": [
+      [
+        "path",
+        {
+          "d": "M5 12h14",
+          "key": "1ays0h"
+        }
+      ]
+    ],
+    "plus": [
+      [
+        "path",
+        {
+          "d": "M5 12h14",
+          "key": "1ays0h"
+        }
+      ],
+      [
+        "path",
+        {
+          "d": "M12 5v14",
+          "key": "s699le"
+        }
+      ]
+    ],
+    "search": [
+      [
+        "path",
+        {
+          "d": "m21 21-4.34-4.34",
+          "key": "14j7rj"
+        }
+      ],
+      [
+        "circle",
+        {
+          "cx": "11",
+          "cy": "11",
+          "r": "8",
+          "key": "4ej97u"
+        }
+      ]
+    ]
+  }
+}

@@ -1,0 +1,153 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: PRI-17
+name: Transition
+kind: primitive
+version: 0.2.0
+phase: MVP
+status: draft
+summary: Declarative content transition (fade, scale, slide, collapse) on top of Presence, with a fallback for reduced motion.
+description: >
+  A wrapper that animates content entering and leaving. Presence (BHV-10) controls when the content is in the tree, Transition
+  sets WHAT is animated. Effects are named presets, and each platform's generator defines their progression (starting opacity,
+  offset, scale) the same way. The spec carries no numbers, only duration and easing from tokens.
+rationale: Motion is described by named presets and motion tokens, so every platform animates the same way and reduced motion is honored everywhere.
+
+dependsOn:
+  - BHV-10   # Presence
+  - FND-09   # Motion
+
+anatomy:
+  root:
+    role: container
+    description: Animated wrapper of the content.
+
+props:
+  children:
+    type: node
+    required: true
+  present:
+    type: boolean
+    required: true
+    description: Whether the content should be shown.
+  effect:
+    type: enum
+    values: [fade, scale, slideUp, slideDown, slideStart, slideEnd, collapse]
+    default: fade
+    description: >
+      fade = cross-fade; scale = fade with scaling (popover, menu); slide* = slide in from a direction (drawer, toast);
+      collapse = height expansion (accordion). The start/end sides are logical.
+  speed:
+    type: enum
+    values: [fast, normal, slow]
+    default: normal
+  appear:
+    type: boolean
+    default: false
+  keepMounted:
+    type: boolean
+    default: false
+  reducedMotion:
+    type: enum
+    values: [system, always, never]
+    default: system
+    change: fixed
+    rationale: Respecting the system reduced-motion setting is an accessibility requirement.
+
+events:
+  onEnterComplete: { description: The enter transition finished. }
+  onExitComplete:
+    description: The exit transition finished, the content is unmounted or hidden.
+    change: fixed
+    rationale: Composing overlays rely on it to know when the content is gone.
+
+variants:
+  axes: [effect]
+
+behaviors:
+  - id: BHV-10
+    config: { present: $present, speed: $speed, appear: $appear, keepMounted: $keepMounted, reducedMotion: $reducedMotion }
+    description: Transition phases and content mounting.
+
+visual:
+  base:
+    root:
+      transition: "{motion.transition.$speed}"
+      distance: "{motion.distance.sm}"
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: >
+    With reduced motion, slide, scale and collapse are replaced by an instant change, and fade stays only as a very short
+    cross-fade (or is also instant). Content in the exiting phase does not accept presses or focus (BHV-10).
+
+fixture:
+  description: Content inside the transition. Scenarios wait 1000 ms, longer than the longest transition of any seed.
+  parts:
+    content: Panel with text.
+
+invariants:
+  - id: exit-then-remove
+    rule: After present turns false, the content stays until the exit transition finishes, then it disappears and onExitComplete fires once.
+  - id: reduced-motion-instant
+    rule: With reduced motion slide, scale and collapse become an instant change.
+  - id: timing-from-tokens
+    rule: Duration and easing come from the motion token for speed.
+  - id: exiting-inert
+    rule: Content in the exiting phase does not accept presses or focus.
+    verifiedBy: review
+
+mustNot:
+  - Hard-code durations, easings, offsets or scales. Timing comes from motion tokens, the progression from the named presets.
+  - Remove the content before the exit transition finishes.
+  - Ignore reduced motion.
+  - Use physical left and right for slideStart and slideEnd. The sides are logical.
+
+platforms:
+  react:
+    implementation:
+      - { library: motion, api: "AnimatePresence + motion.div with effect variants" }
+    notes: Effect variants live in a shared generator module. collapse animates height auto.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: ".transition(.opacity / .scale / .move(edge:) / .asymmetric) + .animation(…, value: present)" }
+    notes: "slideStart/slideEnd = .move(edge: .leading/.trailing), which mirrors itself in RTL."
+  figma:
+    notes: Smart animate between the present true/false variants with duration and easing from motion variables.
+
+conformance:
+  - id: exit-after-transition
+    title: After hiding, the content finishes the transition and then disappears.
+    covers: [exit-then-remove]
+    given: { children: content, present: true }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: setProps, props: { present: false } }
+      - { expect: present, target: content, value: true }
+      - { do: wait, ms: 1000 }
+      - { expect: present, target: content, value: false }
+      - { expect: event, name: onExitComplete, times: 1 }
+
+  - id: reduced-motion
+    title: With reduced motion the change is instant, even for a slide.
+    covers: [reduced-motion-instant]
+    given: { children: content, present: true, effect: slideUp, reducedMotion: always }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: setProps, props: { present: false } }
+      - { expect: present, target: content, value: false }
+      - { expect: event, name: onExitComplete, times: 1 }
+
+  - id: tokens
+    title: Transition duration and easing come from the token for speed (also applies to Figma).
+    covers: [timing-from-tokens]
+    given: { children: content, present: true, speed: fast }
+    steps:
+      - { do: render }
+      - { expect: style, property: transition, value: "{motion.transition.fast}" }

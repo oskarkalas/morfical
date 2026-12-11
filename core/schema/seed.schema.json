@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://morfical.dev/schema/seed.schema.json",
+  "title": "Morfical brand seed",
+  "description": "A small set of brand decisions. From it, recipes (core/tokens/recipes.yaml) deterministically derive the full token set for all modes. The seed says WHAT the brand wants, recipes say HOW that becomes tokens.",
+  "type": "object",
+  "required": ["specVersion", "brand", "color"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "specVersion": { "const": "0.1" },
+    "brand": {
+      "type": "object",
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "name": { "type": "string" }
+      }
+    },
+
+    "color": {
+      "description": "Anchor colors as sRGB hex. From each, a recipe generates a 50–950 palette in OKLCH (hue and chroma from the anchor, lightness from the recipe).",
+      "type": "object",
+      "required": ["primary"],
+      "additionalProperties": false,
+      "properties": {
+        "primary": { "$ref": "#/$defs/anchorColor" },
+        "neutral": {
+          "description": "Hex color, or chroma only. Without a value, the neutral palette is derived from the primary hue with low chroma.",
+          "oneOf": [
+            { "$ref": "#/$defs/hex" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "chroma": { "description": "Default 0.015.", "type": "number", "minimum": 0, "maximum": 0.05 }
+              }
+            }
+          ]
+        },
+        "danger": { "$ref": "#/$defs/anchorColor", "default": "#DC2626" },
+        "success": { "$ref": "#/$defs/anchorColor", "default": "#16A34A" },
+        "warning": { "$ref": "#/$defs/anchorColor", "default": "#D97706" },
+        "info": { "$ref": "#/$defs/anchorColor", "description": "Without a value, primary is used." },
+        "accent": { "$ref": "#/$defs/anchorColor", "description": "Second brand color (accent: highlights, badges, decoration). Without a value, primary is used." }
+      }
+    },
+
+    "typography": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": false,
+      "properties": {
+        "fontFamily": {
+          "type": "object",
+          "default": {},
+          "additionalProperties": false,
+          "properties": {
+            "sans": { "$ref": "#/$defs/fontStack", "default": ["system-ui", "sans-serif"] },
+            "mono": { "$ref": "#/$defs/fontStack", "default": ["ui-monospace", "monospace"] },
+            "display": { "$ref": "#/$defs/fontStack" }
+          }
+        },
+        "baseSize": { "description": "Body font size in px.", "type": "number", "minimum": 12, "maximum": 20, "default": 16 },
+        "scaleRatio": { "description": "Type scale ratio (1.125 major second, 1.2 minor third, 1.25 major third).", "type": "number", "minimum": 1.05, "maximum": 1.5, "default": 1.2 },
+        "weights": {
+          "type": "object",
+          "default": {},
+          "additionalProperties": false,
+          "properties": {
+            "regular": { "$ref": "#/$defs/weight", "default": 400 },
+            "medium": { "$ref": "#/$defs/weight", "default": 500 },
+            "semibold": { "$ref": "#/$defs/weight", "default": 600 },
+            "bold": { "$ref": "#/$defs/weight", "default": 700 }
+          }
+        }
+      }
+    },
+
+    "shape": {
+      "description": "Radius character (FND-05). sharp = no radius, soft = subtle, round = pronounced, pill = fully rounded controls.",
+      "enum": ["sharp", "soft", "round", "pill"],
+      "default": "soft"
+    },
+    "density": {
+      "description": "Default density (FND-14). Changes control heights and padding.",
+      "enum": ["compact", "comfortable", "spacious"],
+      "default": "comfortable"
+    },
+    "motion": {
+      "description": "Motion character (FND-09). none = no animation (reduced-motion always applies).",
+      "enum": ["none", "snappy", "standard", "expressive"],
+      "default": "standard"
+    },
+    "elevation": {
+      "description": "Shadow strength (FND-07).",
+      "enum": ["flat", "subtle", "pronounced"],
+      "default": "subtle"
+    },
+    "icons": {
+      "description": "Sada ikon (FND-13).",
+      "type": "object",
+      "default": {},
+      "additionalProperties": false,
+      "properties": {
+        "set": { "type": "string", "default": "lucide" },
+        "strokeWidth": { "type": "number", "minimum": 1, "maximum": 3, "default": 1.75 }
+      }
+    },
+
+    "modes": {
+      "description": "Modes the token set is generated for (FND-15).",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["light", "dark", "highContrast"] },
+      "default": ["light", "dark"]
+    },
+    "contrast": {
+      "description": "Minimum text contrast (WCAG). highContrast mode always requires AAA.",
+      "enum": ["AA", "AAA"],
+      "default": "AA"
+    },
+
+    "overrides": {
+      "description": "Direct overrides of computed tokens (token path → value, optionally per mode). An approved Figma import (D5) also writes here. Keep it as small as possible: when entries pile up, adjust the seed or a recipe instead.",
+      "type": "object",
+      "propertyNames": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*(\\.[A-Za-z0-9-]+)+$" },
+      "additionalProperties": {
+        "oneOf": [
+          { "$ref": "#/$defs/overrideValue" },
+          {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": false,
+            "properties": {
+              "light": { "$ref": "#/$defs/overrideValue" },
+              "dark": { "$ref": "#/$defs/overrideValue" },
+              "highContrast": { "$ref": "#/$defs/overrideValue" }
+            }
+          }
+        ]
+      }
+    }
+  },
+
+  "$defs": {
+    "hex": { "type": "string", "pattern": "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$" },
+    "anchorColor": {
+      "description": "Anchor color. As hex it sets only the hue and chroma of the palette. With anchorStep, the given palette step is exactly this color and the lightness of neighboring steps shifts smoothly (ends 50 and 950 stay).",
+      "oneOf": [
+        { "$ref": "#/$defs/hex" },
+        {
+          "type": "object",
+          "required": ["value"],
+          "additionalProperties": false,
+          "properties": {
+            "value": { "$ref": "#/$defs/hex" },
+            "anchorStep": {
+              "description": "Palette step that will be exactly value. auto = the step with the closest lightness.",
+              "oneOf": [
+                { "enum": [100, 200, 300, 400, 500, 600, 700, 800, 900] },
+                { "const": "auto" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "fontStack": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "weight": { "type": "integer", "minimum": 100, "maximum": 900, "multipleOf": 100 },
+    "overrideValue": {
+      "description": "Hex color, number (px for dimensions), or an alias to another token {path}.",
+      "type": ["string", "number"]
+    }
+  }
+}

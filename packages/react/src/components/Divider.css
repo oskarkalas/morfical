@@ -1,0 +1,13 @@
+/* @morfical-generated PRI-07 Divider 0.2.0 inputs:a90d3d83f0008e77 output:c883bd1c3f1be6de */
+/* The label does not shrink or wrap, the lines fill the rest of the row. */
+@layer mf-base {
+  .mf-Divider .mf-Divider__label {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .mf-Divider .mf-Divider__lineStart,
+  .mf-Divider .mf-Divider__lineEnd {
+    display: block;
+    flex: 1 1 0;
+  }
+}

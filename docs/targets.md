@@ -1,0 +1,295 @@
+# Targets: React, SwiftUI, Compose and Figma
+
+How the build (process B in [generation-flow.md](generation-flow.md)) produces code from tokens and specs.
+All targets are **reference targets** (D6): they verify that the context is enough, and they are not released. A
+project generates its own components following the same contract. Figma is optional (D7). All 34 MVP components pass
+on React, SwiftUI and Compose without debt (Status table). This document describes the shared contract, the platforms are in [targets/](#platforms).
+The generator is in `tools/generate/`, the output in `packages/`.
+
+## What the template does and what the LLM does (D1)
+
+| Output | Who | Where | Commit |
+|---|---|---|---|
+| Tokens as CSS variables | template | `packages/react/src/generated/tokens.css` | no (gitignore) |
+| Tokens as Swift constants | template | `packages/swiftui/Sources/Morfical/Generated/MorficalTokens.swift` | no |
+| Component CSS from the `visual` section | template | `packages/react/src/generated/<Name>.css` | no |
+| Component contract (prop types, defaults, states, classes) | template | `packages/react/src/generated/<Name>.contract.ts` | no |
+| Tests from conformance scenarios | template | `packages/react/test/conformance/<ID>.<Name>.test.tsx` | no |
+| Package index | template | `packages/react/src/index.ts` | no |
+| SwiftUI contract (props, states, style, slots, events) | template | `packages/swiftui/Sources/Morfical/Generated/Morfical<Name>Contract.swift` | no |
+| Host registry and XCUITests | template | `packages/swiftui/Conformance/{Host,UITests}/Generated/` | no |
+| SwiftUI component | LLM | `packages/swiftui/Sources/Morfical/Components/<Name>.swift` | yes |
+| SwiftUI fixture | LLM | `packages/swiftui/Conformance/Host/Fixtures/<Name>Fixture.swift` | yes |
+| Compose tokens, icons and contracts | template | `packages/compose/morfical/src/main/kotlin/dev/morfical/generated/` | no |
+| Compose conformance tests | template | `packages/compose/morfical/src/test/kotlin/dev/morfical/conformance/generated/` | no |
+| Compose component | LLM | `packages/compose/morfical/src/main/kotlin/dev/morfical/components/<Name>.kt` | yes |
+| Compose fixture | LLM | `packages/compose/morfical/src/test/kotlin/dev/morfical/conformance/fixtures/<Name>Fixture.kt` | yes |
+| Component logic | LLM | `packages/react/src/components/<Name>.tsx` (+ optionally `<Name>.css`) | yes |
+| Behavior hooks (BHV) shared by components | LLM | `packages/react/src/behaviors/<camelName>.ts` or `.tsx` (`usePresence`, `useControllableState`, `Portal`, `usePositioning`, …) | yes |
+| Scenario fixtures | LLM | `packages/react/src/fixtures/<Name>.fixture.tsx` | yes |
+| Runtime support and harness | by hand (part of the generator) | `packages/react/src/runtime.ts`, `packages/react/test/harness.tsx`, `packages/swiftui/Sources/Morfical/Support.swift`, `packages/swiftui/Conformance/` (project, host, harness), `packages/compose/` (Gradle, `Support.kt`, `conformance/Harness.kt`) | yes |
+
+Template output does not need to be committed, because it is recreated and always the same (`npm run generate`).
+LLM output is committed: it is not deterministic and expensive to produce.
+
+Manual edits of generated code are forbidden (D3), including the LLM part. When a component does not work, fix the spec
+(or the harness or template, when the error is there) and regenerate the component.
+
+## Input and output hash (D12)
+
+Every LLM file starts with a header:
+
+```
+// @morfical-generated ACT-01 Button 0.2.0 inputs:3af9aecebb60810c output:8c1d0f42a7b95e13
+```
+
+`inputs` is a hash of the component's own spec, the **interface** of each direct dependency (`interfaceOf` in
+`tools/generate/lib.mjs`: props or options, events, parts with role and composition, states, accessibility role, adapters,
+invariants or rules) and the generator contract version (`CONTRACT_VERSION`). A change inside a dependency that is not part
+of its interface (`visual`, scenarios, descriptions, `rationale`, change rules, platform hints, fixture) makes only the
+dependency stale, not the components built on it. A dependency whose interface changes makes its direct dependents stale;
+they change their own interface only if their manifest changes too. Dependencies without a spec (FND) are tokens, the hash
+does not include them, because they reach the component only through CSS variables.
+
+`output` is a hash of the file itself, with its own output value blanked out. It proves the file was not edited after it
+was generated and reviewed (D3, D12).
+
+All LLM files have the header: components and their CSS, behavior hooks (`src/behaviors/`, the id is a BHV) and fixtures,
+SwiftUI and Compose components, behaviors and fixtures, and Figma builders.
+`npm run generate` reports current implementations, stale ones (the input hash in the header of any of these files does
+not match, a manifest or a dependency interface changed) and missing components. `npm run test:react` and
+`npm run test:swift` run with `--strict`: a stale file is an error.
+
+**Stamping.** A new file is written with `inputs:HASH` in the header and `npm run stamp` fills in the input hash and the
+output hash. After a manifest change the affected files are regenerated as a patch (the model gets the existing file and the
+manifest diff, so the diff stays minimal), reviewed and tested, then `npm run stamp -- --reviewed ID…` rewrites the version
+in the header from the spec and fills in both hashes. It also covers a contract or dependency interface change that does not
+change the code. `--reviewed` warns when a file outside the impact set was regenerated. It is not used without review: the
+hash is the only safeguard that the implementation matches the spec.
+
+**Lockfile.** `stamp` records every LLM file in `morfical.lock.json` (repository or project root): ID, spec version,
+input and output hash, the model (`--model` or `MORFICAL_MODEL`) and the skill or prompt (`--via` or `MORFICAL_VIA`)
+that wrote it, the date, and the Morfical commit of the generator. The reference implementations in `packages/` are
+recorded with `via: reference implementation (pre-D12)`.
+
+**Verify.** `npm run verify` (part of `npm run check`) and `project.mjs verify <project>` fail on a file edited after
+stamping, an unstamped file, a file missing from the lockfile or out of step with it, a stale file and a lockfile entry
+without its file. In a project, run it in CI and in a pre-commit hook, and put the generated folders under CODEOWNERS of
+whoever owns the design system.
+
+**Inputs for the LLM** when generating a component: its spec, the dependency specs, the generated contract
+(`<Name>.contract.ts`), the already generated dependency components and this document. The result must pass the tests
+from conformance scenarios.
+
+**In the project (D9)** the inputs come from the local copy of the manifests that generation transferred into the
+project, not from the Morfical core. The input hash is computed the same way, only over the local set: when the project
+changes the manifest of a component or its dependencies, the header shows which implementations need to be reviewed.
+Transfer and checking are done by `tools/project.mjs` (section below).
+
+## Manifests in the project (D9): `tools/project.mjs`
+
+```bash
+node tools/project.mjs export --to <project> [--target react,swiftui] [ID…]   # npm run project -- export …
+node tools/project.mjs check <project> [--json]
+node tools/project.mjs upgrade <project> [ID…] [--apply] [--accept ID…]
+```
+
+**Export** copies into `<project>/morfical/` the manifests of the given components and all their dependencies (without
+IDs, all specs). It does not copy FND dependencies, the token recipes cover those.
+
+```
+<project>/morfical/
+  README.md              rules for the project's people and AI tools (in English)
+  manifest.json          origin of each manifest (ID, version, file hash, Morfical commit), contract version,
+                         targets, export history
+  origin/                read-only snapshots of the adopted manifests (guardrails D11, upgrade D13)
+  upgrade/               proposals from a newer core, only after upgrade (D13)
+  components/, behaviors/  manifests (same file names as in core/)
+  schema/                JSON Schema (component, behavior, platform, seed)
+  platforms/             _capabilities.yaml and profiles of the chosen targets (--target)
+  tokens/recipes.yaml    token derivation recipes
+  seed.yaml              brand seed (default from brand/seed.yaml, the project changes it)
+```
+
+- **It overwrites nothing.** A file already in the project stays, even if it has changed in Morfical in the meantime
+  (listed as "kept"). A repeated export only adds new components and missing dependencies. Origin is recorded only for
+  newly added manifests.
+- `manifest.json` is for information only, nothing is pulled based on it (D9). The snapshot in `origin/` is written with
+  each new manifest, and filled in for older exports while the core still has the same file.
+
+**The check** (`check`) runs over the local set and the schemas from `morfical/schema/`:
+
+- schema and file name (`<ID>.<kebab-name>.yaml`), duplicate IDs;
+- dependencies: each is in the project, or `tokens/recipes.yaml` covers it (FND); missing ones are listed with the export command;
+- cycles and generation order layers;
+- status of each manifest by the hash in `manifest.json`: **adopted** (unchanged), **modified** (the project changed it),
+  **own** (a project component);
+- the input hash of each component (same computation as `inputHash`, `hashInputs` in `tools/generate/lib.mjs`, with the
+  contract version from `manifest.json`) and its interface hash (`--json`). For an unchanged set it matches the core;
+- invariants (rules of a behavior): each is verified by a scenario, and `covers` names only existing ones;
+- **guardrails (D11)** of every modified manifest against its snapshot in `origin/`: fixed entries unchanged, extendable
+  ones only extended, invariants, the scenarios that verify them, `mustNot` and `a11y` only extended. A guarded change
+  needs a `deviations` entry with the path and a reason; an unused deviation and a modified manifest that keeps the
+  adopted version are warnings;
+- **adapters (D13):** each implementation exists and is not a generated file; the adapters in use are listed.
+
+The check is simpler than `validate.mjs`: the project has no catalog, so it does not check phases, names against the
+catalog or internal spec references (parts, props in scenarios). That remains with the validation in the core, where the manifest came from.
+
+**The project's own components** have an ID from a category in the schema with a number 90–99 (e.g. `DAT-90`), so they
+never collide with the Morfical catalog (the highest number in the catalog today is 26).
+
+**Project tokens** are derived from the local seed (paths are relative to the folder the command runs from):
+
+```bash
+node <morfical>/tools/derive-tokens.mjs --seed morfical/seed.yaml --recipes morfical/tokens/recipes.yaml \
+  --specs morfical/components --out build/morfical-tokens
+```
+
+**Generation** (`generate`) and **hash** (`stamp`) over the local set:
+
+```bash
+node tools/project.mjs generate <project> [--target react] [--into <package folder>] [--strict]
+node tools/project.mjs stamp <project> [--reviewed ID…] [--model <id>] [--via <skill or prompt>]
+node tools/project.mjs verify <project>
+```
+
+`generate` runs `check`, derives tokens from the project's seed into `morfical/build/tokens/`, switches the generator to
+the local set (`configure` in `tools/generate/lib.mjs`: manifests, profiles, tokens, contract version from
+`manifest.json`, output into the project) and runs the template part of the target. Scenario results go to
+`morfical/build/conformance/`. The package folder (`--into`) is saved in `manifest.json`. Targets `react`, `swiftui`
+and `compose` (the `TARGETS` table in `tools/project.mjs`): on the first run, the package configuration is copied into
+the package too (`package.json` and Vitest, `Package.swift` and the Xcode project, Gradle), which then belongs to the
+project. Generator parts (runtime support, harness) are copied on every run.
+The package layout is in the "In the project" sections of [react](targets/react.md#in-the-project-d9),
+[swiftui](targets/swiftui.md#in-the-project-d9) and [compose](targets/compose.md#in-the-project-d9).
+`stamp` fills in the hashes from the local set into the headers of the project's LLM files and writes `morfical.lock.json`
+in the project root, just like `npm run stamp` in the core; `verify` checks them for all generated targets.
+
+**Upgrade** (`upgrade`, D13) compares each adopted manifest with the current core. Manifests the project did not change are
+updated together with their snapshot with `--apply`. For a changed one it writes the core version to
+`morfical/upgrade/` and prints the size of the core change (origin → core); the project merges it into its copy by review,
+runs `check`, and `--accept ID…` makes the core version the new origin. New core dependencies are listed with the export
+command. It never overwrites a modified manifest.
+
+Verified on a project with an export of the whole set and reference implementations of all three targets: `generate`
+34/34 current on each, the generated SwiftUI and Compose contracts and tests identical to the core. Tests in the
+project: React 161/161 in Chromium, Compose 161 (2 skipped N/A, 0 failures), SwiftUI 139 XCUITests (47 skipped N/A and
+untestable), 0 failures after retry (see Pitfalls in [targets/swiftui.md](targets/swiftui.md#pitfalls)). A change to the
+PRI-12 manifest in the project marked its implementation and all 11 dependent components as stale, a change to PRI-15
+13 components on Compose; `stamp --reviewed` returned them to current.
+
+## Platform profiles and conformance results (D8)
+
+Each target has a profile `core/platforms/<id>.yaml` (schema `core/schema/platform.schema.json`). The `id` key is also
+the `platforms.<id>` key in the spec and the value in the scenario exclusion `platforms.exclude`. A new target = a new
+profile, the spec schema does not change.
+
+| Profile | Platform | Status | Verification |
+|---|---|---|---|
+| `react` | web | reference | Vitest browser mode (Chromium) |
+| `swiftui` | ios | reference | XCUITest (iOS simulator) |
+| `compose` | android | reference | Compose UI test on the JVM (Robolectric) |
+| `figma` | design | reference, optional (D7) | Plugin API, `figmaScenarios` |
+
+A profile contains:
+
+- **`capabilities`:** capabilities from `core/platforms/_capabilities.yaml` (`keyboard`, `pointer`, `touch`, `announcements`,
+  `viewport`, `scrolling`, `geometry`). For each capability, the file says which actions and expectations require it.
+  The value is `supported` (default), `unsupported` (the platform does not have it), `outOfScope` (it has it, but it is
+  not tested; e.g. keyboard on iOS), and `testable: false` when the platform has it but the test tool does not (pointer in XCUITest).
+- **`semantics`:** translation of abstract roles (`a11yRole`) and states (`a11yState`) from the spec to the target: web `expanded` →
+  `aria-expanded`, iOS `disabled` → `isEnabled`, Android `checked` → `ToggleableState`. The value is the counterpart on
+  the target (a string or a list of acceptable ones), `{ na: reason }` = the platform does not have the concept,
+  `{ untestable: reason }` = it has it, the tool cannot verify it. A missing entry = untranslated; the validator reports
+  it as debt for a reference target. A profile may promise only translations the target's harness can really verify
+  (the harness rejects an unknown key with an error).
+- **`conventions`** (optional): platform conventions that change the meaning of scenario steps. So far `pressFocus: { na: reason }`:
+  on the platform, a touch or mouse press does not focus (Android in touch mode). The expectation `focused: true` on an
+  element that was pressed in the same scenario (since the last keyboard or `focus` step) is then N/A with this reason.
+  It applies to focus after a press and to focus returning to a previously pressed trigger after closing (Select after
+  selection by press). Focus on a different element (a field in a panel after opening by press) is still verified.
+
+**Scenario result** (`buildScenario` in `tools/generate/lib.mjs`, shared by all targets):
+
+| Result | When | For ☑ |
+|---|---|---|
+| full | all steps translated and running | passed |
+| partial | running, some expectation dropped out as N/A or untestable (note in the test) | passed |
+| debt | running, but some expectation has no translation | **blocks** |
+| N/A | exclusion `platforms.exclude`, prop in `unsupportedProps`, or the action requires a capability the platform does not have or that is out of scope | passed |
+| untestable | the action requires a capability the test tool cannot handle | passed |
+| untranslated | the action has no translation, or no expectation can be verified because of a missing translation | **blocks** |
+
+An action that cannot be performed excludes the whole scenario (N/A takes precedence over the others). A scenario that
+is not run appears in tests as skipped with a reason (`test.skip`, `XCTSkip`, `assumeTrue`), so it stays visible.
+`npm run generate` prints counts per target and how many components are ready for ☑; details per scenario are in `build/conformance/<target>.json`.
+
+Use the exclusion `platforms.exclude` in a scenario only for intentionally different component behavior on a target.
+Common platform differences (keyboard, pointer, announcements) are handled by the profile.
+
+## Platforms
+
+The procedure for each target (tokens in the platform format, component contract, behaviors, translation of scenarios
+into tests, harness and pitfalls) is in separate documents:
+
+| Target | Document | Profile | Tests |
+|---|---|---|---|
+| React (web) | [targets/react.md](targets/react.md) | `react` | `npm run test:react` |
+| SwiftUI (iOS) | [targets/swiftui.md](targets/swiftui.md) | `swiftui` | `npm run test:swift` |
+| Compose (Android) | [targets/compose.md](targets/compose.md) | `compose` | `npm run test:compose` |
+| Figma | [targets/figma.md](targets/figma.md) | `figma` | scenario check in Figma |
+
+Each platform document is also the source for the platform skill (D10). A new target = a new profile
+in `core/platforms/` and a new document in `docs/targets/`.
+
+**Next target: Angular.** Morfical grew out of an Angular component library whose specs set guardrails for AI
+development, so Angular is the natural proof that the context works beyond the reference platforms. It follows
+`skills/morfical-new-target`: a profile `core/platforms/angular.yaml`, tokens reused from the web CSS, contracts and
+conformance tests (Angular component harness), then the 34 MVP components. Open point it will settle: whether the web
+profile splits into a platform (web semantics, shared by React and Angular) and a stack.
+
+## Status
+
+Scenarios run out of those applicable on the target (counts from `build/conformance/<target>.json`, D8). ✓ = ready for ☑ (no debt),
+◐ = some scenario has an untranslated expectation. N/A and untestable count as passed for ☑.
+
+| Component | React | SwiftUI | Compose | Figma |
+|---|---|---|---|---|
+| PRI-12 Pressable | ✓ 7/7 | ✓ 1/7 (3 N/A, 3 untest.) | ✓ 7/7 | – (no appearance) |
+| PRI-15 Icon | ✓ 4/4 | ✓ 3/4 (1 untest.) | ✓ 4/4 | ✓ 2/2 |
+| FBK-08 Spinner | ✓ 3/3 | ✓ 2/3 (1 N/A) | ✓ 3/3 | ✓ 1/1 |
+| ACT-01 Button | ✓ 7/7 | ✓ 3/7 (4 N/A) | ✓ 7/7 (1 partial) | ✓ 1/1 (216 variants) |
+| PRI-01 Box | ✓ 5/5 | ✓ 4/5 (1 N/A) | ✓ 5/5 | – (auto layout) |
+| PRI-02 Stack | ✓ 3/3 | ✓ 3/3 | ✓ 3/3 | – (auto layout) |
+| PRI-03 Inline | ✓ 2/2 | ✓ 2/2 | ✓ 2/2 | – (auto layout) |
+| PRI-07 Divider | ✓ 4/4 | ✓ 3/4 (1 partial, 1 untest.) | ✓ 3/4 (1 N/A) | ✓ 2/2 |
+| PRI-10 Surface | ✓ 4/4 | ✓ 4/4 | ✓ 4/4 | ✓ 2/2 (`padding` outside Figma) |
+| PRI-13 Slot | ✓ 2/2 | modifier, no scenarios | ✓ 2/2 (1 partial) | – (no appearance) |
+| PRI-14 VisuallyHidden | ✓ 3/3 | ✓ 1/3 (2 N/A) | ✓ 3/3 | – (no appearance) |
+| TYP-01 Text | ✓ 4/4 | ✓ 3/4 (1 N/A) | ✓ 4/4 | – (text styles) |
+| TYP-02 Heading | ✓ 4/4 | ✓ 4/4 (2 partial) | ✓ 4/4 (2 partial) | – (text styles) |
+| TYP-04 Label | ✓ 4/4 | ✓ 1/4 (3 N/A) | ✓ 4/4 | ✓ 1/1 |
+| TYP-05 Link | ✓ 6/6 | ✓ 3/6 (3 N/A) | ✓ 6/6 (1 partial) | ✓ 1/1 |
+| FRM-03 HelperText | ✓ 3/3 | ✓ 2/3 (1 N/A) | ✓ 3/3 | ✓ 2/2 |
+| FRM-04 ErrorMessage | ✓ 3/3 | ✓ 1/3 (1 N/A, 1 untest.) | ✓ 3/3 | ✓ 1/1 |
+| SEL-01 Checkbox | ✓ 6/6 | ✓ 4/6 (2 N/A) | ✓ 6/6 | ✓ 1/1 |
+| PRI-17 Transition | ✓ 3/3 | ✓ 3/3 | ✓ 3/3 | – (no appearance) |
+| OVL-06 Overlay | ✓ 3/3 | ✓ 2/3 (1 N/A) | ✓ 3/3 | ✓ 1/1 |
+| DAT-14 Collapsible | ✓ 5/5 | ✓ 3/5 (2 partial, 2 N/A) | ✓ 5/5 (1 partial) | ✓ no scenarios |
+| DAT-06 Card | ✓ 6/6 | ✓ 4/6 (1 partial, 2 N/A) | ✓ 6/6 (1 partial) | ✓ 1/1 |
+| FRM-02 FormField | ✓ 6/6 | ✓ 4/6 (1 partial, 2 N/A) | ✓ 5/6 (1 N/A) | ✓ 1/1 |
+| FRM-06 TextField | ✓ 7/7 | ✓ 3/7 (4 N/A) | ✓ 7/7 (1 partial) | ✓ 2/2 |
+| NAV-05 Tabs | ✓ 9/9 | ✓ 4/9 (1 partial, 5 N/A) | ✓ 9/9 (2 partial) | ✓ 1/1 (Tab + Tabs) |
+| SEL-08 Listbox | ✓ 8/8 | ✓ 6/8 (1 partial, 2 N/A) | ✓ 8/8 (1 partial) | ✓ 1/1 (Option + Listbox) |
+| SYS-01 ThemeProvider | ✓ 3/3 | ✓ 2/3 (1 N/A) | ✓ 3/3 | – (variable modes) |
+| OVL-02 Tooltip | ✓ 7/7 | ✓ 1/7 (5 N/A, 1 untest.) | ✓ 7/7 (1 partial) | ✓ 1/1 |
+| ACT-02 IconButton | ✓ 5/5 | ✓ 3/5 (2 N/A) | ✓ 5/5 (1 partial) | ✓ 1/1 |
+| ACT-09 CloseButton | ✓ 4/4 | ✓ 4/4 | ✓ 4/4 | ✓ 1/1 |
+| FBK-01 Alert | ✓ 4/4 | ✓ 3/4 (1 partial, 1 untest.) | ✓ 4/4 | ✓ 1/1 |
+| OVL-01 Popover | ✓ 8/8 | ✓ 5/8 (1 partial, 3 N/A) | ✓ 8/8 | ✓ 1/1 |
+| OVL-07 Dialog | ✓ 8/8 | ✓ 1/8 (1 partial, 7 N/A) | ✓ 8/8 (1 partial) | ✓ 1/1 |
+| SEL-05 Select | ✓ 7/7 | ✓ 2/7 (1 partial, 5 N/A) | ✓ 7/7 (1 partial) | ✓ 1/1 |
+
+Figma: all five groups are rebuilt from the current spec versions (2026-12-09, in the order 1 → 5). All scenarios passed
+and the part tree check (`structure`) is empty for all sets. PRI-10 `padding` is neither an axis nor a property, the scenario is skipped (see [review-mvp.md](review-mvp.md)).

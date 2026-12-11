@@ -1,0 +1,304 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: SEL-01
+name: Checkbox
+kind: component
+version: 0.3.0
+phase: MVP
+status: draft
+summary: Checkbox with unchecked, checked and indeterminate states, controlled or uncontrolled.
+description: >
+  For independent choices (consent, filters) and selecting multiple items. A toggle with an immediate action is a Switch (SEL-03),
+  choosing one of several options is a RadioGroup (SEL-02). The indeterminate state is for "select all"
+  over a partially selected group. The mark is the check icon, minus in the indeterminate state.
+rationale: One checkbox with a mixed state covers independent choices and select all, with the label as part of the target and the name.
+
+dependsOn:
+  - PRI-12   # Pressable
+  - BHV-02   # ControllableState
+  - PRI-15   # Icon – check mark
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-04   # Sizing
+  - FND-05   # Radius
+  - FND-06   # Border
+  - FND-08   # Opacity
+  - FND-09   # Motion
+  - FND-16   # Focus ring
+
+anatomy:
+  root:
+    role: control
+    composes: PRI-12
+    description: The whole area including the label (a press anywhere toggles).
+    change: fixed
+    rationale: The label is part of the touch area, so even a small box meets the minimum target size.
+  box:
+    role: decoration
+    description: Square box.
+  indicator:
+    parent: box
+    role: icon
+    composes: PRI-15
+    a11yHidden: true
+    description: check icon, minus in the indeterminate state.
+    presentWhen: { $state: [checked, indeterminate] }
+  label:
+    role: text
+    description: Label next to the box.
+
+props:
+  label:
+    type: string
+    required: true
+    description: Label and accessible name.
+    change: fixed
+    rationale: The label is the accessible name, a checkbox without it cannot be announced.
+  checked:
+    type: boolean
+    description: Controlled state.
+    controllable: { defaultProp: defaultChecked, changeEvent: onCheckedChange }
+  defaultChecked:
+    type: boolean
+    default: false
+  indeterminate:
+    type: boolean
+    default: false
+    description: Indeterminate state. A press moves it to checked.
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+  disabled:
+    type: boolean
+    default: false
+  required:
+    type: boolean
+    default: false
+  invalid:
+    type: boolean
+    default: false
+    description: Validation error (for example an unchecked required consent). FormField supplies the error text.
+  name:
+    type: string
+    description: Field name in the form (web only).
+  value:
+    type: string
+    description: Value submitted with the form when checked (web only).
+
+events:
+  onCheckedChange:
+    payload: { checked: boolean }
+    change: fixed
+    suppressedWhen: { disabled: true }
+
+variants:
+  axes: [size]
+
+states:
+  hover:
+    from: PRI-12
+    priority: 10
+  focusVisible:
+    from: PRI-12
+    priority: 15
+  pressed:
+    from: PRI-12
+    priority: 20
+  checked:
+    from: BHV-02
+    priority: 30
+    description: The value (BHV-02) is true.
+  indeterminate:
+    when: { indeterminate: true }
+    priority: 31
+    suppresses: [checked]
+  invalid:
+    when: { invalid: true }
+    priority: 35
+  disabled:
+    when: { disabled: true }
+    priority: 40
+    suppresses: [hover, pressed, focusVisible]
+
+behaviors:
+  - id: BHV-02
+    description: checked / defaultChecked / onCheckedChange.
+
+visual:
+  base:
+    root:
+      gap: "{space.control.$size.gap}"
+      typography: "{typography.label.$size}"
+      foreground: "{color.fg.default}"
+      width: hug
+    box:
+      width: "{size.icon.$size}"
+      height: "{size.icon.$size}"
+      radius: "{radius.sm}"
+      background: "{color.bg.default}"
+      borderColor: "{color.border.strong}"
+      borderWidth: "{border.width.control}"
+      transition: "{motion.transition.fast}"
+    indicator:
+      foreground: "{color.intent.primary.solid.fg}"
+      iconSize: "{size.icon.$size}"
+  states:
+    hover:
+      box:
+        background: "{color.intent.neutral.ghost.bgHover}"
+    pressed:
+      box:
+        background: "{color.intent.neutral.ghost.bgPressed}"
+    focusVisible:
+      box:
+        focusRing: "{focus.ring.default}"
+    checked:
+      box:
+        background: "{color.intent.primary.solid.bg}"
+        borderColor: "{color.intent.primary.solid.bg}"
+    indeterminate:
+      box:
+        background: "{color.intent.primary.solid.bg}"
+        borderColor: "{color.intent.primary.solid.bg}"
+    invalid:
+      box:
+        borderColor: "{color.intent.danger.solid.bg}"
+    disabled:
+      root:
+        opacity: "{opacity.disabled}"
+
+a11y:
+  role: checkbox
+  accessibleName:
+    required: true
+    sources: [label]
+  focus:
+    focusable: true
+    skipWhen: { disabled: true }
+    indicator: "{focus.ring.default}"
+  keyboard:
+    - keys: [Space]
+      action: Toggles the state. Enter does not toggle the box (it submits the form).
+      when: { disabled: false }
+  attributes:
+    - name: checked
+      value: true
+      when: { $state: checked }
+    - name: checked
+      value: mixed
+      when: { indeterminate: true }
+    - name: invalid
+      value: true
+      when: { invalid: true }
+    - name: required
+      value: true
+      when: { required: true }
+  minTargetSize: "{size.target.min}"
+  notes: >
+    The touch area includes the label, so even a small box meets the minimum target size.
+    On the web a native input type=checkbox (visually hidden) for forms and autofill.
+
+invariants:
+  - id: named-by-label
+    rule: The checkbox has the checkbox role and its accessible name is always the label.
+  - id: space-toggles-enter-does-not
+    rule: Space toggles the checkbox, Enter does not (it submits the form).
+  - id: indeterminate-is-mixed
+    rule: The indeterminate state is exposed as checked mixed and a press moves it to checked.
+  - id: controlled-from-outside
+    rule: A controlled checkbox only reports onCheckedChange and changes only when checked changes from outside.
+  - id: disabled-inert
+    rule: A disabled checkbox cannot be toggled and is skipped in the focus order.
+
+mustNot:
+  - Use it for a toggle with an immediate action (that is a Switch, SEL-03) or for one choice of several (that is a RadioGroup, SEL-02).
+  - Toggle on Enter.
+  - Leave the label outside the pressable area.
+  - Show the indeterminate state with color alone instead of the minus icon.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useCheckbox (react-stately useToggleState)" }
+    element: label
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Toggle + custom ToggleStyle (checkbox), iOS has no native checkbox" }
+    unsupportedProps: [name, value]
+    notes: indeterminate through a custom style state. accessibilityValue "partially".
+  figma:
+    componentSetName: Checkbox
+    stateAxis: [hover, pressed, focusVisible, checked, indeterminate, invalid, disabled]
+    textProps: [label]
+    unsupportedProps: [name, value, defaultChecked, required]
+
+conformance:
+  - id: press-toggles
+    title: A press checks the box and calls onCheckedChange.
+    covers: [named-by-label]
+    given: { label: I agree to the terms }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: role, value: checkbox }
+      - { expect: accessibleName, value: I agree to the terms }
+      - { do: press }
+      - { expect: event, name: onCheckedChange, times: 1, with: { checked: true } }
+      - { expect: attribute, name: checked, value: true }
+
+  - id: space-not-enter
+    title: Space toggles, Enter does not.
+    covers: [space-toggles-enter-does-not]
+    given: { label: I agree to the terms }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus }
+      - { do: keyDown, key: Enter }
+      - { expect: event, name: onCheckedChange, times: 0 }
+      - { do: keyDown, key: Space }
+      - { expect: event, name: onCheckedChange, times: 1, with: { checked: true } }
+
+  - id: indeterminate
+    title: The indeterminate state is mixed and a press checks the box.
+    covers: [indeterminate-is-mixed]
+    given: { label: Select all, indeterminate: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: attribute, name: checked, value: mixed }
+      - { do: press }
+      - { expect: event, name: onCheckedChange, times: 1, with: { checked: true } }
+
+  - id: controlled
+    title: A controlled box changes state only from outside.
+    covers: [controlled-from-outside]
+    given: { label: I agree to the terms, checked: false }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press }
+      - { expect: event, name: onCheckedChange, times: 1, with: { checked: true } }
+      - { expect: attribute, name: checked, value: false }
+
+  - id: disabled
+    title: A disabled box cannot be toggled and Tab skips it.
+    covers: [disabled-inert]
+    given: { label: I agree to the terms, disabled: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press }
+      - { expect: event, name: onCheckedChange, times: 0 }
+      - { do: tab }
+      - { expect: focused, value: false }
+
+  - id: checked-tokens
+    title: A checked box has the solid primary color (applies to Figma too).
+    given: { label: I agree to the terms, checked: true }
+    steps:
+      - { do: render }
+      - { expect: style, target: box, property: background, value: "{color.intent.primary.solid.bg}" }
+      - { expect: style, target: box, property: radius, value: "{radius.sm}" }

@@ -1,0 +1,121 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: PRI-02
+name: Stack
+kind: primitive
+version: 0.2.0
+phase: MVP
+status: draft
+summary: Lays out children vertically or horizontally with a token gap, alignment and distribution.
+description: >
+  Basic layout. The spacing between items belongs to the Stack, not to the items (no margins on children).
+  A wrapping row is Inline (PRI-03). Stack builds on Box (PRI-01), so it also supports its padding and background.
+rationale: Spacing belongs to the layout, not to its children, so gaps stay consistent and always come from tokens.
+
+dependsOn:
+  - PRI-01   # Box
+  - FND-03   # Spacing
+
+anatomy:
+  root:
+    role: container
+    composes: PRI-01
+    description: Container of the children.
+
+props:
+  children:
+    type: node
+  direction:
+    type: enum
+    values: [vertical, horizontal]
+    default: vertical
+    rationale: No reverse directions, the visual order must match the source order.
+  gap:
+    type: enum
+    values: [sm, md, lg]
+    description: Gap between children. Vertical uses space.stack.*, horizontal uses space.inline.*. No value means no gap.
+  align:
+    type: enum
+    values: [start, center, end, stretch, baseline]
+    default: stretch
+    description: Alignment on the cross axis.
+  justify:
+    type: enum
+    values: [start, center, end, between]
+    default: start
+    description: Distribution on the main axis.
+
+visual:
+  base:
+    root:
+      direction: $direction
+      align: $align
+      justify: $justify
+      wrap: nowrap
+      gap: "{space.stack.$gap}"
+  variants:
+    - when: { direction: horizontal, gap: { not: null } }
+      parts:
+        root:
+          gap: "{space.inline.$gap}"
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: Reading and tab order follow the order of the children in the source. Stack intentionally has no visual reordering (reverse).
+
+invariants:
+  - id: default-layout
+    rule: Without props a Stack is vertical, stretched on the cross axis and has no gap.
+  - id: gap-by-direction
+    rule: The gap comes from space.stack in a vertical Stack and from space.inline in a horizontal one. No value means no gap.
+  - id: source-order
+    rule: Reading and tab order follow the order of the children in the source. Stack never reorders them visually.
+    verifiedBy: review
+
+mustNot:
+  - Put margins on children to space them. The gap belongs to the Stack.
+  - Add a reverse direction or any other visual reordering that breaks the source order.
+  - Wrap children. A wrapping row is Inline (PRI-03).
+
+platforms:
+  react:
+    element: div
+    notes: display flex, flex-direction from direction, gap from the token CSS variable.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "VStack / HStack(alignment:spacing:) + Spacer for justify" }
+    notes: between = Spacer between children. baseline only with horizontal (.firstTextBaseline).
+  figma:
+    notes: Auto layout frame (vertical/horizontal), item spacing bound to a variable, alignment from align/justify.
+
+conformance:
+  - id: defaults
+    title: The default Stack is vertical, stretched and has no gap (also applies to Figma).
+    covers: [default-layout, gap-by-direction]
+    steps:
+      - { do: render }
+      - { expect: style, property: direction, value: vertical }
+      - { expect: style, property: align, value: stretch }
+      - { expect: style, property: gap, value: none }
+
+  - id: vertical-gap
+    title: The vertical gap comes from space.stack.
+    covers: [gap-by-direction]
+    given: { gap: md }
+    steps:
+      - { do: render }
+      - { expect: style, property: gap, value: "{space.stack.md}" }
+
+  - id: horizontal-gap
+    title: The horizontal gap comes from space.inline.
+    covers: [gap-by-direction]
+    given: { direction: horizontal, gap: md, align: center }
+    steps:
+      - { do: render }
+      - { expect: style, property: direction, value: horizontal }
+      - { expect: style, property: gap, value: "{space.inline.md}" }
+      - { expect: style, property: align, value: center }

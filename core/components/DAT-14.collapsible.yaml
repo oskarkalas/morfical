@@ -1,0 +1,253 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: DAT-14
+name: Collapsible
+kind: component
+version: 0.2.0
+phase: MVP
+status: draft
+summary: A single expandable region with a trigger. Controlled or uncontrolled, with an expand animation.
+description: >
+  Hides less important content (“Advanced settings”, “Show details”). A group of several regions
+  is an Accordion (DAT-13), which composes Collapsible. The trigger is a button, the content expands with the collapse transition (PRI-17).
+rationale: One accessible disclosure pattern for optional content, which Accordion reuses instead of reinventing.
+
+dependsOn:
+  - PRI-12   # Pressable – trigger
+  - PRI-15   # Icon – chevron
+  - PRI-17   # Transition – collapse
+  - BHV-02   # ControllableState
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-04   # Sizing
+  - FND-08   # Opacity
+  - FND-16   # Focus ring
+
+anatomy:
+  root:
+    role: container
+    description: Wrapper of the trigger and the content.
+  trigger:
+    role: control
+    composes: PRI-12
+    description: Button that expands and collapses the region.
+    change: fixed
+    rationale: The trigger is the button that carries the expanded state.
+  chevron:
+    parent: trigger
+    role: icon
+    composes: PRI-15
+    a11yHidden: true
+    description: Arrow (chevronDown), rotated when expanded. The trigger carries the state (expanded).
+  content:
+    role: container
+    composes: PRI-17
+    description: Expandable content.
+
+props:
+  trigger:
+    type: node
+    required: true
+    description: Trigger content (the text “Advanced settings”).
+  children:
+    type: node
+    required: true
+    description: Region content.
+  open:
+    type: boolean
+    description: Controlled state.
+    controllable: { defaultProp: defaultOpen, changeEvent: onOpenChange }
+  defaultOpen:
+    type: boolean
+    default: false
+  disabled:
+    type: boolean
+    default: false
+  keepMounted:
+    type: boolean
+    default: false
+    description: Keep collapsed content in the tree (hidden). Needed for find in page (Ctrl+F) and for forms inside.
+
+events:
+  onOpenChange:
+    payload: { open: boolean }
+    change: fixed
+    suppressedWhen: { disabled: true }
+
+states:
+  hover:
+    from: PRI-12
+    priority: 10
+  focusVisible:
+    from: PRI-12
+    priority: 15
+  pressed:
+    from: PRI-12
+    priority: 20
+  open:
+    from: BHV-02
+    priority: 30
+    description: The value (BHV-02) is true.
+  disabled:
+    when: { disabled: true }
+    priority: 40
+    suppresses: [hover, pressed, focusVisible]
+
+behaviors:
+  - id: BHV-02
+    description: open / defaultOpen / onOpenChange.
+
+visual:
+  base:
+    trigger:
+      gap: "{space.control.md.gap}"
+      paddingY: "{space.2}"
+      typography: "{typography.label.md}"
+      foreground: "{color.fg.default}"
+      radius: "{radius.sm}"
+      width: fill
+      justify: between
+    chevron:
+      iconSize: "{size.icon.md}"
+      foreground: "{color.fg.muted}"
+      transition: "{motion.transition.fast}"
+    content:
+      paddingY: "{space.stack.sm}"
+      transition: "{motion.transition.normal}"
+  states:
+    hover:
+      trigger:
+        foreground: "{color.intent.primary.ghost.fg}"
+    focusVisible:
+      trigger:
+        focusRing: "{focus.ring.default}"
+    disabled:
+      trigger:
+        opacity: "{opacity.disabled}"
+
+a11y:
+  role: group
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  keyboard:
+    - keys: [Enter, Space]
+      action: Expands or collapses the region (on the trigger).
+      when: { disabled: false }
+  attributes:
+    - name: expanded
+      value: true
+      target: trigger
+      when: { $state: open }
+    - name: expanded
+      value: false
+      target: trigger
+      when: { open: false }
+    - name: disabled
+      value: true
+      target: trigger
+      when: { disabled: true }
+  minTargetSize: "{size.target.min}"
+  notes: >
+    The trigger is a button with the expanded state, linked to the content. Focus stays on the trigger after expanding.
+    The chevron rotation is instant under reduced motion (PRI-17).
+
+invariants:
+  - id: trigger-carries-expanded
+    rule: The trigger is a button whose expanded state always matches open.
+  - id: focus-stays-on-trigger
+    rule: Expanding or collapsing leaves focus on the trigger.
+  - id: enter-and-space-toggle
+    rule: Both Enter and Space on the trigger toggle the region.
+  - id: controlled-from-outside
+    rule: A controlled region only reports onOpenChange and changes only when open changes from outside.
+  - id: disabled-does-not-toggle
+    rule: A disabled region does not toggle and does not call onOpenChange.
+
+mustNot:
+  - Group several regions in one Collapsible. A group of regions is an Accordion (DAT-13).
+  - Put the expanded state on the content or the chevron instead of the trigger.
+  - Move focus into the content when it expands.
+  - Animate the chevron or the content when the system asks for reduced motion.
+
+fixture:
+  description: Trigger with text and content with a focusable field.
+  parts:
+    triggerText: The text “Advanced settings”.
+    body: Content with a text field.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useDisclosure (react-stately useDisclosureState)" }
+    notes: keepMounted = hidden="until-found", so find in page works.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "DisclosureGroup(isExpanded:)" }
+    unsupportedProps: [keepMounted]
+  figma:
+    componentSetName: Collapsible
+    stateAxis: [hover, pressed, focusVisible, open, disabled]
+    unsupportedProps: [defaultOpen, keepMounted]
+
+conformance:
+  - id: press-expands
+    title: Pressing the trigger expands the region and announces the state.
+    covers: [trigger-carries-expanded, focus-stays-on-trigger]
+    given: { trigger: triggerText, children: body }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: attribute, target: trigger, name: expanded, value: false }
+      - { expect: present, target: body, value: false }
+      - { do: press, target: trigger }
+      - { expect: event, name: onOpenChange, times: 1, with: { open: true } }
+      - { expect: attribute, target: trigger, name: expanded, value: true }
+      - { do: wait, ms: 1000 }
+      - { expect: visible, target: body, value: true }
+      - { expect: focused, target: trigger }
+
+  - id: keyboard
+    title: Both Enter and Space toggle the region.
+    covers: [enter-and-space-toggle]
+    given: { trigger: triggerText, children: body }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: trigger }
+      - { do: keyDown, key: Enter }
+      - { do: keyDown, key: Space }
+      - { expect: event, name: onOpenChange, times: 2, with: { open: false } }
+
+  - id: controlled
+    title: A controlled region changes only from outside.
+    covers: [controlled-from-outside, trigger-carries-expanded]
+    given: { trigger: triggerText, children: body, open: false }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: trigger }
+      - { expect: event, name: onOpenChange, times: 1, with: { open: true } }
+      - { expect: attribute, target: trigger, name: expanded, value: false }
+
+  - id: keep-mounted
+    title: With keepMounted the collapsed content is in the tree but hidden.
+    given: { trigger: triggerText, children: body, keepMounted: true }
+    platforms: { exclude: [figma, swiftui] }
+    steps:
+      - { do: render }
+      - { expect: present, target: body, value: true }
+      - { expect: visible, target: body, value: false }
+
+  - id: disabled
+    title: A disabled region does not expand.
+    covers: [disabled-does-not-toggle]
+    given: { trigger: triggerText, children: body, disabled: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: trigger }
+      - { expect: event, name: onOpenChange, times: 0 }
+      - { expect: attribute, target: trigger, name: disabled, value: true }

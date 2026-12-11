@@ -1,0 +1,7 @@
+/* @morfical-generated PRI-15 Icon 0.2.0 inputs:eba8a22cd44ffffe output:9786de41a42a47df
+   Implementation addition (D1): stroke width from the seed (token icon.strokeWidth). */
+@layer mf-base {
+  .mf-Icon {
+    stroke-width: var(--mf-icon-stroke-width);
+  }
+}

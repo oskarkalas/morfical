@@ -1,0 +1,49 @@
+specVersion: "0.1"
+id: swiftui
+name: SwiftUI (iOS)
+platform: ios
+kind: code
+status: reference
+description: Reference target for iOS 18+. Semantics via SwiftUI accessibility modifiers, verification via XCUITest.
+testTool: XCUITest (iOS simulator)
+capabilities:
+  keyboard: { support: outOfScope, reason: "Keyboard and focus are not tested on iOS (author's decision 2026-12-09); iPad does have a hardware keyboard." }
+  pointer: { support: supported, testable: false, reason: "iPadOS has a pointer, XCUITest on the simulator cannot drive it (touch only)." }
+  announcements: { support: supported, testable: false, reason: "XCUITest does not read VoiceOver announcements." }
+semantics:
+  roles:
+    button: button
+    link: link
+    image: image
+    progressBar: [progressIndicator, activityIndicator]
+    checkbox: [checkBox, switch, toggle]
+    textField: textField
+    heading: staticText
+    tab: [tab, button]
+    tabList: { na: "SwiftUI has no tabBar container (the isTabBar trait does not show up in the element type), tabs carry isSelected." }
+    tabPanel: { na: "iOS has no tab panel role, the content is a regular container." }
+    dialog: [sheet, alert, other]
+    tooltip: { na: "Help on iOS is .help (context menu), not an element with a role." }
+    listBox: [table, collectionView]
+    option: [cell, button]
+    comboBox: [button, popUpButton]
+    separator: other
+    group: other
+    article: { na: "iOS has no article role, the content is a regular container." }
+    none: [other, staticText]
+  states:
+    disabled: isEnabled
+    selected: isSelected
+    checked: value
+    valueNow: value
+    busy: { na: "iOS has no busy state, it is carried by the accessibility value or name." }
+    expanded: { untestable: "SwiftUI expresses the expanded state through a value or hint, XCUITest does not read it as a state." }
+    hidden: { untestable: "XCUITest also sees an element hidden from VoiceOver (accessibilityHidden)." }
+    invalid: { na: "iOS has no invalid state, the error is carried by the field value." }
+    required: { na: "iOS has no required state, it is carried by the name or hint." }
+    readOnly: { na: "iOS has no read-only state, the field is simply not editable." }
+    level: { untestable: "XCUITest does not read the heading level (accessibilityHeading)." }
+    live: { untestable: "XCUITest does not read VoiceOver announcements." }
+    modal: { untestable: "XCUITest does not read accessibilityViewIsModal." }
+    multiSelectable: { na: "iOS has no multi-select list state." }
+    orientation: { na: "iOS has no list orientation state." }

@@ -1,0 +1,147 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: PRI-15
+name: Icon
+kind: primitive
+version: 0.2.0
+phase: MVP
+status: draft
+summary: An icon from the brand set (icon.set) at a token size, with an inherited color or one from the foreground roles, decorative or labeled.
+description: >
+  The only way to render an icon in components. The set and stroke width come from the seed (icon.set, icon.strokeWidth),
+  so changing the set does not change component specs. The icon name is abstract (check, chevronDown, externalLink),
+  the generator maps it to a concrete set (lucide, SF Symbols).
+rationale: Components never name a concrete icon set, so changing the brand set in the seed changes every icon without touching a spec.
+
+dependsOn:
+  - FND-01   # Color
+  - FND-04   # Sizing – size.icon.*
+  - FND-13   # Iconography
+
+anatomy:
+  root:
+    role: icon
+    description: Vector icon.
+
+props:
+  name:
+    type: icon
+    required: true
+    description: Abstract icon name from the icon catalog.
+    change: fixed
+    rationale: Abstract names keep specs independent of the icon set.
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+  tone:
+    type: enum
+    values: [default, muted, subtle, inverse, disabled]
+    description: Color from the foreground roles (color.fg.*). Without a value the color is inherited from the surroundings (currentColor).
+  label:
+    type: string
+    description: Accessible name. Without it the icon is decorative and screen readers skip it.
+    change: fixed
+    rationale: The label decides between a decorative and a meaningful icon.
+
+variants:
+  axes: [size]
+
+visual:
+  base:
+    root:
+      iconSize: "{size.icon.$size}"
+      foreground: "{color.fg.$tone}"
+
+a11y:
+  role: image
+  accessibleName:
+    required: false
+    sources: [label]
+  focus:
+    focusable: false
+  attributes:
+    - name: hidden
+      value: true
+      when: { label: null }
+  notes: >
+    A decorative icon (next to text that says the same thing) is hidden. An icon that carries meaning on its own (a status, an icon
+    button without text) has a label, or its parent carries the name (IconButton). Directional icons (arrows, chevrons)
+    are mirrored in RTL, the generator takes this from the icon catalog (the mirrorInRtl flag).
+
+fixture:
+  description: Icon next to text.
+  parts:
+    text: Text "Sent".
+
+invariants:
+  - id: decorative-without-label
+    rule: An icon without label is decorative and hidden from screen readers.
+  - id: labelled-is-image
+    rule: An icon with label has the image role and the label as its name.
+  - id: size-and-color-from-tokens
+    rule: Size comes from size.icon and color from the foreground roles. Without tone the color is inherited from the surroundings.
+  - id: abstract-name
+    rule: The icon name is abstract from the icon catalog. The generator maps it to the concrete set from the seed.
+    verifiedBy: review
+
+mustNot:
+  - Render an icon in a component other than through Icon (inline vector, a platform symbol directly).
+  - Name a concrete icon set or file in a spec. Names are abstract.
+  - Leave an icon that carries meaning on its own without a label, unless its parent carries the name (IconButton).
+  - Mirror directional icons by hand. RTL mirroring comes from the mirrorInRtl flag in the icon catalog.
+
+platforms:
+  react:
+    implementation:
+      - { library: lucide-react, api: "icon from the name → component map, strokeWidth from a token" }
+    element: svg
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Image(systemName:) from the name → SF Symbol map, .font / .imageScale from size.icon" }
+    notes: The map of abstract names to SF Symbols sits next to the lucide map. A missing symbol = a build error.
+  compose:
+    implementation:
+      - { library: Compose UI, api: "Image with an ImageVector from MorficalIcons (generated lucide paths), ColorFilter.tint" }
+    notes: The same set as web and Figma (lucide), not Material icons. A decorative icon uses hideFromAccessibility, the color without tone comes from LocalMorficalContentColor.
+  figma:
+    componentSetName: Icon
+    instanceSwapProps: [name]
+    notes: An icon library as components, instance swap inside components. Size as a variant.
+
+conformance:
+  - id: decorative
+    title: An icon without label is hidden from screen readers.
+    covers: [decorative-without-label]
+    given: { name: check }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: attribute, name: hidden, value: true }
+
+  - id: labelled
+    title: An icon with label has the img role and a name.
+    covers: [labelled-is-image]
+    given: { name: check, label: Sent }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: role, value: image }
+      - { expect: accessibleName, value: Sent }
+
+  - id: tokens
+    title: Size and color come from tokens (also applies to Figma).
+    covers: [size-and-color-from-tokens]
+    given: { name: check, size: lg, tone: muted }
+    steps:
+      - { do: render }
+      - { expect: style, property: iconSize, value: "{size.icon.lg}" }
+      - { expect: style, property: foreground, value: "{color.fg.muted}" }
+
+  - id: inherits-color
+    title: Without tone the color is not set (it is inherited).
+    covers: [size-and-color-from-tokens]
+    given: { name: check }
+    steps:
+      - { do: render }
+      - { expect: style, property: foreground, value: none }

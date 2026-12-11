@@ -1,0 +1,49 @@
+/* @morfical-generated NAV-05 Tabs 0.2.0 inputs:dbcd27ba8126b375 output:5b0f258fe2dfd85c */
+/* The tab is a part (button), native appearance reset; line indicator under the selected tab; vertical orientation. */
+@layer mf-reset {
+  .mf-Tabs .mf-Tabs__tab {
+    appearance: none;
+    margin: 0;
+    border: 0 solid transparent;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    outline: none;
+  }
+}
+@layer mf-base {
+  .mf-Tabs .mf-Tabs__list {
+    display: flex;
+    overflow-x: auto;
+  }
+  .mf-Tabs .mf-Tabs__tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    white-space: nowrap;
+  }
+  .mf-Tabs .mf-Tabs__indicator {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+  }
+  .mf-Tabs[data-orientation="vertical"] {
+    display: flex;
+    align-items: flex-start;
+  }
+  .mf-Tabs[data-orientation="vertical"] .mf-Tabs__list {
+    flex-direction: column;
+    overflow-x: visible;
+  }
+  .mf-Tabs[data-orientation="vertical"] .mf-Tabs__panel {
+    flex: 1 1 auto;
+  }
+}
+@layer mf-states {
+  .mf-Tabs .mf-Tabs__tab[aria-disabled="true"] {
+    cursor: default;
+  }
+}

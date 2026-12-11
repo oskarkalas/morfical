@@ -1,0 +1,50 @@
+/* @morfical-generated OVL-01 Popover 0.2.0 inputs:babec56e8e933cf7 output:271cacf23b9ef365 */
+/* Content scrolls within the available height (BHV-04), arrow on the edge facing the trigger, fade with scale (PRI-17 scale). */
+@layer mf-base {
+  .mf-Popover {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    max-block-size: var(--mf-available-height, none);
+    outline: none;
+    transition-property: opacity, scale;
+  }
+  .mf-Popover .mf-Popover__content {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .mf-Popover .mf-Popover__arrow {
+    position: absolute;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+  .mf-Popover[data-side="top"] .mf-Popover__arrow {
+    top: 100%;
+  }
+  .mf-Popover[data-side="bottom"] .mf-Popover__arrow {
+    bottom: 100%;
+    rotate: 180deg;
+  }
+  .mf-Popover[data-side="left"] .mf-Popover__arrow {
+    left: calc(100% - (var(--mf-size-arrow-md-width) - var(--mf-size-arrow-md-height)) / 2);
+    rotate: -90deg;
+  }
+  .mf-Popover[data-side="right"] .mf-Popover__arrow {
+    right: calc(100% - (var(--mf-size-arrow-md-width) - var(--mf-size-arrow-md-height)) / 2);
+    rotate: 90deg;
+  }
+}
+@layer mf-variants {
+  .mf-Popover[data-shown="true"] {
+    transition-timing-function: var(--mf-motion-easing-enter);
+  }
+  .mf-Popover[data-shown="false"] {
+    opacity: 0;
+    scale: 0.96;
+    transition-timing-function: var(--mf-motion-easing-exit);
+  }
+  .mf-Popover[data-reduced] {
+    transition: none;
+  }
+}

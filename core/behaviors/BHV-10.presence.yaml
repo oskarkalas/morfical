@@ -1,0 +1,195 @@
+# yaml-language-server: $schema=../schema/behavior.schema.json
+specVersion: "0.3"
+id: BHV-10
+name: Presence
+version: 0.2.0
+phase: MVP
+status: draft
+summary: Controls mounting and unmounting of content with a transition so that outgoing content finishes its animation; respects reduced motion.
+description: >
+  The basis for Transition (PRI-17), Overlay, Popover, Dialog, Toast, Collapsible. The behavior determines WHEN the content
+  is in the tree and which transition phase it is in. WHAT is animated (fade, scale, slide, collapse) is up to PRI-17 or the component.
+  The transition duration and curve are FND-09 tokens: {motion.duration.$speed}, on enter {motion.easing.enter},
+  on exit {motion.easing.exit}.
+rationale: >
+  Outgoing content must finish its animation before it leaves, and people who ask for reduced motion must get an immediate change, the same way everywhere.
+
+dependsOn: [FND-09]
+
+options:
+  present:
+    type: boolean
+    required: true
+    description: Whether the content should be shown. A change starts the transition.
+    change: fixed
+  speed:
+    type: enum
+    values: [fast, normal, slow]
+    default: normal
+    description: Transition duration, token {motion.duration.$speed}.
+  appear:
+    type: boolean
+    default: false
+    description: Play the enter transition even on the first render with present true.
+  keepMounted:
+    type: boolean
+    default: false
+    description: After exit, do not unmount the content, only hide it (keeps state, allows measuring).
+  reducedMotion:
+    type: enum
+    values: [system, always, never]
+    default: system
+    change: fixed
+    rationale: Respecting the user's reduced motion setting is an accessibility requirement.
+    description: system = per the user's setting (prefers-reduced-motion, Reduce Motion), always = always without motion, never = always with motion.
+
+state:
+  status: { type: string, description: "Phase: closed, entering, open, exiting." }
+
+events:
+  onEnterComplete: { description: "The enter transition finished, the content is open and at rest." }
+  onExitComplete: { description: "The exit transition finished, the content is unmounted or hidden." }
+
+rules:
+  - id: enter
+    rule: Changing present to true mounts the content immediately in the entering phase. When the transition ends it moves to open and fires onEnterComplete.
+  - id: exit
+    rule: Changing present to false keeps the content mounted in the exiting phase for the duration of the transition. Then it unmounts it, moves to closed and fires onExitComplete.
+  - id: initial
+    rule: On the first render with present true the content is open right away, without a transition and without onEnterComplete. With appear the enter transition plays.
+  - id: interrupt
+    rule: Changing present during a transition reverses it from the current state; the content is not remounted. An interrupted phase does not fire its completion event.
+  - id: reduced-motion
+    rule: With reduced motion (reducedMotion always, or system with the user's setting on) the change happens immediately. The entering and exiting phases are skipped; the completion events fire.
+  - id: reduced-motion-effect
+    rule: With reduced motion, slide, scale and collapse are replaced with a fade or an immediate change. PRI-17 decides this; Presence only shortens the transition.
+    verifiedBy: review
+  - id: keep-mounted
+    rule: With keepMounted the content stays in the tree after exit, but it is hidden, outside the accessibility tree and not focusable. State inside the content is kept.
+  - id: exiting-inert
+    rule: Content in the exiting phase does not receive presses or focus. FocusScope (BHV-06) restores focus right when present changes, not after the transition.
+    verifiedBy: review
+  - id: tokens
+    rule: The transition duration is {motion.duration.$speed}, the curve is {motion.easing.enter} on enter and {motion.easing.exit} on exit. A seed with motion none gives zero duration.
+    verifiedBy: review
+
+mustNot:
+  - Unmount content immediately when present turns false (except with reduced motion).
+  - Remount content when a transition is interrupted.
+  - Ignore the user's reduced motion setting when reducedMotion is system.
+  - Leave keepMounted content visible, focusable or in the accessibility tree after exit.
+
+fixture:
+  description: Content controlled by the present option. Scenarios wait 1000 ms, which is longer than the longest transition of all seeds.
+  parts:
+    content: Content whose presence Presence controls.
+
+platforms:
+  react:
+    implementation:
+      - { library: motion, api: "AnimatePresence + MotionConfig reducedMotion" }
+      - { library: "@radix-ui/react-presence", api: Presence }
+    notes: keepMounted corresponds to forceMount + hiding (hidden, inert). onExitComplete = AnimatePresence onExitComplete.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "if present { content.transition(...) } + withAnimation(_:completionCriteria:_:completion:)" }
+      - { library: SwiftUI, api: "@Environment(\\.accessibilityReduceMotion)" }
+    notes: keepMounted = the content stays in the tree with opacity 0, accessibilityHidden and allowsHitTesting(false).
+  figma:
+    notes: In the prototype, Smart animate with duration and curve from motion tokens (Figma variables). Reduced motion has no effect in Figma.
+
+conformance:
+  - id: enter
+    title: The content mounts and is open after the transition.
+    covers: [enter]
+    given: { present: false }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: present, target: content, value: false }
+      - { expect: state, name: status, value: closed }
+      - { do: setProps, props: { present: true } }
+      - { expect: present, target: content, value: true }
+      - { expect: state, name: status, value: entering }
+      - { do: wait, ms: 1000 }
+      - { expect: state, name: status, value: open }
+      - { expect: event, name: onEnterComplete, times: 1 }
+
+  - id: exit
+    title: Outgoing content finishes the transition and then unmounts.
+    covers: [exit]
+    given: { present: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: setProps, props: { present: false } }
+      - { expect: present, target: content, value: true }
+      - { expect: state, name: status, value: exiting }
+      - { do: wait, ms: 1000 }
+      - { expect: present, target: content, value: false }
+      - { expect: state, name: status, value: closed }
+      - { expect: event, name: onExitComplete, times: 1 }
+
+  - id: initial-no-appear
+    title: On the first render the content is open right away.
+    covers: [initial]
+    given: { present: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: state, name: status, value: open }
+      - { expect: event, name: onEnterComplete, times: 0 }
+
+  - id: initial-appear
+    title: With appear the enter transition plays even on the first render.
+    covers: [initial]
+    given: { present: true, appear: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: state, name: status, value: entering }
+      - { do: wait, ms: 1000 }
+      - { expect: event, name: onEnterComplete, times: 1 }
+
+  - id: interrupt
+    title: Returning during exit reverses the transition without unmounting.
+    covers: [interrupt]
+    given: { present: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: setProps, props: { present: false } }
+      - { expect: state, name: status, value: exiting }
+      - { do: setProps, props: { present: true } }
+      - { expect: state, name: status, value: entering }
+      - { expect: present, target: content, value: true }
+      - { do: wait, ms: 1000 }
+      - { expect: state, name: status, value: open }
+      - { expect: event, name: onExitComplete, times: 0 }
+
+  - id: reduced-motion
+    title: With reduced motion the change is immediate and the events fire.
+    covers: [reduced-motion]
+    given: { present: false, reducedMotion: always }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: setProps, props: { present: true } }
+      - { expect: state, name: status, value: open }
+      - { expect: event, name: onEnterComplete, times: 1 }
+      - { do: setProps, props: { present: false } }
+      - { expect: present, target: content, value: false }
+      - { expect: event, name: onExitComplete, times: 1 }
+
+  - id: keep-mounted
+    title: With keepMounted the content stays in the tree after exit, but hidden.
+    covers: [keep-mounted]
+    given: { present: true, keepMounted: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: setProps, props: { present: false } }
+      - { do: wait, ms: 1000 }
+      - { expect: state, name: status, value: closed }
+      - { expect: present, target: content, value: true }
+      - { expect: visible, target: content, value: false }

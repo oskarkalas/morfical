@@ -1,0 +1,49 @@
+/* @morfical-generated OVL-07 Dialog 0.3.1 inputs:bc6080b0226e22dc output:31393d034599b487 */
+/* Window centered in the viewport with a margin from the edges, content scrolls inside. Enters with a fade and scale (PRI-17 scale).
+   On a narrow display the footer actions are stacked. */
+@layer mf-base {
+  .mf-Dialog__positioner {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: var(--mf-space-inset-md);
+    box-sizing: border-box;
+    pointer-events: none;
+  }
+  .mf-Dialog {
+    pointer-events: auto;
+    max-block-size: 100%;
+    outline: none;
+    transition-property: opacity, scale;
+  }
+  .mf-Dialog .mf-Dialog__title,
+  .mf-Dialog .mf-Dialog__description {
+    margin: 0;
+  }
+  .mf-Dialog .mf-Dialog__body {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  @media (max-width: 480px) {
+    .mf-Dialog .mf-Dialog__footer {
+      flex-direction: column-reverse;
+      align-items: stretch;
+    }
+  }
+}
+@layer mf-variants {
+  .mf-Dialog[data-shown="true"] {
+    transition-timing-function: var(--mf-motion-easing-enter);
+  }
+  .mf-Dialog[data-shown="false"] {
+    opacity: 0;
+    scale: 0.96;
+    transition-timing-function: var(--mf-motion-easing-exit);
+  }
+  .mf-Dialog[data-reduced] {
+    transition: none;
+  }
+}

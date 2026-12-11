@@ -1,0 +1,262 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: OVL-01
+name: Popover
+kind: component
+version: 0.2.0
+phase: MVP
+status: draft
+summary: Non-modal floating panel anchored to a trigger, with interactive content, focus inside, and closing via Escape or a press outside.
+description: >
+  For content the user works with (filters, quick edit, color picker). Plain text without interaction is a Tooltip
+  (OVL-02), modal work is a Dialog (OVL-07). Select and Menu are built on Popover. It is non-modal: the page beneath it stays
+  available, but focus moves inside on open and returns to the trigger on close.
+rationale: >
+  A popover is a small non-modal dialog: keyboard and screen reader users must land inside it on open and come back to
+  the trigger on close, otherwise they lose their place in the page.
+
+dependsOn:
+  - BHV-04   # Positioning
+  - BHV-05   # DismissableLayer
+  - BHV-06   # FocusScope
+  - BHV-10   # Presence
+  - PRI-10   # Surface
+  - FND-01   # Color
+  - FND-03   # Spacing
+  - FND-05   # Radius
+  - FND-07   # Elevation
+  - FND-09   # Motion
+
+anatomy:
+  trigger:
+    parent: none
+    role: slot
+    description: Trigger (children), typically a Button.
+  root:
+    role: container
+    composes: PRI-10
+    description: Floating panel (Surface overlay).
+  arrow:
+    role: decoration
+    description: Triangle with its base on the panel edge, pointing at the trigger (size.arrow).
+    presentWhen: { arrow: true }
+  content:
+    role: slot
+    description: Panel content.
+
+props:
+  children:
+    type: node
+    required: true
+    description: Trigger.
+  content:
+    type: node
+    required: true
+  label:
+    type: string
+    description: Accessible name of the panel when no heading inside provides one.
+  open:
+    type: boolean
+    controllable: { defaultProp: defaultOpen, changeEvent: onOpenChange }
+    change: fixed
+    rationale: Controlled and uncontrolled use must keep the same contract, Select and Menu build on it.
+  defaultOpen:
+    type: boolean
+    default: false
+  side:
+    type: enum
+    values: [top, bottom, start, end]
+    default: bottom
+  align:
+    type: enum
+    values: [start, center, end]
+    default: start
+  arrow:
+    type: boolean
+    default: false
+  matchTriggerWidth:
+    type: boolean
+    default: false
+
+events:
+  onOpenChange:
+    payload: { open: boolean }
+    change: fixed
+
+behaviors:
+  - id: BHV-04
+    config: { side: $side, align: $align, arrow: $arrow, matchAnchorWidth: $matchTriggerWidth, offset: sm }
+  - id: BHV-05
+    config: { closeOnEscape: true, closeOnInteractOutside: true, closeOnBlur: false }
+  - id: BHV-06
+    config: { contain: false, autoFocus: true, restoreFocus: true }
+  - id: BHV-10
+    config: { present: $open, speed: fast }
+
+visual:
+  base:
+    root:
+      background: "{color.bg.default}"
+      foreground: "{color.fg.default}"
+      borderColor: "{color.border.subtle}"
+      borderWidth: "{border.width.thin}"
+      shadow: "{shadow.lg}"
+      radius: "{radius.md}"
+      paddingX: "{space.inset.md}"
+      paddingY: "{space.inset.md}"
+      transition: "{motion.transition.fast}"
+      width: hug
+    arrow:
+      background: "{color.bg.default}"
+      width: "{size.arrow.md.width}"
+      height: "{size.arrow.md.height}"
+
+a11y:
+  role: dialog
+  accessibleName:
+    required: false
+    sources: [label]
+  focus:
+    focusable: false
+  keyboard:
+    - keys: [Escape]
+      action: Closes the panel and returns focus to the trigger.
+  notes: >
+    The trigger carries the expanded state and announces that it opens a dialog. The panel has the dialog role (not modal) with its name from label
+    or from a heading inside. Tab from the last element of the panel does not leave into the page behind it but moves to the element
+    after the trigger and the panel closes (non-modal order). On small displays the generator may replace Popover
+    with a bottom sheet (OVL-09, phase 1).
+
+fixture:
+  description: Trigger, a panel with a text field, and an element outside.
+  parts:
+    button: “Filters” button.
+    panel: Panel content with a text field as the first focusable element.
+    field: Text field in the panel.
+    outside: Element outside the panel.
+
+invariants:
+  - id: focus-moves-in
+    rule: On open the panel has the dialog role, the trigger reports it is expanded and focus moves to the first focusable element inside.
+  - id: focus-returns
+    rule: Closing with Escape returns focus to the trigger.
+    rationale: Keyboard users continue where they started.
+  - id: dismiss-outside-and-toggle
+    rule: A press outside closes the panel, and a second press on the trigger closes it rather than closing and reopening.
+  - id: controlled-respected
+    rule: A controlled panel only reports the request through onOpenChange and opens only when open changes from outside.
+  - id: stays-anchored
+    rule: The panel stays anchored to the trigger and inside the viewport.
+  - id: non-modal
+    rule: The page beneath stays available, focus is not trapped and nothing outside is hidden from assistive technology.
+    verifiedBy: review
+
+mustNot:
+  - Trap focus inside the panel or hide the rest of the page (that is Dialog, OVL-07).
+  - Leave focus on the trigger or in the page after opening.
+  - Use Popover for plain descriptive text without interaction (that is Tooltip, OVL-02).
+  - Open a controlled panel internally without a change of open.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "usePopover + useOverlayTrigger + useDialog (react-stately useOverlayTriggerState)" }
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: ".popover(isPresented:attachmentAnchor:arrowEdge:) + .presentationCompactAdaptation(.popover)" }
+    unsupportedProps: [align, matchTriggerWidth]
+    notes: On iPhone, without presentationCompactAdaptation the popover is shown as a sheet.
+  figma:
+    componentSetName: Popover
+    booleanProps: [arrow]
+    unsupportedProps: [open, defaultOpen, label, matchTriggerWidth]
+    notes: Variants by side. In the prototype On click → Open overlay (Close when clicking outside).
+
+conformance:
+  - id: open-moves-focus
+    title: Pressing the trigger opens the panel and focus moves inside.
+    covers: [focus-moves-in]
+    given: { children: button, content: panel }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: button }
+      - { expect: event, name: onOpenChange, times: 1, with: { open: true } }
+      - { expect: role, target: root, value: dialog }
+      - { expect: attribute, target: button, name: expanded, value: true }
+      - { expect: focused, target: field }
+
+  - id: escape-restores-focus
+    title: Escape closes the panel and returns focus to the trigger.
+    covers: [focus-returns]
+    given: { children: button, content: panel }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: button }
+      - { do: keyDown, key: Escape }
+      - { expect: event, name: onOpenChange, times: 2, with: { open: false } }
+      - { expect: focused, target: button }
+
+  - id: outside-closes
+    title: A press outside the panel closes it.
+    covers: [dismiss-outside-and-toggle]
+    given: { children: button, content: panel }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: button }
+      - { do: press, target: outside }
+      - { expect: event, name: onOpenChange, times: 2, with: { open: false } }
+
+  - id: trigger-toggles
+    title: A second press on the trigger closes the panel (not close and reopen).
+    covers: [dismiss-outside-and-toggle]
+    given: { children: button, content: panel }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: button }
+      - { do: press, target: button }
+      - { expect: event, name: onOpenChange, times: 2, with: { open: false } }
+      - { do: wait, ms: 1000 }
+      - { expect: present, target: root, value: false }
+
+  - id: controlled
+    title: A controlled panel opens only from outside.
+    covers: [controlled-respected]
+    given: { children: button, content: panel, open: false }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: button }
+      - { expect: event, name: onOpenChange, times: 1, with: { open: true } }
+      - { expect: present, target: root, value: false }
+
+  - id: tokens
+    title: The panel is an overlay surface (applies to Figma too).
+    given: { children: button, content: panel, open: true }
+    steps:
+      - { do: render }
+      - { expect: style, property: shadow, value: "{shadow.lg}" }
+      - { expect: style, property: radius, value: "{radius.md}" }
+
+  - id: placement
+    title: The panel sits below the trigger and with matchTriggerWidth has its width.
+    covers: [stays-anchored]
+    given: { children: button, content: panel, open: true, matchTriggerWidth: true }
+    platforms: { exclude: [figma, swiftui], reason: The system positions the native popover and does not offer the trigger width. }
+    steps:
+      - { do: render }
+      - { expect: geometry, target: root, relation: below, of: button }
+      - { expect: geometry, target: root, relation: sameWidth, of: button }
+
+  - id: stays-in-viewport
+    title: When the viewport narrows the panel stays inside.
+    covers: [stays-anchored]
+    given: { children: button, content: panel, open: true }
+    platforms: { exclude: [figma, swiftui] }
+    steps:
+      - { do: render }
+      - { do: resize, width: narrow }
+      - { expect: geometry, target: root, relation: inside, of: viewport }

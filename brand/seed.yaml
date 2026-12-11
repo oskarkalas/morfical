@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../core/schema/seed.schema.json
+# Default Morfical brand. Values not listed take their default from the schema.
+specVersion: "0.1"
+brand:
+  id: default
+  name: Morfical Default
+
+color:
+  primary: { value: "#4F46E5", anchorStep: 600 }   # 600 = solid button in light mode
+  neutral: { chroma: 0.015 }
+  danger: "#DC2626"
+  success: "#16A34A"
+  warning: "#D97706"
+
+typography:
+  fontFamily:
+    sans: [Inter, system-ui, sans-serif]
+    mono: [JetBrains Mono, ui-monospace, monospace]
+  baseSize: 16
+  scaleRatio: 1.2
+  weights: { regular: 400, medium: 500, semibold: 600, bold: 700 }
+
+shape: soft
+density: comfortable
+motion: standard
+elevation: subtle
+icons: { set: lucide, strokeWidth: 1.75 }
+
+modes: [light, dark, highContrast]
+contrast: AA
+
+overrides: {}

@@ -1,0 +1,188 @@
+# yaml-language-server: $schema=../schema/behavior.schema.json
+specVersion: "0.3"
+id: BHV-01
+name: Interactions
+version: 0.2.0
+phase: MVP
+status: draft
+summary: Unified press, hover and focus across mouse, touch, pen, keyboard and assistive technologies.
+description: >
+  The basis of all interactive elements (through Pressable, PRI-12). Components do not work with native mouse
+  and keyboard events directly, but with onPress and the states isPressed / isHovered / isFocusVisible.
+rationale: >
+  One press model for every input keeps components from reinventing pointer and keyboard handling, which is where cancel, touch hover and disabled bugs come from.
+
+dependsOn: []
+
+options:
+  isDisabled:
+    type: boolean
+    default: false
+    change: fixed
+  longPressThreshold:
+    type: number
+    default: 500
+    description: Time in ms after which a press counts as a long press.
+
+state:
+  isPressed: { type: boolean, description: The element is being pressed and the pointer is over it. }
+  isHovered: { type: boolean, description: A pointer (not touch) is over the element. }
+  isFocused: { type: boolean }
+  isFocusVisible: { type: boolean, description: Focus came from the keyboard. Only then is the focus ring drawn. }
+
+events:
+  onPress:
+    description: A completed press.
+    change: fixed
+    payload: { pointerType: pointerType }
+    suppressedWhen: { isDisabled: true }
+  onPressStart: { payload: { pointerType: pointerType }, suppressedWhen: { isDisabled: true } }
+  onPressEnd: { payload: { pointerType: pointerType }, suppressedWhen: { isDisabled: true } }
+  onLongPress: { payload: { pointerType: pointerType }, suppressedWhen: { isDisabled: true } }
+  onHoverStart: { suppressedWhen: { isDisabled: true } }
+  onHoverEnd: { suppressedWhen: { isDisabled: true } }
+
+keyboard:
+  - keys: [Enter, Space]
+    action: onPressStart when the key goes down, onPress when it is released.
+    when: { isDisabled: false }
+
+rules:
+  - id: press-on-release
+    rule: onPress fires only on release, and only when the pointer is still over the element.
+    rationale: The user can cancel a press by moving off the element.
+  - id: cancel-on-leave
+    rule: When the pointer leaves the element during a press, isPressed turns off and a release outside the element does not fire onPress. Returning over the element restores the press.
+  - id: cancel-event
+    rule: A press canceled by the system (pointercancel, scroll gesture) ends without onPress.
+  - id: unified-input
+    rule: Mouse, touch, pen, keyboard and assistive technologies all lead to the same onPress. The payload pointerType carries the input type.
+  - id: no-hover-on-touch
+    rule: Touch never turns on isHovered (not even through emulated hover after a tap).
+  - id: focus-visible-keyboard-only
+    rule: isFocusVisible is on only for focus from the keyboard, not after a mouse or touch press.
+  - id: disabled
+    rule: With isDisabled no event fires and no state turns on.
+  - id: long-press
+    rule: A press longer than longPressThreshold fires onLongPress and onPress no longer fires. Without an onLongPress listener a long press is an ordinary press.
+
+mustNot:
+  - Fire onPress on press start or on a release outside the element.
+  - Listen to raw mouse, touch or key events in a component instead of onPress and the interaction states.
+  - Draw the focus ring after a mouse or touch press (only isFocusVisible does).
+  - Fire any event or turn on any state while isDisabled.
+
+fixture:
+  description: One interactive element and an element outside it.
+  parts:
+    target: Interactive element with the Interactions behavior.
+    outside: Non-interactive element next to it.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: usePress }
+      - { library: react-aria, api: useHover }
+      - { library: react-aria, api: useFocusRing }
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: Button / ButtonStyle (configuration.isPressed) }
+      - { library: SwiftUI, api: onHover / hoverEffect }
+      - { library: SwiftUI, api: "@FocusState" }
+    notes: isFocusVisible corresponds to focus from the keyboard (iPadOS, macOS) and VoiceOver.
+  figma:
+    notes: In Figma, interactions show up as state variants (hover, pressed, focusVisible) and prototype transitions between them.
+
+conformance:
+  - id: press-on-release
+    title: onPress fires only on release over the element.
+    covers: [press-on-release, unified-input]
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: pointerDown, target: target, pointer: mouse }
+      - { expect: state, name: isPressed, active: true }
+      - { expect: event, name: onPress, times: 0 }
+      - { do: pointerUp, target: target, pointer: mouse }
+      - { expect: event, name: onPress, times: 1, with: { pointerType: mouse } }
+      - { expect: state, name: isPressed, active: false }
+
+  - id: cancel-on-leave
+    title: Moving off the element cancels the press.
+    covers: [cancel-on-leave]
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: pointerDown, target: target }
+      - { do: pointerLeave, target: target }
+      - { expect: state, name: isPressed, active: false }
+      - { do: pointerUp, target: outside }
+      - { expect: event, name: onPress, times: 0 }
+
+  - id: pointer-cancel
+    title: A press canceled by the system does not fire onPress.
+    covers: [cancel-event]
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: pointerDown, target: target, pointer: touch }
+      - { do: pointerCancel, target: target }
+      - { expect: event, name: onPress, times: 0 }
+      - { expect: state, name: isPressed, active: false }
+
+  - id: keyboard
+    title: Enter and Space fire onPress with pointerType keyboard and focus is visible.
+    covers: [unified-input, focus-visible-keyboard-only]
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: focused, target: target }
+      - { expect: state, name: isFocusVisible, active: true }
+      - { do: keyDown, key: Enter }
+      - { expect: event, name: onPress, times: 1, with: { pointerType: keyboard } }
+      - { do: keyDown, key: Space }
+      - { expect: event, name: onPress, times: 2 }
+
+  - id: no-focus-ring-after-click
+    title: After a click the element is focused, but no focus ring is drawn.
+    covers: [focus-visible-keyboard-only]
+    platforms: { exclude: [figma, swiftui], reason: SwiftUI on iOS does not set keyboard focus after a tap. }
+    steps:
+      - { do: render }
+      - { do: press, target: target, pointer: mouse }
+      - { expect: state, name: isFocused, active: true }
+      - { expect: state, name: isFocusVisible, active: false }
+
+  - id: touch-no-hover
+    title: Touch does not turn on hover.
+    covers: [no-hover-on-touch]
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: target, pointer: touch }
+      - { expect: state, name: isHovered, active: false }
+      - { do: hover, target: target, pointer: mouse }
+      - { expect: state, name: isHovered, active: true }
+
+  - id: disabled
+    title: A disabled element does not respond.
+    covers: [disabled]
+    given: { isDisabled: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: pointerDown, target: target }
+      - { expect: state, name: isPressed, active: false }
+      - { do: pointerUp, target: target }
+      - { expect: event, name: onPress, times: 0 }
+
+  - id: long-press
+    title: A long press fires onLongPress instead of onPress.
+    covers: [long-press]
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: longPress, target: target, pointer: touch }
+      - { expect: event, name: onLongPress, times: 1 }
+      - { expect: event, name: onPress, times: 0 }

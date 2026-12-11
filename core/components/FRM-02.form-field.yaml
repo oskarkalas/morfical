@@ -1,0 +1,198 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: FRM-02
+name: FormField
+kind: component
+version: 0.2.1
+phase: MVP
+status: draft
+summary: Wrapper for a form field. Label, helper text and error, linked to the field (name, description, invalid, required, disabled).
+description: >
+  Every form field (TextField, Select, Checkbox in a form) sits in a FormField. It generates the id
+  and links the parts to the field, so the field itself sets none of this. Order: label, field, error, helper text.
+  A group of fields with a legend is a Fieldset (FRM-05, phase 1).
+rationale: Linking a label, error and hint to a field is easy to get wrong, so one wrapper generates the ids and the links and fields never wire them themselves.
+
+dependsOn:
+  - TYP-04   # Label
+  - FRM-03   # HelperText
+  - FRM-04   # ErrorMessage
+  - FND-03   # Spacing
+
+anatomy:
+  root:
+    role: container
+    description: Vertical stacking of parts.
+  label:
+    role: text
+    composes: TYP-04
+  control:
+    role: slot
+    description: The field (children).
+  error:
+    role: text
+    composes: FRM-04
+    presentWhen: { invalid: true, errorMessage: { not: null } }
+  description:
+    role: text
+    composes: FRM-03
+    presentWhen: { description: { not: null } }
+
+props:
+  children:
+    type: node
+    required: true
+    description: The field. It receives the name, description and the invalid, required and disabled states.
+  label:
+    type: string
+    required: true
+    change: fixed
+    rationale: The label is the field's accessible name, it is always visible.
+  description:
+    type: string
+    default: null
+    description: Helper text (HelperText).
+  errorMessage:
+    type: string
+    default: null
+    description: Error text. Shown only with invalid.
+  invalid:
+    type: boolean
+    default: false
+  required:
+    type: boolean
+    default: false
+  disabled:
+    type: boolean
+    default: false
+
+states:
+  invalid:
+    when: { invalid: true }
+    priority: 30
+  disabled:
+    when: { disabled: true }
+    priority: 40
+
+visual:
+  base:
+    root:
+      direction: vertical
+      gap: "{space.2}"
+      align: stretch
+      width: fill
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  attributes:
+    - name: invalid
+      value: true
+      target: control
+      when: { invalid: true }
+    - name: required
+      value: true
+      target: control
+      when: { required: true }
+  notes: >
+    Field: name = label, description = error and then helper text (in this order),
+    invalid state with invalid, required with required, disabled is passed to the field, the label and the helper text.
+    The root is not role group (it would add nothing), only a wrapper. Fieldset forms a group.
+
+fixture:
+  description: Text field inside FormField.
+  parts:
+    field: Text field.
+
+invariants:
+  - id: label-is-name
+    rule: The label is the accessible name of the field.
+  - id: error-only-when-invalid
+    rule: The error is shown only with invalid and a set errorMessage, and then the field has the invalid state.
+  - id: required-state
+    rule: With required, the field has the required state.
+  - id: part-order
+    rule: The visual order is label, field, error, helper text.
+  - id: description-order
+    rule: The field's accessible description is the error and then the helper text.
+    verifiedBy: review
+
+mustNot:
+  - Set the name, the description or the invalid and required states on the field itself. FormField links them.
+  - Give the root the group role. A group of fields with a legend is a Fieldset (FRM-05).
+  - Show the error without the invalid state on the field.
+  - Replace the visible label with a placeholder.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useField (labelProps, fieldProps, descriptionProps, errorMessageProps)" }
+    element: div
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "VStack(alignment: .leading) { label; control; error; description } + accessibility modifiers on control" }
+  figma:
+    componentSetName: FormField
+    stateAxis: [invalid, disabled]
+    textProps: [label, description, errorMessage]
+    booleanProps: [required]
+
+conformance:
+  - id: label-names-field
+    title: The label is the field's name.
+    covers: [label-is-name]
+    given: { children: field, label: Email }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, target: field, value: Email }
+
+  - id: invalid-shows-error
+    title: With invalid, the error is shown and the field has the invalid state.
+    covers: [error-only-when-invalid]
+    given: { children: field, label: Email, invalid: true, errorMessage: Enter a valid email }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: present, target: error, value: true }
+      - { expect: attribute, target: field, name: invalid, value: true }
+
+  - id: no-error-when-valid
+    title: Without invalid, the error is not shown even when it is set.
+    covers: [error-only-when-invalid]
+    given: { children: field, label: Email, errorMessage: Enter a valid email }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: present, target: error, value: false }
+
+  - id: required
+    title: A required field has the required state and the label has an indicator.
+    covers: [required-state]
+    given: { children: field, label: Email, required: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: attribute, target: field, name: required, value: true }
+
+  - id: part-order
+    title: Label above the field, the error below it and the helper text below the error.
+    covers: [part-order]
+    given: { children: field, label: Password, invalid: true, errorMessage: Too short, description: At least 8 characters }
+    platforms: { exclude: [figma, swiftui], reason: "geometry has no XCUITest translation yet (open question in docs/generation-flow.md)." }
+    steps:
+      - { do: render }
+      - { expect: geometry, target: label, relation: above, of: field }
+      - { expect: geometry, target: error, relation: below, of: field }
+      - { expect: geometry, target: description, relation: below, of: error }
+
+  - id: description
+    title: Helper text is shown below the field.
+    given: { children: field, label: Password, description: At least 8 characters }
+    steps:
+      - { do: render }
+      - { expect: present, target: description, value: true }
+      - { expect: style, property: gap, value: "{space.2}" }

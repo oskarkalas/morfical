@@ -1,0 +1,325 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: OVL-07
+name: Dialog
+kind: component
+version: 0.3.1
+phase: MVP
+status: draft
+summary: Modal window with a title, body and footer. Traps focus, locks scroll, closes with Escape, a press outside or a button.
+description: >
+  For a task the user must complete or cancel before continuing (a confirmation, a short form). Longer
+  work belongs on a page, a side panel is a Drawer (OVL-09). The alert variant (alert dialog) is for destructive
+  confirmations: it does not close on a press outside and focus goes to the safest action.
+rationale: >
+  A modal dialog takes over the whole interface, so it must be impossible to get lost: focus stays inside, the page
+  beneath is unreachable, and closing always returns people to where they were.
+
+dependsOn:
+  - OVL-06   # Overlay
+  - BHV-03   # Portal
+  - BHV-05   # DismissableLayer
+  - BHV-06   # FocusScope
+  - BHV-10   # Presence
+  - BHV-11   # ScrollLock
+  - ACT-09   # CloseButton
+  - PRI-10   # Surface
+  - TYP-01   # Text – description
+  - TYP-02   # Heading – title
+  - FND-01   # Color
+  - FND-03   # Spacing
+  - FND-04   # Sizing – size.dialog.*
+  - FND-05   # Radius
+  - FND-07   # Elevation
+  - FND-09   # Motion
+
+anatomy:
+  overlay:
+    parent: none
+    role: decoration
+    composes: OVL-06
+  root:
+    role: container
+    composes: PRI-10
+    description: Dialog window.
+  header:
+    role: container
+    description: Row with the heading group and the close button.
+  heading:
+    parent: header
+    role: container
+    description: Title and description stacked, in the header next to the close button.
+  title:
+    parent: heading
+    role: text
+    composes: TYP-02
+  description:
+    parent: heading
+    role: text
+    composes: TYP-01
+    presentWhen: { description: { not: null } }
+  close:
+    parent: header
+    role: control
+    composes: ACT-09
+    presentWhen: { dismissible: true, variant: default }
+  body:
+    role: slot
+  footer:
+    role: slot
+    description: Actions, primary on the right (at the end). Stacked on a narrow display.
+    presentWhen: { footer: { not: null } }
+
+props:
+  open:
+    type: boolean
+    controllable: { defaultProp: defaultOpen, changeEvent: onOpenChange }
+    change: fixed
+  defaultOpen:
+    type: boolean
+    default: false
+  title:
+    type: string
+    required: true
+    change: fixed
+    rationale: The title is the dialog's accessible name, a dialog without one is not announced meaningfully.
+  description:
+    type: string
+    default: null
+  children:
+    type: node
+    required: true
+  footer:
+    type: node
+    default: null
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+    description: Maximum width (size.dialog.*). On a narrower display the dialog takes the window width.
+  variant:
+    type: enum
+    values: [default, alert]
+    default: default
+    description: alert = alert dialog, no closing on a press outside and no CloseButton.
+    change: fixed
+  dismissible:
+    type: boolean
+    default: true
+    description: Escape, a press outside and CloseButton. For the alert variant only Escape.
+    change: fixed
+
+events:
+  onOpenChange:
+    payload: { open: boolean }
+    change: fixed
+
+variants:
+  axes: [size]
+
+behaviors:
+  - id: BHV-03
+    config: { layer: modal }
+  - id: BHV-05
+    config: { closeOnEscape: $dismissible, closeOnInteractOutside: $dismissible }
+    description: For the alert variant a press outside never closes the dialog, whatever dismissible (the configuration binds one prop, the alert-variant invariant adds the variant).
+  - id: BHV-06
+    config: { contain: true, autoFocus: true, restoreFocus: true }
+  - id: BHV-10
+    config: { present: $open, speed: normal }
+  - id: BHV-11
+    description: Locks page scroll while the dialog is open.
+
+visual:
+  base:
+    root:
+      background: "{color.bg.default}"
+      foreground: "{color.fg.default}"
+      radius: "{radius.lg}"
+      shadow: "{shadow.xl}"
+      direction: vertical
+      align: stretch
+      paddingX: "{space.inset.lg}"
+      paddingY: "{space.inset.lg}"
+      gap: "{space.stack.md}"
+      width: fill
+      maxWidth: "{size.dialog.$size}"
+      transition: "{motion.transition.normal}"
+    header:
+      direction: horizontal
+      justify: between
+      align: start
+      gap: "{space.inline.md}"
+    heading:
+      direction: vertical
+      align: stretch
+      gap: "{space.1}"
+      width: fill
+    title:
+      typography: "{typography.heading.sm}"
+    description:
+      typography: "{typography.body.md}"
+      foreground: "{color.fg.muted}"
+    footer:
+      direction: horizontal
+      justify: end
+      gap: "{space.inline.md}"
+
+a11y:
+  role: dialog
+  accessibleName:
+    required: true
+    sources: [title]
+  focus:
+    focusable: false
+  keyboard:
+    - keys: [Escape]
+      action: Closes the dialog (with dismissible) and returns focus to the element that opened it.
+    - keys: [Tab, Shift+Tab]
+      action: Cycles only among the dialog's elements.
+  attributes:
+    - name: modal
+      value: true
+  notes: >
+    Name from the title, description from description. The alert variant is an alert dialog (it requires a response, and the platform announces it as such).
+    On open focus goes to the first focusable element of the content (for alert to the safest action, e.g. Cancel),
+    on close back to the trigger. Content under the dialog is unavailable (modal: it receives no focus or presses, the screen reader does not read it).
+
+fixture:
+  description: A button that opens the dialog, and dialog content with a field and two buttons in the footer.
+  parts:
+    opener: “Delete project” button on the page.
+    content: Content with a text field as the first focusable element.
+    field: Text field in the content.
+    actions: Footer with the Cancel and Delete buttons.
+    confirm: “Delete” button, the last focusable element.
+    page: Page element under the dialog.
+
+invariants:
+  - id: modal-and-named
+    rule: An open dialog has the dialog role, is modal, takes its name from the title and moves focus inside.
+  - id: focus-trapped
+    rule: Tab and Shift+Tab cycle only among the dialog's elements, the page beneath never gets focus.
+  - id: focus-restored
+    rule: After closing, focus returns to the element that opened the dialog.
+    rationale: Without it keyboard and screen reader users are thrown to the start of the page.
+  - id: dismiss-respects-dismissible
+    rule: With dismissible, Escape and a press outside request closing through onOpenChange. Without it neither does and there is no CloseButton.
+  - id: alert-variant
+    rule: The alert variant never closes on a press outside and has no CloseButton. Escape still closes it when dismissible.
+  - id: alert-safe-focus
+    rule: On open the alert variant focuses the safest action (the first element of the footer).
+    verifiedBy: review
+
+mustNot:
+  - Let focus or presses reach the page beneath an open dialog, or let the screen reader read it.
+  - Open a dialog without a title or hide the title from assistive technology.
+  - Close a non-dismissible or alert dialog on a press outside.
+  - Leave focus in the closed dialog or on the page start after closing.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useModalOverlay + useDialog (react-stately useOverlayTriggerState)" }
+    notes: Portal into the modal layer, ModalOverlay as Overlay (OVL-06), usePreventScroll for ScrollLock.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: ".sheet(isPresented:) with .presentationDetents, alert: .alert / .confirmationDialog" }
+    unsupportedProps: [size]
+    notes: The native sheet handles focus, scroll and closing by gesture. dismissible false = .interactiveDismissDisabled().
+  figma:
+    componentSetName: Dialog
+    textProps: [title, description]
+    booleanProps: [dismissible]
+    unsupportedProps: [open, defaultOpen]
+
+conformance:
+  - id: open-focus
+    title: An open dialog is modal, named, and focus is inside.
+    covers: [modal-and-named]
+    given: { title: Delete project?, children: content, footer: actions, open: true }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: role, value: dialog }
+      - { expect: accessibleName, value: Delete project? }
+      - { expect: attribute, name: modal, value: true }
+      - { expect: focused, target: field }
+
+  - id: focus-trap
+    title: Tab from the last element moves to the first, the page under the dialog does not get focus.
+    covers: [focus-trapped]
+    given: { title: Delete project?, children: content, footer: actions, open: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: confirm }
+      - { do: tab }
+      - { expect: focused, target: close }
+
+  - id: escape-restores
+    title: Escape closes the dialog and returns focus to the trigger.
+    covers: [focus-restored, dismiss-respects-dismissible]
+    given: { title: Delete project?, children: content, footer: actions, open: false }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: opener }
+      - { do: setProps, props: { open: true } }
+      - { do: keyDown, key: Escape }
+      - { expect: event, name: onOpenChange, times: 1, with: { open: false } }
+      - { do: setProps, props: { open: false } }
+      - { do: wait, ms: 1000 }
+      - { expect: focused, target: opener }
+
+  - id: outside-closes
+    title: A press outside the window closes the dialog.
+    covers: [dismiss-respects-dismissible]
+    given: { title: Delete project?, children: content, open: true }
+    platforms: { exclude: [figma, swiftui], reason: "A sheet closes by gesture, not by a press outside." }
+    steps:
+      - { do: render }
+      - { do: press, target: overlay }
+      - { expect: event, name: onOpenChange, times: 1, with: { open: false } }
+
+  - id: not-dismissible
+    title: Neither Escape nor a press outside closes a non-dismissible dialog.
+    covers: [dismiss-respects-dismissible]
+    given: { title: Delete project?, children: content, open: true, dismissible: false }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: keyDown, key: Escape }
+      - { do: press, target: overlay }
+      - { expect: event, name: onOpenChange, times: 0 }
+      - { expect: present, target: close, value: false }
+
+  - id: alert-press-outside
+    title: An alert dialog ignores a press outside and has no CloseButton, Escape still closes it.
+    covers: [alert-variant]
+    given: { title: Delete project?, children: content, open: true, variant: alert }
+    platforms: { exclude: [figma, swiftui], reason: "A sheet closes by gesture, not by a press outside." }
+    steps:
+      - { do: render }
+      - { do: press, target: overlay }
+      - { expect: event, name: onOpenChange, times: 0 }
+      - { expect: present, target: close, value: false }
+      - { do: keyDown, key: Escape }
+      - { expect: event, name: onOpenChange, times: 1, with: { open: false } }
+
+  - id: tokens
+    title: The window has a maximum width by size and shadow xl (applies to Figma too).
+    given: { title: Delete project?, children: content, open: true, size: md }
+    steps:
+      - { do: render }
+      - { expect: style, property: maxWidth, value: "{size.dialog.md}" }
+      - { expect: style, property: shadow, value: "{shadow.xl}" }
+
+  - id: narrow-viewport
+    title: On a narrow viewport the dialog takes the window width and does not overflow it.
+    given: { title: Delete project?, children: content, open: true, size: lg }
+    platforms: { exclude: [figma, swiftui], reason: A sheet on iOS is always full width. }
+    steps:
+      - { do: render }
+      - { do: resize, width: narrow }
+      - { expect: geometry, target: root, relation: inside, of: viewport }

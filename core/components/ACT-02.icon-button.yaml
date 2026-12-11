@@ -1,0 +1,244 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: ACT-02
+name: IconButton
+kind: component
+version: 0.2.0
+phase: MVP
+status: draft
+summary: Square button with only an icon. A required accessible name that is also shown in a tooltip.
+description: >
+  For repeated, familiar actions in limited space (toolbar, close, more actions in a table row).
+  An action whose icon is ambiguous belongs in a Button with text. Builds on Button (ACT-01): the same intents,
+  emphases, sizes and states, only without visible text.
+rationale: An icon alone saves space but hides the meaning, so the name is required and shown in a tooltip, and everything else follows Button.
+
+dependsOn:
+  - ACT-01   # Button
+  - PRI-15   # Icon
+  - OVL-02   # Tooltip – name visible on hover and focus
+  - FND-04   # Sizing
+  - FND-05   # Radius
+
+anatomy:
+  root:
+    role: control
+    composes: ACT-01
+    description: Button without text.
+  icon:
+    role: icon
+    composes: PRI-15
+    a11yHidden: true
+    presentWhen: { loading: false }
+  tooltip:
+    parent: none
+    role: container
+    composes: OVL-02
+    description: Tooltip with the label text.
+    presentWhen: { showTooltip: true }
+
+props:
+  icon:
+    type: icon
+    required: true
+  label:
+    type: string
+    required: true
+    description: Accessible name and tooltip text ("Close", "More actions").
+    change: fixed
+    rationale: The name is required, the icon has none.
+  intent:
+    type: enum
+    values: [neutral, primary, danger]
+    default: neutral
+  emphasis:
+    type: enum
+    values: [solid, soft, outline, ghost]
+    default: ghost
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+  loading:
+    type: boolean
+    default: false
+  disabled:
+    type: boolean
+    default: false
+  showTooltip:
+    type: boolean
+    default: true
+    description: Show label in a tooltip. Turn off only where the meaning is clear otherwise (next to a caption).
+
+events:
+  onPress:
+    payload: { pointerType: pointerType }
+    suppressedWhen: { $state: [disabled, loading] }
+
+variants:
+  axes: [intent, emphasis, size]
+
+states:
+  hover:
+    from: PRI-12
+    priority: 10
+  focusVisible:
+    from: PRI-12
+    priority: 15
+  pressed:
+    from: PRI-12
+    priority: 20
+  loading:
+    when: { loading: true }
+    priority: 30
+    suppresses: [hover, pressed]
+  disabled:
+    when: { disabled: true }
+    priority: 40
+    suppresses: [hover, pressed, focusVisible, loading]
+
+visual:
+  base:
+    root:
+      background: "{color.intent.$intent.$emphasis.bg}"
+      foreground: "{color.intent.$intent.$emphasis.fg}"
+      borderColor: "{color.intent.$intent.$emphasis.border}"
+      borderWidth: "{border.width.control}"
+      radius: "{radius.control.$size}"
+      width: "{size.control.$size.height}"
+      height: "{size.control.$size.height}"
+      paddingX: "{space.0}"
+      justify: center
+      align: center
+      transition: "{motion.transition.fast}"
+    icon:
+      iconSize: "{size.icon.$size}"
+  states:
+    hover:
+      root:
+        background: "{color.intent.$intent.$emphasis.bgHover}"
+    pressed:
+      root:
+        background: "{color.intent.$intent.$emphasis.bgPressed}"
+    focusVisible:
+      root:
+        focusRing: "{focus.ring.default}"
+    disabled:
+      root:
+        opacity: "{opacity.disabled}"
+
+a11y:
+  role: button
+  accessibleName:
+    required: true
+    sources: [label]
+  focus:
+    focusable: true
+    skipWhen: { disabled: true }
+    indicator: "{focus.ring.default}"
+  keyboard:
+    - keys: [Enter, Space]
+      action: Calls onPress.
+      when: { disabled: false, loading: false }
+  attributes:
+    - name: busy
+      value: true
+      when: { loading: true }
+    - name: disabled
+      value: true
+      when: { loading: true }
+  minTargetSize: "{size.target.min}"
+  notes: >
+    The name comes from label, the tooltip only displays it (the tooltip is not a description, so the screen reader does not read the same text twice).
+    Small sizes must have a touch area of at least size.target.min (an invisible extension of the area).
+
+fixture:
+  description: Icon button in a toolbar.
+  parts:
+    after: Focusable element after the button.
+
+invariants:
+  - id: name-from-label
+    rule: The role is button and the accessible name is always the label.
+  - id: press-once
+    rule: A press calls onPress exactly once.
+  - id: tooltip-shows-label
+    rule: The tooltip shows the label on hover and keyboard focus. It only displays the name, it is not a description.
+    rationale: Otherwise the screen reader reads the same text twice.
+  - id: blocked-when-loading
+    rule: While loading, onPress never fires, focus stays and the busy state is set.
+
+mustNot:
+  - Use IconButton for an action whose icon is ambiguous. Use Button (ACT-01) with text.
+  - Rely on the icon for the name. The label is required.
+  - Link the tooltip as the accessible description.
+  - Make the touch area of small sizes smaller than size.target.min.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useButton + TooltipTrigger" }
+    element: button
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Button { Image } .accessibilityLabel(label) .help(label)" }
+  figma:
+    componentSetName: IconButton
+    stateAxis: [hover, pressed, focusVisible, loading, disabled]
+    instanceSwapProps: [icon]
+    unsupportedProps: [showTooltip]
+
+conformance:
+  - id: name-from-label
+    title: The button has role button and its name from label.
+    covers: [name-from-label]
+    given: { icon: close, label: Close }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: role, value: button }
+      - { expect: accessibleName, value: Close }
+
+  - id: press
+    title: A press calls onPress.
+    covers: [press-once]
+    given: { icon: close, label: Close }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press }
+      - { expect: event, name: onPress, times: 1 }
+
+  - id: tooltip-on-focus
+    title: Keyboard focus shows a tooltip with label.
+    covers: [tooltip-shows-label]
+    given: { icon: close, label: Close }
+    platforms: { exclude: [figma, swiftui], reason: Native .help does not react to focus. }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: present, target: tooltip, value: true }
+      - { expect: accessibleName, value: Close }
+
+  - id: loading-blocks
+    title: While loading, the action is blocked and focus stays.
+    covers: [blocked-when-loading]
+    given: { icon: close, label: Close }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus }
+      - { do: setProps, props: { loading: true } }
+      - { expect: focused }
+      - { expect: attribute, name: busy, value: true }
+      - { do: keyDown, key: Enter }
+      - { expect: event, name: onPress, times: 0 }
+
+  - id: square-tokens
+    title: The button is square, sized by the control height (applies to Figma too).
+    given: { icon: close, label: Close, size: md }
+    steps:
+      - { do: render }
+      - { expect: style, property: width, value: "{size.control.md.height}" }
+      - { expect: style, property: height, value: "{size.control.md.height}" }
+      - { expect: style, property: background, value: "{color.intent.neutral.ghost.bg}" }

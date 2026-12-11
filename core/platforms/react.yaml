@@ -1,0 +1,45 @@
+specVersion: "0.1"
+id: react
+name: React (web)
+platform: web
+kind: code
+status: reference
+description: Reference target for the web. Semantics via WAI-ARIA (roles and aria-* attributes).
+testTool: Vitest browser mode (Chromium, Playwright)
+semantics:
+  roles:
+    button: button
+    link: link
+    image: img
+    progressBar: progressbar
+    checkbox: checkbox
+    textField: textbox
+    heading: heading
+    tab: tab
+    tabList: tablist
+    tabPanel: tabpanel
+    dialog: dialog
+    tooltip: tooltip
+    listBox: listbox
+    option: option
+    comboBox: combobox
+    separator: separator
+    group: group
+    article: article
+    none: generic
+  states:
+    busy: aria-busy
+    checked: aria-checked
+    disabled: aria-disabled
+    expanded: aria-expanded
+    hidden: aria-hidden
+    invalid: aria-invalid
+    level: aria-level
+    live: aria-live
+    modal: aria-modal
+    multiSelectable: aria-multiselectable
+    orientation: aria-orientation
+    readOnly: aria-readonly
+    required: aria-required
+    selected: aria-selected
+    valueNow: aria-valuenow

@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: PRI-13
+name: Slot
+kind: primitive
+version: 0.2.0
+phase: MVP
+status: draft
+summary: Composition without a wrapper. Passes the component's props, behavior and events to its child (asChild).
+description: >
+  Lets a Button render as a link, or a Tooltip anchor to someone else's element, without an extra
+  wrapper element. A component with the asChild prop renders a Slot instead of its root element.
+  Merge rules:
+  (1) exactly one child is rendered,
+  (2) the props of the component and the child are merged, on conflict the child wins, except for handlers and styles,
+  (3) both handlers are called, the child's first; if it cancels the action, the component's handler is not called,
+  (4) styles and classes are combined,
+  (5) both sides get the element reference,
+  (6) the child's role and accessible name stay, the component adds only its own aria attributes.
+rationale: Composition without a wrapper keeps the element tree and the accessibility tree clean, so a component can lend its behavior to another element (Button rendered as a link).
+
+dependsOn: []
+
+anatomy:
+  root:
+    role: slot
+    description: The child is rendered in place of the root element.
+
+props:
+  children:
+    type: node
+    required: true
+    description: Exactly one element.
+    change: fixed
+    rationale: Exactly one element. The merge rules are defined only for a single child.
+
+events:
+  onPress:
+    description: The component's handler passed through the Slot. Called after the child's handler.
+    payload: { pointerType: pointerType }
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: Slot renders nothing itself. Role, name and focusability come from the child.
+
+fixture:
+  description: Slot with a single child, the link "Documentation".
+  parts:
+    child: Link with the text "Documentation" and its own press handler.
+
+invariants:
+  - id: child-identity
+    rule: The child keeps its own role and accessible name. The component adds only its own states.
+  - id: handlers-composed
+    rule: Pressing the child calls both handlers, the child's first. If the child cancels the action, the component's handler is not called.
+    verifiedBy: review
+  - id: single-child-no-wrapper
+    rule: Exactly one child is rendered in place of the root, with no wrapper element. Styles are combined and both sides get the element reference.
+    verifiedBy: review
+
+mustNot:
+  - Render a wrapper element around the child.
+  - Replace the child's role or accessible name with the component's.
+  - Drop either handler, or call the component's handler when the child cancels the action.
+  - Accept more than one child.
+
+platforms:
+  react:
+    implementation:
+      - { library: "@radix-ui/react-slot", api: Slot }
+  swiftui:
+    unsupportedProps: [children]
+    notes: SwiftUI has no asChild. The equivalent is a ViewModifier or ButtonStyle applied to another view. The generator creates a modifier instead of a Slot.
+  figma:
+    notes: In Figma this corresponds to an instance swap of the root element. Not generated separately.
+
+conformance:
+  - id: child-identity
+    title: The child keeps its role and accessible name.
+    covers: [child-identity]
+    given: { children: child }
+    platforms: { exclude: [figma, swiftui], reason: asChild composition exists only in React. }
+    steps:
+      - { do: render }
+      - { expect: role, target: child, value: link }
+      - { expect: accessibleName, target: child, value: Documentation }
+
+  - id: handlers-composed
+    title: Pressing the child also calls the component's handler.
+    given: { children: child }
+    platforms: { exclude: [figma, swiftui] }
+    steps:
+      - { do: render }
+      - { do: press, target: child }
+      - { expect: event, name: onPress, times: 1 }

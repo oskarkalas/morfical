@@ -1,0 +1,124 @@
+# yaml-language-server: $schema=../schema/behavior.schema.json
+specVersion: "0.3"
+id: BHV-08
+name: Typeahead
+version: 0.2.0
+phase: MVP
+status: draft
+summary: Jumps to a collection item by typing its beginning.
+description: >
+  For Listbox, Select, Menu, TreeView. Works with the text value of items from the collection (BHV-09)
+  and moves focus like RovingFocus (BHV-07).
+rationale: >
+  Typing the start of an item's text is the fastest way through a long list and works the same in every collection.
+
+dependsOn: []
+
+options:
+  timeout:
+    type: number
+    default: 750
+    description: Pause in ms after which the search text resets.
+
+state:
+  search: { type: string, description: The prefix currently searched for. }
+
+rules:
+  - id: prefix-match
+    rule: Characters typed within timeout of each other form a prefix. Focus moves to the first item from the current one onward (wrapping to the start) whose text value starts with the prefix.
+  - id: case-and-locale
+    rule: The comparison is case-insensitive. Diacritics and collation follow the locale (BHV-14, phase 1); until then the comparison is exact.
+  - id: repeat-cycles
+    rule: Typing the same character repeatedly cycles between items starting with that character, instead of searching for the prefix "aa".
+  - id: reset
+    rule: After a pause longer than timeout the search starts over.
+  - id: no-match
+    rule: Without a match, focus does not change.
+  - id: skip-disabled
+    rule: Disabled items are skipped during search.
+  - id: space
+    rule: Space during an ongoing search belongs to the prefix. Otherwise the component handles it (selection, activation).
+    verifiedBy: review
+
+mustNot:
+  - Match by index, key or anything other than the item's text value.
+  - Move focus onto a disabled item.
+  - Move focus when nothing matches.
+  - Swallow Space when no search is in progress.
+
+fixture:
+  description: A vertical list of five items with text values, one disabled.
+  parts:
+    apple: Item "Apple".
+    apricot: Item "Apricot".
+    avocado: Item "Avocado", disabled.
+    banana: Item "Banana".
+    blueberry: Item "Blueberry".
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: useTypeSelect }
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: onKeyPress (characters) + custom search }
+    notes: The native List and Picker on macOS have typeahead built in.
+  figma:
+    notes: Has no effect in Figma.
+
+conformance:
+  - id: prefix
+    title: A typed prefix moves focus to the match.
+    covers: [prefix-match]
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: apple }
+      - { do: type, text: ban }
+      - { expect: focused, target: banana }
+      - { expect: state, name: search, value: ban }
+
+  - id: case-insensitive
+    title: Letter case does not matter.
+    covers: [case-and-locale]
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: apple }
+      - { do: type, text: BL }
+      - { expect: focused, target: blueberry }
+
+  - id: repeat-cycles
+    title: A repeated character cycles between items and skips the disabled one.
+    covers: [repeat-cycles, skip-disabled]
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: apple }
+      - { do: type, text: a }
+      - { expect: focused, target: apricot }
+      - { do: type, text: a }
+      - { expect: focused, target: apple }
+
+  - id: reset
+    title: After a pause the search starts over.
+    covers: [reset, prefix-match]
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: apple }
+      - { do: type, text: b }
+      - { expect: focused, target: banana }
+      - { do: wait, ms: 800 }
+      - { do: type, text: a }
+      - { expect: focused, target: apple }
+
+  - id: no-match
+    title: Without a match, focus stays.
+    covers: [no-match]
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: apple }
+      - { do: type, text: x }
+      - { expect: focused, target: apple }

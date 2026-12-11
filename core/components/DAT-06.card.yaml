@@ -1,0 +1,267 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: DAT-06
+name: Card
+kind: component
+version: 0.2.0
+phase: MVP
+status: draft
+summary: Card with optional media, title, description, body and footer. The interactive variant opens a detail view.
+description: >
+  Groups information about one thing (a product, an article, a project). An interactive card is clickable as a whole, but
+  semantically only the title is a link/button (a press anywhere on the card activates it). Other interactive elements
+  in an interactive card are allowed only in the footer and must not activate the card.
+rationale: A card is clickable as a whole while only its title is the link or button, so screen readers hear a short name instead of the whole card content.
+
+dependsOn:
+  - PRI-10   # Surface
+  - PRI-12   # Pressable – interactive variant
+  - TYP-01   # Text – description
+  - TYP-02   # Heading – title
+  - FND-01   # Color
+  - FND-03   # Spacing
+  - FND-05   # Radius
+  - FND-07   # Elevation
+  - FND-16   # Focus ring
+
+anatomy:
+  root:
+    role: container
+    composes: PRI-10
+    description: Card surface.
+  media:
+    role: slot
+    description: Image or illustration at the top, full width.
+    presentWhen: { media: { not: null } }
+  title:
+    role: text
+    composes: TYP-02
+    description: Card title. In an interactive card it is a link or a button.
+    change: fixed
+    rationale: The title is the name of the card and the only focusable element of an interactive card.
+  description:
+    role: text
+    composes: TYP-01
+    presentWhen: { description: { not: null } }
+  body:
+    role: slot
+    presentWhen: { children: { not: null } }
+  footer:
+    role: slot
+    description: Actions and metadata.
+    presentWhen: { footer: { not: null } }
+
+props:
+  title:
+    type: string
+    required: true
+  headingLevel:
+    type: integer
+    default: 3
+    description: Semantic heading level based on its place in the page outline.
+    change: fixed
+  description:
+    type: string
+    default: null
+  children:
+    type: node
+    default: null
+  media:
+    type: node
+    default: null
+  footer:
+    type: node
+    default: null
+  elevation:
+    type: enum
+    values: [flat, raised]
+    default: flat
+  interactive:
+    type: boolean
+    default: false
+    description: The whole card is clickable (onPress or href).
+  href:
+    type: string
+    description: Link target of an interactive card. Without it the title is a button with onPress.
+
+events:
+  onPress:
+    payload: { pointerType: pointerType }
+    suppressedWhen: { interactive: false }
+
+states:
+  hover:
+    from: PRI-12
+    priority: 10
+  focusVisible:
+    from: PRI-12
+    priority: 15
+  pressed:
+    from: PRI-12
+    priority: 20
+
+variants:
+  axes: [elevation]
+
+visual:
+  base:
+    root:
+      background: "{color.bg.default}"
+      radius: "{radius.lg}"
+      direction: vertical
+      align: stretch
+      gap: "{space.stack.sm}"
+      paddingX: "{space.inset.md}"
+      paddingY: "{space.inset.md}"
+      width: fill
+    title:
+      typography: "{typography.heading.sm}"
+      foreground: "{color.fg.default}"
+    description:
+      typography: "{typography.body.sm}"
+      foreground: "{color.fg.muted}"
+    footer:
+      gap: "{space.inline.md}"
+      direction: horizontal
+      align: center
+  variants:
+    - when: { elevation: flat }
+      parts:
+        root:
+          borderColor: "{color.border.subtle}"
+          borderWidth: "{border.width.thin}"
+    - when: { elevation: raised }
+      parts:
+        root:
+          shadow: "{shadow.sm}"
+  states:
+    hover:
+      root:
+        shadow: "{shadow.md}"
+    pressed:
+      root:
+        background: "{color.bg.subtle}"
+    focusVisible:
+      root:
+        focusRing: "{focus.ring.default}"
+
+a11y:
+  role: article
+  accessibleName:
+    required: true
+    sources: [title]
+  focus:
+    focusable: false
+  attributes:
+    - name: level
+      value: $headingLevel
+      target: title
+  notes: >
+    The card has the article role and takes its name from the title. In an interactive card only the title is focusable
+    (link or button), a press on the card surface activates it and the focus ring is drawn around the whole card. So the screen reader
+    does not read the whole card content as the link name. The hover, pressed and focusVisible states apply only to an interactive card.
+
+invariants:
+  - id: article-named-by-title
+    rule: The card is an article named by its title, which is a heading with the headingLevel level.
+  - id: title-is-the-target
+    rule: In an interactive card only the title is focusable, and the focus ring surrounds the whole card.
+    rationale: The screen reader then reads only the title as the link name.
+  - id: surface-activates
+    rule: A press anywhere on the surface of an interactive card fires onPress exactly once.
+  - id: footer-separate
+    rule: Footer actions never activate the card.
+  - id: static-inert
+    rule: A non-interactive card does not respond to press and is not focusable.
+
+mustNot:
+  - Make the whole card the link or button. Only the title is, a press on the surface activates it.
+  - Put interactive elements outside the footer of an interactive card.
+  - Pick the heading level by look. It follows the place in the page outline.
+  - Show hover, pressed or focus states on a non-interactive card.
+
+fixture:
+  description: Card with body content and a button in the footer.
+  parts:
+    bodyText: "Text “Due: Dec 15”"
+    footerButton: “Share” button in the footer.
+
+platforms:
+  react:
+    element: article
+    notes: Interactive card = title as a/button with ::after over the whole card (stretched link). Footer actions have a higher z-index.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "VStack in Surface; interactive = NavigationLink / Button with .accessibilityElement(children: .combine)" }
+  figma:
+    componentSetName: Card
+    stateAxis: [hover, pressed, focusVisible]
+    booleanProps: [interactive]
+    textProps: [title, description]
+    unsupportedProps: [href, headingLevel]
+
+conformance:
+  - id: structure
+    title: The card is an article named by its title.
+    covers: [article-named-by-title]
+    given: { title: Website redesign, description: Launching in December, children: bodyText }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: role, value: article }
+      - { expect: accessibleName, value: Website redesign }
+      - { expect: role, target: title, value: heading }
+      - { expect: attribute, target: title, name: level, value: 3 }
+
+  - id: interactive-press
+    title: A press on the surface of an interactive card fires onPress.
+    covers: [surface-activates]
+    given: { title: Website redesign, children: bodyText, interactive: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: bodyText }
+      - { expect: event, name: onPress, times: 1 }
+
+  - id: interactive-focus
+    title: Tab moves to the title and the focus ring surrounds the card.
+    covers: [title-is-the-target]
+    given: { title: Website redesign, interactive: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: focused, target: title }
+      - { expect: state, name: focusVisible, active: true }
+      - { expect: style, property: focusRing, value: "{focus.ring.default}" }
+
+  - id: footer-action-separate
+    title: A footer action does not activate the card.
+    covers: [footer-separate]
+    given: { title: Website redesign, interactive: true, footer: footerButton }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: footerButton }
+      - { expect: event, name: onPress, times: 0 }
+
+  - id: static-no-press
+    title: A non-interactive card does not respond to press and is not focusable.
+    covers: [static-inert]
+    given: { title: Website redesign, children: bodyText }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: bodyText }
+      - { expect: event, name: onPress, times: 0 }
+      - { do: tab }
+      - { expect: focused, value: false }
+
+  - id: tokens
+    title: A flat card has a border and radius lg (applies to Figma too).
+    given: { title: Website redesign }
+    steps:
+      - { do: render }
+      - { expect: style, property: borderColor, value: "{color.border.subtle}" }
+      - { expect: style, property: radius, value: "{radius.lg}" }
+      - { expect: style, target: title, property: typography, value: "{typography.heading.sm}" }

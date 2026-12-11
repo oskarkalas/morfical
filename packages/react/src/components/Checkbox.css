@@ -1,0 +1,20 @@
+/* @morfical-generated SEL-01 Checkbox 0.3.0 inputs:41e1bd4d509d9c5d output:28d4a99fd2c477eb */
+/* The box is a square with a centered mark, the root is the control (cursor, no text selection). */
+@layer mf-base {
+  .mf-Checkbox {
+    cursor: pointer;
+    user-select: none;
+    outline: none;
+  }
+  .mf-Checkbox[aria-disabled="true"] {
+    cursor: default;
+  }
+  .mf-Checkbox .mf-Checkbox__box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+}

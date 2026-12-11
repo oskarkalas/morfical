@@ -1,0 +1,136 @@
+# Seed and tokens
+
+How brand decisions become a token set. Step 1 of the build in [generation-flow.md](generation-flow.md).
+
+```
+brand/seed.yaml ──► core/tokens/recipes.yaml ──► build/tokens/<brand>/<mode>.json
+  (WHAT the brand wants)  (HOW tokens are made from it)  (light, dark, highContrast)
+                                  │
+                                  ├─ contrast checks (WCAG)
+                                  └─ check of references from component specs
+```
+
+Run:
+
+```bash
+npm run tokens
+```
+
+Options: `--seed`, `--recipes`, `--specs`, `--out` (paths relative to the current folder, so it can also run from a project, D9). Exit code 1 = error (seed does not match the schema, unresolved alias, low contrast, missing token).
+
+## Seed
+
+Schema: [core/schema/seed.schema.json](../core/schema/seed.schema.json). Sample: [brand/seed.yaml](../brand/seed.yaml).
+
+| Key | What it sets | Default |
+|---|---|---|
+| `color.primary` | The brand anchor color (required): hex, or `{ value, anchorStep }` | – |
+| `color.neutral` | Hex, or `{ chroma }` = gray tinted with the primary hue | `{ chroma: 0.015 }` |
+| `color.danger` / `success` / `warning` / `info` | Anchors of status colors, same shape as primary | red / green / amber / = primary |
+| `color.accent` | Second brand color (highlights, badges, decoration), same shape as primary. Palette `color.palette.accent.*` and intent `color.intent.accent.*` | = primary |
+| `typography.fontFamily` | `sans` (text, labels), `mono` (code), `display` (headings, without it = `sans`) | system fonts |
+| `typography.baseSize`, `scaleRatio` | Type scale | 16 px, 1.2 |
+| `typography.weights` | regular / medium / semibold / bold | 400 / 500 / 600 / 700 |
+| `shape` | `sharp` · `soft` · `round` · `pill` | `soft` |
+| `density` | `compact` · `comfortable` · `spacious` | `comfortable` |
+| `motion` | `none` · `snappy` · `standard` · `expressive` | `standard` |
+| `elevation` | `flat` · `subtle` · `pronounced` | `subtle` |
+| `icons` | Set and stroke width | `lucide`, 1.75 |
+| `modes` | Generated modes; light is required. The core generates all three, a project (`project.mjs generate`) only these | `[light, dark]` |
+| `contrast` | `AA` (4.5:1) or `AAA` (7:1) for text; highContrast always 7:1 | `AA` |
+| `overrides` | Direct token override (also for a single mode). An approved import from Figma writes here (D5, `npm run figma:import -- --apply`) | `{}` |
+
+The grid is fixed at 4 px in the recipe. Size variability is handled by `density`, not by changing the grid.
+
+## Recipes
+
+The file [core/tokens/recipes.yaml](../core/tokens/recipes.yaml) is declarative (D1: templates, no LLM).
+
+**Palettes.** For each anchor, `color.palette.<name>.<50–950>` is generated in OKLCH. Hue and chroma come from the anchor, lightness is a fixed table per step (`palette.lightness`) and chroma is multiplied by a curve (`palette.chroma`). Thanks to the fixed lightness, the same steps of different colors have similar contrast, so the same mapping works for all intents. Colors outside sRGB are clamped by reducing chroma.
+
+**Exact brand color (`anchorStep`).** An anchor given only as hex sets hue and chroma, but the palette steps take lightness from the table. The brand color therefore may not appear exactly in the palette. With `{ value, anchorStep }`:
+
+```yaml
+primary: { value: "#4F46E5", anchorStep: 600 }   # color.palette.primary.600 = #4F46E5 exactly
+primary: { value: "#4F46E5", anchorStep: auto }  # the step with the closest lightness
+```
+
+- The chosen step is exactly `value`.
+- The lightness of the other steps is remapped piecewise linearly: the ends 50 and 950 stay, the steps between them shift smoothly. The mapping is monotonic, so the step order is not broken. Chroma is normalized to the anchor step.
+- Choose the step the recipe actually uses for the brand surface. Solid in light mode is `600`.
+- When a step shifts lightness by more than 0.06 and another step would fit better, the engine prints a warning with the recommended step. The contrast check decides, though: an anchor that breaks readability stops the build.
+- A color with lightness outside the palette range (e.g. white) is an error.
+
+Example: yellow `#FACC15` with `anchorStep: 600` triggers a warning ("step 200 fits best") and 31 contrast failures. With `auto` it lands on step 200 and only 2 checks fail in dark mode (soft text on a pressed surface 4.48 / 4.5). Very light brand colors will need a recipe change or an override.
+
+**Rules** (`rules`) are applied in order, a later one overwrites an earlier one on the same path:
+
+```yaml
+- type: color                  # token $type (DTCG)
+  each: intents                # or { size: [sm, md, lg] }, combination = Cartesian product
+  set:
+    color.intent.$intent.solid.bg: { light: "{color.palette.$palette.600}", dark: "{color.palette.$palette.400}" }
+```
+
+The value can be:
+
+| Shape | Example |
+|---|---|
+| alias | `"{color.palette.neutral.900}"`, also a field of a composite token `"{focus.ring.default.color}"` |
+| literal | `0.4`, `"#FFFFFF"`, `[0.2, 0, 0, 1]` |
+| value from the seed | `$seed.typography.fontFamily.sans` |
+| per mode | `{ light: …, dark: …, highContrast: …, default: … }` |
+| function | `{ fn: choose, by: [$seed.density, $size], values: {…} }` |
+| composite token | `{ fontFamily: …, fontSize: …, fontWeight: … }` |
+
+Functions:
+
+- `choose { by, values }`: picks from a table by value (or a path of values). This is how `shape`, `density`, `motion` and `elevation` reach the tokens.
+- `grid { units }`: units × 4 px.
+- `typeScale { step }`: `baseSize × scaleRatio^step`, rounded.
+- `pickContrast { bg, candidates, min = 4.5 }`: the first candidate with enough contrast against `bg`. That is why a yellow or light intent automatically gets dark text.
+- `alpha { color, amount }`: transparency.
+
+**Checks** (`checks.contrast`): foreground × background pairs, level `text` (4.5 / 7) or `nonText` (3). A transparent background is composited over `over` (the page background). It covers text on surfaces, borders, the focus ring and all combinations of intent × emphasis × state (default, hover, pressed).
+
+## What is produced
+
+Overview of groups (seed `default`, 341 tokens in each mode):
+
+| Group | Tokens |
+|---|---|
+| `color.palette.*` | 7 palettes × 11 steps (primary, neutral, danger, success, warning, info, accent) |
+| `color.bg / fg / border / overlay` | semantic surfaces, text, borders, scrim |
+| `color.intent.<intent>.<emphasis>.*` | 7 intents (incl. `accent`) × solid/soft/outline/ghost × bg, bgHover, bgPressed, fg, border |
+| `focus.ring.default` | color, width, offset (wider in highContrast) |
+| `space.*`, `space.inset/stack/inline.*` | scale and semantic spacing |
+| `size.control.<size>.height`, `space.control.<size>.*`, `size.icon.*`, `size.target.min` | controls by density |
+| `size.dialog.sm / md / lg` | maximum dialog width (400, 560, 720 px), independent of density |
+| `size.tooltip.maxWidth` | maximum tooltip width (320 px), independent of density |
+| `size.arrow.sm / md .width / .height` | overlay arrow: triangle base and height (sm 8 × 4, md 12 × 6 px) |
+| `motion.distance.sm` | slide distance in a transition (8 px) |
+| `radius.*`, `radius.control.<size>` | by `shape` (pill = fully rounded controls) |
+| `border.width.*` | thicker control borders in highContrast |
+| `typography.family.sans / mono / display` | typefaces from the seed; `display` for headings (without it the same as `sans`) |
+| `typography.label / body / code.<size>`, `typography.heading.<level>` | text styles sm–lg, headings xs–xxl (typeface `family.display`, scale steps md–4xl, semibold, tight line height) |
+| `opacity.*`, `typography.*`, `motion.*`, `shadow.*`, `icon.*` | other foundations |
+
+**The output format** has the W3C DTCG structure (`$type`, `$value`). Dimensions are in the form `{ value, unit: "px" }`, durations `{ value, unit: "ms" }` and colors as hex. When a token comes from an alias, it carries it in `$extensions["dev.morfical"].alias`. The Figma generator uses it for aliased variables (semantic token → palette). Opacity (`opacity.*`) is written to Figma in percent (0.4 → 40), because that is how Figma reads a variable bound to layer opacity.
+
+## Open questions
+
+- ~~Exact anchor color in the palette~~ → `anchorStep` (see above).
+- **Very light brand colors** (yellow, light green): the recipe currently assumes that steps 600/400 carry white or dark text. Light anchors may need a recipe variant (e.g. solid on a different step).
+- **Exact DTCG value formats** (color as hex vs. an object with a color space) will be fixed with the first generator.
+- **Recipe schema.** The recipe is internal for now and only the engine validates it.
+- **Multiple brands.** One `brand/seed.yaml` for now. For multiple brands: `brands/<id>/seed.yaml`, the output is already split by `brand.id`.
+- Breakpoints, z-index and layout grid (FND-10 to 12, phase 1) are not covered by the recipe yet.
+- ~~Accent color~~ → `color.accent` (palette and intent `accent`). A very light accent (lime `#C7E37A` in the
+  GardenHut sample) lands exactly on step 200 in the palette, but the intent's solid background (`solid`, step 600) is
+  darker for text contrast (olive `#647A00`). The exact hue is in `color.palette.accent.200` and in the `soft` states;
+  see the point on very light brand colors. MVP components do not offer the `accent` intent yet (no `intent` prop has it).
+- **Overriding part of a composite token.** `overrides` replaces the whole token; overriding only the typeface or only
+  the size of a typography token is not possible. The heading typeface is handled by `fontFamily.display`.
+- **Intermediate shape.** `shape` has four values; an image that is "more than soft, less than round" cannot be
+  expressed without `overrides` for `radius.*`.
+- **Looping animations** (Spinner, Skeleton): FND-09 has tokens only for transitions (`motion.duration.fast|normal|slow`, max. 420 ms). A token for the period of a rotation or pulse is missing, e.g. `motion.duration.loop` derived from the seed `motion`. Until then, the platform decides it.

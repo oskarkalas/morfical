@@ -1,0 +1,121 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: FBK-08
+name: Spinner
+kind: component
+version: 0.2.0
+phase: MVP
+status: draft
+summary: Indeterminate loading indicator. Size from icon tokens, color inherited from the surroundings.
+description: >
+  For loading without known progress (use ProgressBar, FBK-05, for progress). A standalone spinner carries an accessible name.
+  Inside another component (Button) it is hidden from screen readers and the parent carries the state (busy).
+rationale: One quiet indicator for waiting without known progress that can stand in for an icon without changing the layout.
+
+dependsOn:
+  - FND-04   # Sizing – size.icon.*
+  - FND-09   # Motion
+
+anatomy:
+  root:
+    role: indicator
+    description: Rotating circular indicator.
+
+props:
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+    description: Size by icon tokens, so the spinner can replace an icon without changing dimensions.
+  label:
+    type: string
+    description: Accessible name ("Loading…"). Required when the spinner stands alone. Not set inside a component.
+    change: fixed
+    rationale: A standalone spinner is announced only through this name.
+
+variants:
+  axes: [size]
+
+visual:
+  base:
+    root:
+      iconSize: "{size.icon.$size}"
+      foreground: none
+
+a11y:
+  role: progressBar
+  accessibleName:
+    required: false
+    sources: [label]
+  focus:
+    focusable: false
+  notes: >
+    Indeterminate progressBar: no valueNow. Color is inherited from the parent (currentColor), so a spinner in a button has the color
+    of its text. Animation: smooth rotation. With reduced motion (prefers-reduced-motion, Reduce Motion) it does not rotate
+    and slowly pulses its opacity instead. Rotation duration is not a token yet, FND-09 has no token for loops (see open questions in docs/tokens.md).
+
+invariants:
+  - id: indeterminate-progress
+    rule: The spinner is a progressBar without valueNow. A standalone spinner carries its accessible name from label.
+    rationale: Without known progress there is no value to announce, only that something is loading.
+  - id: never-focusable
+    rule: The spinner is never in the focus order.
+  - id: icon-sized
+    rule: The size comes from the icon size tokens, so the spinner can replace an icon without changing dimensions.
+  - id: inherits-color
+    rule: The color is inherited from the parent, the spinner sets no color of its own.
+    verifiedBy: review
+
+mustNot:
+  - Show a progress value or percentage. Known progress is a ProgressBar (FBK-05).
+  - Keep rotating when the system asks for reduced motion.
+  - Set a color of its own instead of inheriting it from the parent.
+  - Expose its own name or role inside another component (Button). The parent carries the busy state.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useProgressBar (isIndeterminate)" }
+    element: span
+    notes: SVG with currentColor, animation through CSS with @media (prefers-reduced-motion).
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "ProgressView().progressViewStyle(.circular)" }
+    notes: Size through controlSize or frame by size.icon.*. Native ProgressView handles reduced motion itself.
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "Canvas with rememberInfiniteTransition, semantics progressBarRangeInfo = Indeterminate" }
+    notes: No dependency on Material (CircularProgressIndicator). Compose handles the system animation scale and tests (the infinite animation does not run).
+  figma:
+    componentSetName: Spinner
+    notes: Static snapshot of a circle with an arc. In a prototype, rotation through a Smart animate loop.
+
+conformance:
+  - id: role-and-name
+    title: A standalone spinner is an indeterminate progressbar with an accessible name.
+    covers: [indeterminate-progress]
+    given: { label: Loading }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: role, value: progressBar }
+      - { expect: accessibleName, value: Loading }
+      - { expect: attribute, name: valueNow, value: null }
+
+  - id: not-focusable
+    title: The spinner is not in the tab order.
+    covers: [never-focusable]
+    given: { label: Loading }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: focused, value: false }
+
+  - id: size-tokens
+    title: The size matches the icon token (applies to Figma too).
+    covers: [icon-sized]
+    given: { size: lg }
+    steps:
+      - { do: render }
+      - { expect: style, property: iconSize, value: "{size.icon.lg}" }

@@ -1,0 +1,240 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: OVL-02
+name: Tooltip
+kind: component
+version: 0.2.0
+phase: MVP
+status: draft
+summary: Short text description of an element on pointer hover or keyboard focus, with a delay.
+description: >
+  Supplements an element whose purpose is not obvious (an icon button, truncated text). It contains only text, no
+  interactive elements (use Popover, OVL-01, for those). Information required for operation does not belong in a tooltip,
+  on touch devices the tooltip is not shown.
+rationale: >
+  A tooltip only describes, it never carries what people need to operate the interface, because touch users and many
+  screen reader users never see it.
+
+dependsOn:
+  - BHV-01   # Interactions – trigger hover and focus
+  - BHV-04   # Positioning
+  - BHV-05   # DismissableLayer – Escape
+  - BHV-10   # Presence
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-05   # Radius
+  - FND-07   # Elevation
+  - FND-09   # Motion
+
+anatomy:
+  trigger:
+    parent: none
+    role: slot
+    description: The element the tooltip describes (children).
+  root:
+    role: container
+    description: Floating bubble with text.
+  arrow:
+    role: decoration
+    description: Arrow pointing at the trigger, a triangle with its base on the bubble edge (size.arrow).
+
+props:
+  children:
+    type: node
+    required: true
+    description: Trigger. Must be focusable (a button, a link).
+  content:
+    type: string
+    required: true
+    description: Tooltip text. Short, without interactive elements.
+    change: fixed
+    rationale: Plain text keeps the bubble non-interactive. Rich or interactive content is Popover (OVL-01).
+  side:
+    type: enum
+    values: [top, bottom, start, end]
+    default: top
+  delay:
+    type: number
+    default: 700
+    description: Delay in ms before showing on pointer hover. Keyboard focus shows the tooltip immediately.
+  open:
+    type: boolean
+    description: Controlled visibility.
+    controllable: { defaultProp: defaultOpen, changeEvent: onOpenChange }
+  defaultOpen:
+    type: boolean
+    default: false
+  disabled:
+    type: boolean
+    default: false
+    description: The tooltip is not shown (the trigger still works).
+    change: fixed
+
+events:
+  onOpenChange:
+    payload: { open: boolean }
+    change: fixed
+    suppressedWhen: { disabled: true }
+
+behaviors:
+  - id: BHV-01
+    description: Hover and focusVisible on the trigger.
+  - id: BHV-04
+    config: { side: $side, offset: sm, arrow: true }
+  - id: BHV-05
+    config: { closeOnEscape: true, closeOnInteractOutside: false }
+  - id: BHV-10
+    config: { present: $open, speed: fast }
+
+visual:
+  base:
+    root:
+      background: "{color.bg.inverse}"
+      foreground: "{color.fg.inverse}"
+      typography: "{typography.body.sm}"
+      paddingX: "{space.2}"
+      paddingY: "{space.1}"
+      radius: "{radius.sm}"
+      shadow: "{shadow.md}"
+      transition: "{motion.transition.fast}"
+      width: hug
+      maxWidth: "{size.tooltip.maxWidth}"
+    arrow:
+      background: "{color.bg.inverse}"
+      width: "{size.arrow.sm.width}"
+      height: "{size.arrow.sm.height}"
+
+a11y:
+  role: tooltip
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  keyboard:
+    - keys: [Escape]
+      action: Hides the tooltip, focus stays on the trigger.
+  notes: >
+    The text is the trigger's description (not its name), the screen reader reads it after the name.
+    For an icon button the name is separate (label), the tooltip does not replace it. WCAG 1.4.13: the tooltip stays
+    open when the pointer moves onto it, and can be hidden with Escape without moving the pointer. After one tooltip
+    closes, another one opened shortly after shows without delay (warm-up).
+
+fixture:
+  description: A button as the tooltip trigger and an element outside.
+  parts:
+    button: “Save” button.
+    outside: Non-interactive element outside.
+
+invariants:
+  - id: role-tooltip
+    rule: The bubble has the tooltip role and describes the trigger, it never replaces the trigger's accessible name.
+  - id: pointer-waits-keyboard-immediate
+    rule: Pointer hover shows the tooltip only after the delay, keyboard focus shows it immediately.
+  - id: escape-keeps-focus
+    rule: Escape hides the tooltip and focus stays on the trigger.
+    rationale: WCAG 1.4.13, the tooltip must be dismissable without moving the pointer or focus.
+  - id: never-on-touch
+    rule: Touch never shows the tooltip, and a disabled tooltip is never shown.
+  - id: text-only
+    rule: The bubble contains only text and is never focusable.
+    verifiedBy: review
+
+mustNot:
+  - Put interactive elements (buttons, links, inputs) inside the tooltip.
+  - Use the tooltip as the only source of an icon button's name or of information needed to operate the interface.
+  - Move focus into the tooltip or onto it.
+  - Show the tooltip on a touch press.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useTooltipTrigger + useTooltip (react-stately useTooltipTriggerState)" }
+    notes: Positioning via BHV-04 (OverlayArrow), rendered in a portal.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: ".help(content)" }
+    unsupportedProps: [side, delay, open, defaultOpen]
+    notes: Native help only with a pointer (macOS, iPadOS with a trackpad). Not shown on iPhone, accessibilityHint carries the description.
+  figma:
+    componentSetName: Tooltip
+    textProps: [content]
+    unsupportedProps: [delay, open, defaultOpen, disabled]
+    notes: Variants by side (arrow position). In the prototype While hovering → Open overlay.
+
+conformance:
+  - id: hover-delay
+    title: Pointer hover shows the tooltip only after the delay.
+    covers: [pointer-waits-keyboard-immediate, role-tooltip]
+    given: { children: button, content: Saves your draft }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: hover, target: button, pointer: mouse }
+      - { expect: present, target: root, value: false }
+      - { do: wait, ms: 1000 }
+      - { expect: visible, target: root, value: true }
+      - { expect: role, target: root, value: tooltip }
+
+  - id: keyboard-focus-immediate
+    title: Keyboard focus shows the tooltip immediately.
+    covers: [pointer-waits-keyboard-immediate]
+    given: { children: button, content: Saves your draft }
+    platforms: { exclude: [figma, swiftui], reason: Native .help does not respond to focus. }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: focused, target: button }
+      - { expect: present, target: root, value: true }
+      - { expect: event, name: onOpenChange, times: 1, with: { open: true } }
+
+  - id: escape-closes
+    title: Escape hides the tooltip and focus stays on the trigger.
+    covers: [escape-keeps-focus]
+    given: { children: button, content: Saves your draft }
+    platforms: { exclude: [figma, swiftui] }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { do: keyDown, key: Escape }
+      - { expect: event, name: onOpenChange, times: 2, with: { open: false } }
+      - { expect: focused, target: button }
+
+  - id: no-touch
+    title: Touch does not show the tooltip.
+    covers: [never-on-touch]
+    given: { children: button, content: Saves your draft }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: button, pointer: touch }
+      - { do: wait, ms: 1000 }
+      - { expect: present, target: root, value: false }
+
+  - id: disabled
+    title: A disabled tooltip is not shown even on focus.
+    covers: [never-on-touch]
+    given: { children: button, content: Saves your draft, disabled: true }
+    platforms: { exclude: [figma, swiftui] }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: present, target: root, value: false }
+
+  - id: tokens
+    title: The bubble is an inverse surface with small text (applies to Figma too).
+    given: { children: button, content: Saves your draft, open: true }
+    steps:
+      - { do: render }
+      - { expect: style, property: background, value: "{color.bg.inverse}" }
+      - { expect: style, property: typography, value: "{typography.body.sm}" }
+
+  - id: placement
+    title: The tooltip sits above the trigger with the arrow at its center and does not leave the viewport.
+    given: { children: button, content: Saves your draft, open: true }
+    platforms: { exclude: [figma, swiftui], reason: The system positions native .help. }
+    steps:
+      - { do: render }
+      - { expect: geometry, target: root, relation: above, of: button }
+      - { expect: geometry, target: arrow, relation: centeredOn, of: button }
+      - { expect: geometry, target: root, relation: inside, of: viewport }

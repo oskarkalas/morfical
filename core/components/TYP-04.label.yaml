@@ -1,0 +1,158 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: TYP-04
+name: Label
+kind: component
+version: 0.2.1
+phase: MVP
+status: draft
+summary: Label of an element. A press moves focus to the labeled element, optionally shows that it is required.
+description: >
+  Label of a form field, a toggle or a group. Outside forms it labels other elements too.
+  The link to the field (the label is the field's name) comes from FormField (FRM-02). On its own it binds through the for prop.
+rationale: A visible label is the name of the element it labels and pressing it focuses that element, so the name and the larger press target come from one place.
+
+dependsOn:
+  - TYP-01   # Text
+  - FND-01   # Color
+  - FND-02   # Typography
+
+anatomy:
+  root:
+    role: text
+    composes: TYP-01
+    description: Label text.
+  requiredIndicator:
+    role: decoration
+    a11yHidden: true
+    description: Asterisk after the text. The field announces that it is required (required state), not the label.
+    change: fixed
+    rationale: The indicator is decoration, the requirement is announced by the field.
+    presentWhen: { required: true }
+
+props:
+  children:
+    type: node
+    required: true
+  for:
+    type: string
+    description: Id of the labeled element (web only, filled in automatically inside FormField).
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+  required:
+    type: boolean
+    default: false
+    description: Show the required indicator.
+  disabled:
+    type: boolean
+    default: false
+    description: The labeled element is disabled. The label is dimmed.
+
+variants:
+  axes: [size]
+
+states:
+  disabled:
+    when: { disabled: true }
+    priority: 40
+
+visual:
+  base:
+    root:
+      typography: "{typography.label.$size}"
+      foreground: "{color.fg.default}"
+      gap: "{space.1}"
+      width: hug
+    requiredIndicator:
+      foreground: "{color.intent.danger.ghost.fg}"
+  states:
+    disabled:
+      root:
+        foreground: "{color.fg.disabled}"
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: >
+    The label text is the accessible name of the labeled element. Pressing the label moves focus to the element
+    (for a checkbox it also toggles it, which is native platform behavior).
+
+fixture:
+  description: A label and the text field it labels.
+  parts:
+    text: Text "Email".
+    field: Text field labeled by the label.
+
+invariants:
+  - id: names-labeled-element
+    rule: The label text is the accessible name of the labeled element.
+  - id: press-focuses-element
+    rule: Pressing the label moves focus to the labeled element.
+  - id: indicator-visual-only
+    rule: The required indicator is only visual, the labeled element's name stays the label text.
+    rationale: Otherwise the screen reader reads "star" or the requirement twice. The required state itself comes from the field (FormField).
+
+mustNot:
+  - Announce the requirement through the label text or the asterisk. The field carries the required state.
+  - Make the label focusable or give it a role of its own.
+  - Replace the visible label with a placeholder.
+  - Link the label by hand inside a FormField. FormField (FRM-02) links it.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useLabel / useField" }
+    element: label
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "LabeledContent / TextField(label) + .accessibilityLabel" }
+    unsupportedProps: [for]
+    notes: The label is part of the control. A standalone Label binds through accessibilityLabeledPair.
+  figma:
+    componentSetName: Label
+    stateAxis: [disabled]
+    booleanProps: [required]
+    unsupportedProps: [for]
+
+conformance:
+  - id: names-field
+    title: The label text is the accessible name of the field.
+    covers: [names-labeled-element]
+    given: { children: text, for: field }
+    platforms: { exclude: [figma, swiftui], reason: "On iOS the label is part of the element (TextField(label)), a standalone label does not name the field. FormField and TextField verify it." }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, target: field, value: Email }
+
+  - id: press-focuses-field
+    title: Pressing the label moves focus to the field.
+    covers: [press-focuses-element]
+    given: { children: text, for: field }
+    platforms: { exclude: [figma, swiftui], reason: In SwiftUI the label is part of the element. }
+    steps:
+      - { do: render }
+      - { do: press }
+      - { expect: focused, target: field }
+
+  - id: required-indicator
+    title: The required indicator is visible, but screen readers do not read it.
+    covers: [names-labeled-element, indicator-visual-only]
+    given: { children: text, for: field, required: true }
+    platforms: { exclude: [figma, swiftui], reason: On iOS a standalone label does not give the field a name (see names-field). }
+    steps:
+      - { do: render }
+      - { expect: visible, target: requiredIndicator, value: true }
+      - { expect: accessibleName, target: field, value: Email }
+
+  - id: tokens
+    title: The label has the label style and the default color, a disabled one is dimmed (also applies to Figma).
+    given: { children: text, disabled: true }
+    steps:
+      - { do: render }
+      - { expect: style, property: typography, value: "{typography.label.md}" }
+      - { expect: style, property: foreground, value: "{color.fg.disabled}" }

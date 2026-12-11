@@ -1,0 +1,151 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: TYP-01
+name: Text
+kind: component
+version: 0.2.0
+phase: MVP
+status: draft
+summary: Text in a style from the type scale, with a color from the foreground roles and optional truncation to one line.
+description: >
+  The base of all text. Heading (TYP-02), Label (TYP-04) and Link (TYP-05) build on it.
+  Truncation to several lines is Truncate / LineClamp (TYP-11, phase 1). Text has no semantics of its own.
+  The semantic element (paragraph, heading) is set by the as prop or by the composing component.
+rationale: One text primitive maps the type scale and the foreground roles to every target, so all text in the system scales and is colored the same way.
+
+dependsOn:
+  - FND-01   # Color
+  - FND-02   # Typography
+
+anatomy:
+  root:
+    role: text
+    description: Text content.
+
+props:
+  children:
+    type: node
+    required: true
+    description: Text, possibly with nested inline elements (Link, Kbd, Code).
+  variant:
+    type: enum
+    values: [body, label, code]
+    default: body
+    description: Typographic style. body for running text, label for labels and controls, code for a monospaced font.
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+  tone:
+    type: enum
+    values: [default, muted, subtle, inverse, disabled]
+    default: default
+    description: Foreground color role (color.fg.*). Intent colors (danger, success) belong to the feedback components.
+  truncate:
+    type: boolean
+    default: false
+    description: Truncate to one line with an ellipsis. The full text stays available to screen readers.
+    change: fixed
+    rationale: Truncation must never shorten what screen readers read.
+  as:
+    type: enum
+    values: [span, p, div]
+    default: span
+    description: Element in the resulting HTML (web only).
+
+variants:
+  axes: [variant, size]
+
+visual:
+  base:
+    root:
+      typography: "{typography.$variant.$size}"
+      foreground: "{color.fg.$tone}"
+      width: hug
+  variants:
+    - when: { truncate: true }
+      parts:
+        root:
+          width: fill
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: >
+    Truncated text is truncated only visually. Screen readers read the full text, and the full text can be shown on hover/focus
+    of the parent (Tooltip, OVL-02, added by the composing component). Font size follows the system setting (Dynamic Type,
+    browser zoom), so size tokens are default values, not fixed dimensions.
+
+fixture:
+  description: Long text that does not fit on one line.
+  parts:
+    content: Text "The November invoice was sent to the accounting address".
+
+invariants:
+  - id: style-from-tokens
+    rule: Typography always comes from typography.<variant>.<size> and the color from color.fg.<tone>, never from hard-coded values.
+  - id: truncation-visual-only
+    rule: Truncation is only visual. The accessible name is always the full text.
+    rationale: People using a screen reader must not lose the part of the text that does not fit.
+  - id: not-interactive
+    rule: Text is never focusable and has no role of its own.
+
+mustNot:
+  - Use Text as a heading. Use Heading (TYP-02), which carries the heading role and level.
+  - Add intent colors (danger, success) to tone. They belong to the feedback components.
+  - Clamp text to several lines with Text. That is Truncate / LineClamp (TYP-11).
+  - Fix the font size so that it ignores the system text size setting (Dynamic Type, browser zoom).
+
+platforms:
+  react:
+    element: span
+    notes: as maps to the element. truncate = overflow hidden + text-overflow ellipsis + white-space nowrap.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Text + .font + .foregroundStyle, truncate = .lineLimit(1).truncationMode(.tail)" }
+    unsupportedProps: [as]
+    notes: Typography as a Font from tokens with a relative size (Dynamic Type).
+  figma:
+    unsupportedProps: [as]
+    notes: Not generated as a component set. The generator creates text styles (variant × size) and colors as variables. truncate = Truncate text in the text layer settings.
+
+conformance:
+  - id: style-tokens
+    title: The default text has the body md style and the default color (also applies to Figma).
+    covers: [style-from-tokens]
+    given: { children: content }
+    steps:
+      - { do: render }
+      - { expect: style, property: typography, value: "{typography.body.md}" }
+      - { expect: style, property: foreground, value: "{color.fg.default}" }
+
+  - id: variant-size-tone
+    title: Style and color match the props.
+    covers: [style-from-tokens]
+    given: { children: content, variant: label, size: sm, tone: muted }
+    steps:
+      - { do: render }
+      - { expect: style, property: typography, value: "{typography.label.sm}" }
+      - { expect: style, property: foreground, value: "{color.fg.muted}" }
+
+  - id: truncate-keeps-text
+    title: Screen readers read truncated text in full.
+    covers: [truncation-visual-only]
+    given: { children: content, truncate: true }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, value: The November invoice was sent to the accounting address }
+
+  - id: not-focusable
+    title: Text is not in the tab order.
+    covers: [not-interactive]
+    given: { children: content }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: focused, value: false }

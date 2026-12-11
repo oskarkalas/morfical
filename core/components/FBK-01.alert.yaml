@@ -1,0 +1,215 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: FBK-01
+name: Alert
+kind: component
+version: 0.3.0
+phase: MVP
+status: draft
+summary: Message within page content (info, success, warning, danger) with an icon, title, actions and optional dismissal.
+description: >
+  For information that concerns the page or a section and should stay visible (service outage, unsaved changes,
+  result of an action). A temporary confirmation is a Toast (FBK-03), a blocking decision is a Dialog (OVL-07).
+  Intent is not expressed by color alone: it has an icon and a title or text that states it.
+rationale: Page-level messages share one shape, so people read the intent at a glance and screen readers hear new messages only when it matters.
+
+dependsOn:
+  - PRI-10   # Surface
+  - PRI-15   # Icon
+  - ACT-09   # CloseButton
+  - TYP-01   # Text
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-05   # Radius
+  - FND-06   # Border
+
+anatomy:
+  root:
+    role: container
+    composes: PRI-10
+  icon:
+    role: icon
+    composes: PRI-15
+    a11yHidden: true
+    description: Icon by intent (info, checkCircle, alertTriangle, alertCircle).
+    change: fixed
+    rationale: The icon carries the intent besides color.
+  content:
+    role: container
+    description: Column between the icon and the close button, holds the title, message and actions stacked.
+  title:
+    parent: content
+    role: text
+    composes: TYP-01
+    presentWhen: { title: { not: null } }
+  message:
+    parent: content
+    role: text
+    composes: TYP-01
+  actions:
+    parent: content
+    role: slot
+    presentWhen: { actions: { not: null } }
+  close:
+    role: control
+    composes: ACT-09
+    presentWhen: { dismissible: true }
+
+props:
+  intent:
+    type: enum
+    values: [info, success, warning, danger]
+    default: info
+  title:
+    type: string
+    default: null
+  children:
+    type: node
+    required: true
+    description: Message text.
+  actions:
+    type: node
+    default: null
+    description: Actions (Button, Link) below the text.
+  dismissible:
+    type: boolean
+    default: false
+  live:
+    type: enum
+    values: ["off", polite, assertive]
+    default: "off"
+    description: >
+      Announce to screen readers when the message appears after the page has loaded. off for messages that are on the page from the start,
+      polite for results of actions, assertive only for errors that need an immediate response.
+    change: fixed
+    rationale: Announcement politeness is part of the accessibility contract.
+
+events:
+  onDismiss:
+    description: The user dismissed the message. The parent handles hiding it.
+    change: fixed
+
+variants:
+  axes: [intent]
+
+visual:
+  base:
+    root:
+      background: "{color.intent.$intent.soft.bg}"
+      foreground: "{color.intent.$intent.soft.fg}"
+      borderColor: "{color.intent.$intent.soft.border}"
+      borderWidth: "{border.width.thin}"
+      radius: "{radius.md}"
+      paddingX: "{space.inset.md}"
+      paddingY: "{space.inset.md}"
+      gap: "{space.inline.md}"
+      direction: horizontal
+      align: start
+      width: fill
+    content:
+      direction: vertical
+      align: stretch
+      gap: "{space.1}"
+      width: fill
+    icon:
+      iconSize: "{size.icon.md}"
+    title:
+      typography: "{typography.label.md}"
+    message:
+      typography: "{typography.body.sm}"
+    actions:
+      gap: "{space.inline.md}"
+      direction: horizontal
+
+a11y:
+  role: group
+  accessibleName:
+    required: false
+    sources: [title]
+  focus:
+    focusable: false
+  attributes:
+    - name: live
+      value: $live
+  notes: >
+    A message inserted after load with live polite/assertive is read out (role status / alert). Dismissing does not move focus
+    anywhere unexpected: focus moves to the next element after the message. An alert that requires a decision is a Dialog in the alert variant.
+
+invariants:
+  - id: named-by-title
+    rule: When a title is present, it is the accessible name of the message.
+  - id: dismiss-delegates
+    rule: The close button calls onDismiss exactly once. The parent decides about hiding the message.
+  - id: live-on-request
+    rule: The message is announced only when live is polite or assertive. The default is off.
+    rationale: A message present from page load must not interrupt the reader.
+  - id: intent-surfaces
+    rule: Each intent uses its own soft intent surface, foreground and border tokens.
+  - id: intent-not-by-color
+    rule: The intent is always shown by an icon and stated in the title or text, never by color alone.
+    verifiedBy: review
+
+mustNot:
+  - Use Alert for a temporary confirmation (that is a Toast, FBK-03) or for a blocking decision (that is a Dialog, OVL-07).
+  - Express the intent by color alone or drop the intent icon.
+  - Hide itself on dismissal. The parent removes it in response to onDismiss.
+  - Use the assertive announcement for anything other than errors that need an immediate response.
+
+fixture:
+  description: Message text and an action button.
+  parts:
+    text: Text "Your changes were not saved. Try again."
+    retry: Button "Try again".
+
+platforms:
+  react:
+    element: div
+    notes: live polite → role status, assertive → role alert, off → no live region.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "HStack in Surface + AccessibilityNotification.Announcement on appearance (live)" }
+  figma:
+    componentSetName: Alert
+    booleanProps: [dismissible]
+    textProps: [title]
+    unsupportedProps: [live]
+
+conformance:
+  - id: named-by-title
+    title: The message is named by its title.
+    covers: [named-by-title, live-on-request]
+    given: { title: Not saved, children: text }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, value: Not saved }
+      - { expect: attribute, name: live, value: "off" }
+
+  - id: dismiss
+    title: The close button calls onDismiss.
+    covers: [dismiss-delegates]
+    given: { children: text, dismissible: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: close }
+      - { expect: event, name: onDismiss, times: 1 }
+
+  - id: announced
+    title: A message with live polite is announced after insertion.
+    covers: [live-on-request]
+    given: { children: text, live: polite }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: announced, text: Your changes were not saved. Try again., politeness: polite }
+
+  - id: danger-tokens
+    title: The danger intent uses the soft danger surfaces (applies to Figma too).
+    covers: [intent-surfaces]
+    given: { children: text, intent: danger }
+    steps:
+      - { do: render }
+      - { expect: style, property: background, value: "{color.intent.danger.soft.bg}" }
+      - { expect: style, property: foreground, value: "{color.intent.danger.soft.fg}" }

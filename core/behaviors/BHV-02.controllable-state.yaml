@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=../schema/behavior.schema.json
+specVersion: "0.3"
+id: BHV-02
+name: ControllableState
+version: 0.2.0
+phase: MVP
+status: draft
+summary: Controlled and uncontrolled state (value / defaultValue / onChange) with the same behavior in all components.
+description: >
+  Every component with a value (Checkbox, Select, Tabs, TextField…) holds it through this pattern. In a component spec
+  it shows up as props.<name>.controllable { defaultProp, changeEvent }. The component determines the value type.
+rationale: >
+  Every component with a value behaves the same whether the parent owns the value or not, so a model never has to guess which source wins.
+
+dependsOn: []
+
+options:
+  value:
+    type: string
+    change: fixed
+    description: Controlled value (the component determines its type). When set, the component is controlled.
+  defaultValue:
+    type: string
+    description: Initial value of an uncontrolled component.
+
+state:
+  value: { type: string, description: The currently displayed value. }
+
+events:
+  onChange:
+    description: The user changed the value.
+    change: fixed
+    payload: { value: value }
+
+rules:
+  - id: uncontrolled
+    rule: Without value the component holds its own state. It starts at defaultValue and changes on user action.
+  - id: controlled
+    rule: With value the component always displays value. A user action only fires onChange, and the displayed value changes only when the parent passes a new value.
+  - id: default-ignored-when-controlled
+    rule: When value is set, defaultValue is ignored.
+  - id: no-mode-switch
+    rule: Switching between controlled and uncontrolled mode at runtime is a usage error. The component stays in its original mode and logs a warning in development.
+    verifiedBy: review
+  - id: change-only-on-difference
+    rule: onChange does not fire when the new value equals the current one.
+
+mustNot:
+  - Change the displayed value of a controlled component without the parent passing a new value.
+  - Use defaultValue when value is set.
+  - Fire onChange when the new value equals the current one.
+  - Silently switch between controlled and uncontrolled mode at runtime.
+
+fixture:
+  description: A component with a value and an element that changes the value.
+  parts:
+    host: Component with the ControllableState behavior.
+    trigger: Element whose press sets the value to "b".
+
+platforms:
+  react:
+    implementation:
+      - { library: react-stately, api: useControlledState }
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Binding<Value> (controlled) / @State with an initial value (uncontrolled)" }
+    notes: Controlled mode = the component receives a Binding; uncontrolled = an initializer with a default value and its own @State.
+  figma:
+    notes: Has no effect in Figma. The value is an instance property.
+
+conformance:
+  - id: uncontrolled
+    title: An uncontrolled component holds its own state.
+    covers: [uncontrolled]
+    given: { defaultValue: a }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: state, name: value, value: a }
+      - { do: press, target: trigger }
+      - { expect: state, name: value, value: b }
+      - { expect: event, name: onChange, times: 1, with: { value: b } }
+
+  - id: controlled
+    title: A controlled component changes its value only through the parent.
+    covers: [controlled, default-ignored-when-controlled]
+    given: { value: a, defaultValue: x }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: state, name: value, value: a }
+      - { do: press, target: trigger }
+      - { expect: event, name: onChange, times: 1, with: { value: b } }
+      - { expect: state, name: value, value: a }
+      - { do: setProps, props: { value: b } }
+      - { expect: state, name: value, value: b }
+
+  - id: no-change-on-same-value
+    title: The same value does not fire onChange.
+    covers: [change-only-on-difference]
+    given: { defaultValue: b }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: trigger }
+      - { expect: event, name: onChange, times: 0 }

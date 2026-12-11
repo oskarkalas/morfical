@@ -1,0 +1,19 @@
+/* @morfical-generated SEL-08 Listbox 0.2.0 inputs:f546df1ccc80bdf7 output:a78570d68a9baa60 */
+/* An item is a row with text and a selection mark at the end. The focused state draws focus (native outline removed). */
+@layer mf-base {
+  .mf-Listbox {
+    box-sizing: border-box;
+  }
+  .mf-Listbox .mf-Listbox__option {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    cursor: default;
+    outline: none;
+    user-select: none;
+  }
+  .mf-Listbox .mf-Listbox__optionLabel {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+}

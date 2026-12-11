@@ -1,0 +1,308 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: FRM-06
+name: TextField
+kind: component
+version: 0.2.0
+phase: MVP
+status: draft
+summary: Single-line text input in a FormField, with a label, helper text, error, optional icon and type (email, password, search).
+description: >
+  Basic text field. Multi-line text is Textarea (FRM-07), numbers are NumberField (FRM-08). A placeholder
+  is not a label: the label is always visible (label), the placeholder is only a format example.
+rationale: Text input is the most common form control. Building it on FormField guarantees a visible label, a linked hint and error, and the same focus, invalid and read-only behavior everywhere.
+
+dependsOn:
+  - FRM-02   # FormField
+  - BHV-01   # Interactions – hover, focus
+  - BHV-02   # ControllableState
+  - PRI-15   # Icon
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-04   # Sizing
+  - FND-05   # Radius
+  - FND-06   # Border
+  - FND-08   # Opacity
+  - FND-09   # Motion
+  - FND-16   # Focus ring
+
+anatomy:
+  root:
+    role: container
+    composes: FRM-02
+    description: FormField with a label, error and helper text.
+  inputWrapper:
+    role: container
+    description: Field frame with the icon and input.
+  leadingIcon:
+    parent: inputWrapper
+    role: icon
+    composes: PRI-15
+    a11yHidden: true
+    presentWhen: { leadingIcon: { not: null } }
+  input:
+    parent: inputWrapper
+    role: control
+    description: The input itself.
+
+props:
+  label:
+    type: string
+    required: true
+    change: fixed
+    rationale: The label is the accessible name and is always visible.
+  value:
+    type: string
+    controllable: { defaultProp: defaultValue, changeEvent: onChange }
+  defaultValue:
+    type: string
+    default: ""
+  placeholder:
+    type: string
+    description: Format example ("name@example.com"). Does not replace the label.
+  type:
+    type: enum
+    values: [text, email, password, search, tel, url]
+    default: text
+    description: Input type. Determines the mobile keyboard and autofill.
+  autoComplete:
+    type: string
+    description: Autocomplete value (email, current-password, name…). WCAG 1.3.5.
+  maxLength:
+    type: integer
+  leadingIcon:
+    type: icon
+    default: null
+  description:
+    type: string
+    default: null
+  errorMessage:
+    type: string
+    default: null
+  invalid:
+    type: boolean
+    default: false
+  required:
+    type: boolean
+    default: false
+  disabled:
+    type: boolean
+    default: false
+  readOnly:
+    type: boolean
+    default: false
+    description: The value can be read, selected and copied, not changed. The field stays focusable.
+    change: fixed
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+
+events:
+  onChange:
+    payload: { value: value }
+    suppressedWhen: { $state: [disabled, readOnly] }
+
+variants:
+  axes: [size]
+
+states:
+  hover:
+    from: BHV-01
+    priority: 10
+  focused:
+    from: BHV-01
+    priority: 20
+    description: isFocused from BHV-01 (mouse focus too, a field always shows focus).
+  readOnly:
+    when: { readOnly: true }
+    priority: 25
+  invalid:
+    when: { invalid: true }
+    priority: 30
+  disabled:
+    when: { disabled: true }
+    priority: 40
+    suppresses: [hover, focused]
+
+visual:
+  base:
+    inputWrapper:
+      height: "{size.control.$size.height}"
+      paddingX: "{space.control.$size.paddingX}"
+      gap: "{space.control.$size.gap}"
+      radius: "{radius.control.$size}"
+      background: "{color.bg.default}"
+      borderColor: "{color.border.default}"
+      borderWidth: "{border.width.control}"
+      transition: "{motion.transition.fast}"
+      direction: horizontal
+      align: center
+      width: fill
+    leadingIcon:
+      iconSize: "{size.icon.$size}"
+      foreground: "{color.fg.muted}"
+    input:
+      typography: "{typography.body.$size}"
+      foreground: "{color.fg.default}"
+      width: fill
+  states:
+    hover:
+      inputWrapper:
+        borderColor: "{color.border.strong}"
+    focused:
+      inputWrapper:
+        borderColor: "{color.intent.primary.solid.bg}"
+        focusRing: "{focus.ring.default}"
+    readOnly:
+      inputWrapper:
+        background: "{color.bg.subtle}"
+    invalid:
+      inputWrapper:
+        borderColor: "{color.intent.danger.solid.bg}"
+    disabled:
+      inputWrapper:
+        background: "{color.bg.muted}"
+        opacity: "{opacity.disabled}"
+
+a11y:
+  role: textField
+  accessibleName:
+    required: true
+    sources: [label]
+  focus:
+    focusable: true
+    skipWhen: { disabled: true }
+    indicator: "{focus.ring.default}"
+  attributes:
+    - name: invalid
+      value: true
+      target: input
+      when: { invalid: true }
+    - name: required
+      value: true
+      target: input
+      when: { required: true }
+    - name: readOnly
+      value: true
+      target: input
+      when: { readOnly: true }
+  minTargetSize: "{size.target.min}"
+  notes: >
+    The input part carries the role textbox (searchbox for type search). FormField links it to the label, error and helper text.
+    The field shows focus after a mouse click too (unlike buttons), because the user types into it.
+
+fixture:
+  description: Text field and an element after it.
+  parts:
+    after: Focusable element after the field.
+
+invariants:
+  - id: name-from-label
+    rule: The input has the textField role and the accessible name from the label.
+  - id: change-reports-value
+    rule: Typing calls onChange with the new value. A controlled field shows only the value from outside.
+  - id: read-only-focusable
+    rule: A read-only field stays focusable, has the readOnly state and never calls onChange.
+    rationale: Read-only text can still be read, selected and copied, unlike a disabled field.
+  - id: disabled-skipped
+    rule: Tab skips a disabled field.
+  - id: invalid-border
+    rule: An invalid field has the danger border.
+
+mustNot:
+  - Use the placeholder as the label.
+  - Use TextField for multi-line text (Textarea, FRM-07) or numbers (NumberField, FRM-08).
+  - Hide focus after a mouse click. A field always shows focus, because the user types into it.
+  - Make a read-only field unfocusable.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useTextField" }
+    element: input
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "TextField / SecureField (password) + .textContentType + .keyboardType" }
+    unsupportedProps: [autoComplete]
+    notes: The generator maps autoComplete to textContentType.
+  figma:
+    componentSetName: TextField
+    stateAxis: [hover, focused, readOnly, invalid, disabled]
+    textProps: [label, placeholder, description, errorMessage]
+    instanceSwapProps: [leadingIcon]
+    unsupportedProps: [value, defaultValue, autoComplete, maxLength, type]
+
+conformance:
+  - id: name-and-role
+    title: The field has role textbox and its name from the label.
+    covers: [name-from-label]
+    given: { label: Email }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: role, target: input, value: textField }
+      - { expect: accessibleName, target: input, value: Email }
+
+  - id: typing
+    title: Typing calls onChange with the value.
+    covers: [change-reports-value]
+    given: { label: Name }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: input }
+      - { do: type, text: Eva }
+      - { expect: event, name: onChange, with: { value: Eva }, times: 3 }
+
+  - id: controlled
+    title: A controlled field shows only the value from outside.
+    covers: [change-reports-value]
+    given: { label: Name, value: Eva }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: input }
+      - { do: type, text: x }
+      - { expect: event, name: onChange, times: 1, with: { value: Evax } }
+      - { expect: state, name: focused, active: true }
+
+  - id: read-only
+    title: A read-only field can be focused but not changed.
+    covers: [read-only-focusable]
+    given: { label: Account number, defaultValue: "123456789", readOnly: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: focused, target: input }
+      - { do: type, text: "0" }
+      - { expect: event, name: onChange, times: 0 }
+      - { expect: attribute, target: input, name: readOnly, value: true }
+
+  - id: disabled
+    title: Tab skips a disabled field.
+    covers: [disabled-skipped]
+    given: { label: Email, disabled: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: focused, target: after }
+
+  - id: invalid
+    title: An invalid field has the invalid state and a red border (applies to Figma too).
+    covers: [invalid-border]
+    given: { label: Email, invalid: true, errorMessage: Enter a valid email }
+    steps:
+      - { do: render }
+      - { expect: style, target: inputWrapper, property: borderColor, value: "{color.intent.danger.solid.bg}" }
+
+  - id: tokens
+    title: Height and typography follow size.
+    given: { label: Email, size: md }
+    steps:
+      - { do: render }
+      - { expect: style, target: inputWrapper, property: height, value: "{size.control.md.height}" }
+      - { expect: style, target: input, property: typography, value: "{typography.body.md}" }

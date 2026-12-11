@@ -1,0 +1,7 @@
+.gradle/
+build/
+local.properties
+.kotlin/
+# generator output (tools/generate/compose.mjs)
+morfical/src/main/kotlin/dev/morfical/generated/
+morfical/src/test/kotlin/dev/morfical/conformance/generated/

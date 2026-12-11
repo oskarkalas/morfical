@@ -1,0 +1,41 @@
+/* @morfical-generated OVL-02 Tooltip 0.2.0 inputs:255d4984108f9c10 output:e584fb7dad3f51de */
+/* The arrow is a triangle (size.arrow.sm, dimensions from the generated CSS) on the edge facing the trigger (data-side from BHV-04).
+   On a side it rotates by 90°, a shift by half the difference of width and height compensates for rotating around the center. Fade per BHV-10. */
+@layer mf-base {
+  .mf-Tooltip {
+    max-inline-size: min(var(--mf-size-tooltip-max-width), var(--mf-available-width, var(--mf-size-tooltip-max-width)));
+    pointer-events: auto;
+    transition-property: opacity;
+  }
+  .mf-Tooltip .mf-Tooltip__arrow {
+    position: absolute;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+  .mf-Tooltip[data-side="top"] .mf-Tooltip__arrow {
+    top: 100%;
+  }
+  .mf-Tooltip[data-side="bottom"] .mf-Tooltip__arrow {
+    bottom: 100%;
+    rotate: 180deg;
+  }
+  .mf-Tooltip[data-side="left"] .mf-Tooltip__arrow {
+    left: calc(100% - (var(--mf-size-arrow-sm-width) - var(--mf-size-arrow-sm-height)) / 2);
+    rotate: -90deg;
+  }
+  .mf-Tooltip[data-side="right"] .mf-Tooltip__arrow {
+    right: calc(100% - (var(--mf-size-arrow-sm-width) - var(--mf-size-arrow-sm-height)) / 2);
+    rotate: 90deg;
+  }
+}
+@layer mf-variants {
+  .mf-Tooltip[data-shown="true"] {
+    transition-timing-function: var(--mf-motion-easing-enter);
+  }
+  .mf-Tooltip[data-shown="false"] {
+    opacity: 0;
+    transition-timing-function: var(--mf-motion-easing-exit);
+  }
+  .mf-Tooltip[data-reduced] {
+    transition: none;
+  }
+}

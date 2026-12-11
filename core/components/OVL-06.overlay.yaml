@@ -1,0 +1,123 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: OVL-06
+name: Overlay
+kind: component
+version: 0.2.0
+phase: MVP
+status: draft
+summary: Background dimming (scrim) under a modal layer, with a fade on open and close.
+description: >
+  Visual layer under a Dialog, a Drawer and a modal Popover. It does not handle closing or focus: a press on the scrim
+  is handled by the modal layer's DismissableLayer (BHV-05), focus trapping by FocusScope (BHV-06) and scroll locking
+  by ScrollLock (BHV-11). Overlay only draws and fades.
+rationale: >
+  Keeping the scrim purely visual leaves closing, focus and scroll locking with the modal layer, so every modal
+  dims the same way and no second layer competes for presses or focus.
+
+dependsOn:
+  - BHV-10   # Presence – fade
+  - FND-01   # Color – color.overlay.scrim
+  - FND-08   # Opacity
+  - FND-09   # Motion
+
+anatomy:
+  root:
+    role: decoration
+    description: Surface over the whole window under the modal layer.
+
+props:
+  open:
+    type: boolean
+    required: true
+    change: fixed
+    rationale: Presence and the fade are driven by open, the modal layer owns it.
+  reducedMotion:
+    type: enum
+    values: [system, always, never]
+    default: system
+
+behaviors:
+  - id: BHV-10
+    config: { present: $open, speed: normal, reducedMotion: $reducedMotion }
+    description: Fade on open and close.
+
+visual:
+  base:
+    root:
+      background: "{color.overlay.scrim}"
+      width: fill
+      height: fill
+      transition: "{motion.transition.normal}"
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  attributes:
+    - name: hidden
+      value: true
+  notes: Purely visual. Hiding the content under the scrim from assistive technology is handled by the modal layer (modal), not by Overlay.
+
+invariants:
+  - id: invisible-to-at
+    rule: The scrim is hidden from assistive technology and never receives focus.
+    rationale: It is decoration, a screen reader or keyboard user must never land on it.
+  - id: fades-before-removal
+    rule: On close the scrim finishes its fade before it leaves the tree.
+  - id: scrim-from-token
+    rule: The dimming color always comes from color.overlay.scrim.
+  - id: no-dismiss-logic
+    rule: Overlay handles no presses, keys or focus. Closing on a scrim press belongs to the modal layer's DismissableLayer.
+    verifiedBy: review
+
+mustNot:
+  - Handle a press on the scrim inside Overlay (that is DismissableLayer, BHV-05).
+  - Make the scrim focusable or give it a role or an accessible name.
+  - Remove the scrim immediately on close without the fade (except with reduced motion).
+  - Use a fixed color or opacity instead of the scrim token.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "ModalOverlay (underlay)" }
+    element: div
+  swiftui:
+    notes: Native .sheet and .fullScreenCover draw the dimming themselves. A custom overlay = Color from the token over the whole area with .transition(.opacity).
+  figma:
+    componentSetName: Overlay
+    notes: Rectangle filled with color/overlay/scrim. In the prototype Open overlay with a dark Background per the token.
+
+conformance:
+  - id: hidden-from-at
+    title: Overlay is hidden from screen readers and is not focusable.
+    covers: [invisible-to-at]
+    given: { open: true }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: attribute, name: hidden, value: true }
+      - { do: tab }
+      - { expect: focused, value: false }
+
+  - id: fade-out
+    title: After closing it finishes the fade and disappears.
+    covers: [fades-before-removal]
+    given: { open: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: setProps, props: { open: false } }
+      - { expect: present, target: root, value: true }
+      - { do: wait, ms: 1000 }
+      - { expect: present, target: root, value: false }
+
+  - id: tokens
+    title: The scrim color comes from the token (applies to Figma too).
+    covers: [scrim-from-token]
+    given: { open: true }
+    steps:
+      - { do: render }
+      - { expect: style, property: background, value: "{color.overlay.scrim}" }

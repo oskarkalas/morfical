@@ -1,0 +1,136 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: FRM-04
+name: ErrorMessage
+kind: component
+version: 0.2.1
+phase: MVP
+status: draft
+summary: Field error message with an icon. The screen reader reads it as the description of the invalid field.
+description: >
+  Says what is wrong and how to fix it ("Enter an email like name@example.com"). Shown below the field,
+  FormField (FRM-02) attaches it to the field as its description and sets the invalid state. The error is not marked
+  by color alone: it has an icon and text.
+rationale: An error must be perceivable without color and reach screen readers as the description of the field, so it is text with a decorative icon that FormField links to the invalid field.
+
+dependsOn:
+  - TYP-01   # Text
+  - PRI-15   # Icon
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-04   # Sizing
+
+anatomy:
+  root:
+    role: container
+    description: Row with an icon and text.
+  icon:
+    role: icon
+    composes: PRI-15
+    a11yHidden: true
+    description: alertCircle icon. The text carries the meaning.
+    change: fixed
+    rationale: The icon is decoration, the text carries the meaning.
+  message:
+    role: text
+    composes: TYP-01
+    description: Error text.
+
+props:
+  children:
+    type: node
+    required: true
+  size:
+    type: enum
+    values: [sm, md]
+    default: sm
+
+variants:
+  axes: [size]
+
+visual:
+  base:
+    root:
+      gap: "{space.1}"
+      align: start
+      foreground: "{color.intent.danger.ghost.fg}"
+      width: fill
+    icon:
+      iconSize: "{size.icon.sm}"
+    message:
+      typography: "{typography.body.$size}"
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: >
+    The message does not announce itself (a live region comes with BHV-12, phase 1). After the form is submitted, Form moves
+    focus to the first invalid field and the screen reader reads the name, the invalid state and this message as the description. With live
+    validation the message appears only after the field is left, not while typing.
+
+fixture:
+  description: Error message and the field it describes.
+  parts:
+    text: Text "Enter an email like name@example.com".
+    field: Text field with the message as its description and the invalid state.
+
+invariants:
+  - id: text-and-icon
+    rule: The message always has visible text and an icon, the error is never marked by color alone.
+  - id: icon-decorative
+    rule: The icon is hidden from screen readers, the text carries the meaning.
+  - id: not-focusable
+    rule: The message is never in the tab order. Focus goes to the invalid field.
+  - id: danger-tokens
+    rule: The message has the danger color and body typography.
+
+mustNot:
+  - Mark an error by color alone or by the icon alone.
+  - Show or announce the message while the user types. With live validation it appears only after the field is left.
+  - Use ErrorMessage for hints or format help. That is HelperText (FRM-03).
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useField (errorMessageProps)" }
+    element: div
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Label(text, systemImage:) below the field + .accessibilityValue on the field" }
+  figma:
+    componentSetName: ErrorMessage
+
+conformance:
+  - id: icon-hidden
+    title: The icon is hidden from screen readers.
+    covers: [icon-decorative]
+    given: { children: text }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: attribute, target: icon, name: hidden, value: true }
+
+  - id: visible-with-icon
+    title: The message has visible text and an icon hidden from screen readers.
+    covers: [text-and-icon, not-focusable]
+    given: { children: text }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: visible, target: text, value: true }
+      - { expect: present, target: icon, value: true }
+      - { do: tab }
+      - { expect: focused, value: false }
+
+  - id: tokens
+    title: The message has the danger color and small text (applies to Figma too).
+    covers: [danger-tokens]
+    given: { children: text }
+    steps:
+      - { do: render }
+      - { expect: style, property: foreground, value: "{color.intent.danger.ghost.fg}" }
+      - { expect: style, target: message, property: typography, value: "{typography.body.sm}" }

@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://morfical.dev/schema/behavior.schema.json",
+  "title": "Morfical behavior specification",
+  "description": "Headless behavior (BHV): logic without appearance that components share (D2). The spec describes the contract: WHAT must happen. Platforms fulfill it by mapping to libraries (React Aria, native SwiftUI). Props, conditions and scenario steps are shared with the component schema.",
+  "type": "object",
+  "required": [
+    "specVersion",
+    "id",
+    "name",
+    "version",
+    "phase",
+    "status",
+    "summary",
+    "dependsOn",
+    "rules",
+    "conformance"
+  ],
+  "additionalProperties": false,
+  "patternProperties": { "^x-": {} },
+  "properties": {
+    "$schema": { "type": "string" },
+    "specVersion": { "const": "0.3" },
+    "id": { "type": "string", "pattern": "^BHV-[0-9]{2}$" },
+    "name": {
+      "description": "PascalCase. Generators derive names from it (useInteractions, InteractionsModifier).",
+      "type": "string",
+      "pattern": "^[A-Z][A-Za-z0-9]*$"
+    },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "phase": { "enum": ["MVP", "1", "2", "3"] },
+    "status": { "enum": ["draft", "review", "stable", "deprecated"] },
+    "summary": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "description": { "type": "string" },
+    "rationale": { "description": "Why the behavior exists in this form (D11).", "type": "string" },
+    "dependsOn": { "type": "array", "uniqueItems": true, "items": { "$ref": "component.schema.json#/$defs/catalogId" } },
+    "options": {
+      "description": "Configuration the component passes to the behavior (same shape as component props).",
+      "type": "object",
+      "propertyNames": { "$ref": "component.schema.json#/$defs/identifier" },
+      "additionalProperties": { "$ref": "component.schema.json#/$defs/prop" }
+    },
+    "state": {
+      "description": "State the behavior exposes to the component (for visual, a11y and conformance). The component takes it via states.*.from.",
+      "type": "object",
+      "propertyNames": { "$ref": "component.schema.json#/$defs/identifier" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["type"],
+        "additionalProperties": false,
+        "properties": {
+          "type": { "enum": ["boolean", "string", "number", "key", "keys", "element"] },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "events": {
+      "type": "object",
+      "propertyNames": { "type": "string", "pattern": "^on[A-Z][A-Za-z0-9]*$" },
+      "additionalProperties": { "$ref": "component.schema.json#/$defs/event" }
+    },
+    "keyboard": {
+      "description": "Keys the behavior handles.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["keys", "action"],
+        "additionalProperties": false,
+        "properties": {
+          "keys": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "action": { "type": "string" },
+          "when": { "$ref": "component.schema.json#/$defs/condition" }
+        }
+      }
+    },
+    "rules": {
+      "description": "Normative rules of the contract, the invariants of a behavior (D11): a project copy may add rules, never change or remove them without a deviation. Each has an ID that scenarios (covers) and review refer to.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "rule"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+          "rule": { "type": "string" },
+          "rationale": { "type": "string" },
+          "verifiedBy": {
+            "description": "conformance = at least one scenario verifies it (the validator checks this); review = verified during review of the spec and implementation (structural rules, usage errors).",
+            "enum": ["conformance", "review"],
+            "default": "conformance"
+          }
+        }
+      }
+    },
+    "mustNot": {
+      "description": "Explicit prohibitions for whoever generates or changes the component (D11). Models follow explicit prohibitions more reliably than implicit assumptions. A project copy may add entries, never remove them.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "deviations": {
+      "description": "Only in a project copy (D11): deliberate departures from the adopted manifest that touch a fixed entry or an invariant. Each names the path and the reason; check rejects such a change without a deviation. Core manifests have none.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "description": "Dot path of the entry, e.g. props.size or invariants.name-always-present.",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]+$"
+          },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "fixture": {
+      "description": "Test scene for conformance: named elements that target points to. Each platform builds it its own way.",
+      "type": "object",
+      "required": ["description", "parts"],
+      "additionalProperties": false,
+      "properties": {
+        "description": { "type": "string" },
+        "parts": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "component.schema.json#/$defs/identifier" },
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "platforms": {
+      "description": "Hints for targets, key = profile id from core/platforms.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+      "properties": {
+        "figma": { "type": "object", "additionalProperties": false, "properties": { "notes": { "type": "string" } } }
+      },
+      "additionalProperties": { "$ref": "component.schema.json#/$defs/codePlatform" }
+    },
+    "conformance": { "type": "array", "minItems": 1, "items": { "$ref": "component.schema.json#/$defs/scenario" } }
+  }
+}

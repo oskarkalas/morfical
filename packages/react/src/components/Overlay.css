@@ -1,0 +1,21 @@
+/* @morfical-generated OVL-06 Overlay 0.2.0 inputs:b249eb6553846dc0 output:ed6381aa6081c3ed */
+/* Surface over the whole window and fade (BHV-10 curves). The modal layer determines the layer order. */
+@layer mf-base {
+  .mf-Overlay {
+    position: fixed;
+    inset: 0;
+    transition-property: opacity;
+  }
+}
+@layer mf-variants {
+  .mf-Overlay[data-shown="true"] {
+    transition-timing-function: var(--mf-motion-easing-enter);
+  }
+  .mf-Overlay[data-shown="false"] {
+    opacity: 0;
+    transition-timing-function: var(--mf-motion-easing-exit);
+  }
+  .mf-Overlay[data-reduced] {
+    transition: none;
+  }
+}

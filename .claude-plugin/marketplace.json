@@ -1,0 +1,16 @@
+{
+  "name": "morfical",
+  "owner": {
+    "name": "Oskar Kalaš"
+  },
+  "metadata": {
+    "description": "Morfical: a platform-agnostic design system as context (component manifests, tokens, conformance tests) with optional guide skills."
+  },
+  "plugins": [
+    {
+      "name": "morfical",
+      "source": "./",
+      "description": "Guide skills for Morfical: project setup, brand, component manifests, generation and conformance for React, SwiftUI and Compose."
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+# yaml-language-server: $schema=../schema/behavior.schema.json
+specVersion: "0.3"
+id: BHV-06
+name: FocusScope
+version: 0.2.0
+phase: MVP
+status: draft
+summary: Automatic focus on open, containing focus inside and restoring it after close.
+description: >
+  Modal layers (Dialog, Drawer, AlertDialog) contain focus (contain). Non-modal ones (Popover, Menu)
+  only move focus inside and restore it after close.
+rationale: >
+  Keyboard and screen reader users must always know where focus is: it enters a layer on open, stays inside a modal one and comes back after close.
+
+dependsOn: []
+
+options:
+  contain:
+    type: boolean
+    default: false
+    description: Contain focus inside (focus trap), for modal layers.
+    change: fixed
+  autoFocus:
+    type: boolean
+    default: true
+  restoreFocus:
+    type: boolean
+    default: true
+    change: fixed
+
+state:
+  isContained: { type: boolean, description: The scope currently holds focus (it is the innermost active scope with contain). }
+
+keyboard:
+  - keys: [Tab]
+    action: With contain, moves from the last element to the first.
+    when: { contain: true }
+  - keys: [Shift+Tab]
+    action: With contain, moves from the first element to the last.
+    when: { contain: true }
+
+rules:
+  - id: auto-focus
+    rule: With autoFocus, focus moves after opening to the element marked as default, otherwise to the first focusable element inside.
+  - id: empty-scope
+    rule: When the scope has no focusable element, its container receives focus (focusable programmatically, not with Tab).
+    verifiedBy: review
+  - id: contain
+    rule: With contain, Tab and Shift+Tab cycle inside and focus does not leave the scope. This also applies to a press outside and programmatic focus outside.
+  - id: restore
+    rule: With restoreFocus, focus returns after close to the element that had it before opening. If that element no longer exists, it goes to the nearest focusable element in the original context.
+  - id: nested
+    rule: A nested scope takes precedence. After it closes, focus returns to the parent scope, not outside.
+    verifiedBy: review
+
+mustNot:
+  - Let focus leave a contained scope through Tab, a press outside or programmatic focus.
+  - Leave focus on the document start or on a removed element after close.
+  - Contain focus in a non-modal layer (Popover, Menu).
+  - Make the scope's container a Tab stop when it has focusable content.
+
+fixture:
+  description: An element outside the scope and a scope with two focusable elements.
+  parts:
+    trigger: Element outside the scope that had focus before opening.
+    first: First focusable element in the scope.
+    last: Last focusable element in the scope.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: FocusScope }
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "@FocusState + .defaultFocus + focusScope" }
+    notes: Modal presentations (.sheet, .fullScreenCover) contain focus and VoiceOver natively. The system restores focus after close.
+  figma:
+    notes: Has no effect in Figma.
+
+conformance:
+  - id: auto-focus
+    title: After opening, focus is on the first element.
+    covers: [auto-focus]
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: focus, target: trigger }
+      - { do: render }
+      - { expect: focused, target: first }
+
+  - id: contain-cycles
+    title: Tab and Shift+Tab cycle inside the scope.
+    covers: [contain]
+    given: { contain: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: last }
+      - { do: tab }
+      - { expect: focused, target: first }
+      - { do: tab, modifiers: [shift] }
+      - { expect: focused, target: last }
+      - { expect: state, name: isContained, active: true }
+
+  - id: contain-blocks-outside
+    title: A press outside does not pull focus out of the scope.
+    covers: [contain]
+    given: { contain: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: first }
+      - { do: press, target: trigger }
+      - { expect: focused, target: first }
+
+  - id: restore
+    title: After close, focus returns to the original element.
+    covers: [restore]
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: focus, target: trigger }
+      - { do: render }
+      - { expect: focused, target: first }
+      - { do: unmount }
+      - { expect: focused, target: trigger }

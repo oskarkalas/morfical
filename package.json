@@ -1,0 +1,93 @@
+{
+  "name": "morfical",
+  "version": "0.1.0",
+  "description": "Context for AI-generated UI components: platform-agnostic component manifests with guardrails, design tokens and conformance kits, and a CLI that brings them into your project.",
+  "license": "Apache-2.0",
+  "homepage": "https://morfical.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oskarkalas/morfical.git"
+  },
+  "bugs": "https://github.com/oskarkalas/morfical/issues",
+  "keywords": [
+    "design-system",
+    "design-tokens",
+    "components",
+    "ai",
+    "llm",
+    "codegen",
+    "accessibility",
+    "conformance",
+    "react",
+    "swiftui",
+    "jetpack-compose",
+    "figma"
+  ],
+  "type": "module",
+  "bin": {
+    "morfical": "bin/morfical.mjs"
+  },
+  "files": [
+    "bin/",
+    "tools/",
+    "core/",
+    "brand/",
+    "skills/",
+    "hooks/",
+    ".claude-plugin/",
+    "docs/",
+    "CATALOG.md",
+    "NOTICE",
+    "README.cs.md",
+    "packages/react/src/runtime.ts",
+    "packages/react/test/harness.tsx",
+    "packages/react/package.json",
+    "packages/react/tsconfig.json",
+    "packages/react/vitest.config.ts",
+    "packages/swiftui/Sources/Morfical/Support.swift",
+    "packages/swiftui/Conformance/Host/HostApp.swift",
+    "packages/swiftui/Conformance/UITests/Support/Harness.swift",
+    "packages/swiftui/Package.swift",
+    "packages/swiftui/Conformance/Conformance.xcodeproj/project.pbxproj",
+    "packages/swiftui/Conformance/Conformance.xcodeproj/xcshareddata/xcschemes/Conformance.xcscheme",
+    "packages/compose/morfical/src/main/kotlin/dev/morfical/Support.kt",
+    "packages/compose/morfical/src/test/kotlin/dev/morfical/conformance/Harness.kt",
+    "packages/compose/morfical/src/test/resources/robolectric.properties",
+    "packages/compose/settings.gradle.kts",
+    "packages/compose/build.gradle.kts",
+    "packages/compose/gradle.properties",
+    "packages/compose/.gitignore",
+    "packages/compose/.gitattributes",
+    "packages/compose/gradlew",
+    "packages/compose/gradlew.bat",
+    "packages/compose/gradle/wrapper/gradle-wrapper.jar",
+    "packages/compose/gradle/wrapper/gradle-wrapper.properties",
+    "packages/compose/morfical/build.gradle.kts"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "validate": "node tools/validate.mjs",
+    "tokens": "node tools/derive-tokens.mjs",
+    "generate": "node tools/generate/index.mjs",
+    "check": "node tools/validate.mjs --quiet && node tools/derive-tokens.mjs && node tools/generate/index.mjs && node tools/generate/stamp.mjs --verify",
+    "test:react": "node tools/generate/index.mjs --strict && npm run typecheck -w @morfical/react && npm test -w @morfical/react",
+    "check:swift": "node tools/generate/index.mjs && swiftc -typecheck -target arm64-apple-ios18.0-simulator -sdk $(xcrun --sdk iphonesimulator --show-sdk-path) packages/swiftui/Sources/Morfical/*.swift packages/swiftui/Sources/Morfical/Generated/*.swift packages/swiftui/Sources/Morfical/Components/*.swift packages/swiftui/Sources/Morfical/Behaviors/*.swift",
+    "stamp": "node tools/generate/stamp.mjs",
+    "verify": "node tools/generate/stamp.mjs --verify",
+    "figma:import": "node tools/figma-import.mjs",
+    "project": "node tools/project.mjs",
+    "docs:data": "node tools/docs-data.mjs",
+    "test:swift": "node tools/test-swift.mjs",
+    "test:compose": "node tools/test-compose.mjs",
+    "icons:vendor": "node tools/vendor-icons.mjs"
+  },
+  "dependencies": {
+    "ajv": "8.17.1",
+    "yaml": "2.6.1"
+  },
+  "workspaces": [
+    "packages/react"
+  ]
+}

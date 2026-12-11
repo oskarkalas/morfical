@@ -1,0 +1,245 @@
+# yaml-language-server: $schema=../schema/behavior.schema.json
+specVersion: "0.3"
+id: BHV-04
+name: Positioning
+version: 0.3.0
+phase: MVP
+status: draft
+summary: Places floating content relative to an anchor, with flipping, shifting into bounds, an arrow and size limits.
+description: >
+  For Popover, Tooltip, Menu, Select, Combobox, HoverCard. Floating content renders through Portal (BHV-03)
+  and is placed relative to an anchor (the trigger or another element). The behavior determines ONLY position and available space.
+  When the content opens and closes is up to the component and DismissableLayer (BHV-05).
+  The start/end sides are logical. BHV-14 (phase 1) provides text direction; until then LTR applies.
+rationale: >
+  Floating content must stay attached to its anchor and on screen in every viewport, so positioning is one shared contract instead of per-component math.
+
+dependsOn: [BHV-03]
+
+options:
+  side:
+    type: enum
+    values: [top, bottom, start, end]
+    default: bottom
+    description: Preferred side of the anchor.
+  align:
+    type: enum
+    values: [start, center, end]
+    default: center
+    description: Alignment on the cross axis relative to the anchor.
+  offset:
+    type: enum
+    values: [none, sm, md, lg]
+    default: sm
+    description: Gap between the anchor and the content. Maps to the token {space.inline.$offset}, none = 0.
+  avoidCollisions:
+    type: boolean
+    default: true
+    description: Flip and shift the content when it would overflow the boundary.
+    change: fixed
+  collisionPadding:
+    type: enum
+    values: [none, sm, md, lg]
+    default: sm
+    description: Minimum distance between the content and the boundary. Maps to the token {space.inset.$collisionPadding}, none = 0.
+  matchAnchorWidth:
+    type: boolean
+    default: false
+    description: The content width matches the anchor width (Select, Combobox).
+  arrow:
+    type: boolean
+    default: false
+    description: The content has an arrow pointing at the anchor.
+  hideWhenDetached:
+    type: boolean
+    default: false
+    description: Hide the content when the anchor leaves the visible area completely (scrolled away).
+
+state:
+  placedSide: { type: string, description: "The side the content was actually placed on (top, bottom, start, end)." }
+  placedAlign: { type: string, description: "The actual alignment (start, center, end)." }
+  availableWidth: { type: number, description: "Space from the anchor to the boundary on the placed side, for limiting the content size." }
+  availableHeight: { type: number, description: "See availableWidth, vertically." }
+  isAnchorHidden: { type: boolean, description: "The anchor is completely outside the visible area." }
+
+rules:
+  - id: preferred
+    rule: When the content fits on the preferred side, it is placed there with the chosen alignment and an offset gap from the anchor.
+  - id: flip
+    rule: With avoidCollisions, content that would overflow the boundary on the preferred side flips to the opposite side if it fits better there. placedSide then reflects the actual side.
+  - id: no-flip
+    rule: Without avoidCollisions the content stays on the preferred side even if it overflows.
+  - id: shift
+    rule: With avoidCollisions the content shifts on the cross axis inside the boundary (keeping collisionPadding), but never so far that it stops touching the anchor.
+  - id: boundary
+    rule: The boundary is the visible area (the viewport, in SwiftUI the window or scene). Clipping parents of the anchor are not a boundary, because the content is in a portal.
+    verifiedBy: review
+  - id: logical-sides
+    rule: The start/end sides and start/end alignment are logical. They mirror in right-to-left direction.
+    verifiedBy: review
+  - id: available-size
+    rule: availableWidth and availableHeight give the space on the placed side after subtracting offset and collisionPadding. The component uses them to limit the maximum size of the content, which then scrolls inside.
+    verifiedBy: review
+  - id: match-width
+    rule: With matchAnchorWidth the content has the same width as the anchor.
+  - id: arrow
+    rule: The arrow sits on the content edge facing the anchor and points at the anchor's center. After a shift it stays at the anchor and does not move past the content's rounded corner.
+  - id: track
+    rule: The position is recalculated on scroll and on size changes of the window, the anchor and the content. The content does not visibly lag behind the anchor.
+  - id: detached
+    rule: With hideWhenDetached the content hides when the anchor is completely outside the visible area (isAnchorHidden) and shows again when it returns. This does not close the content.
+  - id: no-focus
+    rule: Positioning does not change focus, screen reader order or the open state.
+    verifiedBy: review
+
+mustNot:
+  - Detach the content from the anchor while shifting it into bounds.
+  - Change focus, screen reader order or the open state from positioning.
+  - Use fixed pixel offsets instead of the offset and collisionPadding tokens.
+  - Let the content visibly lag behind the anchor on scroll or resize.
+
+fixture:
+  description: >
+    A viewport with the anchor near its bottom and start edges. Above the anchor there is enough room for the content, below it there is not.
+    The floating content is wider than the anchor and renders through Portal.
+  parts:
+    anchor: Anchor (e.g. a button) near the bottom and start edges of the viewport.
+    floating: Floating content anchored to anchor.
+    arrow: Content arrow (in scenarios with arrow).
+
+platforms:
+  react:
+    implementation:
+      - { library: "@floating-ui/react", api: "useFloating + offset / flip / shift / size / arrow / hide, autoUpdate" }
+      - { library: react-aria, api: useOverlayPosition }
+    notes: placedSide/placedAlign from the resulting placement, availableWidth/Height from the size middleware, isAnchorHidden from hide (referenceHidden).
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: ".popover(attachmentAnchor:arrowEdge:) + presentationCompactAdaptation(.popover)" }
+      - { library: SwiftUI, api: "anchorPreference + GeometryReader (custom overlay)" }
+    notes: The native popover handles flip, shift and the arrow itself and does not expose placedSide. The full contract (state, matchAnchorWidth, hideWhenDetached) only with a custom overlay.
+  figma:
+    notes: Static. The side and the arrow are component variants (Popover, Tooltip); in the prototype an overlay with Manual position relative to the trigger.
+
+conformance:
+  - id: preferred-side
+    title: The content is placed on the preferred side when it fits there.
+    covers: [preferred]
+    given: { side: top }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: visible, target: floating, value: true }
+      - { expect: state, name: placedSide, value: top }
+      - { expect: state, name: placedAlign, value: center }
+
+  - id: preferred-align
+    title: The alignment matches the align option.
+    covers: [preferred]
+    given: { side: top, align: start }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: state, name: placedAlign, value: start }
+
+  - id: flip
+    title: Content that does not fit below the anchor flips up.
+    covers: [flip]
+    given: { side: bottom }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: state, name: placedSide, value: top }
+
+  - id: no-flip
+    title: Without avoidCollisions the content stays below.
+    covers: [no-flip]
+    given: { side: bottom, avoidCollisions: false }
+    platforms: { exclude: [figma, swiftui], reason: The native SwiftUI popover always resolves collisions. }
+    steps:
+      - { do: render }
+      - { expect: state, name: placedSide, value: bottom }
+
+  - id: flip-on-change
+    title: A change of the preferred side takes effect after recalculation.
+    covers: [preferred, flip, no-flip]
+    given: { side: top }
+    platforms: { exclude: [figma, swiftui], reason: The native SwiftUI popover always resolves collisions. }
+    steps:
+      - { do: render }
+      - { expect: state, name: placedSide, value: top }
+      - { do: setProps, props: { side: bottom } }
+      - { expect: state, name: placedSide, value: top }
+      - { do: setProps, props: { side: bottom, avoidCollisions: false } }
+      - { expect: state, name: placedSide, value: bottom }
+
+  - id: preferred-geometry
+    title: The content lies above the anchor and touches it.
+    covers: [preferred]
+    given: { side: top }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: geometry, target: floating, relation: above, of: anchor }
+
+  - id: shift-into-viewport
+    title: Content wider than an anchor near the edge shifts into the viewport.
+    covers: [shift]
+    given: { side: top, align: center }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: geometry, target: floating, relation: inside, of: viewport }
+      - { expect: geometry, target: floating, relation: above, of: anchor }
+
+  - id: arrow-points-at-anchor
+    title: After a shift the arrow still points at the anchor's center.
+    covers: [arrow]
+    given: { side: top, align: center, arrow: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: geometry, target: arrow, relation: centeredOn, of: anchor }
+
+  - id: match-width
+    title: With matchAnchorWidth the content has the anchor's width.
+    covers: [match-width]
+    given: { side: top, matchAnchorWidth: true }
+    platforms: { exclude: [figma, swiftui], reason: The native popover does not offer anchor-based width. }
+    steps:
+      - { do: render }
+      - { expect: geometry, target: floating, relation: sameWidth, of: anchor }
+
+  - id: track-on-scroll
+    title: After the anchor is scrolled to the top edge the content recalculates and flips down.
+    covers: [track, flip]
+    given: { side: top }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: scroll, target: anchor, to: nearTop }
+      - { expect: state, name: placedSide, value: bottom }
+      - { expect: geometry, target: floating, relation: below, of: anchor }
+
+  - id: track-on-resize
+    title: After the viewport narrows the content stays inside.
+    covers: [track, shift]
+    given: { side: top }
+    platforms: { exclude: [figma, swiftui], reason: Tests on iOS do not change the window size. }
+    steps:
+      - { do: render }
+      - { do: resize, width: narrow }
+      - { expect: geometry, target: floating, relation: inside, of: viewport }
+
+  - id: detached
+    title: With hideWhenDetached the content hides when the anchor leaves the viewport and returns with it.
+    covers: [detached]
+    given: { side: top, hideWhenDetached: true }
+    platforms: { exclude: [figma, swiftui], reason: The native popover does not track the anchor. }
+    steps:
+      - { do: render }
+      - { do: scroll, target: anchor, to: outOfView }
+      - { expect: state, name: isAnchorHidden, active: true }
+      - { expect: visible, target: floating, value: false }
+      - { do: scroll, target: anchor, to: intoView }
+      - { expect: visible, target: floating, value: true }

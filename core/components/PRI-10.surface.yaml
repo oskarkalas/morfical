@@ -1,0 +1,149 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: PRI-10
+name: Surface
+kind: primitive
+version: 0.2.1
+phase: MVP
+status: draft
+summary: A surface with background, radius and elevation level (flat with a border, raised, overlay).
+description: >
+  The base of Card, Popover, Dialog, Menu and Toast. Elevation sets how the surface stands out from the background: flat
+  has only a border, raised a light shadow, overlay a strong shadow and a border (floating layers). In dark mode
+  shadows get weaker, so overlay also carries a border. Builds on Box (PRI-01).
+rationale: Card, Popover, Dialog, Menu and Toast share one elevation scale, so depth reads the same everywhere, in dark mode too.
+
+dependsOn:
+  - PRI-01   # Box
+  - FND-01   # Color
+  - FND-03   # Spacing
+  - FND-05   # Radius
+  - FND-06   # Border
+  - FND-07   # Elevation
+
+anatomy:
+  root:
+    role: container
+    composes: PRI-01
+    description: Surface with content.
+
+props:
+  children:
+    type: node
+  elevation:
+    type: enum
+    values: [flat, raised, overlay]
+    default: flat
+    rationale: The elevation levels are shared by every surface-based component, a project-specific level would break the shared depth scale.
+  background:
+    type: enum
+    values: [default, subtle]
+    default: default
+  radius:
+    type: enum
+    values: [none, sm, md, lg, xl]
+    default: md
+  padding:
+    type: enum
+    values: [sm, md, lg]
+    description: Inner padding (space.inset.*). No value means none, the content sets its own.
+
+variants:
+  axes: [elevation]
+
+visual:
+  base:
+    root:
+      background: "{color.bg.$background}"
+      foreground: "{color.fg.default}"
+      radius: "{radius.$radius}"
+      paddingX: "{space.inset.$padding}"
+      paddingY: "{space.inset.$padding}"
+  variants:
+    - when: { elevation: flat }
+      parts:
+        root:
+          borderColor: "{color.border.subtle}"
+          borderWidth: "{border.width.thin}"
+    - when: { elevation: raised }
+      parts:
+        root:
+          shadow: "{shadow.sm}"
+    - when: { elevation: overlay }
+      parts:
+        root:
+          shadow: "{shadow.lg}"
+          borderColor: "{color.border.subtle}"
+          borderWidth: "{border.width.thin}"
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: The surface itself has no semantics. Content contrast comes from the color.bg/color.fg pair.
+
+invariants:
+  - id: flat-default
+    rule: The default surface is flat, with the default background, a subtle border, no shadow and radius md.
+  - id: overlay-has-border
+    rule: An overlay surface has a strong shadow and also a border.
+    rationale: Shadows get weaker in dark mode, the border keeps floating layers separated.
+  - id: padding-from-inset
+    rule: Padding comes from the inset token. Without a value there is none and the content sets its own.
+
+mustNot:
+  - Drop the border from overlay. Shadows alone do not separate a floating layer in dark mode.
+  - Use shadows, backgrounds or radii outside the elevation, background and radius enums.
+  - Add a role or focus to the surface. Semantics come from the composing component (Card, Dialog).
+
+platforms:
+  react:
+    element: div
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "background(RoundedRectangle.fill) + .overlay(stroke) + .shadow" }
+  figma:
+    componentSetName: Surface
+    unsupportedProps: [padding]
+    notes: >
+      A frame with fill, border and shadow effect from variables and effect styles. Padding is not a variant axis (×4 variants with no benefit),
+      the designer sets it by hand on the instance from the space/inset variables.
+
+conformance:
+  - id: flat-default
+    title: The default surface is flat with a border and no shadow (also applies to Figma).
+    covers: [flat-default]
+    steps:
+      - { do: render }
+      - { expect: style, property: background, value: "{color.bg.default}" }
+      - { expect: style, property: borderColor, value: "{color.border.subtle}" }
+      - { expect: style, property: shadow, value: none }
+      - { expect: style, property: radius, value: "{radius.md}" }
+
+  - id: overlay
+    title: Overlay has a strong shadow and a border.
+    covers: [overlay-has-border]
+    given: { elevation: overlay }
+    steps:
+      - { do: render }
+      - { expect: style, property: shadow, value: "{shadow.lg}" }
+      - { expect: style, property: borderWidth, value: "{border.width.thin}" }
+
+  - id: padding
+    title: Padding comes from the inset token, none without it.
+    covers: [padding-from-inset]
+    platforms: { exclude: [figma] }
+    given: { padding: lg }
+    steps:
+      - { do: render }
+      - { expect: style, property: paddingX, value: "{space.inset.lg}" }
+
+  - id: no-padding
+    title: Without padding the surface has none.
+    covers: [padding-from-inset]
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: style, property: paddingX, value: none }

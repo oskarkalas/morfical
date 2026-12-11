@@ -1,0 +1,14 @@
+/* @morfical-generated TYP-02 Heading 0.2.1 inputs:d313e174bcfafc0c output:70127fe7088d8f24 */
+/* Native h1–h6 have browser margins, spacing comes from the layout (Stack). Truncation to one line. */
+@layer mf-reset {
+  .mf-Heading {
+    margin: 0;
+  }
+}
+@layer mf-variants {
+  .mf-Heading[data-truncate="true"] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

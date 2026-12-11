@@ -1,0 +1,55 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+		A0000000000000000000HOST /* Host */ = { isa = PBXFileSystemSynchronizedRootGroup; path = Host; sourceTree = "<group>"; };
+		A0000000000000000000UITS /* UITests */ = { isa = PBXFileSystemSynchronizedRootGroup; path = UITests; sourceTree = "<group>"; };
+		A000000000000000000MAING = { isa = PBXGroup; children = ( A0000000000000000000HOST, A0000000000000000000UITS, A00000000000000000PRODG ); sourceTree = "<group>"; };
+		A00000000000000000PRODG /* Products */ = { isa = PBXGroup; children = ( A0000000000000000APPPRD, A0000000000000000UITPRD ); name = Products; sourceTree = "<group>"; };
+		A0000000000000000APPPRD /* Host.app */ = { isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Host.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A0000000000000000UITPRD /* UITests.xctest */ = { isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = UITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A00000000000000000PKGRF = { isa = XCLocalSwiftPackageReference; relativePath = ".."; };
+		A00000000000000000PKGDP /* Morfical */ = { isa = XCSwiftPackageProductDependency; productName = Morfical; };
+		A00000000000000000PKGBF = { isa = PBXBuildFile; productRef = A00000000000000000PKGDP; };
+		A0000000000000000APPSRC = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = ( ); runOnlyForDeploymentPostprocessing = 0; };
+		A0000000000000000APPFRW = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = ( A00000000000000000PKGBF ); runOnlyForDeploymentPostprocessing = 0; };
+		A0000000000000000APPRES = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = ( ); runOnlyForDeploymentPostprocessing = 0; };
+		A0000000000000000UITSRC = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = ( ); runOnlyForDeploymentPostprocessing = 0; };
+		A0000000000000000UITFRW = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = ( ); runOnlyForDeploymentPostprocessing = 0; };
+		A0000000000000000APPTGT /* Host */ = {
+			isa = PBXNativeTarget; buildConfigurationList = A0000000000000000APPCFL;
+			buildPhases = ( A0000000000000000APPSRC, A0000000000000000APPFRW, A0000000000000000APPRES );
+			buildRules = ( ); dependencies = ( );
+			fileSystemSynchronizedGroups = ( A0000000000000000000HOST );
+			name = Host; packageProductDependencies = ( A00000000000000000PKGDP );
+			productName = Host; productReference = A0000000000000000APPPRD; productType = "com.apple.product-type.application";
+		};
+		A0000000000000000UITTGT /* UITests */ = {
+			isa = PBXNativeTarget; buildConfigurationList = A0000000000000000UITCFL;
+			buildPhases = ( A0000000000000000UITSRC, A0000000000000000UITFRW );
+			buildRules = ( ); dependencies = ( A0000000000000000UITDEP );
+			fileSystemSynchronizedGroups = ( A0000000000000000000UITS );
+			name = UITests; productName = UITests; productReference = A0000000000000000UITPRD; productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		A0000000000000000UITDEP = { isa = PBXTargetDependency; target = A0000000000000000APPTGT; targetProxy = A0000000000000000UITPRX; };
+		A0000000000000000UITPRX = { isa = PBXContainerItemProxy; containerPortal = A00000000000000000PROJ; proxyType = 1; remoteGlobalIDString = A0000000000000000APPTGT; remoteInfo = Host; };
+		A00000000000000000PROJ /* Project object */ = {
+			isa = PBXProject; buildConfigurationList = A0000000000000000PRJCFL; compatibilityVersion = "Xcode 15.0";
+			developmentRegion = cs; hasScannedForEncodings = 0; knownRegions = ( cs, Base );
+			mainGroup = A000000000000000000MAING; minimizedProjectReferenceProxies = 1;
+			packageReferences = ( A00000000000000000PKGRF );
+			preferredProjectObjectVersion = 77; productRefGroup = A00000000000000000PRODG; projectDirPath = ""; projectRoot = "";
+			targets = ( A0000000000000000APPTGT, A0000000000000000UITTGT );
+		};
+		A0000000000000000PRJDBG = { isa = XCBuildConfiguration; buildSettings = { SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; IPHONEOS_DEPLOYMENT_TARGET = 18.0; SWIFT_VERSION = 5.0; CODE_SIGNING_ALLOWED = NO; ONLY_ACTIVE_ARCH = YES; }; name = Debug; };
+		A0000000000000000PRJCFL = { isa = XCConfigurationList; buildConfigurations = ( A0000000000000000PRJDBG ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		A0000000000000000APPDBG = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = dev.morfical.conformance.host; PRODUCT_NAME = "$(TARGET_NAME)"; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Debug; };
+		A0000000000000000APPCFL = { isa = XCConfigurationList; buildConfigurations = ( A0000000000000000APPDBG ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		A0000000000000000UITDBG = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = dev.morfical.conformance.uitests; PRODUCT_NAME = "$(TARGET_NAME)"; GENERATE_INFOPLIST_FILE = YES; TEST_TARGET_NAME = Host; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Debug; };
+		A0000000000000000UITCFL = { isa = XCConfigurationList; buildConfigurations = ( A0000000000000000UITDBG ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+	};
+	rootObject = A00000000000000000PROJ;
+}

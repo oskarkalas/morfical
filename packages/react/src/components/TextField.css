@@ -1,0 +1,22 @@
+/* @morfical-generated FRM-06 TextField 0.2.0 inputs:d722570d5aee3fa2 output:c40b22622be1fdf5 */
+/* The input sits inside the frame (inputWrapper), the native input's own appearance is reset. */
+@layer mf-reset {
+  .mf-TextField .mf-TextField__input {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    outline: none;
+    min-inline-size: 0;
+    flex: 1 1 auto;
+  }
+}
+@layer mf-base {
+  .mf-TextField .mf-TextField__inputWrapper {
+    cursor: text;
+  }
+  .mf-TextField[data-state~="disabled"] .mf-TextField__inputWrapper {
+    cursor: default;
+  }
+}

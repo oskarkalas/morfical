@@ -1,0 +1,336 @@
+// Harness for conformance tests generated from spec scenarios (tools/generate/react.mjs).
+// Part of the generator, not its output. Scenario steps → real events in the browser (Vitest browser mode, Playwright).
+import { createElement, type ComponentType, type ReactNode } from 'react';
+import { expect, vi } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
+import { render } from 'vitest-browser-react';
+import { computeAccessibleName, getRole, isInaccessible } from 'dom-accessibility-api';
+import '../src/generated/tokens.css';
+
+import type { Fixture } from '../src/runtime';
+
+interface ComponentUnderTest {
+  Component: ComponentType<any>;
+  classes: Record<string, string>;
+  events: readonly string[];
+  parents?: Record<string, string>;
+  fixture?: Fixture;
+}
+
+type Target = { part: string } | { fixture: string } | undefined;
+type Pointer = 'mouse' | 'touch' | 'pen' | 'keyboard' | 'virtual';
+
+// Element role; an element without an implicit role (div, span) has the ARIA role generic.
+const roleOf = (e: Element) => getRole(e) ?? 'generic';
+
+// Accessible name. An element with the role generic must not have a name, but a screen reader reads its text: the text of
+// accessible descendants is compared (without aria-hidden and hidden elements), with normalized whitespace.
+function nameOf(e: Element) {
+  const name = computeAccessibleName(e);
+  if (name || roleOf(e) !== 'generic') return name;
+  const parts: string[] = [];
+  const walk = (n: Node) => {
+    if (n.nodeType === Node.TEXT_NODE) parts.push(n.textContent ?? '');
+    else if (n instanceof Element && !isInaccessible(n)) n.childNodes.forEach(walk);
+  };
+  walk(e);
+  return parts.join('').replace(/\s+/g, ' ').trim();
+}
+
+const settle = () => new Promise((r) => setTimeout(r, 30));
+
+export async function mount(c: ComponentUnderTest, given: Record<string, unknown>) {
+  const events = Object.fromEntries(c.events.map((e) => [e, vi.fn()]));
+  const fromFixture = (v: unknown) => (typeof v === 'string' && c.fixture?.parts && v in c.fixture.parts ? c.fixture.parts[v] : v);
+  let props: Record<string, unknown> = Object.fromEntries(Object.entries(given).map(([k, v]) => [k, fromFixture(v)]));
+  const Scene = c.fixture?.Scene ?? (({ children }: { children: ReactNode }) => <>{children}</>);
+  const ui = () => (
+    <div data-theme="light" data-testid="mf-scene" style={{ padding: 48 }}>
+      {/* Default focus point: blur returns focus here, so the next Tab enters the scene from the start. */}
+      <span tabIndex={-1} data-mf-focus-start="" />
+      <Scene>{createElement(c.Component, { ...props, ...events })}</Scene>
+    </div>
+  );
+  // Test isolation: the pointer from the previous test must not stay over the new scene.
+  await userEvent.hover(document.body, { position: { x: 1, y: 1 }, force: true });
+  const screen = await render(ui());
+  const scene = screen.container.querySelector('[data-testid="mf-scene"]') as HTMLElement;
+  // The test page must not navigate away (link, form submission). The Navigation API cancels navigation only after all
+  // event handlers, so the component sees an uncanceled click and the default link behavior happens only in appearance.
+  const nav = (window as unknown as { navigation: EventTarget }).navigation;
+  const blockNavigation = (e: Event) => e.preventDefault();
+  nav.addEventListener('navigate', blockNavigation);
+  await settle();
+
+  const root = () => {
+    const el = scene.querySelector(`.${c.classes.root}`);
+    if (!el) throw new Error(`Root ${c.classes.root} is not in the tree.`);
+    return el as HTMLElement;
+  };
+  const find = (t: Target): HTMLElement | null => {
+    // No exception: present false must be verifiable on root too.
+    // Root may be in a portal (overlays), it is looked up in the scene first, then in the document.
+    const rootOrNull = () => (scene.querySelector(`.${c.classes.root}`) ?? document.querySelector(`.${c.classes.root}`)) as HTMLElement | null;
+    if (!t) return rootOrNull();
+    if ('part' in t) return t.part === 'root' ? rootOrNull() : (document.querySelector(`.${c.classes[t.part]}`) as HTMLElement | null);
+    // A fixture part may be in a portal (overlay content).
+    const sel = `[data-fixture="${t.fixture}"]`;
+    return (scene.querySelector(sel) ?? document.querySelector(sel)) as HTMLElement | null;
+  };
+  const el = (t: Target) => {
+    const e = find(t);
+    if (!e) throw new Error(`Target ${JSON.stringify(t ?? 'root')} is not in the tree.`);
+    return e;
+  };
+
+  const center = (e: Element) => {
+    const r = e.getBoundingClientRect();
+    return { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
+  };
+  // Synthetic pointer event that react-aria does not consider virtual (screen reader).
+  const firePointer = (type: string, e: Element, pointerType: Pointer, at: Element = e) =>
+    e.dispatchEvent(
+      new PointerEvent(type, {
+        bubbles: !['pointerenter', 'pointerleave'].includes(type),
+        cancelable: true,
+        composed: true,
+        pointerId: pointerType === 'touch' ? 2 : 1,
+        pointerType,
+        isPrimary: true,
+        button: 0,
+        buttons: type === 'pointerup' ? 0 : 1,
+        width: pointerType === 'touch' ? 20 : 1,
+        height: pointerType === 'touch' ? 20 : 1,
+        pressure: type === 'pointerup' ? 0 : 0.5,
+        detail: 1,
+        ...center(at),
+      }),
+    );
+
+  // A point inside the target where the target is actually on top (press on the scrim under the dialog window). Without such a point, the center.
+  const hitPoint = (e: Element) => {
+    const r = e.getBoundingClientRect();
+    for (const [fx, fy] of [[0.5, 0.5], [0.05, 0.05], [0.95, 0.05], [0.05, 0.95], [0.95, 0.95], [0.5, 0.05], [0.5, 0.95], [0.05, 0.5], [0.95, 0.5]]) {
+      const x = r.left + r.width * fx;
+      const y = r.top + r.height * fy;
+      const hit = document.elementFromPoint(x, y);
+      if (hit && e.contains(hit)) return { x: x - r.left, y: y - r.top };
+    }
+    return undefined;
+  };
+
+  return {
+    async press(t: Target, pointer: Pointer = 'mouse') {
+      const e = el(t);
+      if (pointer === 'mouse') {
+        const position = hitPoint(e);
+        await userEvent.click(e, position ? { force: true, position } : { force: true });
+      } else {
+        firePointer('pointerdown', e, pointer);
+        firePointer('pointerup', e, pointer);
+        e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, ...center(e) }));
+        // After touch, emulated mouse events (and with them the real mouse) are briefly ignored, in practice around 300 ms.
+        // A user with a hybrid device never has a shorter pause between a tap and a mouse move, so the harness simulates it.
+        await new Promise((r) => setTimeout(r, 500));
+      }
+      await settle();
+    },
+    async focus(t: Target) {
+      el(t).focus();
+      await settle();
+    },
+    async blur() {
+      const start = scene.querySelector<HTMLElement>("[data-mf-focus-start]")!;
+      start.focus();
+      start.blur();
+      await settle();
+    },
+    async tab(shift = false) {
+      await userEvent.tab({ shift });
+      await settle();
+    },
+    async key(key: string) {
+      const k = key === 'Space' ? '[Space]' : key.length === 1 ? key : `{${key}}`;
+      await userEvent.keyboard(k);
+      await settle();
+    },
+    async type(text: string) {
+      await userEvent.keyboard(text);
+      await settle();
+    },
+    async hover(t: Target, pointer: Pointer = 'mouse') {
+      const e = el(t);
+      if (pointer === 'mouse') await userEvent.hover(e, { force: true });
+      else {
+        firePointer('pointerover', e, pointer);
+        firePointer('pointerenter', e, pointer);
+      }
+      await settle();
+    },
+    async unhover(t: Target) {
+      await userEvent.unhover(el(t), { force: true });
+      await settle();
+    },
+    async pointer(kind: 'down' | 'up' | 'leave', t: Target, pointer: Pointer = 'mouse') {
+      const e = el(t);
+      if (kind === 'down') firePointer('pointerdown', e, pointer);
+      if (kind === 'up') firePointer('pointerup', e, pointer);
+      if (kind === 'leave') {
+        // Pointer leaving the element: a move and pointerleave with coordinates outside the element.
+        const out = { clientX: e.getBoundingClientRect().right + 50, clientY: e.getBoundingClientRect().bottom + 50 };
+        for (const type of ['pointermove', 'pointerout', 'pointerleave']) {
+          e.dispatchEvent(
+            new PointerEvent(type, { bubbles: type !== 'pointerleave', pointerId: 1, pointerType: pointer, isPrimary: true, buttons: 1, width: 1, height: 1, pressure: 0.5, ...out }),
+          );
+        }
+      }
+      await settle();
+    },
+    async setProps(next: Record<string, unknown>) {
+      props = { ...props, ...Object.fromEntries(Object.entries(next).map(([k, v]) => [k, fromFixture(v)])) };
+      await screen.rerender(ui());
+      await settle();
+    },
+    async resize(width: 'narrow' | 'medium' | 'wide') {
+      await page.viewport({ narrow: 360, medium: 768, wide: 1280 }[width], 800);
+      await settle();
+    },
+    async scroll(t: Target, to: string) {
+      const e = el(t);
+      const r = e.getBoundingClientRect();
+      const m = 8;
+      if (to === 'intoView') e.scrollIntoView({ block: 'center', inline: 'center' });
+      else if (to === 'outOfView') window.scrollBy(0, r.bottom + m);
+      else if (to === 'nearTop') window.scrollBy(0, r.top - m);
+      else if (to === 'nearBottom') window.scrollBy(0, r.bottom - window.innerHeight + m);
+      else if (to === 'nearStart') window.scrollBy(r.left - m, 0);
+      else if (to === 'nearEnd') window.scrollBy(r.right - window.innerWidth + m, 0);
+      await settle();
+    },
+    async wait(ms: number) {
+      await new Promise((r) => setTimeout(r, ms));
+    },
+
+    async expectEvent(name: string, times?: number, payload?: Record<string, unknown>) {
+      const fn = events[name];
+      if (!fn) throw new Error(`Event ${name} is not in the spec.`);
+      await settle();
+      if (times !== undefined) await expect.poll(() => fn.mock.calls.length, { message: `${name} call count` }).toBe(times);
+      if (payload) expect(fn.mock.lastCall?.[0]).toMatchObject(payload);
+    },
+    async expectRole(t: Target, role: string) {
+      await expect.poll(() => roleOf(el(t))).toBe(role);
+    },
+    async expectName(t: Target, name: string) {
+      await expect.poll(() => nameOf(el(t))).toBe(name);
+    },
+    async expectFocused(t: Target, value: boolean) {
+      await settle();
+      await expect.poll(() => document.activeElement === el(t)).toBe(value);
+    },
+    async expectAttribute(t: Target, name: string, value: unknown) {
+      const expected = value === null ? null : String(value);
+      await expect.poll(() => el(t).getAttribute(name), { message: `attribute ${name}` }).toBe(expected);
+    },
+    async expectPresent(t: Target, value: boolean) {
+      await expect.poll(() => find(t) !== null, { message: `presence of ${JSON.stringify(t)}` }).toBe(value);
+    },
+    async expectVisible(t: Target, value: boolean) {
+      // Visible = checkVisibility, and after clipping by ancestors (overflow, clip-path) more than 1×1 px remains.
+      // Visually hidden content (VisuallyHidden) is in the tree, but clipped to 1×1 px.
+      const visible = () => {
+        const e = find(t);
+        if (!e || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
+        let r = e.getBoundingClientRect();
+        let { left, top, right, bottom } = r;
+        for (let a: HTMLElement | null = e; a && a !== document.body; a = a.parentElement) {
+          const s = getComputedStyle(a);
+          const clips = s.overflowX !== 'visible' || s.overflowY !== 'visible' || s.clipPath !== 'none' || s.clip !== 'auto';
+          if (!clips) continue;
+          r = a.getBoundingClientRect();
+          left = Math.max(left, r.left);
+          top = Math.max(top, r.top);
+          right = Math.min(right, r.right);
+          bottom = Math.min(bottom, r.bottom);
+        }
+        return right - left > 1 && bottom - top > 1;
+      };
+      await expect.poll(visible).toBe(value);
+    },
+    async expectState(t: Target, name: string, active: unknown) {
+      const states = () => (el(t).getAttribute('data-state') ?? '').split(/\s+/).filter(Boolean);
+      if (typeof active === 'boolean') await expect.poll(() => states().includes(name), { message: `state ${name}` }).toBe(active);
+      else await expect.poll(() => el(t).getAttribute(`data-${name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()}`)).toBe(String(active));
+    },
+    // Style: declarations from the generator are applied to a helper element next to the target and the computed values are compared.
+    async expectStyle(t: Target, decls: Array<[string, string]>) {
+      const target = el(t);
+      const probe = document.createElement('div');
+      probe.style.cssText = 'position:absolute;visibility:hidden;display:block;transition:none;';
+      for (const [k, v] of decls) probe.style.setProperty(k, v);
+      target.parentElement!.appendChild(probe);
+      try {
+        for (const [k] of decls) {
+          const want = getComputedStyle(probe).getPropertyValue(k);
+          await expect.poll(() => getComputedStyle(target).getPropertyValue(k), { message: `style ${k}` }).toBe(want);
+        }
+      } finally {
+        probe.remove();
+      }
+    },
+    // Position with a 1 px tolerance. inside: the whole target in of; above/below/before/after: the whole target lies on that side;
+    // sameWidth: the same width; centeredOn: centers match on the axis on which the elements do not overlap (arrow above a button → x).
+    async expectGeometry(t: Target, relation: string, of: Target | 'viewport') {
+      const rectOf = () =>
+        of === 'viewport' ? new DOMRect(0, 0, document.documentElement.clientWidth, window.innerHeight) : el(of).getBoundingClientRect();
+      const check = () => {
+        const a = el(t).getBoundingClientRect();
+        const b = rectOf();
+        const e = 1;
+        switch (relation) {
+          case 'inside': return a.left >= b.left - e && a.top >= b.top - e && a.right <= b.right + e && a.bottom <= b.bottom + e;
+          case 'above': return a.bottom <= b.top + e;
+          case 'below': return a.top >= b.bottom - e;
+          case 'before': return a.right <= b.left + e;
+          case 'after': return a.left >= b.right - e;
+          case 'sameWidth': return Math.abs(a.width - b.width) <= e;
+          case 'centeredOn': {
+            const vertical = a.bottom <= b.top + e || a.top >= b.bottom - e;
+            return vertical
+              ? Math.abs(a.left + a.width / 2 - (b.left + b.width / 2)) <= e
+              : Math.abs(a.top + a.height / 2 - (b.top + b.height / 2)) <= e;
+          }
+          default: throw new Error(`Unknown relation ${relation}.`);
+        }
+      };
+      await expect.poll(check, { message: `position ${relation} relative to ${JSON.stringify(of)}` }).toBe(true);
+    },
+    // Announcement: a live region with the given politeness (aria-live, or role status = polite, alert = assertive) contains the text.
+    async expectAnnounced(text: string, politeness: string) {
+      const norm = (s: string) => s.replace(/\s+/g, ' ').trim();
+      const announced = () =>
+        [...document.querySelectorAll('[aria-live], [role="status"], [role="alert"]')].some((r) => {
+          const p = r.getAttribute('aria-live') ?? (r.getAttribute('role') === 'alert' ? 'assertive' : 'polite');
+          return p === politeness && norm(r.textContent ?? '').includes(norm(text));
+        });
+      await expect.poll(announced, { message: `announcement "${text}" (${politeness})` }).toBe(true);
+    },
+    // Part tree (anatomy.parent): each rendered part lies inside its parent. none = outside root, not checked.
+    structure() {
+      const bad: string[] = [];
+      for (const [part, parent] of Object.entries(c.parents ?? {})) {
+        if (parent === 'none') continue;
+        for (const el of document.querySelectorAll(`.${c.classes[part]}`)) {
+          if (!el.parentElement?.closest(`.${c.classes[parent]}`)) bad.push(`${part} is not inside ${parent}`);
+        }
+      }
+      expect(bad, 'part tree per anatomy.parent').toEqual([]);
+    },
+    async unmount() {
+      await page.viewport(1280, 800);
+      window.scrollTo(0, 0);
+      nav.removeEventListener('navigate', blockNavigation);
+      await screen.unmount();
+    },
+  };
+}

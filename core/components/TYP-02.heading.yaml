@@ -1,0 +1,156 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: TYP-02
+name: Heading
+kind: component
+version: 0.2.1
+phase: MVP
+status: draft
+summary: A heading with a semantic level 1–6 and an independent visual size.
+description: >
+  The semantic level (level) sets the document structure for screen readers, the visual size (size) sets the appearance.
+  Without size, the size is derived from the level. So a heading in a card can be an h3 and look like a small heading
+  without breaking the page outline.
+rationale: The document outline and the visual hierarchy are different needs. Separating level from size lets a design adjust the look without breaking the outline screen readers navigate by.
+
+dependsOn:
+  - TYP-01   # Text
+  - FND-01   # Color
+  - FND-02   # Typography
+
+anatomy:
+  root:
+    role: text
+    composes: TYP-01
+    description: Heading text.
+
+props:
+  children:
+    type: node
+    required: true
+  level:
+    type: integer
+    default: 2
+    description: Semantic level 1–6 (h1–h6). A page should have one h1, and levels are not skipped.
+    change: fixed
+    rationale: The level is the document structure for screen readers.
+  size:
+    type: enum
+    values: [xs, sm, md, lg, xl, xxl]
+    description: Visual size (typography.heading.*). Without a value it follows level (1 → xl, 2 → lg, 3 → md, 4 → sm, 5 and 6 → xs).
+  tone:
+    type: enum
+    values: [default, muted, inverse]
+    default: default
+  truncate:
+    type: boolean
+    default: false
+    description: Truncate to one line. The full text stays available to screen readers.
+
+variants:
+  axes: [size]
+
+visual:
+  base:
+    root:
+      typography: "{typography.heading.$size}"
+      foreground: "{color.fg.$tone}"
+      width: hug
+  variants:
+    # Default size from the level, only when size is not set.
+    - when: { size: null, level: 1 }
+      parts: { root: { typography: "{typography.heading.xl}" } }
+    - when: { size: null, level: 2 }
+      parts: { root: { typography: "{typography.heading.lg}" } }
+    - when: { size: null, level: 3 }
+      parts: { root: { typography: "{typography.heading.md}" } }
+    - when: { size: null, level: 4 }
+      parts: { root: { typography: "{typography.heading.sm}" } }
+    - when: { size: null, level: { in: [5, 6] } }
+      parts: { root: { typography: "{typography.heading.xs}" } }
+    - when: { truncate: true }
+      parts: { root: { width: fill } }
+
+a11y:
+  role: heading
+  accessibleName:
+    required: false
+    sources: [children]
+  focus:
+    focusable: false
+  attributes:
+    - name: level
+      value: $level
+  notes: >
+    The level is carried by the platform's native heading, where one exists (h1–h6 on the web).
+    Font size follows the system setting (Dynamic Type, browser zoom).
+
+fixture:
+  description: Heading text.
+  parts:
+    content: Text "Account settings".
+
+invariants:
+  - id: heading-role-and-level
+    rule: The heading has the heading role, the level from level and the accessible name from its text.
+  - id: size-follows-level
+    rule: Without size, the visual size is derived from the level (1 → xl, 2 → lg, 3 → md, 4 → sm, 5 and 6 → xs).
+  - id: size-never-changes-level
+    rule: An explicit size changes only the look, never the semantic level.
+    rationale: The outline belongs to the document structure, not to the design.
+  - id: outline-order
+    rule: A page has one level 1 heading and levels are not skipped.
+    verifiedBy: review
+
+mustNot:
+  - Choose the level by the desired look. Use size for the look.
+  - Fake a heading with large Text. It has no heading role and is missing from the outline.
+  - Make a heading focusable or interactive.
+
+platforms:
+  react:
+    element: h2
+    notes: Element h1–h6 from level.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Text + .font + .accessibilityAddTraits(.isHeader) + .accessibilityHeading(.h1–.h6)" }
+  figma:
+    unsupportedProps: [level]
+    notes: Text styles Heading/xs–xxl. The semantic level is passed to Figma as an annotation.
+
+conformance:
+  - id: semantics
+    title: The heading has the heading role and the level from level.
+    covers: [heading-role-and-level]
+    given: { children: content, level: 3 }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: role, value: heading }
+      - { expect: attribute, name: level, value: 3 }
+      - { expect: accessibleName, value: Account settings }
+
+  - id: size-from-level
+    title: Without size, the size is derived from the level.
+    covers: [size-follows-level]
+    given: { children: content, level: 1 }
+    steps:
+      - { do: render }
+      - { expect: style, property: typography, value: "{typography.heading.xl}" }
+
+  - id: size-keeps-level
+    title: An explicit size keeps the heading role and the level.
+    covers: [size-never-changes-level]
+    given: { children: content, level: 1, size: sm }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: role, value: heading }
+      - { expect: attribute, name: level, value: 1 }
+
+  - id: size-independent
+    title: An explicit size overrides the level's default size, the semantics stay.
+    given: { children: content, level: 1, size: sm }
+    steps:
+      - { do: render }
+      - { expect: style, property: typography, value: "{typography.heading.sm}" }

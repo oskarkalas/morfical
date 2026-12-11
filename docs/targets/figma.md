@@ -1,0 +1,97 @@
+# Figma
+
+Optional reference target (D7, profile `core/platforms/figma.yaml`). The shared generator contract and platform profiles
+are in [targets.md](../targets.md).
+
+
+The component library in Figma (role 2 in [generation-flow.md](../generation-flow.md), D5). The generator `tools/generate/figma.mjs`
+writes Plugin API scripts to `build/figma/`. They run in the library file through Figma MCP (`use_figma`), the script content
+is pasted unchanged. The limit for one script is 50,000 characters, the generator rejects a longer script.
+
+| Script | Content |
+|---|---|
+| `tokens.js` | variable collections Primitives, Theme (Light, Dark, High contrast) and Dimension, text styles and effect styles |
+| `1-zaklad.js` | icons (lucide, `Icon/<name>`), `_Slot`, PRI-15, FBK-08, PRI-07, PRI-10, TYP-04, FRM-03, FRM-04, OVL-06 |
+| `2-akce.js` | ACT-01, ACT-02, ACT-09, TYP-05 |
+| `3-formulare.js` | SEL-01, FRM-02, FRM-06, SEL-08, SEL-05 |
+| `4-navigace-data.js` | NAV-05, DAT-06, DAT-14 |
+| `5-overlaye.js` | FBK-01, OVL-01, OVL-02, OVL-07 |
+
+Each group is one section on the "Components" page. **The order is binding:** later groups insert instances
+from earlier ones (icons, Label, CloseButton, Option). Rebuilding a group deletes and recreates its components, so
+instances in later groups would point to deleted components. After regenerating group N, all groups after it are
+run as well.
+
+A change only in tokens (a new token, a different value) needs only `tokens.js`: the script updates variables and styles in place
+(by name), creates missing ones, and component bindings stay. Groups are rebuilt only when a spec, a builder
+or the runtime layer changes. Check after an update: the number of sets and of bindings to nonexistent variables (0).
+
+## Template and LLM
+
+- **Runtime layer** `packages/figma/runtime.js` (maintained by hand, minified into the scripts): loading variables and styles,
+  computing variants (axes × states, active states with suppression as in the contract), composing the style from `visual`, mapping
+  properties to Figma (`mfApply`), helpers for builders (`frame`, `text`, `icon`, `instance`, `slot`, `rect`, `arrow`),
+  assembling a component set with properties (`mfBuild`, `mfComposite`) and the scenario check (`mfVerify`).
+- **Contract** (template): from each spec, the script gets `anatomy`, `props`, `states`, `visual`, `variants`, `figma`
+  and the scenarios usable in Figma (`figmaScenarios`).
+- **Builders** `packages/figma/components/<Name>.js` (LLM, header `@morfical-generated <ID> <Name> <version> inputs:HASH`,
+  `npm run stamp`): they compose the layer tree of one variant. Options `preview` (sample values), `axes`, `previewWidth`,
+  `setName` and `rootPart` (a set for a repeated part, Option and Tab), `composite` (a composite component from instances of a set),
+  `verifyState`. `npm run generate` reports stale and missing builders as for the other targets.
+
+## Mapping
+
+- **Variants:** axes from `variants.axes` (otherwise enum props that affect appearance), states from `figma.stateAxis` as the `state` axis.
+  Variant name `size=md, state=hover`.
+- **Component properties:** `figma.textProps` → TEXT, `figma.booleanProps` → BOOLEAN, `figma.instanceSwapProps` and slots
+  (`node` props) → INSTANCE_SWAP on `_Slot`. A part with `presentWhen` depending on such a prop gets a BOOLEAN
+  `show <prop>` (or the boolean prop directly).
+- **Values:** tokens are always bound variables (colors, dimensions, spacing, radius, stroke width, opacity) or styles
+  (typography, shadow). The focus ring is a shadow with the `focus/ring/*` variables. `fill` → FILL in auto layout, `hug` → HUG.
+- **Description:** the element's identity is the layer name (anatomy part) and the variant, the component set description carries `ID Name version`.
+  MCP does not support plugin data.
+
+## Scenario check
+
+After assembly, `mfVerify` goes through scenarios with `style` and `present` expectations. It finds the variant by `given` (axes, state from `when`
+or a behavior state, e.g. `checked: true` → `state=checked`) and reads the bound variables and styles back as `{token}`.
+A scenario is skipped only when `given` contains a prop that changes appearance and is not an axis, a state or a component property.
+A part hidden behind a BOOLEAN property counts as present when the scenario expects `true`.
+`mfStructure` additionally verifies the part tree in each variant by `anatomy.parent` (result `structure`, empty = OK).
+Layers inside nested instances and parts the builder does not draw are skipped.
+
+## Reverse import (role 3)
+
+A designer's changes in the library reach the project through a review diff, never directly (D3, D5).
+
+1. Next to the assembly scripts, `npm run generate` also writes the comparison scripts `build/figma/import/tokens.js` and
+   `build/figma/import/<group>.js`. They change nothing and are pasted into `use_figma` unchanged, like the assembly scripts.
+2. **Tokens** (`import/tokens.js`): variables of all modes and text styles in Figma against the values from the tokens. It reports changed
+   values (aliases as `@name`), missing and new variables.
+3. **Components** (`import/<group>.js`, `mfImport`): the builder reassembles each variant from the current spec
+   (virtually, deleted after reading) and compares it with the variant in the library. Both sides are read the same way (`mfReadFull`:
+   the token, and when the binding is missing, the raw value `raw:14`), so a difference is always a real change. The foreground and typography
+   of a container are read from its own text, not from text in a nested instance. It reports value differences per part (the same
+   difference in all variants as `*`), missing and new variants, new layers and the spec version the set was built from
+   (the set description). Composite components (`composite`) are not compared, they consist of instances of a compared set.
+4. The results from `use_figma` are saved to `build/figma-import/` (`tokens.json`, `<group>.json`) and
+   `npm run figma:import` writes `build/figma-import/review.md` from them: for tokens, an entry in `overrides` in the seed,
+   for components, the source of the value in the spec (`visual.base…`, `visual.variants[i]…`, `visual.states…`) and a proposal
+   (a new value, an exception for a variant, for a raw value the tokens with the same value).
+5. After approval: `npm run figma:import -- --apply` writes the token changes to `brand/seed.yaml` (only the `overrides` block),
+   component changes are written to the spec by hand (new version, regeneration of implementations, see CLAUDE.md). Structural
+   changes (new variant, layer) are a spec change proposal for review. Then build and rebuild the library.
+
+**Conflict:** a set built from a spec version older than the current one has differences that may not come from the designer. The review
+diff marks it, a set without differences is only listed as "built from an older spec". For tokens a conflict cannot be detected
+(the library does not carry a token version): the import assumes that the variables in Figma come from the current seed.
+
+## Figma specifics
+
+- A variable bound to opacity is read in percent (0–100). The token generator therefore converts `opacity.*` to percent.
+- Text in a nested instance cannot be bound to a component property ("Cannot set component property references on instance
+  sublayer"). The builder only overwrites the instance text.
+- Rotation goes counterclockwise around the top left corner. The overlay arrow (`h.arrow`, a triangle from a polygon)
+  is therefore positioned after rotation by `absoluteBoundingBox` (`mfArrow`).
+- A root with HUG and a child with FILL collapses to zero width. `mfHugFill` gives it the fixed width `previewWidth` (default 320).
+- `clientStorage` and `setPluginData` do not work in MCP.

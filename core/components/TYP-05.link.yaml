@@ -1,0 +1,227 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: TYP-05
+name: Link
+kind: component
+version: 0.3.1
+phase: MVP
+status: draft
+summary: A link to another page or place. Underlined, internal or external with a new window announcement.
+description: >
+  Link is for navigation, not for actions (use Button for those). An external link has an icon (decorative) and
+  announces the new window to screen readers with hidden text.
+rationale: Navigation and actions are announced and operated differently, so navigation has its own component with the link role, Enter-only activation and a cue beyond color.
+
+dependsOn:
+  - TYP-01   # Text
+  - PRI-12   # Pressable – interaction, states
+  - PRI-14   # VisuallyHidden – new window announcement
+  - PRI-15   # Icon – external link icon
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-04   # Sizing – icon size
+  - FND-16   # Focus ring
+
+anatomy:
+  root:
+    role: control
+    composes: PRI-12
+    description: Interactive link.
+  label:
+    role: text
+    composes: TYP-01
+    description: Link text. Inherits the typography of its surroundings when it is in running text.
+  externalHint:
+    role: text
+    composes: PRI-14
+    description: Hidden text "(opens in a new window)" for screen readers.
+    change: fixed
+    rationale: The new window announcement carries the meaning, the icon is only decoration.
+    presentWhen: { external: true }
+
+  externalIcon:
+    role: icon
+    composes: PRI-15
+    a11yHidden: true
+    description: The externalLink icon after the text. externalHint carries the meaning.
+    presentWhen: { external: true }
+
+props:
+  children:
+    type: node
+    required: true
+  href:
+    type: string
+    required: true
+    description: Link target (URL or a path in the app).
+  external:
+    type: boolean
+    default: false
+    description: Open in a new window / outside the app. Announces this to screen readers.
+  tone:
+    type: enum
+    values: [primary, inherit]
+    default: primary
+    description: primary = link color, inherit = color of the surrounding text (footer links, on a colored background).
+  underline:
+    type: enum
+    values: [always, hover]
+    default: always
+    description: hover only for links that are obviously links from context (navigation). In running text always use always.
+
+events:
+  onPress:
+    description: Link activation. For navigation inside the app (router), the default navigation to href happens even without a listener.
+    payload: { pointerType: pointerType }
+
+states:
+  hover:
+    from: PRI-12
+    priority: 10
+  focusVisible:
+    from: PRI-12
+    priority: 15
+  pressed:
+    from: PRI-12
+    priority: 20
+
+visual:
+  base:
+    root:
+      foreground: "{color.intent.primary.ghost.fg}"
+      radius: "{radius.sm}"
+      transition: "{motion.transition.fast}"
+      textDecoration: underline
+      gap: "{space.1}"
+      width: hug
+    externalIcon:
+      iconSize: "{size.icon.sm}"
+  variants:
+    - when: { tone: inherit }
+      parts: { root: { foreground: none } }
+    - when: { underline: hover }
+      parts: { root: { textDecoration: none } }
+  states:
+    hover:
+      root:
+        textDecoration: underline
+    focusVisible:
+      root:
+        focusRing: "{focus.ring.default}"
+
+a11y:
+  role: link
+  accessibleName:
+    required: true
+    sources: [children]
+  focus:
+    focusable: true
+    indicator: "{focus.ring.default}"
+  keyboard:
+    - keys: [Enter]
+      action: Follows the link (onPress). Space does not activate a link.
+  notes: >
+    A link differs from the surrounding text by more than color (underline), WCAG 1.4.1. The link text should make sense
+    out of context ("View invoice", not "here"). External link: the accessible name ends with "(opens in a new window)".
+
+fixture:
+  description: A link with text and an element after it.
+  parts:
+    text: Text "View invoice".
+
+invariants:
+  - id: link-role-and-name
+    rule: The role is link and the accessible name is the link text.
+  - id: enter-only
+    rule: Enter activates the link, Space does not.
+  - id: external-announced
+    rule: The accessible name of an external link ends with "(opens in a new window)". The icon is decorative and hidden from screen readers.
+  - id: focus-visible
+    rule: Keyboard focus shows the focus ring.
+  - id: not-color-only
+    rule: In running text a link is underlined, color alone never tells it apart from the surrounding text (WCAG 1.4.1).
+
+mustNot:
+  - Use Link for an action that does not navigate. Use Button (ACT-01).
+  - Use underline hover for links in running text.
+  - Mark an external link only with the icon. The hidden text carries the meaning.
+  - Write link text that makes no sense out of context ("here", "more").
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: useLink }
+    element: a
+    notes: external → target="_blank" rel="noopener noreferrer". Router through RouterProvider (react-aria).
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Link(destination:) / Button with .accessibilityAddTraits(.isLink)" }
+    unsupportedProps: [underline]
+    notes: On iOS links are not underlined outside running text. underline only for AttributedString in text.
+  figma:
+    componentSetName: Link
+    stateAxis: [hover, pressed, focusVisible]
+    booleanProps: [external]
+    unsupportedProps: [href]
+
+conformance:
+  - id: role-and-name
+    title: The link role and an accessible name from the text.
+    covers: [link-role-and-name]
+    given: { children: text, href: /invoices/42 }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: role, value: link }
+      - { expect: accessibleName, value: View invoice }
+
+  - id: enter-not-space
+    title: Enter activates the link, Space does not.
+    covers: [enter-only]
+    given: { children: text, href: /invoices/42 }
+    platforms: { exclude: [figma, swiftui], reason: On iOS Space also activates a link from the keyboard (system behavior). }
+    steps:
+      - { do: render }
+      - { do: focus }
+      - { do: keyDown, key: Space }
+      - { expect: event, name: onPress, times: 0 }
+      - { do: keyDown, key: Enter }
+      - { expect: event, name: onPress, times: 1 }
+
+  - id: external-announced
+    title: An external link announces the new window.
+    covers: [external-announced]
+    given: { children: text, href: "https://example.com", external: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, value: View invoice (opens in a new window) }
+      - { expect: visible, target: externalHint, value: false }
+      - { expect: present, target: externalIcon, value: true }
+
+  - id: focus-ring
+    title: Keyboard focus shows the focus ring.
+    covers: [focus-visible]
+    given: { children: text, href: /invoices/42 }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: state, name: focusVisible, active: true }
+      - { expect: style, property: focusRing, value: "{focus.ring.default}" }
+
+  - id: underlined
+    title: By default a link is underlined, color alone never tells it apart.
+    covers: [not-color-only]
+    given: { children: text, href: /invoices/42 }
+    platforms: { exclude: [figma, swiftui], reason: "On iOS links are not underlined outside running text (platform convention); Figma binds no token to text decoration." }
+    steps:
+      - { do: render }
+      - { expect: style, property: textDecoration, value: underline }
+
+  - id: tokens
+    title: The default link has the primary color (also applies to Figma).
+    given: { children: text, href: /invoices/42 }
+    steps:
+      - { do: render }
+      - { expect: style, property: foreground, value: "{color.intent.primary.ghost.fg}" }

@@ -1,0 +1,404 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: NAV-05
+name: Tabs
+kind: component
+version: 0.2.0
+phase: MVP
+status: draft
+summary: Tabs that switch content panels. Variants line, enclosed and pill, arrow key navigation, automatic or manual activation.
+description: >
+  For switching between related views at the same level without leaving the page. Navigation between pages is
+  NavigationMenu/SideNav, not Tabs. Tabs and panels are paired by key (each tab has a key, a label and optionally
+  disabled, the panel has the same key). Tab overflow (priority+ menu, BHV-20) comes in phase 2. Until then
+  the tab list scrolls horizontally.
+rationale: One tab pattern with roving focus and key-paired panels gives every platform the same navigation and announcement, whatever the visual variant.
+
+dependsOn:
+  - BHV-07   # RovingFocus – arrow keys, one tab stop
+  - BHV-09   # CollectionSelection – single tab selection, disabled keys
+  - PRI-12   # Pressable – tab
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-04   # Sizing
+  - FND-05   # Radius
+  - FND-06   # Border
+  - FND-07   # Elevation
+  - FND-08   # Opacity
+  - FND-09   # Motion
+  - FND-16   # Focus ring
+
+anatomy:
+  root:
+    role: container
+    description: Wrapper of the tab list and the panels.
+  list:
+    role: container
+    description: Tab list (tabList).
+  tab:
+    parent: list
+    role: control
+    composes: PRI-12
+    repeat: true
+    description: A single tab. Repeated for each item.
+    change: fixed
+    rationale: Each tab carries the tab role and its selected and disabled state.
+  indicator:
+    parent: tab
+    role: decoration
+    description: Underline of the selected tab in the line variant.
+    presentWhen: { variant: line, $state: selected }
+  panel:
+    role: container
+    repeat: true
+    description: Tab content. Repeated for each item, only the panel of the selected tab is visible.
+
+props:
+  children:
+    type: node
+    required: true
+    description: Tabs and panels paired by key.
+  label:
+    type: string
+    description: Accessible name of the tab list when no heading above it provides one.
+  value:
+    type: string
+    description: Key of the selected tab (controlled state).
+    controllable: { defaultProp: defaultValue, changeEvent: onValueChange }
+  defaultValue:
+    type: string
+    description: Initially selected tab. Without a value it is the first enabled one.
+  variant:
+    type: enum
+    values: [line, enclosed, pill]
+    default: line
+    description: line = underline, enclosed = segmented control on a background, pill = highlighted tab.
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+  orientation:
+    type: enum
+    values: [horizontal, vertical]
+    default: horizontal
+  activationMode:
+    type: enum
+    values: [automatic, manual]
+    default: automatic
+    change: fixed
+    rationale: Both activation modes are part of the keyboard contract.
+    description: automatic = a tab is selected as soon as an arrow key moves to it, manual = only on Enter or Space (for panels that are expensive to load).
+  keepMounted:
+    type: boolean
+    default: false
+    description: Keep inactive panels in the tree (hidden). Without it only the panel of the selected tab is mounted (lazy).
+  fullWidth:
+    type: boolean
+    default: false
+    description: Tabs share the list width evenly.
+
+events:
+  onValueChange:
+    description: The user selected a different tab.
+    change: fixed
+    payload: { value: value }
+
+variants:
+  axes: [variant, size]
+
+states:
+  hover:
+    from: PRI-12
+    priority: 10
+  focusVisible:
+    from: PRI-12
+    priority: 15
+  pressed:
+    from: PRI-12
+    priority: 20
+  selected:
+    from: BHV-09
+    priority: 30
+    description: The tab is selected (its key is in selectedKeys).
+  selectedEnclosed:
+    when: { $state: selected, variant: enclosed }
+    priority: 31
+  selectedPill:
+    when: { $state: selected, variant: pill }
+    priority: 32
+  disabled:
+    from: PRI-12
+    priority: 40
+    suppresses: [hover, pressed, focusVisible, selected, selectedEnclosed, selectedPill]
+
+behaviors:
+  - id: BHV-07
+    config: { orientation: $orientation, loop: true }
+    description: Arrow keys between tabs by orientation, one tab stop (the selected tab).
+  - id: BHV-09
+    config: { selectionMode: single, disallowEmptySelection: true }
+    description: Always exactly one selected tab, disabled tabs cannot be selected.
+
+visual:
+  base:
+    list:
+      gap: "{space.0}"
+    tab:
+      foreground: "{color.fg.muted}"
+      typography: "{typography.label.$size}"
+      height: "{size.control.$size.height}"
+      paddingX: "{space.control.$size.paddingX}"
+      gap: "{space.control.$size.gap}"
+      radius: "{radius.control.$size}"
+      transition: "{motion.transition.fast}"
+      width: hug
+    indicator:
+      height: "{border.width.thick}"
+      background: "{color.intent.primary.solid.bg}"
+      width: fill
+    panel:
+      paddingY: "{space.stack.md}"
+  variants:
+    - when: { variant: enclosed }
+      parts:
+        list:
+          background: "{color.bg.subtle}"
+          paddingX: "{space.1}"
+          paddingY: "{space.1}"
+          radius: "{radius.control.$size}"
+          gap: "{space.1}"
+    - when: { variant: pill }
+      parts:
+        list:
+          gap: "{space.1}"
+        tab:
+          radius: "{radius.full}"
+    - when: { fullWidth: true }
+      parts:
+        list:
+          width: fill
+        tab:
+          width: fill
+  states:
+    hover:
+      tab:
+        foreground: "{color.fg.default}"
+    focusVisible:
+      tab:
+        focusRing: "{focus.ring.default}"
+    selected:
+      tab:
+        foreground: "{color.fg.default}"
+    selectedEnclosed:
+      tab:
+        background: "{color.bg.default}"
+        shadow: "{shadow.sm}"
+    selectedPill:
+      tab:
+        background: "{color.intent.primary.soft.bg}"
+        foreground: "{color.intent.primary.soft.fg}"
+    disabled:
+      tab:
+        opacity: "{opacity.disabled}"
+
+a11y:
+  role: tabList
+  accessibleName:
+    required: false
+    sources: [label]
+  focus:
+    focusable: true
+    indicator: "{focus.ring.default}"
+  keyboard:
+    - keys: [ArrowRight, ArrowLeft]
+      action: Next / previous tab (skips disabled ones, wraps around at the end). In automatic mode it also selects it.
+      when: { orientation: horizontal }
+    - keys: [ArrowDown, ArrowUp]
+      action: Next / previous tab.
+      when: { orientation: vertical }
+    - keys: [Home, End]
+      action: First / last enabled tab.
+    - keys: [Enter, Space]
+      action: Selects the focused tab.
+      when: { activationMode: manual }
+    - keys: [Tab]
+      action: Moves from the selected tab into its panel (a panel without focusable content is focusable itself).
+  attributes:
+    - name: selected
+      value: true
+      target: tab
+      when: { $state: selected }
+    - name: disabled
+      value: true
+      target: tab
+      when: { $state: disabled }
+    - name: orientation
+      value: $orientation
+      target: list
+  minTargetSize: "{size.target.min}"
+  notes: >
+    Roles by part: list = tabList, tab = tab, panel = tabPanel. A tab is linked to its panel
+    and the panel is named by the tab. One tab stop: Tab enters the selected
+    tab and the next Tab goes into the panel.
+
+invariants:
+  - id: roles-by-part
+    rule: The list is a tabList, each tab a tab and each panel a tabPanel. The first enabled tab is selected by default.
+  - id: arrows-skip-disabled
+    rule: Arrow keys along the orientation move between enabled tabs and skip disabled ones, the other arrows are ignored.
+  - id: activation-mode
+    rule: In automatic mode moving focus selects the tab, in manual mode only Enter or Space selects it.
+  - id: one-tab-stop
+    rule: The tab list is one tab stop. Tab moves from the selected tab into its panel and then onward.
+  - id: controlled-from-outside
+    rule: A controlled value only reports onValueChange and changes only when value changes from outside.
+
+mustNot:
+  - Use Tabs to navigate between pages. That is NavigationMenu or SideNav.
+  - Make every tab a separate tab stop.
+  - Let a disabled tab be selected by press or keyboard.
+  - Render Tabs as the app's bottom navigation bar. Switching app sections is NAV-04.
+
+fixture:
+  description: Three tabs with keys a, b, c. Tab b is disabled. Panels a and c, followed by a focusable element.
+  parts:
+    items: Tabs A, B (disabled), C with panels.
+    tabA: Tab A (key a).
+    tabB: Tab B (key b), disabled.
+    tabC: Tab C (key c).
+    panelA: Panel of tab A, without focusable content.
+    panelC: Panel of tab C.
+    after: Focusable element after Tabs.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useTabList + useTab + useTabPanel (react-stately useTabListState)" }
+    notes: keepMounted = shouldForceMount on TabPanel. The line indicator is a separate element moved under the selected tab (with a transition).
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Picker(.segmented) for enclosed, custom HStack + matchedGeometryEffect for line and pill" }
+    unsupportedProps: [keepMounted, activationMode]
+    notes: TabView is the bottom navigation (NAV-04), not Tabs. On iOS tabs always activate immediately (no manual).
+  figma:
+    componentSetName: Tabs
+    stateAxis: [hover, pressed, focusVisible, selected, disabled]
+    booleanProps: [fullWidth]
+    unsupportedProps: [label, value, defaultValue, activationMode, keepMounted]
+    notes: Generates a component set for a single tab (Tab) and a composed Tabs with a slot for the tabs.
+
+conformance:
+  - id: roles-and-default
+    title: Part roles and default selection of the first enabled tab.
+    covers: [roles-by-part]
+    given: { children: items }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: role, target: list, value: tabList }
+      - { expect: role, target: tabA, value: tab }
+      - { expect: attribute, target: tabA, name: selected, value: true }
+      - { expect: role, target: panelA, value: tabPanel }
+      - { expect: visible, target: panelA, value: true }
+
+  - id: arrow-automatic
+    title: An arrow key skips the disabled tab and selects the next one in automatic mode.
+    covers: [arrows-skip-disabled, activation-mode]
+    given: { children: items }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: tabA }
+      - { do: keyDown, key: ArrowRight }
+      - { expect: focused, target: tabC }
+      - { expect: attribute, target: tabC, name: selected, value: true }
+      - { expect: state, target: tabC, name: selected, active: true }
+      - { expect: state, target: tabA, name: selected, active: false }
+      - { expect: event, name: onValueChange, times: 1, with: { value: c } }
+      - { expect: visible, target: panelC, value: true }
+
+  - id: manual-activation
+    title: In manual mode an arrow key only moves focus, Enter selects.
+    covers: [activation-mode]
+    given: { children: items, activationMode: manual }
+    platforms: { exclude: [figma, swiftui], reason: Manual activation is not used on iOS. }
+    steps:
+      - { do: render }
+      - { do: focus, target: tabA }
+      - { do: keyDown, key: ArrowRight }
+      - { expect: focused, target: tabC }
+      - { expect: event, name: onValueChange, times: 0 }
+      - { do: keyDown, key: Enter }
+      - { expect: attribute, target: tabC, name: selected, value: true }
+      - { expect: event, name: onValueChange, times: 1, with: { value: c } }
+
+  - id: vertical
+    title: In vertical orientation the up and down arrows navigate, horizontal ones are ignored.
+    covers: [arrows-skip-disabled]
+    given: { children: items, orientation: vertical }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: attribute, target: list, name: orientation, value: vertical }
+      - { do: focus, target: tabA }
+      - { do: keyDown, key: ArrowRight }
+      - { expect: focused, target: tabA }
+      - { do: keyDown, key: ArrowDown }
+      - { expect: focused, target: tabC }
+
+  - id: disabled-tab
+    title: A disabled tab cannot be selected by press.
+    given: { children: items }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: tabB }
+      - { expect: event, name: onValueChange, times: 0 }
+      - { expect: attribute, target: tabB, name: disabled, value: true }
+      - { expect: state, target: tabB, name: disabled, active: true }
+
+  - id: tab-into-panel
+    title: Tab moves from the selected tab into the panel and then onward.
+    covers: [one-tab-stop]
+    given: { children: items }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: tabA }
+      - { do: tab }
+      - { expect: focused, target: panelA }
+      - { do: tab }
+      - { expect: focused, target: after }
+
+  - id: controlled
+    title: A controlled value changes only from outside.
+    covers: [controlled-from-outside]
+    given: { children: items, value: a }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: tabC }
+      - { expect: event, name: onValueChange, times: 1, with: { value: c } }
+      - { expect: attribute, target: tabA, name: selected, value: true }
+      - { do: setProps, props: { value: c } }
+      - { expect: attribute, target: tabC, name: selected, value: true }
+
+  - id: lazy-panels
+    title: Without keepMounted only the selected panel is mounted, with it the others are hidden.
+    given: { children: items }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: present, target: panelC, value: false }
+      - { do: setProps, props: { keepMounted: true } }
+      - { expect: present, target: panelC, value: true }
+      - { expect: visible, target: panelC, value: false }
+
+  - id: line-tokens
+    title: The line md variant is bound to the correct tokens (applies to Figma too).
+    given: { children: items, variant: line, size: md }
+    steps:
+      - { do: render }
+      - { expect: style, target: tab, property: typography, value: "{typography.label.md}" }
+      - { expect: style, target: indicator, property: background, value: "{color.intent.primary.solid.bg}" }
