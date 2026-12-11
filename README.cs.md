@@ -214,6 +214,12 @@ každé úpravě zkontroluje manifesty projektu:
 Příspěvky jsou vítané. Nejdřív si přečti [`CONTRIBUTING.md`](CONTRIBUTING.md): každý commit potřebuje podpis DCO
 (`git commit -s`).
 
+## Podpora
+
+Morfical je zdarma a open source. Pokud ti šetří čas, můžeš jeho vývoj podpořit:
+
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/oskarkalas)
+
 ## Licence
 
 Kód, spec, tokeny i dokumentace jsou pod licencí [Apache 2.0](LICENSE). Jméno „Morfical“ a logo licence

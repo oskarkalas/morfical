@@ -214,6 +214,12 @@ that checks your project's manifests after every edit:
 Contributions are welcome. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) first: every commit needs a DCO sign-off
 (`git commit -s`).
 
+## Support
+
+Morfical is free and open source. If it saves you time, you can support its development:
+
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/oskarkalas)
+
 ## License
 
 Code, specs, tokens and documentation are licensed under the [Apache License 2.0](LICENSE).

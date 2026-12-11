@@ -23,6 +23,7 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Added
 
+- GitHub Sponsors: `.github/FUNDING.yml` (Sponsor button on the repository) and a Support section in both READMEs.
 - **CI on GitHub Actions** (`.github/workflows/check.yml`): `npm run check` and the React conformance tests on every push
   to main, every `v*` tag and every pull request.
 
