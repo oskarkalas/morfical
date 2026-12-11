@@ -15,3 +15,5 @@ packages/react/.vitest/
 TODO.md
 # local Claude Code settings and the development hooks (not part of the public repository)
 .claude/
+# private maintainer notes, loaded by Claude Code with CLAUDE.md
+CLAUDE.local.md

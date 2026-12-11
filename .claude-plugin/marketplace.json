@@ -1,7 +1,8 @@
 {
   "name": "morfical",
   "owner": {
-    "name": "Oskar Kalaš"
+    "name": "Oskar Kalaš",
+    "email": "developer@morfical.com"
   },
   "metadata": {
     "description": "Morfical: a platform-agnostic design system as context (component manifests, tokens, conformance tests) with optional guide skills."

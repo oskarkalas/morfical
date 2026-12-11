@@ -11,6 +11,12 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ## [Unreleased]
 
+### Changed
+
+- `CLAUDE.md` keeps only what contributors need (layout, commands, rules); the maintainer's working notes moved to a
+  gitignored `CLAUDE.local.md`, which Claude Code loads automatically. Contact e-mail `developer@morfical.com` in
+  `package.json` and the plugin manifests.
+
 ### Removed
 
 - `.claude/` (the maintainer's local Claude Code settings and development hooks) is no longer tracked and is gitignored.
