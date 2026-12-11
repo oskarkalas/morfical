@@ -11,6 +11,10 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ## [Unreleased]
 
+### Removed
+
+- `.claude/` (the maintainer's local Claude Code settings and development hooks) is no longer tracked and is gitignored.
+
 ### Added
 
 - **CI on GitHub Actions** (`.github/workflows/check.yml`): `npm run check` and the React conformance tests on every push

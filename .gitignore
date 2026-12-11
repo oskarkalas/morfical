@@ -13,3 +13,5 @@ packages/swiftui/Conformance/UITests/Generated/
 packages/react/.vitest/
 # private tasks (not part of the public repository)
 TODO.md
+# local Claude Code settings and the development hooks (not part of the public repository)
+.claude/

@@ -32,7 +32,7 @@ All repository content (code, specs, docs, changelog, commit messages) is in Eng
 - `skills/<name>/SKILL.md` – optional guide skills (D10): `morfical` (based on `docs/guide.md`),
   `morfical-react|swiftui|compose` (based on `docs/targets/<platform>.md`), `morfical-new-target`; update them when the source changes
 - `.claude-plugin/` (Claude Code plugin and marketplace, icon) and `hooks/` (plugin hook: `check` after a change in
-  `<project>/morfical/`); check with `claude plugin validate .`. The repository's development hook is separate in `.claude/hooks/`
+  `<project>/morfical/`); check with `claude plugin validate .`. The maintainer's local development hook is separate in `.claude/hooks/`
 - `docs/` – `cli.md` (installing and using the CLI, also published at morfical.com/docs/cli), `guide.md` (guide from input to components in the project, D10), `generation-flow.md` (decisions D1–D10, processes), `component-spec.md` (how to write a spec), `tokens.md`, `targets.md` (shared generator contract, profiles, status) and `targets/<platform>.md` (React, SwiftUI, Compose, Figma; source of the platform skills), `review-mvp.md` (findings from generation for review)
 
 ## Commands
@@ -57,7 +57,7 @@ All repository content (code, specs, docs, changelog, commit messages) is in Eng
 - After finishing a spec, update its state in `CATALOG.md` (◐ = spec done; ☑ only after conformance on all targets).
 - **Every change or new thing = update `docs/`** in the same step: a new convention, a change to the schema, validator or tokens must be described in the relevant document. Fix outdated facts, do not just add to them.
 - **Every change = an entry in `CHANGELOG.md`** in the `[Unreleased]` section (Added / Changed / Fixed / Removed). On commit the entries move under a date. The commit hash is filled in at the next changelog edit (it is not known yet in the same commit).
-  Enforced by the hook `.claude/hooks/check-changelog.sh` (blocks a commit without a changelog entry).
+  Enforced locally by the hook `.claude/hooks/check-changelog.sh` (blocks a commit without a changelog entry); `.claude/` is gitignored.
 
 ## Context and notes
 
