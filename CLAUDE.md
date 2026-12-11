@@ -20,6 +20,7 @@ All repository content (code, specs, docs, changelog, commit messages) is in Eng
 - `packages/swiftui/` – Swift Package (iOS 18), components, host and XCUITests in `Conformance/`
 - `packages/compose/` – Gradle project for Android: `morfical/src/main/kotlin/dev/morfical/components/` (LLM), `generated/` and tests `conformance/generated/` (template, gitignored), `Support.kt` and `Harness.kt` by hand
 - `build/` – output (gitignored, do not edit)
+- `.github/workflows/check.yml` – CI: `npm run check` and `test:react` on push, pull request and `v*` tags
 - Versioning and the release checklist are in `CONTRIBUTING.md` (Versioning and releases); releases are git tags `vX.Y.Z` with a GitHub Release, docs pin the install to the latest tag
 - `README.md` (English) and `README.cs.md` (Czech translation) – introduction for visitors (what it is, the flow, status, commands); when
   the status or commands change, update both versions

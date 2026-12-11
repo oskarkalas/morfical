@@ -11,7 +11,10 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- **CI on GitHub Actions** (`.github/workflows/check.yml`): `npm run check` and the React conformance tests on every push
+  to main, every `v*` tag and every pull request.
 
 ## [0.1.0] - 2026-12-11
 
