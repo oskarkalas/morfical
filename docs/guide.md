@@ -36,7 +36,7 @@ that pass `check`. From there the procedure is the same for everyone.
   npm i -D github:oskarkalas/morfical     # then: npx morfical <command>
   ```
 
-  The project folder defaults to the current folder. The commands below are written as `node <morfical>/tools/project.mjs …`,
+  The project folder defaults to the current folder. All commands: [cli.md](cli.md). The commands below are written as `node <morfical>/tools/project.mjs …`,
   which is the same as `npx morfical …`.
 - The target project (any stack). Commands run from its root.
 

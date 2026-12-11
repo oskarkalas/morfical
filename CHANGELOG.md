@@ -16,6 +16,9 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Added
 
+- **`docs/cli.md`:** installing the CLI (npm, npx, a checkout for projects without Node), a quick start, what export
+  puts in the project, every command with its options, everyday tasks, CI and use with AI tools. Linked from both
+  READMEs and the guide, and published on the website as /docs/cli (synced from this file).
 - **Public release:** the repository history is squashed into one initial commit (the private history held work notes and
   early commit messages in Czech and a private Figma file key); the content is unchanged.
 - **Installable CLI (`morfical` 0.1.0):** `package.json` is now a package (`bin`, `files`, metadata; reference

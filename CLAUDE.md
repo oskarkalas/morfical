@@ -31,7 +31,7 @@ All repository content (code, specs, docs, changelog, commit messages) is in Eng
   `morfical-react|swiftui|compose` (based on `docs/targets/<platform>.md`), `morfical-new-target`; update them when the source changes
 - `.claude-plugin/` (Claude Code plugin and marketplace, icon) and `hooks/` (plugin hook: `check` after a change in
   `<project>/morfical/`); check with `claude plugin validate .`. The repository's development hook is separate in `.claude/hooks/`
-- `docs/` – `guide.md` (guide from input to components in the project, D10), `generation-flow.md` (decisions D1–D10, processes), `component-spec.md` (how to write a spec), `tokens.md`, `targets.md` (shared generator contract, profiles, status) and `targets/<platform>.md` (React, SwiftUI, Compose, Figma; source of the platform skills), `review-mvp.md` (findings from generation for review)
+- `docs/` – `cli.md` (installing and using the CLI, also published at morfical.com/docs/cli), `guide.md` (guide from input to components in the project, D10), `generation-flow.md` (decisions D1–D10, processes), `component-spec.md` (how to write a spec), `tokens.md`, `targets.md` (shared generator contract, profiles, status) and `targets/<platform>.md` (React, SwiftUI, Compose, Figma; source of the platform skills), `review-mvp.md` (findings from generation for review)
 
 ## Commands
 

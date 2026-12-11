@@ -146,7 +146,8 @@ npx morfical verify                          # v CI: žádný ručně upravený 
 
 Balíček nese manifesty, schémata, profily platforem, recepty tokenů, katalog, průvodce i skilly, takže AI nástroj
 v projektu najde nové specifikace v `node_modules/morfical` a v CLI. Projekty bez Node spustí stejně
-`node <checkout>/bin/morfical.mjs`. Všechny příkazy vypíše `npx morfical help`.
+`node <checkout>/bin/morfical.mjs`. Instalaci, všechny příkazy a běžné úlohy popisuje [docs/cli.md](docs/cli.md)
+(anglicky, také na [morfical.com/docs/cli](https://morfical.com/docs/cli/)).
 
 ### Použít Morfical ve vlastním projektu
 

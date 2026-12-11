@@ -146,7 +146,8 @@ npx morfical verify                          # in CI: no hand-edited or stale ge
 
 The package carries the manifests, schemas, platform profiles, token recipes, the catalog, the guide and the skills, so
 an AI tool in your project finds new specs in `node_modules/morfical` and the CLI. Projects without Node can run
-`node <checkout>/bin/morfical.mjs` the same way. `npx morfical help` lists all commands.
+`node <checkout>/bin/morfical.mjs` the same way. Installation, every command and the everyday tasks are described in
+[docs/cli.md](docs/cli.md) (also at [morfical.com/docs/cli](https://morfical.com/docs/cli/)).
 
 ### Use Morfical in your project
 
