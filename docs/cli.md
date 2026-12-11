@@ -62,12 +62,16 @@ your-project/
   AGENTS.md, CLAUDE.md      a short Morfical block pointing AI tools to morfical/ and the catalog
 ```
 
-The block in `AGENTS.md` and `CLAUDE.md` sits between `<!-- morfical:start -->` and `<!-- morfical:end -->`. Export only
-ever rewrites that part. Use `--no-agents` to skip it.
+The block in `AGENTS.md` and `CLAUDE.md` sits between two HTML comment markers, `morfical:start` and `morfical:end`.
+Export only ever rewrites that part. Use `--no-agents` to skip it.
 
 ## Commands
 
-### `catalog [query] [--spec] [--json]`
+### catalog
+
+```bash
+npx morfical catalog [query] [--spec] [--json]
+```
 
 Lists what Morfical offers, grouped by category. For each item it shows the phase, the status (☑ = verified on all
 targets), whether a manifest exists (`spec` = ready to export) and ● when your project already has it.
@@ -78,7 +82,11 @@ npx morfical catalog dialog       # search by ID, name, description or category
 npx morfical catalog --spec       # only what can be exported today
 ```
 
-### `export [ID…] [--target <t,…>] [--to <folder>] [--no-agents]`
+### export
+
+```bash
+npx morfical export [ID…] [--target <t,…>] [--to <folder>] [--no-agents]
+```
 
 Copies the manifests of the given components **and all their dependencies** into `morfical/`, with the schemas,
 platform profiles, token recipes and a default seed. Without IDs it copies everything. It **never overwrites** a file
@@ -89,7 +97,11 @@ that is already there, so you can run it again to add more components.
 A catalog item without a manifest cannot be exported. The command says so; write it as your own manifest instead
 (ID with a number from 90 to 99, see [component-spec.md](component-spec.md)).
 
-### `check [--json]`
+### check
+
+```bash
+npx morfical check [--json]
+```
 
 Validates the local manifests: schema, file names, dependencies, cycles and generation order. It shows which manifests
 you **adopted** unchanged, **modified** or wrote yourself (**own**), and the input hash of each component.
@@ -98,7 +110,11 @@ For a modified manifest it also checks the **guardrails** against the adopted or
 `change: fixed`, invariants, the scenarios that verify them, `mustNot` and accessibility may not be weakened. A
 deliberate departure needs a `deviations` entry with a reason. Run `check` after every manifest change.
 
-### `generate --target <react|swiftui|compose> [--into <folder>] [--strict]`
+### generate
+
+```bash
+npx morfical generate --target <react|swiftui|compose> [--into <folder>] [--strict]
+```
 
 Runs `check`, derives tokens from your `seed.yaml` and writes the template part into the package folder: platform
 tokens, a contract per component, conformance tests, runtime support and the test harness. The first run also writes
@@ -108,7 +124,11 @@ It reports each component as **current**, **stale** (its manifest, or the interf
 **missing**, and prints the test command. `--into` is remembered, so later runs do not need it. `--strict` fails on stale
 components.
 
-### `stamp [--target <t>] [--reviewed ID…] [--model <id>] [--via <skill>]`
+### stamp
+
+```bash
+npx morfical stamp [--target <t>] [--reviewed ID…] [--model <id>] [--via <skill>]
+```
 
 Writes the input hash and the output hash into the header of every component file your AI tool wrote, and records
 them in `morfical.lock.json` together with the model and the skill or prompt.
@@ -116,18 +136,30 @@ them in `morfical.lock.json` together with the model and the skill or prompt.
 - New files start with the header `@morfical-generated <ID> <Name> <version> inputs:HASH`; `stamp` fills it in.
 - After a manifest change, regenerate the stale files, review them, run the tests, then `stamp --reviewed <ID…>`.
 
-### `verify`
+### verify
+
+```bash
+npx morfical verify
+```
 
 Fails when generated code was edited by hand after stamping, a file is unstamped, missing from the lockfile or stale.
 Run it in CI and in a pre-commit hook (see below).
 
-### `upgrade [ID…] [--apply] [--accept ID…]`
+### upgrade
+
+```bash
+npx morfical upgrade [ID…] [--apply] [--accept ID…]
+```
 
 Compares your manifests with the installed Morfical. Manifests you did not change are updated with `--apply`. For
 manifests you changed it writes the new Morfical version to `morfical/upgrade/` as a **proposal**: merge it into your
 copy, run `check`, then `--accept <ID…>`. Your changes are never overwritten.
 
-### `tokens --seed <file> [--recipes <file>] [--specs <folder>] --out <folder>`
+### tokens
+
+```bash
+npx morfical tokens --seed <file> [--recipes <file>] [--specs <folder>] --out <folder>
+```
 
 Derives the full token set (light, dark, high contrast) from a seed and checks color contrast. `generate` does this
 for you; use it on its own to try a brand.
@@ -136,7 +168,12 @@ for you; use it on its own to try a brand.
 npx morfical tokens --seed morfical/seed.yaml --recipes morfical/tokens/recipes.yaml --specs morfical/components --out build/tokens
 ```
 
-### `help`, `--version`
+### help and version
+
+```bash
+npx morfical help
+npx morfical --version
+```
 
 Lists the commands; prints the installed version.
 
