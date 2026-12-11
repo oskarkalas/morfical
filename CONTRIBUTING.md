@@ -76,7 +76,7 @@ Projects pin a release: `npm i -D github:oskarkalas/morfical#v0.1.0`. Upgrading 
 4. Update the pinned version in `docs/cli.md`, both READMEs and `docs/guide.md` (`#vX.Y.Z`).
 5. Commit (`Release X.Y.Z`), tag `git tag -a vX.Y.Z -m "Morfical X.Y.Z"`, push with tags.
 6. `gh release create vX.Y.Z` with the changelog section as notes. CI must be green on the tag.
-7. Update the numbers on morfical.com if they changed (scenarios, components) and rebuild the docs.
+7. Update the pinned version in the install snippet on morfical.com (`../morfical_web/site/index.html`) and the numbers there if they changed (scenarios, components); rebuild and deploy the docs.
 
 ## Developer Certificate of Origin (DCO)
 
