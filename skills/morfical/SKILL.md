@@ -52,7 +52,7 @@ Then follow only the matching steps below. Keep the user informed of where you a
 
 Each ⏸ is a confirmation point: show the result, wait for the user's approval, never go past it on your own.
 
-1. **Set up the context** (new project). Ask which targets (react, swiftui, compose) and which components; the
+1. **Set up the context** (new project). Ask which targets (react, swiftui, compose, react-native) and which components; the
    catalog with status is `<morfical>/CATALOG.md` (☑ = verified on all targets). ⏸ Then:
    `export --to . --target <targets> [IDs…]` (no IDs = everything).
 2. **Brand** → `morfical/seed.yaml`. Read `<morfical>/docs/guide.md`, section 3, and use its table for the
@@ -76,7 +76,7 @@ Each ⏸ is a confirmation point: show the result, wait for the user's approval,
    ⏸ The manifest change. Then generate (step 6) and update only the components reported as stale, as a patch from the
    existing file and the manifest diff.
 6. **Generate code**: `generate . --target <t> [--into <package folder>]` (ask for the folder the first time).
-   For writing or updating component code, use the platform skill `morfical-<target>` (react, swiftui, compose);
+   For writing or updating component code, use the platform skill `morfical-<target>` (react, swiftui, compose, react-native);
    without it, follow `<morfical>/docs/targets/<target>.md`. New files get the header with `inputs:HASH`, then
    `stamp . --target <t> --model <model id> --via <skill>`; after a reviewed change add `--reviewed <IDs…>`. stamp
    writes the input and output hash and the lockfile `morfical.lock.json` (D12).

@@ -255,7 +255,7 @@ In the `skills/` folder (`SKILL.md` format, in English because other projects re
 | Skill | What it does | Source |
 |---|---|---|
 | `morfical` | guide: two opening questions, steps 2–8 of this document, confirmation points | `docs/guide.md` |
-| `morfical-react`, `morfical-swiftui`, `morfical-compose` | writing and changing components for the platform, verification with tests | `docs/targets/<platform>.md` |
+| `morfical-react`, `morfical-swiftui`, `morfical-compose`, `morfical-react-native` | writing and changing components for the platform, verification with tests | `docs/targets/<platform>.md` |
 | `morfical-new-target` | a new platform or stack in Morfical (profile, generator, harness), until it passes conformance | `docs/targets.md` |
 
 A skill finds Morfical two folders above its file (`skills/<name>/SKILL.md`), otherwise in `$MORFICAL_HOME`, or it asks.

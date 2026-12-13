@@ -205,7 +205,7 @@ Projekt je zatím ve vývoji (verze `0.0.0`, spec ve stavu `draft`).
 
 Postup funguje s libovolným AI nástrojem i bez něj: je v [`docs/guide.md`](docs/guide.md) a v nástrojích. Složka
 `skills/` přidává skilly průvodce (formát `SKILL.md`): `morfical` provede od obrázku, Figmy nebo rozhovoru
-k ověřeným komponentám, `morfical-react`, `morfical-swiftui` a `morfical-compose` píšou kód pro jednu platformu,
+k ověřeným komponentám, `morfical-react`, `morfical-swiftui`, `morfical-compose` a `morfical-react-native` píšou kód pro jednu platformu,
 `morfical-new-target` přidá platformu. V Claude Code je repozitář zároveň plugin s těmito skilly a hookem, který po
 každé úpravě zkontroluje manifesty projektu:
 

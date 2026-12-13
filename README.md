@@ -205,7 +205,7 @@ an AI tool in your project finds new specs in `node_modules/morfical` and the CL
 
 The process works with any AI tool or none: it is in [`docs/guide.md`](docs/guide.md) and the tools. The `skills/`
 folder adds guide skills (`SKILL.md` format): `morfical` walks you from an image, a Figma file or a conversation to
-verified components, `morfical-react`, `morfical-swiftui` and `morfical-compose` write code for one platform,
+verified components, `morfical-react`, `morfical-swiftui`, `morfical-compose` and `morfical-react-native` write code for one platform,
 `morfical-new-target` adds a platform. In Claude Code the repository is also a plugin with these skills and a hook
 that checks your project's manifests after every edit:
 
