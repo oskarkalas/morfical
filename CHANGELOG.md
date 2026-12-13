@@ -30,7 +30,8 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
   Jest conformance tests), hand-written `runtime.ts` and harness (React Native Testing Library in Node), package
   `packages/react-native` with the first components PRI-12 Pressable, PRI-15 Icon, FBK-08 Spinner and ACT-01 Button
   (13 scenarios run, 8 untestable without a device: keyboard, focus, layout). `npm run test:react-native`, CI job,
-  `project.mjs --target react-native`, document `docs/targets/react-native.md`.
+  `project.mjs --target react-native`, document `docs/targets/react-native.md`. The package lockfile is written with
+  npm 10, the npm of the Node 22 used in CI (`npm ci` rejected the npm 11 lockfile there).
 - GitHub Sponsors: `.github/FUNDING.yml` (Sponsor button on the repository) and a Support section in both READMEs.
 - **CI on GitHub Actions** (`.github/workflows/check.yml`): `npm run check` and the React conformance tests on every push
   to main, every `v*` tag and every pull request.
