@@ -32,12 +32,12 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
   Jest conformance tests), hand-written `runtime.ts` and harness (React Native Testing Library in Node), package
   `packages/react-native` with all 34 MVP components and the behaviors BHV-02, BHV-04, BHV-05, BHV-09 and BHV-10
   (113 scenarios run, 53 untestable without a device: keyboard, focus, typing, layout). Overlays are transparent
-  Modal layers with a backdrop that receives outside touches.
-- Skill `morfical-react-native`: writing React Native components against the contract, stamping and verification,
-  and what the Node tests cannot see. The guide skill, `docs/guide.md` and both READMEs list it.
-- The docs data (`tools/docs-data.mjs`) carries the React Native conformance results. `npm run test:react-native`, CI job,
+  Modal layers with a backdrop that receives outside touches. `npm run test:react-native`, CI job,
   `project.mjs --target react-native`, document `docs/targets/react-native.md`. CI installs the package with npm 11:
   npm 10 (Node 22) rejects its lockfile on Linux.
+- Skill `morfical-react-native`: writing React Native components against the contract, stamping and verification,
+  and what the Node tests cannot see. The guide skill, `docs/guide.md` and both READMEs list it.
+- The docs data (`tools/docs-data.mjs`) carries the React Native conformance results.
 - GitHub Sponsors: `.github/FUNDING.yml` (Sponsor button on the repository) and a Support section in both READMEs.
 - **CI on GitHub Actions** (`.github/workflows/check.yml`): `npm run check` and the React conformance tests on every push
   to main, every `v*` tag and every pull request.
