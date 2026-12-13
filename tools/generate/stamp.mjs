@@ -21,6 +21,7 @@ export const CORE_DIRS = [
   'packages/react/src/components', 'packages/react/src/fixtures', 'packages/react/src/behaviors',
   'packages/swiftui/Sources/Morfical/Components', 'packages/swiftui/Conformance/Host/Fixtures', 'packages/swiftui/Sources/Morfical/Behaviors', 'packages/figma/components',
   'packages/compose/morfical/src/main/kotlin/dev/morfical/components', 'packages/compose/morfical/src/main/kotlin/dev/morfical/behaviors', 'packages/compose/morfical/src/test/kotlin/dev/morfical/conformance/fixtures',
+  'packages/react-native/src/components', 'packages/react-native/src/fixtures', 'packages/react-native/src/behaviors',
 ];
 export const LOCK = 'morfical.lock.json';
 

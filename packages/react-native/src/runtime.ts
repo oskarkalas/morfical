@@ -1,0 +1,224 @@
+// Runtime support for generated contracts (src/generated/*.contract.ts).
+// Part of the generator, not its output: changed by hand together with tools/generate/react-native.mjs.
+import { createContext, useContext, type ReactNode } from 'react';
+import type { TextStyle, ViewStyle } from 'react-native';
+import { MORFICAL_TOKENS, type MorficalMode, type MorficalTokens } from './generated/tokens';
+
+export type { MorficalMode, MorficalTokens };
+export type PointerType = 'mouse' | 'touch' | 'pen' | 'keyboard' | 'virtual';
+/** Abstract icon name (check, chevronDown). Icon holds the map to the icon set. */
+export type IconName = string;
+
+// --- token values -------------------------------------------------------------
+
+export interface Typography { fontFamily: string[]; fontSize: number; fontWeight: number; lineHeight: number; letterSpacing: number }
+export interface FocusRing { color: string; width: number; offset: number }
+export interface Shadow { color: string; offsetX: number; offsetY: number; blur: number; spread: number }
+export interface TransitionToken { duration: number; delay: number; timingFunction: [number, number, number, number] }
+
+/** Typography token as a React Native text style. lineHeight in the token is a multiplier, React Native wants points. */
+export function textStyle(t: Typography): TextStyle {
+  return {
+    fontFamily: t.fontFamily[0],
+    fontSize: t.fontSize,
+    fontWeight: String(t.fontWeight) as TextStyle['fontWeight'],
+    lineHeight: Math.round(t.fontSize * t.lineHeight),
+    letterSpacing: t.letterSpacing,
+  };
+}
+
+// --- theme --------------------------------------------------------------------
+
+export interface MorficalTheme { mode: MorficalMode; tokens: MorficalTokens }
+export const MorficalThemeContext = createContext<MorficalTheme>({ mode: 'light', tokens: MORFICAL_TOKENS.light });
+/** Tokens of the nearest theme (ThemeProvider), light without one. */
+export const useMorficalTokens = () => useContext(MorficalThemeContext).tokens;
+export const useMorficalTheme = () => useContext(MorficalThemeContext);
+export { MORFICAL_TOKENS };
+
+/** Content color of the nearest component with a foreground (the counterpart of CSS currentColor): Icon and Spinner without a tone take it. */
+export const ForegroundContext = createContext<string | undefined>(undefined);
+export const useForeground = () => useContext(ForegroundContext);
+
+// --- states -------------------------------------------------------------------
+
+type Scalar = string | number | boolean | null;
+export type Condition = { $state?: string | string[] } & Record<string, Scalar | { in: Scalar[] } | { not: Scalar } | string[] | undefined>;
+
+export interface StateDef {
+  name: string;
+  priority: number;
+  from?: string;
+  when?: Condition;
+  suppresses: string[];
+}
+
+const norm = (v: unknown) => (v === undefined ? null : v);
+
+/** Evaluates a spec condition over props and active states (AND of all keys). */
+export function matches(cond: Condition, props: Record<string, unknown>, active: ReadonlySet<string> = new Set()): boolean {
+  return Object.entries(cond).every(([k, c]) => {
+    if (k === '$state') return ([] as string[]).concat(c as string | string[]).some((s) => active.has(s));
+    const v = norm(props[k]);
+    if (c && typeof c === 'object' && !Array.isArray(c)) {
+      if ('in' in c) return c.in.includes(v as Scalar);
+      if ('not' in c) return v !== c.not;
+    }
+    return v === c;
+  });
+}
+
+/** Active states: interaction (from) + conditional (when), then suppression (suppresses). Sorted by priority. */
+export function resolveStates(defs: readonly StateDef[], props: Record<string, unknown>, interaction: Record<string, boolean | undefined>): string[] {
+  const active = new Set<string>();
+  for (const d of defs) if (d.from && interaction[d.name]) active.add(d.name);
+  // Two passes: a condition may test another state ($state).
+  for (let pass = 0; pass < 2; pass++) {
+    for (const d of defs) if (d.when && matches(d.when, props, active)) active.add(d.name);
+  }
+  const suppressed = new Set(defs.filter((d) => active.has(d.name)).flatMap((d) => d.suppresses));
+  return defs.filter((d) => active.has(d.name) && !suppressed.has(d.name)).map((d) => d.name);
+}
+
+/** Props with filled-in defaults: a prop with a default is not undefined, the type follows props. */
+export type Resolved<P, D> = P & { [K in keyof D & keyof P]-?: Exclude<P[K], undefined> };
+
+export function resolveContract<P extends object, D extends object>(
+  props: P,
+  defaults: D,
+  states: readonly StateDef[],
+  interaction: Record<string, boolean | undefined>,
+) {
+  const p = { ...defaults } as Record<string, unknown>;
+  for (const [k, v] of Object.entries(props)) if (v !== undefined) p[k] = v;
+  const active = resolveStates(states, p, interaction);
+  const has = (s: string) => active.includes(s);
+  return { props: p as Resolved<P, D>, states: active, has };
+}
+
+/** States of one item of a repeated part. */
+export function resolveItemState(props: object, defaults: object, states: readonly StateDef[], interaction: Record<string, boolean | undefined>) {
+  const p = { ...defaults } as Record<string, unknown>;
+  for (const [k, v] of Object.entries(props)) if (v !== undefined) p[k] = v;
+  const active = resolveStates(states, p, interaction);
+  return { states: active, has: (s: string) => active.includes(s) };
+}
+
+// --- style --------------------------------------------------------------------
+
+const FLEX = { start: 'flex-start', end: 'flex-end', center: 'center', stretch: 'stretch', baseline: 'baseline', between: 'space-between' } as const;
+
+/**
+ * Style of one part, resolved from the spec's visual section. style = React Native style (View and Text props together:
+ * a component passes the text part to Text, the rest to View). Values that are not a style (icon size, focus ring,
+ * transition, distance, foreground for icons) are separate fields. tokens = what the conformance harness compares:
+ * property → token path (or literal value).
+ */
+export class PartStyle {
+  style: ViewStyle & TextStyle = {};
+  tokens: Record<string, string> = {};
+  foreground?: string;
+  iconSize?: number;
+  focusRing?: FocusRing;
+  transition?: TransitionToken;
+  typography?: Typography;
+  distance?: number;
+
+  set(prop: string, value: unknown, record: string): void {
+    const s = this.style as Record<string, unknown>;
+    const none = value === 'none' || value === null || value === undefined;
+    this.tokens[prop] = record;
+    switch (prop) {
+      case 'background': s.backgroundColor = none ? 'transparent' : value; break;
+      case 'borderColor': s.borderColor = none ? 'transparent' : value; break;
+      case 'foreground':
+        this.foreground = none ? undefined : (value as string);
+        if (none) delete s.color; else s.color = value;
+        break;
+      case 'borderWidth': s.borderWidth = none ? 0 : value; break;
+      case 'radius': s.borderRadius = none ? 0 : value; break;
+      case 'paddingX': s.paddingHorizontal = none ? 0 : value; break;
+      case 'paddingY': s.paddingVertical = none ? 0 : value; break;
+      case 'gap': s.gap = none ? 0 : value; break;
+      case 'width':
+        delete s.width; delete s.alignSelf;
+        if (value === 'fill') s.alignSelf = 'stretch';
+        else if (value === 'hug') s.alignSelf = 'flex-start';
+        else if (!none) s.width = value;
+        break;
+      case 'height':
+        delete s.height; delete s.flexGrow;
+        if (value === 'fill') s.flexGrow = 1;
+        else if (value !== 'hug' && !none) s.height = value;
+        break;
+      case 'minWidth': if (none) delete s.minWidth; else s.minWidth = value; break;
+      case 'maxWidth': if (none) delete s.maxWidth; else s.maxWidth = value; break;
+      case 'opacity': s.opacity = none ? 1 : value; break;
+      case 'iconSize': this.iconSize = none ? undefined : (value as number); break;
+      case 'distance': this.distance = none ? undefined : (value as number); break;
+      case 'focusRing': this.focusRing = none ? undefined : (value as FocusRing); break;
+      case 'transition': this.transition = none ? undefined : (value as TransitionToken); break;
+      case 'shadow': {
+        if (none) { delete s.boxShadow; break; }
+        const v = value as Shadow;
+        s.boxShadow = `${v.offsetX}px ${v.offsetY}px ${v.blur}px ${v.spread}px ${v.color}`;
+        break;
+      }
+      case 'typography':
+        if (none) break;
+        this.typography = value as Typography;
+        Object.assign(s, textStyle(value as Typography));
+        break;
+      case 'textDecoration': s.textDecorationLine = value === 'underline' ? 'underline' : value === 'line-through' ? 'line-through' : 'none'; break;
+      case 'direction': s.flexDirection = value === 'vertical' ? 'column' : 'row'; break;
+      case 'align': s.alignItems = FLEX[value as keyof typeof FLEX]; break;
+      case 'justify': s.justifyContent = FLEX[value as keyof typeof FLEX]; break;
+      case 'wrap': s.flexWrap = value === 'wrap' ? 'wrap' : 'nowrap'; break;
+      default: throw new Error(`Style property ${prop} has no React Native mapping.`);
+    }
+  }
+
+  /** View part of the style (without text properties). */
+  get view(): ViewStyle {
+    const { color, fontFamily, fontSize, fontWeight, lineHeight, letterSpacing, textDecorationLine, ...rest } = this.style;
+    return rest;
+  }
+  /** Text part of the style. */
+  get text(): TextStyle {
+    const { color, fontFamily, fontSize, fontWeight, lineHeight, letterSpacing, textDecorationLine } = this.style;
+    return Object.fromEntries(Object.entries({ color, fontFamily, fontSize, fontWeight, lineHeight, letterSpacing, textDecorationLine }).filter(([, v]) => v !== undefined));
+  }
+  /** Focus ring as an outline (React Native 0.77+), for the focusVisible state. */
+  get outline(): ViewStyle {
+    const r = this.focusRing;
+    return r ? { outlineColor: r.color, outlineWidth: r.width, outlineOffset: r.offset, outlineStyle: 'solid' } : {};
+  }
+}
+
+// --- inspection -----------------------------------------------------------------
+
+/**
+ * Props that identify a part for the conformance harness: testID mf.<Component>[.<part>], active states and style tokens.
+ * Unknown props on host components are not sent to the native side. A composing component passes its own root report to
+ * the composed one as mfInspect: the composed component then reports the composing identity on its root.
+ */
+export interface InspectProps {
+  testID: string;
+  mfStates: string;
+  mfTokens: Record<string, string>;
+}
+
+export function inspect(component: string, part: string, states: readonly string[], style?: PartStyle, override?: InspectProps): InspectProps {
+  if (override) return override;
+  return {
+    testID: part === 'root' ? `mf.${component}` : `mf.${component}.${part}`,
+    mfStates: states.join(' '),
+    mfTokens: style?.tokens ?? {},
+  };
+}
+
+/** Scenario fixtures (src/fixtures): values for given and the scene around the component. Scene parts carry testID mf-fixture.<name>. */
+export interface Fixture {
+  parts?: Record<string, ReactNode>;
+  Scene?: import('react').ComponentType<{ children: ReactNode }>;
+}

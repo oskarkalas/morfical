@@ -35,7 +35,7 @@ export const CTX = {
   tokensDir: path.join(ROOT, 'build/tokens', BRAND),
   outRoot: ROOT,
   contractVersion: CONTRACT_VERSION,
-  pkg: { react: 'packages/react', swiftui: 'packages/swiftui', compose: 'packages/compose/morfical' },
+  pkg: { react: 'packages/react', swiftui: 'packages/swiftui', compose: 'packages/compose/morfical', 'react-native': 'packages/react-native' },
   conformanceDir: 'build/conformance',
 };
 export function configure(o) {

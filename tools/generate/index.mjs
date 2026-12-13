@@ -7,6 +7,7 @@ import { generateReact } from './react.mjs';
 import { generateSwift } from './swiftui.mjs';
 import { generateFigma } from './figma.mjs';
 import { generateCompose } from './compose.mjs';
+import { generateReactNative } from './react-native.mjs';
 import { statsLine } from './lib.mjs';
 
 const ready = (c) => `${Object.values(c).filter((x) => x.ready).length}/${Object.keys(c).length} ready for ☑`;
@@ -17,6 +18,7 @@ try {
   const { written, report, stats: rs, conformance: rc } = generateReact();
   const swift = generateSwift();
   const compose = generateCompose();
+  const rn = generateReactNative();
   const figma = await generateFigma();
   console.log(`tokens      ${tokens.length} files (CSS, Swift)`);
   console.log(`react       ${written.length} files (CSS, contracts, tests, index)`);
@@ -32,11 +34,15 @@ try {
   console.log(`implementations ${compose.report.ok.length} current, ${compose.report.stale.length} stale, ${compose.report.missing.length} missing`);
   console.log(`scenarios   ${statsLine(compose.stats)} (${ready(compose.conformance)})`);
   for (const s of compose.report.stale) console.log(`  ⚠ stale: ${s}`);
+  console.log(`react-native ${rn.written.length} files (tokens, icons, contracts, tests, index)`);
+  console.log(`implementations ${rn.report.ok.length} current, ${rn.report.stale.length} stale, ${rn.report.missing.length} missing`);
+  console.log(`scenarios   ${statsLine(rn.stats)} (${ready(rn.conformance)})`);
+  for (const s of rn.report.stale) console.log(`  ⚠ stale: ${s}`);
   const fr = figma.report;
   console.log(`figma       ${figma.written.length} scripts (tokens, library sections) in build/figma/`);
   console.log(`implementations ${fr.ok.length} current, ${fr.stale.length} stale, ${fr.missing.length} missing; scenarios ${fr.scenarios}`);
   for (const s of fr.stale) console.log(`  ⚠ stale: ${s}`);
-  if (strict && (report.stale.length || swift.report.stale.length || compose.report.stale.length || fr.stale.length)) process.exit(1);
+  if (strict && (report.stale.length || swift.report.stale.length || compose.report.stale.length || rn.report.stale.length || fr.stale.length)) process.exit(1);
 } catch (e) {
   console.error(`✗ ${e.message}`);
   process.exit(1);

@@ -2070,6 +2070,60 @@
       "model": null,
       "via": null,
       "stamped": "2026-12-11"
+    },
+    "packages/react-native/src/components/Button.tsx": {
+      "id": "ACT-01",
+      "version": "0.2.0",
+      "inputs": "d5b247cf9a40b5d4",
+      "output": "66d0ecbf4f0e13a0",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/components/Icon.tsx": {
+      "id": "PRI-15",
+      "version": "0.2.0",
+      "inputs": "eba8a22cd44ffffe",
+      "output": "c579019a942c8694",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/components/Pressable.tsx": {
+      "id": "PRI-12",
+      "version": "0.2.0",
+      "inputs": "9d37cc4dbb15f700",
+      "output": "01f444e6a93b27d4",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/components/Spinner.tsx": {
+      "id": "FBK-08",
+      "version": "0.2.0",
+      "inputs": "18813a9839c76420",
+      "output": "4c971bdacd0564ff",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/fixtures/Icon.fixture.tsx": {
+      "id": "PRI-15",
+      "version": "0.2.0",
+      "inputs": "eba8a22cd44ffffe",
+      "output": "fe4046e2f76dceae",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/fixtures/Pressable.fixture.tsx": {
+      "id": "PRI-12",
+      "version": "0.2.0",
+      "inputs": "9d37cc4dbb15f700",
+      "output": "0748f40308151338",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
     }
   },
   "contractVersion": "0.3.0",

@@ -1,4 +1,4 @@
-# Targets: React, SwiftUI, Compose and Figma
+# Targets: React, SwiftUI, Compose, React Native and Figma
 
 How the build (process B in [generation-flow.md](generation-flow.md)) produces code from tokens and specs.
 All targets are **reference targets** (D6): they verify that the context is enough, and they are not released. A
@@ -24,10 +24,13 @@ The generator is in `tools/generate/`, the output in `packages/`.
 | Compose conformance tests | template | `packages/compose/morfical/src/test/kotlin/dev/morfical/conformance/generated/` | no |
 | Compose component | LLM | `packages/compose/morfical/src/main/kotlin/dev/morfical/components/<Name>.kt` | yes |
 | Compose fixture | LLM | `packages/compose/morfical/src/test/kotlin/dev/morfical/conformance/fixtures/<Name>Fixture.kt` | yes |
+| React Native tokens, icons, contracts and index | template | `packages/react-native/src/generated/`, `packages/react-native/src/index.ts` | no |
+| React Native conformance tests | template | `packages/react-native/test/conformance/` | no |
+| React Native component, behaviors, fixture | LLM | `packages/react-native/src/{components,behaviors,fixtures}/` | yes |
 | Component logic | LLM | `packages/react/src/components/<Name>.tsx` (+ optionally `<Name>.css`) | yes |
 | Behavior hooks (BHV) shared by components | LLM | `packages/react/src/behaviors/<camelName>.ts` or `.tsx` (`usePresence`, `useControllableState`, `Portal`, `usePositioning`, …) | yes |
 | Scenario fixtures | LLM | `packages/react/src/fixtures/<Name>.fixture.tsx` | yes |
-| Runtime support and harness | by hand (part of the generator) | `packages/react/src/runtime.ts`, `packages/react/test/harness.tsx`, `packages/swiftui/Sources/Morfical/Support.swift`, `packages/swiftui/Conformance/` (project, host, harness), `packages/compose/` (Gradle, `Support.kt`, `conformance/Harness.kt`) | yes |
+| Runtime support and harness | by hand (part of the generator) | `packages/react/src/runtime.ts`, `packages/react/test/harness.tsx`, `packages/swiftui/Sources/Morfical/Support.swift`, `packages/swiftui/Conformance/` (project, host, harness), `packages/compose/` (Gradle, `Support.kt`, `conformance/Harness.kt`), `packages/react-native/src/runtime.ts`, `packages/react-native/test/harness.tsx` | yes |
 
 Template output does not need to be committed, because it is recreated and always the same (`npm run generate`).
 LLM output is committed: it is not deterministic and expensive to produce.
@@ -190,6 +193,7 @@ profile, the spec schema does not change.
 | `react` | web | reference | Vitest browser mode (Chromium) |
 | `swiftui` | ios | reference | XCUITest (iOS simulator) |
 | `compose` | android | reference | Compose UI test on the JVM (Robolectric) |
+| `react-native` | mobile (iOS and Android) | reference, in progress | Jest + React Native Testing Library in Node |
 | `figma` | design | reference, optional (D7) | Plugin API, `figmaScenarios` |
 
 A profile contains:
@@ -238,12 +242,14 @@ into tests, harness and pitfalls) is in separate documents:
 | React (web) | [targets/react.md](targets/react.md) | `react` | `npm run test:react` |
 | SwiftUI (iOS) | [targets/swiftui.md](targets/swiftui.md) | `swiftui` | `npm run test:swift` |
 | Compose (Android) | [targets/compose.md](targets/compose.md) | `compose` | `npm run test:compose` |
+| React Native (iOS and Android) | [targets/react-native.md](targets/react-native.md) | `react-native` | `npm run test:react-native` |
 | Figma | [targets/figma.md](targets/figma.md) | `figma` | scenario check in Figma |
 
 Each platform document is also the source for the platform skill (D10). A new target = a new profile
 in `core/platforms/` and a new document in `docs/targets/`.
 
-**Next target: Angular.** Morfical grew out of an Angular component library whose specs set guardrails for AI
+**In progress: React Native** (profile, generator, harness and the first four components; the remaining MVP
+components follow in dependency order). **Next target after it: Angular.** Morfical grew out of an Angular component library whose specs set guardrails for AI
 development, so Angular is the natural proof that the context works beyond the reference platforms. It follows
 `skills/morfical-new-target`: a profile `core/platforms/angular.yaml`, tokens reused from the web CSS, contracts and
 conformance tests (Angular component harness), then the 34 MVP components. Open point it will settle: whether the web
@@ -254,42 +260,42 @@ profile splits into a platform (web semantics, shared by React and Angular) and 
 Scenarios run out of those applicable on the target (counts from `build/conformance/<target>.json`, D8). ✓ = ready for ☑ (no debt),
 ◐ = some scenario has an untranslated expectation. N/A and untestable count as passed for ☑.
 
-| Component | React | SwiftUI | Compose | Figma |
-|---|---|---|---|---|
-| PRI-12 Pressable | ✓ 7/7 | ✓ 1/7 (3 N/A, 3 untest.) | ✓ 7/7 | – (no appearance) |
-| PRI-15 Icon | ✓ 4/4 | ✓ 3/4 (1 untest.) | ✓ 4/4 | ✓ 2/2 |
-| FBK-08 Spinner | ✓ 3/3 | ✓ 2/3 (1 N/A) | ✓ 3/3 | ✓ 1/1 |
-| ACT-01 Button | ✓ 7/7 | ✓ 3/7 (4 N/A) | ✓ 7/7 (1 partial) | ✓ 1/1 (216 variants) |
-| PRI-01 Box | ✓ 5/5 | ✓ 4/5 (1 N/A) | ✓ 5/5 | – (auto layout) |
-| PRI-02 Stack | ✓ 3/3 | ✓ 3/3 | ✓ 3/3 | – (auto layout) |
-| PRI-03 Inline | ✓ 2/2 | ✓ 2/2 | ✓ 2/2 | – (auto layout) |
-| PRI-07 Divider | ✓ 4/4 | ✓ 3/4 (1 partial, 1 untest.) | ✓ 3/4 (1 N/A) | ✓ 2/2 |
-| PRI-10 Surface | ✓ 4/4 | ✓ 4/4 | ✓ 4/4 | ✓ 2/2 (`padding` outside Figma) |
-| PRI-13 Slot | ✓ 2/2 | modifier, no scenarios | ✓ 2/2 (1 partial) | – (no appearance) |
-| PRI-14 VisuallyHidden | ✓ 3/3 | ✓ 1/3 (2 N/A) | ✓ 3/3 | – (no appearance) |
-| TYP-01 Text | ✓ 4/4 | ✓ 3/4 (1 N/A) | ✓ 4/4 | – (text styles) |
-| TYP-02 Heading | ✓ 4/4 | ✓ 4/4 (2 partial) | ✓ 4/4 (2 partial) | – (text styles) |
-| TYP-04 Label | ✓ 4/4 | ✓ 1/4 (3 N/A) | ✓ 4/4 | ✓ 1/1 |
-| TYP-05 Link | ✓ 6/6 | ✓ 3/6 (3 N/A) | ✓ 6/6 (1 partial) | ✓ 1/1 |
-| FRM-03 HelperText | ✓ 3/3 | ✓ 2/3 (1 N/A) | ✓ 3/3 | ✓ 2/2 |
-| FRM-04 ErrorMessage | ✓ 3/3 | ✓ 1/3 (1 N/A, 1 untest.) | ✓ 3/3 | ✓ 1/1 |
-| SEL-01 Checkbox | ✓ 6/6 | ✓ 4/6 (2 N/A) | ✓ 6/6 | ✓ 1/1 |
-| PRI-17 Transition | ✓ 3/3 | ✓ 3/3 | ✓ 3/3 | – (no appearance) |
-| OVL-06 Overlay | ✓ 3/3 | ✓ 2/3 (1 N/A) | ✓ 3/3 | ✓ 1/1 |
-| DAT-14 Collapsible | ✓ 5/5 | ✓ 3/5 (2 partial, 2 N/A) | ✓ 5/5 (1 partial) | ✓ no scenarios |
-| DAT-06 Card | ✓ 6/6 | ✓ 4/6 (1 partial, 2 N/A) | ✓ 6/6 (1 partial) | ✓ 1/1 |
-| FRM-02 FormField | ✓ 6/6 | ✓ 4/6 (1 partial, 2 N/A) | ✓ 5/6 (1 N/A) | ✓ 1/1 |
-| FRM-06 TextField | ✓ 7/7 | ✓ 3/7 (4 N/A) | ✓ 7/7 (1 partial) | ✓ 2/2 |
-| NAV-05 Tabs | ✓ 9/9 | ✓ 4/9 (1 partial, 5 N/A) | ✓ 9/9 (2 partial) | ✓ 1/1 (Tab + Tabs) |
-| SEL-08 Listbox | ✓ 8/8 | ✓ 6/8 (1 partial, 2 N/A) | ✓ 8/8 (1 partial) | ✓ 1/1 (Option + Listbox) |
-| SYS-01 ThemeProvider | ✓ 3/3 | ✓ 2/3 (1 N/A) | ✓ 3/3 | – (variable modes) |
-| OVL-02 Tooltip | ✓ 7/7 | ✓ 1/7 (5 N/A, 1 untest.) | ✓ 7/7 (1 partial) | ✓ 1/1 |
-| ACT-02 IconButton | ✓ 5/5 | ✓ 3/5 (2 N/A) | ✓ 5/5 (1 partial) | ✓ 1/1 |
-| ACT-09 CloseButton | ✓ 4/4 | ✓ 4/4 | ✓ 4/4 | ✓ 1/1 |
-| FBK-01 Alert | ✓ 4/4 | ✓ 3/4 (1 partial, 1 untest.) | ✓ 4/4 | ✓ 1/1 |
-| OVL-01 Popover | ✓ 8/8 | ✓ 5/8 (1 partial, 3 N/A) | ✓ 8/8 | ✓ 1/1 |
-| OVL-07 Dialog | ✓ 8/8 | ✓ 1/8 (1 partial, 7 N/A) | ✓ 8/8 (1 partial) | ✓ 1/1 |
-| SEL-05 Select | ✓ 7/7 | ✓ 2/7 (1 partial, 5 N/A) | ✓ 7/7 (1 partial) | ✓ 1/1 |
+| Component | React | SwiftUI | Compose | React Native | Figma |
+|---|---|---|---|---|---|
+| PRI-12 Pressable | ✓ 7/7 | ✓ 1/7 (3 N/A, 3 untest.) | ✓ 7/7 | ✓ 4/7 (3 untest.) | – (no appearance) |
+| PRI-15 Icon | ✓ 4/4 | ✓ 3/4 (1 untest.) | ✓ 4/4 | ✓ 4/4 | ✓ 2/2 |
+| FBK-08 Spinner | ✓ 3/3 | ✓ 2/3 (1 N/A) | ✓ 3/3 | ✓ 2/3 (1 untest.) | ✓ 1/1 |
+| ACT-01 Button | ✓ 7/7 | ✓ 3/7 (4 N/A) | ✓ 7/7 (1 partial) | ✓ 3/7 (4 untest.) | ✓ 1/1 (216 variants) |
+| PRI-01 Box | ✓ 5/5 | ✓ 4/5 (1 N/A) | ✓ 5/5 | – | – (auto layout) |
+| PRI-02 Stack | ✓ 3/3 | ✓ 3/3 | ✓ 3/3 | – | – (auto layout) |
+| PRI-03 Inline | ✓ 2/2 | ✓ 2/2 | ✓ 2/2 | – | – (auto layout) |
+| PRI-07 Divider | ✓ 4/4 | ✓ 3/4 (1 partial, 1 untest.) | ✓ 3/4 (1 N/A) | – | ✓ 2/2 |
+| PRI-10 Surface | ✓ 4/4 | ✓ 4/4 | ✓ 4/4 | – | ✓ 2/2 (`padding` outside Figma) |
+| PRI-13 Slot | ✓ 2/2 | modifier, no scenarios | ✓ 2/2 (1 partial) | – | – (no appearance) |
+| PRI-14 VisuallyHidden | ✓ 3/3 | ✓ 1/3 (2 N/A) | ✓ 3/3 | – | – (no appearance) |
+| TYP-01 Text | ✓ 4/4 | ✓ 3/4 (1 N/A) | ✓ 4/4 | – | – (text styles) |
+| TYP-02 Heading | ✓ 4/4 | ✓ 4/4 (2 partial) | ✓ 4/4 (2 partial) | – | – (text styles) |
+| TYP-04 Label | ✓ 4/4 | ✓ 1/4 (3 N/A) | ✓ 4/4 | – | ✓ 1/1 |
+| TYP-05 Link | ✓ 6/6 | ✓ 3/6 (3 N/A) | ✓ 6/6 (1 partial) | – | ✓ 1/1 |
+| FRM-03 HelperText | ✓ 3/3 | ✓ 2/3 (1 N/A) | ✓ 3/3 | – | ✓ 2/2 |
+| FRM-04 ErrorMessage | ✓ 3/3 | ✓ 1/3 (1 N/A, 1 untest.) | ✓ 3/3 | – | ✓ 1/1 |
+| SEL-01 Checkbox | ✓ 6/6 | ✓ 4/6 (2 N/A) | ✓ 6/6 | – | ✓ 1/1 |
+| PRI-17 Transition | ✓ 3/3 | ✓ 3/3 | ✓ 3/3 | – | – (no appearance) |
+| OVL-06 Overlay | ✓ 3/3 | ✓ 2/3 (1 N/A) | ✓ 3/3 | – | ✓ 1/1 |
+| DAT-14 Collapsible | ✓ 5/5 | ✓ 3/5 (2 partial, 2 N/A) | ✓ 5/5 (1 partial) | – | ✓ no scenarios |
+| DAT-06 Card | ✓ 6/6 | ✓ 4/6 (1 partial, 2 N/A) | ✓ 6/6 (1 partial) | – | ✓ 1/1 |
+| FRM-02 FormField | ✓ 6/6 | ✓ 4/6 (1 partial, 2 N/A) | ✓ 5/6 (1 N/A) | – | ✓ 1/1 |
+| FRM-06 TextField | ✓ 7/7 | ✓ 3/7 (4 N/A) | ✓ 7/7 (1 partial) | – | ✓ 2/2 |
+| NAV-05 Tabs | ✓ 9/9 | ✓ 4/9 (1 partial, 5 N/A) | ✓ 9/9 (2 partial) | – | ✓ 1/1 (Tab + Tabs) |
+| SEL-08 Listbox | ✓ 8/8 | ✓ 6/8 (1 partial, 2 N/A) | ✓ 8/8 (1 partial) | – | ✓ 1/1 (Option + Listbox) |
+| SYS-01 ThemeProvider | ✓ 3/3 | ✓ 2/3 (1 N/A) | ✓ 3/3 | – | – (variable modes) |
+| OVL-02 Tooltip | ✓ 7/7 | ✓ 1/7 (5 N/A, 1 untest.) | ✓ 7/7 (1 partial) | – | ✓ 1/1 |
+| ACT-02 IconButton | ✓ 5/5 | ✓ 3/5 (2 N/A) | ✓ 5/5 (1 partial) | – | ✓ 1/1 |
+| ACT-09 CloseButton | ✓ 4/4 | ✓ 4/4 | ✓ 4/4 | – | ✓ 1/1 |
+| FBK-01 Alert | ✓ 4/4 | ✓ 3/4 (1 partial, 1 untest.) | ✓ 4/4 | – | ✓ 1/1 |
+| OVL-01 Popover | ✓ 8/8 | ✓ 5/8 (1 partial, 3 N/A) | ✓ 8/8 | – | ✓ 1/1 |
+| OVL-07 Dialog | ✓ 8/8 | ✓ 1/8 (1 partial, 7 N/A) | ✓ 8/8 (1 partial) | – | ✓ 1/1 |
+| SEL-05 Select | ✓ 7/7 | ✓ 2/7 (1 partial, 5 N/A) | ✓ 7/7 (1 partial) | – | ✓ 1/1 |
 
 Figma: all five groups are rebuilt from the current spec versions (2026-12-09, in the order 1 → 5). All scenarios passed
 and the part tree check (`structure`) is empty for all sets. PRI-10 `padding` is neither an axis nor a property, the scenario is skipped (see [review-mvp.md](review-mvp.md)).

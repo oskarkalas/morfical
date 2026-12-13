@@ -1,0 +1,102 @@
+# React Native (iOS and Android)
+
+Reference target for React Native 0.89+ (profile `core/platforms/react-native.yaml`, platform family `mobile`). One
+code base for iOS and Android, so React Native is its own platform with its own profile: its accessibility model is the
+native one of the device (VoiceOver, TalkBack), not ARIA in a browser. The shared generator contract, input hash,
+platform profiles and conformance results are in [targets.md](../targets.md).
+
+Status: in progress. The profile, generator, runtime, harness and the first four components (PRI-12 Pressable,
+PRI-15 Icon, FBK-08 Spinner, ACT-01 Button) are done; the remaining MVP components follow in dependency order.
+
+## Package
+
+`packages/react-native` (`@morfical/react-native`, private, not a workspace of the root package: it has its own
+`package-lock.json`). Peer dependencies `react`, `react-native` and `react-native-svg` (icons and the spinner). Tests run
+in Node through Jest and the `@react-native/jest-preset`, with React Native Testing Library 14 (`test-renderer`):
+no device, simulator or emulator. Setup: `npm ci --prefix packages/react-native`, then `npm run test:react-native`
+(generates with `--strict` first).
+
+| Path | Origin |
+|---|---|
+| `src/generated/tokens.ts`, `icons.ts`, `<Name>.contract.ts`, `src/index.ts` | template (gitignored) |
+| `test/conformance/<ID>.<Name>.test.tsx` | template (gitignored) |
+| `src/components/<Name>.tsx`, `src/behaviors/`, `src/fixtures/<Name>.fixture.tsx` | LLM, stamped (D12) |
+| `src/runtime.ts`, `test/harness.tsx`, `jest.config.js`, `babel.config.js`, `tsconfig.json` | by hand (part of the generator) |
+
+## Tokens (`generated/tokens.ts`)
+
+`MORFICAL_TOKENS` holds one flat object per mode (`light`, `dark`, `highContrast`), keyed by the token path
+(`t['color.intent.primary.solid.bg']`), typed by the `MorficalTokens` interface. Colors are hex strings (React Native
+accepts `#RRGGBBAA`), dimensions are points, durations milliseconds, composite tokens are objects (`Typography`,
+`FocusRing`, `Shadow`, `TransitionToken` from `runtime.ts`). Typography keeps `lineHeight` as a multiplier, `textStyle()`
+turns it into points. The active mode is carried by `MorficalThemeContext` (`useMorficalTokens()`, default light).
+
+Icons (`generated/icons.ts`) are the same lucide set as Compose and Figma (`tools/generate/icons.mjs`), as element data
+for `react-native-svg`. The color inherited by nested icons and the spinner (the counterpart of `currentColor`) is
+carried by `ForegroundContext`.
+
+## Contract (`generated/<Name>.contract.ts`)
+
+Like React: `<name>Meta`, `<Name>Props` (props, events with payload, `mfInspect`), `<name>Defaults`, `<name>Events`,
+`<Name>Part`, `<name>Parents`, `<name>States`, `use<Name>Contract(props, interaction)` and, for repeated parts,
+`<name>ItemState`. Instead of CSS the contract has `<name>Style(props, states, tokens)`, which returns a `PartStyle` for
+every part, resolved from the spec's `visual` section the same way as Compose. `PartStyle.style` is a React Native style
+(View and Text properties together, split by `.view` and `.text`); values that are not a style are separate fields
+(`foreground`, `iconSize`, `focusRing` with `.outline`, `transition`, `distance`). `PartStyle.tokens` records which token
+(or literal) each property came from. A prop in `platforms.react-native.unsupportedProps` is left out of the contract and
+scenarios with it are N/A.
+
+`<name>Inspect(part, states, style, override)` returns the props that identify a part for the harness: `testID`
+`mf.<Name>[.<part>]`, `mfStates` and `mfTokens`. Unknown props on host components are not sent to the native side. A
+composing component passes its own report to the composed one as `mfInspect` (Button gives Spinner
+`buttonInspect('spinner', …)`), so the composed root reports the composing identity.
+
+## Components
+
+`usePressable` in `components/Pressable.tsx` is BHV-01 for every interactive component: props for the React Native
+`Pressable` and the interaction states. Input type: a W3C pointer event (`onPointerDown`, Fabric) names it; a responder
+press without one is `touch`; an activation without any press (VoiceOver, TalkBack, keyboard) is `virtual`. Hover comes
+from `onHoverIn` (mouse and pen on iPad, Android and desktop), a touch never turns it on. A touch does not focus a
+Pressable, so `onFocus` (hardware keyboard, TV remote) sets `focusVisible`. Semantics use the `role` and `aria-*` props
+(`aria-busy`, `aria-disabled`, `aria-label`), decorative content is hidden with `aria-hidden`,
+`importantForAccessibility="no-hide-descendants"` and `accessibilityElementsHidden`. The minimum touch target comes
+from `hitSlop` and the `size.target.min` token.
+
+## Conformance tests (Jest, React Native Testing Library)
+
+The harness `test/harness.tsx` renders the component inside a scene (`testID="mf-scene"`, fixture `Scene`), records
+events with `jest.fn`, finds parts by `testID` (scene parts `mf-fixture.<name>`) including hidden elements, and reads
+states and style tokens from `mfStates` and `mfTokens`. Role, name and accessibility states come from the React Native
+Testing Library helpers (`getRole`, `computeAccessibleName`, `computeAria*`, `isHiddenFromAccessibility`).
+
+| Action | Translation |
+|---|---|
+| `press`, `longPress` | `userEvent.press` / `longPress` (responder events through Pressability), preceded by `pointerDown` with the pointer type |
+| `pointerDown`, `pointerLeave`, `pointerUp`, `pointerCancel` | responder events: grant inside a fixed 100 × 40 press area, move outside it, release (outside when the target differs from the pressed one), terminate |
+| `hover`, `unhover` | `pointerEnter` / `pointerLeave` when the host has them, otherwise `hoverIn` / `hoverOut` |
+| `setProps`, `unmount` | `rerender` |
+| `wait` | real timers inside `act` |
+| `focus`, `blur`, `tab`, `keyDown`, `type` | untestable: no focus model, Tab order or key events in the test renderer |
+| `resize`, `scroll` | untestable: no layout engine (Dimensions is mocked) |
+
+| Expectation | Translation |
+|---|---|
+| `role` | `role` or `accessibilityRole`; `Text` = `text`, `TextInput` = `TextInput` (a text field has no role in React Native) |
+| `attribute` | profile keys `disabled`, `selected`, `checked`, `expanded`, `busy`, `valueNow`, `hidden`, `live`, `modal`, `readOnly`; absence counts as false except for `checked` and `expanded` |
+| `visible` | present, and no ancestor with `display: 'none'`, `opacity: 0`, a closed `Modal` or a 1 × 1 clip (visually hidden) |
+| `announced` | a live region (`aria-live`, `accessibilityLiveRegion`, role `alert` or `status`) contains the text, or `AccessibilityInfo.announceForAccessibility` was called (queued or plain = polite, `queue: false` = assertive) |
+| `style` | the token the part reports (`mfTokens`), as in Compose |
+| `geometry`, `focused` | untestable (no layout, no focus model) |
+
+The profile marks keyboard, geometry, viewport and scrolling as supported by the platform but untestable by the tool,
+so these scenarios count as passed for ☑ but are not verified. They are the gap to close with a device-level runner
+(Detox or Maestro) later.
+
+## Pitfalls
+
+- `stamp --reviewed <ID>` restamps the files of that ID in every target (and records the given model on them).
+  Finish edits before the first stamp, or restore the other targets' lockfile entries afterwards.
+- React Native Testing Library 14 is async: `render`, `fireEvent` and `rerender` return promises.
+- Pressability holds `pressed` for at least 130 ms after release; the harness waits 150 ms after a press phase.
+- Pressability measures the press area on grant; without layout the region would be empty and a move outside would be
+  ignored, so the harness answers `measure` with a fixed region.

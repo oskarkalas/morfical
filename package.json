@@ -63,7 +63,13 @@
     "packages/compose/gradlew.bat",
     "packages/compose/gradle/wrapper/gradle-wrapper.jar",
     "packages/compose/gradle/wrapper/gradle-wrapper.properties",
-    "packages/compose/morfical/build.gradle.kts"
+    "packages/compose/morfical/build.gradle.kts",
+    "packages/react-native/src/runtime.ts",
+    "packages/react-native/test/harness.tsx",
+    "packages/react-native/package.json",
+    "packages/react-native/tsconfig.json",
+    "packages/react-native/jest.config.js",
+    "packages/react-native/babel.config.js"
   ],
   "engines": {
     "node": ">=20"
@@ -82,6 +88,7 @@
     "docs:data": "node tools/docs-data.mjs",
     "test:swift": "node tools/test-swift.mjs",
     "test:compose": "node tools/test-compose.mjs",
+    "test:react-native": "node tools/generate/index.mjs --strict && npm --prefix packages/react-native test",
     "icons:vendor": "node tools/vendor-icons.mjs"
   },
   "dependencies": {

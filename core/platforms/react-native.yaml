@@ -1,0 +1,55 @@
+specVersion: "0.1"
+id: react-native
+name: React Native (iOS and Android)
+platform: mobile
+kind: code
+status: reference
+description: >
+  Reference target for React Native 0.89+ (iOS and Android from one code base). Semantics via the role, aria-* and
+  accessibilityState props, verification in Node via Jest and React Native Testing Library over the host component tree
+  (no device, no layout engine).
+testTool: Jest + React Native Testing Library (@react-native/jest-preset)
+conventions:
+  pressFocus: { na: "On iOS and Android a touch press does not focus the element (touch mode), the pressed element gets no focus." }
+capabilities:
+  keyboard: { support: supported, testable: false, reason: "React Native Testing Library has no focus model, Tab order or key events (a hardware keyboard on Android and iPad does exist)." }
+  geometry: { support: supported, testable: false, reason: "Jest has no layout engine: every element measures 0 × 0." }
+  viewport: { support: supported, testable: false, reason: "The Jest preset mocks Dimensions, the layout does not react to a resize." }
+  scrolling: { support: supported, testable: false, reason: "Without layout, scroll position and visibility in a ScrollView cannot be verified." }
+semantics:
+  roles:
+    button: button
+    link: link
+    image: [img, image]
+    progressBar: progressbar
+    checkbox: [checkbox, switch]
+    textField: TextInput
+    heading: [heading, header]
+    tab: tab
+    tabList: tablist
+    tabPanel: tabpanel
+    dialog: [dialog, alertdialog]
+    tooltip: tooltip
+    listBox: list
+    option: option
+    comboBox: combobox
+    separator: separator
+    group: group
+    article: article
+    none: [none, presentation, text]
+  states:
+    disabled: disabled
+    selected: selected
+    checked: checked
+    expanded: expanded
+    busy: busy
+    valueNow: valueNow
+    hidden: hidden
+    live: live
+    modal: modal
+    readOnly: readOnly
+    level: { na: "React Native has no heading level, only the heading role." }
+    invalid: { na: "React Native has no invalid state, the error is carried by the name or a hint." }
+    required: { na: "React Native has no required state, it is carried by the name or a hint." }
+    multiSelectable: { na: "React Native has no multi-select list state." }
+    orientation: { na: "React Native has no list orientation state." }

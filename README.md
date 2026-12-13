@@ -103,7 +103,7 @@ translates it to the web, iOS or Android.
 | `core/tokens/recipes.yaml` | recipes deriving tokens from the seed |
 | `brand/seed.yaml` | brand input |
 | `tools/` | validator, token derivation, target generator, test runners |
-| `packages/react`, `packages/swiftui`, `packages/compose` | reference implementations and test harnesses |
+| `packages/react`, `packages/swiftui`, `packages/compose`, `packages/react-native` (in progress) | reference implementations and test harnesses |
 | `docs/` | documentation (see below) |
 
 ## Getting started
@@ -126,6 +126,7 @@ npm run check          # validate specs, derive tokens, generate targets, verify
 | `npm run test:swift` | iOS conformance tests (XCUITest) |
 | `npm run check:swift` | Swift output type check only |
 | `npm run test:compose` | Android conformance tests (Robolectric) |
+| `npm run test:react-native` | React Native conformance tests (Jest, React Native Testing Library) |
 | `npm run figma:import` | review diff of visual edits from Figma (`--apply` writes them into the seed) |
 | `npm run project -- export --to <dir> [ID…]` | copies manifests (with dependencies), schemas, profiles and the seed into `<dir>/morfical/` without overwriting |
 | `npm run project -- check <dir>` | checks a project's local manifests: schema, dependencies, cycles, what the project changed |

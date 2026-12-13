@@ -1,0 +1,263 @@
+// Harness for conformance tests generated from spec scenarios (tools/generate/react-native.mjs).
+// Part of the generator, not its output. Scenario steps → events on the host component tree in Node (Jest, React Native
+// Testing Library). There is no layout and no focus model: geometry, keyboard and scrolling are untestable in the profile.
+import { createElement, type ComponentType, type ReactNode } from 'react';
+import { AccessibilityInfo, StyleSheet, View } from 'react-native';
+import { act, fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
+import {
+  computeAccessibleName, computeAriaBusy, computeAriaChecked, computeAriaDisabled, computeAriaExpanded, computeAriaModal,
+  computeAriaSelected, computeAriaValue, getRole, isHiddenFromAccessibility,
+} from '@testing-library/react-native/dist/helpers/accessibility';
+import type { TestInstance } from 'test-renderer';
+
+import type { Fixture } from '../src/runtime';
+
+interface ComponentUnderTest {
+  Component: ComponentType<any>;
+  name: string;
+  events: readonly string[];
+  parents?: Record<string, string>;
+  fixture?: Fixture;
+}
+
+type Target = { part: string } | { fixture: string } | undefined;
+type Pointer = 'mouse' | 'touch' | 'pen' | 'keyboard' | 'virtual';
+
+const ALL = { includeHiddenElements: true } as const;
+const idOf = (c: ComponentUnderTest, t: Target) =>
+  !t ? `mf.${c.name}` : 'part' in t ? (t.part === 'root' ? `mf.${c.name}` : `mf.${c.name}.${t.part}`) : `mf-fixture.${t.fixture}`;
+
+// The press area of an element (Pressability measures it on press start). Without a layout engine, a fixed 100 × 40 region.
+const REGION = { x: 0, y: 0, width: 100, height: 40 };
+const touch = (x: number, y: number) => {
+  const t = { identifier: 0, locationX: x, locationY: y, pageX: x, pageY: y, target: 0, timestamp: Date.now() };
+  return { ...t, changedTouches: [t], touches: [t] };
+};
+const responderEvent = (x: number, y: number) => ({
+  nativeEvent: touch(x, y),
+  currentTarget: { measure: (cb: (...a: number[]) => void) => cb(REGION.x, REGION.y, REGION.width, REGION.height, REGION.x, REGION.y) },
+  persist() {},
+  isPersistent: () => true,
+});
+const pointerEvent = (pointerType: Pointer) => ({ nativeEvent: { pointerType, pointerId: 1, isPrimary: true }, persist() {} });
+
+/** Host element or an ancestor with the given handler (events bubble up the host tree). */
+function withHandler(e: TestInstance | null, handler: string): TestInstance | null {
+  for (let x = e; x; x = x.parent) if (typeof x.props?.[handler] === 'function') return x;
+  return null;
+}
+
+const sleep = (ms: number) => act(async () => { await new Promise<void>((r) => setTimeout(r, ms)); });
+const settle = () => sleep(20);
+
+export async function mount(c: ComponentUnderTest, given: Record<string, unknown>) {
+  const events = Object.fromEntries(c.events.map((e) => [e, jest.fn()]));
+  const fromFixture = (v: unknown) => (typeof v === 'string' && c.fixture?.parts && v in c.fixture.parts ? c.fixture.parts[v] : v);
+  let props: Record<string, unknown> = Object.fromEntries(Object.entries(given).map(([k, v]) => [k, fromFixture(v)]));
+  let mounted = true;
+  const Scene = c.fixture?.Scene ?? (({ children }: { children: ReactNode }) => <>{children}</>);
+  const ui = () => (
+    <View testID="mf-scene" style={{ padding: 48 }}>
+      <Scene>{mounted ? createElement(c.Component, { ...props, ...events }) : null}</Scene>
+    </View>
+  );
+  // Announcements through the API (AccessibilityInfo): plain or queued = polite, interrupting = assertive.
+  const announced: Array<{ text: string; politeness: string }> = [];
+  const a1 = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation((text: string) => { announced.push({ text, politeness: 'polite' }); });
+  const a2 = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions').mockImplementation((text: string, o: { queue?: boolean }) => {
+    announced.push({ text, politeness: o?.queue === false ? 'assertive' : 'polite' });
+  });
+  const user = userEvent.setup();
+  const r = await render(ui());
+  await settle();
+
+  const find = (t: Target): TestInstance | null => screen.queryAllByTestId(idOf(c, t), ALL)[0] ?? null;
+  const el = (t: Target) => {
+    const e = find(t);
+    if (!e) throw new Error(`Target ${JSON.stringify(t ?? 'root')} (${idOf(c, t)}) is not in the tree.`);
+    return e;
+  };
+  // The pointer type travels as a W3C pointer event (onPointerDown) before the press, as on a device with Fabric.
+  const announcePointer = async (e: TestInstance, pointer: Pointer) => {
+    const h = withHandler(e, 'onPointerDown');
+    if (h) await fireEvent(h, 'pointerDown', pointerEvent(pointer));
+  };
+  let responder: TestInstance | null = null;
+  let pressedId = '';
+
+  return {
+    async press(t: Target, pointer: Pointer = 'touch') {
+      const e = el(t);
+      await announcePointer(e, pointer);
+      await user.press(e);
+      await settle();
+    },
+    async longPress(t: Target, pointer: Pointer = 'touch') {
+      const e = el(t);
+      await announcePointer(e, pointer);
+      await user.longPress(e);
+      await settle();
+    },
+    async hover(t: Target, pointer: Pointer = 'mouse') {
+      const e = el(t);
+      const h = withHandler(e, 'onPointerEnter');
+      if (h) await fireEvent(h, 'pointerEnter', pointerEvent(pointer));
+      else await fireEvent(e, 'hoverIn', pointerEvent(pointer));
+      await settle();
+    },
+    async unhover(t: Target) {
+      const e = el(t);
+      const h = withHandler(e, 'onPointerLeave');
+      if (h) await fireEvent(h, 'pointerLeave', pointerEvent('mouse'));
+      else await fireEvent(e, 'hoverOut', pointerEvent('mouse'));
+      await settle();
+    },
+    // Press phases through the responder system (Pressability): down inside, leave = move outside the press area,
+    // up = release on the element that holds the responder (wherever the finger is), cancel = the system takes the gesture.
+    async pointer(kind: 'down' | 'up' | 'leave' | 'cancel', t: Target, pointer: Pointer = 'mouse') {
+      if (kind === 'down') {
+        const e = el(t);
+        await announcePointer(e, pointer);
+        pressedId = idOf(c, t);
+        responder = withHandler(e, 'onResponderGrant');
+        if (!responder) throw new Error(`${idOf(c, t)} does not respond to touches.`);
+        if (responder.props.onStartShouldSetResponder?.() === false) { responder = null; await settle(); return; }
+        await fireEvent(responder, 'responderGrant', responderEvent(10, 10));
+      } else if (responder) {
+        if (kind === 'leave') await fireEvent(responder, 'responderMove', responderEvent(REGION.width + 200, REGION.height + 200));
+        if (kind === 'up') await fireEvent(responder, 'responderRelease', responderEvent(idOf(c, t) === pressedId ? 10 : REGION.width + 200, 10));
+        if (kind === 'cancel') await fireEvent(responder, 'responderTerminate', responderEvent(10, 10));
+        if (kind !== 'leave') responder = null;
+      }
+      // Pressability holds pressed for at least 130 ms after release.
+      await sleep(150);
+    },
+    async setProps(next: Record<string, unknown>) {
+      props = { ...props, ...Object.fromEntries(Object.entries(next).map(([k, v]) => [k, fromFixture(v)])) };
+      await r.rerender(ui());
+      await settle();
+    },
+    async unmountComponent() {
+      mounted = false;
+      await r.rerender(ui());
+      await settle();
+    },
+    async wait(ms: number) {
+      await sleep(ms);
+    },
+
+    async expectEvent(name: string, times?: number, payload?: Record<string, unknown>) {
+      const fn = events[name];
+      if (!fn) throw new Error(`Event ${name} is not in the spec.`);
+      await settle();
+      if (times !== undefined) await waitFor(() => expect(fn).toHaveBeenCalledTimes(times));
+      else await waitFor(() => expect(fn).toHaveBeenCalled());
+      if (payload) expect(fn.mock.lastCall?.[0]).toMatchObject(payload);
+    },
+    // Role: role or accessibilityRole, Text = text, TextInput = TextInput (a text field has no role in React Native).
+    async expectRole(t: Target, accepted: string[]) {
+      const roleOf = (e: TestInstance) => (e.type === 'TextInput' ? 'TextInput' : String(getRole(e)));
+      await waitFor(() => expect(accepted).toContain(roleOf(el(t))));
+    },
+    async expectName(t: Target, name: string) {
+      const norm = (s?: string) => (s ?? '').replace(/\s+/g, ' ').trim();
+      await waitFor(() => expect(norm(computeAccessibleName(el(t)))).toBe(name));
+    },
+    async expectSemantic(t: Target, key: string, value: unknown) {
+      const read = (e: TestInstance): unknown => {
+        switch (key) {
+          case 'disabled': return computeAriaDisabled(e);
+          case 'selected': return computeAriaSelected(e);
+          case 'checked': return computeAriaChecked(e);
+          case 'expanded': return computeAriaExpanded(e);
+          case 'busy': return computeAriaBusy(e);
+          case 'valueNow': return computeAriaValue(e).now ?? null;
+          case 'hidden': return isHiddenFromAccessibility(e);
+          case 'live': {
+            const v = e.props['aria-live'] ?? e.props.accessibilityLiveRegion;
+            return v === 'none' ? 'off' : v ?? null;
+          }
+          case 'modal': {
+            if (computeAriaModal(e)) return true;
+            for (let x: TestInstance | null = e; x; x = x.parent) if (x.type === 'Modal' || x.props?.accessibilityViewIsModal || x.props?.['aria-modal']) return true;
+            return false;
+          }
+          case 'readOnly': return e.props.readOnly === true || e.props.editable === false;
+          default: throw new Error(`Semantic state ${key} has no reading in the harness.`);
+        }
+      };
+      // Absence counts as false, except for states that have three values (checked, expanded): there false must be explicit.
+      const loose = !['checked', 'expanded'].includes(key);
+      const ok = (v: unknown) => (value === false && loose ? v === false || v == null : value === null ? v == null : String(v) === String(value));
+      await waitFor(() => {
+        const v = read(el(t));
+        if (!ok(v)) throw new Error(`${idOf(c, t)}: ${key} = ${JSON.stringify(v)}, expected ${JSON.stringify(value)}`);
+      });
+    },
+    async expectPresent(t: Target, value: boolean) {
+      await waitFor(() => expect(find(t) !== null).toBe(value));
+    },
+    // Visible without layout: present, and neither the element nor an ancestor is display none, opacity 0, a closed Modal
+    // or clipped to at most 1 × 1 point (visually hidden content stays in the accessibility tree).
+    async expectVisible(t: Target, value: boolean) {
+      const visible = () => {
+        const e = find(t);
+        if (!e) return false;
+        for (let x: TestInstance | null = e; x; x = x.parent) {
+          if (x.type === 'Modal' && x.props.visible === false) return false;
+          const s = StyleSheet.flatten(x.props?.style) ?? {};
+          if (s.display === 'none' || s.opacity === 0) return false;
+          if (s.overflow === 'hidden' && typeof s.width === 'number' && typeof s.height === 'number' && s.width <= 1 && s.height <= 1) return false;
+        }
+        return true;
+      };
+      await waitFor(() => expect(visible()).toBe(value));
+    },
+    async expectState(t: Target, name: string, active: boolean) {
+      const states = () => String(el(t).props.mfStates ?? '').split(/\s+/).filter(Boolean);
+      await waitFor(() => {
+        if (states().includes(name) !== active) throw new Error(`${idOf(c, t)}: states [${states().join(' ')}], ${name} expected ${active}`);
+      });
+    },
+    // Style: the token (or literal value) the part reports for the property (runtime PartStyle.tokens).
+    async expectStyle(t: Target, property: string, value: string) {
+      const tokens = () => (el(t).props.mfTokens ?? {}) as Record<string, string>;
+      await waitFor(() => {
+        const v = tokens()[property] ?? 'none';
+        if (v !== value) throw new Error(`${idOf(c, t)}: ${property} = ${v}, expected ${value}`);
+      });
+    },
+    // Announcement: a live region with the given politeness that contains the text, or an AccessibilityInfo announcement.
+    async expectAnnounced(text: string, politeness: string) {
+      const norm = (s: string) => s.replace(/\s+/g, ' ').trim();
+      const textOf = (e: TestInstance): string => e.children.map((x) => (typeof x === 'string' ? x : textOf(x))).join('');
+      const live = () =>
+        r.container.queryAll((e) => {
+          const p = e.props['aria-live'] ?? e.props.accessibilityLiveRegion ?? (e.props.role === 'alert' ? 'assertive' : e.props.role === 'status' ? 'polite' : null);
+          return p === politeness && norm(textOf(e)).includes(norm(text));
+        }).length > 0;
+      await waitFor(() => {
+        if (!live() && !announced.some((a) => a.politeness === politeness && norm(a.text).includes(norm(text)))) throw new Error(`announcement "${text}" (${politeness}) not found`);
+      });
+    },
+    // Part tree (anatomy.parent): each rendered part lies inside its parent. none = outside root, not checked.
+    structure() {
+      const bad: string[] = [];
+      for (const [part, parent] of Object.entries(c.parents ?? {})) {
+        if (parent === 'none') continue;
+        const want = parent === 'root' ? `mf.${c.name}` : `mf.${c.name}.${parent}`;
+        for (const e of screen.queryAllByTestId(`mf.${c.name}.${part}`, ALL)) {
+          let ok = false;
+          for (let x = e.parent; x && !ok; x = x.parent) ok = x.props?.testID === want;
+          if (!ok) bad.push(`${part} is not inside ${parent}`);
+        }
+      }
+      expect(bad).toEqual([]);
+    },
+    async unmount() {
+      a1.mockRestore();
+      a2.mockRestore();
+      await r.unmount();
+    },
+  };
+}

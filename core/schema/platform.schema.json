@@ -26,11 +26,12 @@
       "type": "string"
     },
     "platform": {
-      "description": "Platform family. Capabilities belong to the platform, test limits to the target.",
+      "description": "Platform family. Capabilities belong to the platform, test limits to the target. mobile = cross-platform iOS and Android (React Native).",
       "enum": [
         "web",
         "ios",
         "android",
+        "mobile",
         "desktop",
         "design"
       ]

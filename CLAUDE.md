@@ -19,8 +19,9 @@ All repository content (code, specs, docs, changelog, commit messages) is in Eng
 - `packages/react/` – React package: `src/components/` (LLM, committed, header with the input hash), `src/generated/` and `test/conformance/` (template, gitignored), `test/harness.tsx`
 - `packages/swiftui/` – Swift Package (iOS 18), components, host and XCUITests in `Conformance/`
 - `packages/compose/` – Gradle project for Android: `morfical/src/main/kotlin/dev/morfical/components/` (LLM), `generated/` and tests `conformance/generated/` (template, gitignored), `Support.kt` and `Harness.kt` by hand
+- `packages/react-native/` – React Native package (own `package-lock.json`, not a workspace): `src/components/`, `src/behaviors/`, `src/fixtures/` (LLM), `src/generated/` and `test/conformance/` (template, gitignored), `src/runtime.ts` and `test/harness.tsx` by hand
 - `build/` – output (gitignored, do not edit)
-- `.github/workflows/check.yml` – CI: `npm run check` and `test:react` on push, pull request and `v*` tags
+- `.github/workflows/check.yml` – CI: `npm run check`, `test:react` and `test:react-native` on push, pull request and `v*` tags
 - Versioning and the release checklist are in `CONTRIBUTING.md` (Versioning and releases); releases are git tags `vX.Y.Z` with a GitHub Release, docs pin the install to the latest tag
 - `README.md` (English) and `README.cs.md` (Czech translation) – introduction for visitors (what it is, the flow, status, commands); when
   the status or commands change, update both versions
@@ -46,6 +47,7 @@ All repository content (code, specs, docs, changelog, commit messages) is in Eng
 - `npm run test:react` – conformance tests in Chromium (generation with `--strict`, typecheck, Vitest browser mode)
 - `npm run check:swift` – type check of the Swift output
 - `npm run test:compose` – Compose conformance tests on the JVM (Robolectric); needs JDK 17 and the Android SDK with `platforms;android-37.1`
+- `npm run test:react-native` – React Native conformance tests in Node (Jest, React Native Testing Library); needs `npm ci --prefix packages/react-native`
 
 ## Rules
 
