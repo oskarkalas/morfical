@@ -9,8 +9,9 @@ na platformě, místo aby hádal: co každá komponenta je, jaké má props, sta
 musí chovat a co se nesmí změnit. Agent komponenty vygeneruje ve tvém stacku (web, iOS, Android, Figma nebo cokoli
 jiného) a sada conformance testů ověří, že odpovídají.
 
-Morfical není knihovna komponent. Dodává **kontext**, kterého se agent drží, a CLI, které ho přenese do projektu
-([instalace](docs/cli.md)):
+Morfical je open source **AI UI specification** (specifikace UI pro AI), ne knihovna komponent
+([co to znamená](https://morfical.com/docs/concepts/ai-ui-specification/), anglicky). Dodává **kontext**, kterého se
+agent drží, a CLI, které ho přenese do projektu ([instalace](docs/cli.md)):
 
 - **manifesty:** YAML spec komponent a chování (anatomie, props, stavy, a11y, závislosti, testovací scénáře);
 - **tokeny:** seed značky a recepty, ze kterých vznikne paleta, typografie, mezery a další hodnoty pro světlý,
@@ -20,6 +21,9 @@ Morfical není knihovna komponent. Dodává **kontext**, kterého se agent drž�
 
 Manifesty putují s vygenerovanými komponentami. Každý projekt má vlastní kopii, vyvíjí ji spolu se svými komponentami
 a je pro jeho AI nástroje zdrojem pravdy. Morfical je výchozí katalog, ne závislost.
+
+Web a dokumentace (anglicky): [morfical.com](https://morfical.com) (stránka pro každou komponentu a chování,
+[přehled knihovny](https://morfical.com/docs/library/) a [slovník pojmů](https://morfical.com/docs/glossary/)).
 
 ## Jak to funguje
 

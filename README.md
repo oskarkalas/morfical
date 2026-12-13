@@ -6,8 +6,9 @@ of guessing: what each component is, its props, states and accessibility, its lo
 behave, and what must never change. The agent generates the components in your stack (web, iOS, Android, Figma or
 anything else), and a conformance test kit proves they match.
 
-Morfical is not a component library. It ships **context** that the agent follows, and a CLI that brings it into your
-project ([install](docs/cli.md)):
+Morfical is an open source **AI UI specification**, not a component library
+([what that means](https://morfical.com/docs/concepts/ai-ui-specification/)). It ships **context** that the agent
+follows, and a CLI that brings it into your project ([install](docs/cli.md)):
 
 - **Manifests:** YAML specs of components and behaviors (anatomy, props, states, a11y, dependencies, test scenarios).
 - **Tokens:** a brand seed and recipes that derive the palette, typography, spacing and more for light, dark and
@@ -19,6 +20,9 @@ project ([install](docs/cli.md)):
 
 The manifests travel with the generated components. Each project keeps its own copy, evolves it together with its
 components and uses it as the source of truth for its AI tools. Morfical is the starting catalog, not a dependency.
+
+Website and documentation: [morfical.com](https://morfical.com) (a page per component and behavior, the
+[library overview](https://morfical.com/docs/library/) and a [glossary](https://morfical.com/docs/glossary/)).
 
 > Czech version of this README: [`README.cs.md`](README.cs.md).
 

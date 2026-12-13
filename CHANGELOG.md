@@ -13,6 +13,8 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Changed
 
+- Both READMEs call Morfical an open source **AI UI specification** and link to its definition, the website, the
+  library overview and the glossary on morfical.com.
 - `CLAUDE.md` keeps only what contributors need (layout, commands, rules); the maintainer's working notes moved to a
   gitignored `CLAUDE.local.md`, which Claude Code loads automatically. Contact e-mail `developer@morfical.com` in
   `package.json` and the plugin manifests.
