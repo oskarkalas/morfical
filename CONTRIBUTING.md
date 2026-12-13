@@ -64,7 +64,7 @@ Package version rules (while Morfical is `0.x`, a minor version may break compat
 A schema (`specVersion`) or contract (`CONTRACT_VERSION`) change always bumps at least the minor version and is called
 out at the top of the release notes, because it makes generated code in projects stale.
 
-Projects pin a release: `npm i -D github:oskarkalas/morfical#v0.1.0`. Upgrading = moving the tag, then
+Projects pin a release: `npm i -D github:oskarkalas/morfical#v0.2.0`. Upgrading = moving the tag, then
 `npx morfical upgrade`.
 
 ### Release checklist (maintainers)
@@ -73,7 +73,8 @@ Projects pin a release: `npm i -D github:oskarkalas/morfical#v0.1.0`. Upgrading 
 2. Pick the version by the rules above; set it in `package.json` (`npm version X.Y.Z --no-git-tag-version`).
 3. In `CHANGELOG.md` rename `[Unreleased]` to `[X.Y.Z] - YYYY-MM-DD`, add an empty `[Unreleased]` and update the
    compare links at the bottom.
-4. Update the pinned version in `docs/cli.md`, both READMEs and `docs/guide.md` (`#vX.Y.Z`).
+4. Update the pinned version in `docs/cli.md`, both READMEs, `docs/guide.md`, `CONTRIBUTING.md` and the generated
+   project README text in `tools/project.mjs` (`#vX.Y.Z`), and the version in `.claude-plugin/plugin.json`.
 5. Commit (`Release X.Y.Z`), tag `git tag -a vX.Y.Z -m "Morfical X.Y.Z"`, push with tags.
 6. `gh release create vX.Y.Z` with the changelog section as notes. CI must be green on the tag.
 7. Update the pinned version in the install snippet on morfical.com (`../morfical_web/site/index.html`) and the numbers there if they changed (scenarios, components); rebuild and deploy the docs.

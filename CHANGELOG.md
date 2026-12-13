@@ -11,6 +11,8 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-13
+
 ### Changed
 
 - Both READMEs call Morfical an open source **AI UI specification** and link to its definition, the website, the
@@ -699,5 +701,6 @@ private history before it.
 - `TODO.md`: BHV-04, BHV-10 and PRI-12 in state ◐. The BHV-04 item renamed to "Positioning / Floating" to match the name in the spec (`78dd653`).
 - `docs/component-spec.md`: fixed a sentence about schemas (behaviors now have their own schema). The hardcoded MVP layer order replaced with a reference to `npm run validate` (`78dd653`).
 
-[Unreleased]: https://github.com/oskarkalas/morfical/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/oskarkalas/morfical/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/oskarkalas/morfical/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/oskarkalas/morfical/releases/tag/v0.1.0
