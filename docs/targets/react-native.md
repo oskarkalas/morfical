@@ -5,8 +5,9 @@ code base for iOS and Android, so React Native is its own platform with its own 
 native one of the device (VoiceOver, TalkBack), not ARIA in a browser. The shared generator contract, input hash,
 platform profiles and conformance results are in [targets.md](../targets.md).
 
-Status: in progress. The profile, generator, runtime, harness and the first four components (PRI-12 Pressable,
-PRI-15 Icon, FBK-08 Spinner, ACT-01 Button) are done; the remaining MVP components follow in dependency order.
+Status: in progress. The profile, generator, runtime, harness and 13 of the 34 MVP components are done: PRI-12
+Pressable, PRI-15 Icon, FBK-08 Spinner, ACT-01 Button, the layout primitives (Box, Stack, Inline, Surface, Divider,
+Slot, VisuallyHidden) and Text and Heading. The remaining components follow in dependency order.
 
 ## Package
 
@@ -93,6 +94,12 @@ so these scenarios count as passed for ☑ but are not verified. They are the ga
 (Detox or Maestro) later.
 
 ## Pitfalls
+
+- Text color is not inherited from a View in React Native. Components with a foreground (Box, Surface, Button)
+  provide it through `ForegroundContext`, Morfical Icon and Spinner read it; Text and Heading always set their own tone.
+- A width of `fill` maps to `alignSelf: 'stretch'`, which fills the cross axis. A part that must fill the main axis of
+  a row (Divider lines) adds `flexGrow: 1` itself.
+- A new LLM file starts with `inputs:HASH`: stamp it before `npm run generate`, the generator rejects the placeholder.
 
 - `stamp --reviewed <ID>` restamps the files of that ID in every target (and records the given model on them).
   Finish edits before the first stamp, or restore the other targets' lockfile entries afterwards.

@@ -64,15 +64,6 @@
       "via": null,
       "stamped": "2026-12-11"
     },
-    "packages/compose/morfical/src/main/kotlin/dev/morfical/components/Checkbox.kt": {
-      "id": "SEL-01",
-      "version": "0.3.0",
-      "inputs": "41e1bd4d509d9c5d",
-      "output": "f54ac098ea605abc",
-      "model": null,
-      "via": null,
-      "stamped": "2026-12-11"
-    },
     "packages/compose/morfical/src/main/kotlin/dev/morfical/components/CloseButton.kt": {
       "id": "ACT-09",
       "version": "0.2.0",
@@ -141,6 +132,15 @@
       "version": "0.2.0",
       "inputs": "a30ab6c83a4dd03e",
       "output": "ab5bce21d3e0b5a4",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-11"
+    },
+    "packages/compose/morfical/src/main/kotlin/dev/morfical/components/Checkbox.kt": {
+      "id": "SEL-01",
+      "version": "0.3.0",
+      "inputs": "41e1bd4d509d9c5d",
+      "output": "f54ac098ea605abc",
       "model": null,
       "via": null,
       "stamped": "2026-12-11"
@@ -577,15 +577,6 @@
       "via": null,
       "stamped": "2026-12-11"
     },
-    "packages/figma/components/Checkbox.js": {
-      "id": "SEL-01",
-      "version": "0.3.0",
-      "inputs": "41e1bd4d509d9c5d",
-      "output": "41ebfc6e90d36f49",
-      "model": null,
-      "via": null,
-      "stamped": "2026-12-11"
-    },
     "packages/figma/components/CloseButton.js": {
       "id": "ACT-09",
       "version": "0.2.0",
@@ -645,6 +636,15 @@
       "version": "0.2.0",
       "inputs": "a30ab6c83a4dd03e",
       "output": "ec8cbc565d993e2e",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-11"
+    },
+    "packages/figma/components/Checkbox.js": {
+      "id": "SEL-01",
+      "version": "0.3.0",
+      "inputs": "41e1bd4d509d9c5d",
+      "output": "41ebfc6e90d36f49",
       "model": null,
       "via": null,
       "stamped": "2026-12-11"
@@ -765,6 +765,177 @@
       "model": null,
       "via": null,
       "stamped": "2026-12-11"
+    },
+    "packages/react-native/src/components/Box.tsx": {
+      "id": "PRI-01",
+      "version": "0.2.0",
+      "inputs": "5969fec5819d0131",
+      "output": "95f4282590ecad4b",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/components/Button.tsx": {
+      "id": "ACT-01",
+      "version": "0.2.0",
+      "inputs": "d5b247cf9a40b5d4",
+      "output": "66d0ecbf4f0e13a0",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/components/Divider.tsx": {
+      "id": "PRI-07",
+      "version": "0.2.0",
+      "inputs": "a90d3d83f0008e77",
+      "output": "92ea243c899e43ba",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/components/Heading.tsx": {
+      "id": "TYP-02",
+      "version": "0.2.1",
+      "inputs": "d313e174bcfafc0c",
+      "output": "1b8af163f7337755",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/components/Icon.tsx": {
+      "id": "PRI-15",
+      "version": "0.2.0",
+      "inputs": "eba8a22cd44ffffe",
+      "output": "c579019a942c8694",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/components/Inline.tsx": {
+      "id": "PRI-03",
+      "version": "0.2.0",
+      "inputs": "febeae016a3ac660",
+      "output": "3971843182dc9d61",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/components/Pressable.tsx": {
+      "id": "PRI-12",
+      "version": "0.2.0",
+      "inputs": "9d37cc4dbb15f700",
+      "output": "01f444e6a93b27d4",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/components/Slot.tsx": {
+      "id": "PRI-13",
+      "version": "0.2.0",
+      "inputs": "909d36fb0d1d665b",
+      "output": "47c47ef7ef152cc9",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/components/Spinner.tsx": {
+      "id": "FBK-08",
+      "version": "0.2.0",
+      "inputs": "18813a9839c76420",
+      "output": "4c971bdacd0564ff",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/components/Stack.tsx": {
+      "id": "PRI-02",
+      "version": "0.2.0",
+      "inputs": "ca5e2a770f8536c7",
+      "output": "7b2815a98504b1c8",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/components/Surface.tsx": {
+      "id": "PRI-10",
+      "version": "0.2.1",
+      "inputs": "dedf99ddec4ee2c7",
+      "output": "11ff953a80675786",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/components/Text.tsx": {
+      "id": "TYP-01",
+      "version": "0.2.0",
+      "inputs": "669ff68e9116c2d0",
+      "output": "e163be94d5714d08",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/components/VisuallyHidden.tsx": {
+      "id": "PRI-14",
+      "version": "0.2.0",
+      "inputs": "73e63e0d1e87c247",
+      "output": "661d0ba2508571e6",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/fixtures/Heading.fixture.tsx": {
+      "id": "TYP-02",
+      "version": "0.2.1",
+      "inputs": "d313e174bcfafc0c",
+      "output": "dfe3cc0cc27162f2",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/fixtures/Icon.fixture.tsx": {
+      "id": "PRI-15",
+      "version": "0.2.0",
+      "inputs": "eba8a22cd44ffffe",
+      "output": "fe4046e2f76dceae",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/fixtures/Pressable.fixture.tsx": {
+      "id": "PRI-12",
+      "version": "0.2.0",
+      "inputs": "9d37cc4dbb15f700",
+      "output": "0748f40308151338",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/fixtures/Slot.fixture.tsx": {
+      "id": "PRI-13",
+      "version": "0.2.0",
+      "inputs": "909d36fb0d1d665b",
+      "output": "02d77b7da97a88c2",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/fixtures/Text.fixture.tsx": {
+      "id": "TYP-01",
+      "version": "0.2.0",
+      "inputs": "669ff68e9116c2d0",
+      "output": "81ed96f11ce1e1b7",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/fixtures/VisuallyHidden.fixture.tsx": {
+      "id": "PRI-14",
+      "version": "0.2.0",
+      "inputs": "73e63e0d1e87c247",
+      "output": "bdbc72d53d62810b",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
     },
     "packages/react/src/behaviors/collection.ts": {
       "id": "BHV-09",
@@ -910,24 +1081,6 @@
       "via": null,
       "stamped": "2026-12-11"
     },
-    "packages/react/src/components/Checkbox.css": {
-      "id": "SEL-01",
-      "version": "0.3.0",
-      "inputs": "41e1bd4d509d9c5d",
-      "output": "28d4a99fd2c477eb",
-      "model": null,
-      "via": null,
-      "stamped": "2026-12-11"
-    },
-    "packages/react/src/components/Checkbox.tsx": {
-      "id": "SEL-01",
-      "version": "0.3.0",
-      "inputs": "41e1bd4d509d9c5d",
-      "output": "cb97973efe487464",
-      "model": null,
-      "via": null,
-      "stamped": "2026-12-11"
-    },
     "packages/react/src/components/CloseButton.tsx": {
       "id": "ACT-09",
       "version": "0.2.0",
@@ -1032,6 +1185,24 @@
       "version": "0.2.0",
       "inputs": "a30ab6c83a4dd03e",
       "output": "25a1f830880e61c7",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-11"
+    },
+    "packages/react/src/components/Checkbox.css": {
+      "id": "SEL-01",
+      "version": "0.3.0",
+      "inputs": "41e1bd4d509d9c5d",
+      "output": "28d4a99fd2c477eb",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-11"
+    },
+    "packages/react/src/components/Checkbox.tsx": {
+      "id": "SEL-01",
+      "version": "0.3.0",
+      "inputs": "41e1bd4d509d9c5d",
+      "output": "cb97973efe487464",
       "model": null,
       "via": null,
       "stamped": "2026-12-11"
@@ -1801,15 +1972,6 @@
       "via": null,
       "stamped": "2026-12-11"
     },
-    "packages/swiftui/Sources/Morfical/Components/Checkbox.swift": {
-      "id": "SEL-01",
-      "version": "0.3.0",
-      "inputs": "41e1bd4d509d9c5d",
-      "output": "1ceab1c777d25e13",
-      "model": null,
-      "via": null,
-      "stamped": "2026-12-11"
-    },
     "packages/swiftui/Sources/Morfical/Components/CloseButton.swift": {
       "id": "ACT-09",
       "version": "0.2.0",
@@ -1878,6 +2040,15 @@
       "version": "0.2.0",
       "inputs": "a30ab6c83a4dd03e",
       "output": "a2df47258cc0f69d",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-11"
+    },
+    "packages/swiftui/Sources/Morfical/Components/Checkbox.swift": {
+      "id": "SEL-01",
+      "version": "0.3.0",
+      "inputs": "41e1bd4d509d9c5d",
+      "output": "1ceab1c777d25e13",
       "model": null,
       "via": null,
       "stamped": "2026-12-11"
@@ -2070,64 +2241,10 @@
       "model": null,
       "via": null,
       "stamped": "2026-12-11"
-    },
-    "packages/react-native/src/components/Button.tsx": {
-      "id": "ACT-01",
-      "version": "0.2.0",
-      "inputs": "d5b247cf9a40b5d4",
-      "output": "66d0ecbf4f0e13a0",
-      "model": "claude-opus-5-5",
-      "via": "morfical-new-target",
-      "stamped": "2026-12-13"
-    },
-    "packages/react-native/src/components/Icon.tsx": {
-      "id": "PRI-15",
-      "version": "0.2.0",
-      "inputs": "eba8a22cd44ffffe",
-      "output": "c579019a942c8694",
-      "model": "claude-opus-5-5",
-      "via": "morfical-new-target",
-      "stamped": "2026-12-13"
-    },
-    "packages/react-native/src/components/Pressable.tsx": {
-      "id": "PRI-12",
-      "version": "0.2.0",
-      "inputs": "9d37cc4dbb15f700",
-      "output": "01f444e6a93b27d4",
-      "model": "claude-opus-5-5",
-      "via": "morfical-new-target",
-      "stamped": "2026-12-13"
-    },
-    "packages/react-native/src/components/Spinner.tsx": {
-      "id": "FBK-08",
-      "version": "0.2.0",
-      "inputs": "18813a9839c76420",
-      "output": "4c971bdacd0564ff",
-      "model": "claude-opus-5-5",
-      "via": "morfical-new-target",
-      "stamped": "2026-12-13"
-    },
-    "packages/react-native/src/fixtures/Icon.fixture.tsx": {
-      "id": "PRI-15",
-      "version": "0.2.0",
-      "inputs": "eba8a22cd44ffffe",
-      "output": "fe4046e2f76dceae",
-      "model": "claude-opus-5-5",
-      "via": "morfical-new-target",
-      "stamped": "2026-12-13"
-    },
-    "packages/react-native/src/fixtures/Pressable.fixture.tsx": {
-      "id": "PRI-12",
-      "version": "0.2.0",
-      "inputs": "9d37cc4dbb15f700",
-      "output": "0748f40308151338",
-      "model": "claude-opus-5-5",
-      "via": "morfical-new-target",
-      "stamped": "2026-12-13"
     }
   },
   "contractVersion": "0.3.0",
   "generator": {
-    "morfical": "26e94a1"
+    "morfical": "db575c6"
   }
 }

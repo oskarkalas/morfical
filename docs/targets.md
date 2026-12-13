@@ -248,8 +248,8 @@ into tests, harness and pitfalls) is in separate documents:
 Each platform document is also the source for the platform skill (D10). A new target = a new profile
 in `core/platforms/` and a new document in `docs/targets/`.
 
-**In progress: React Native** (profile, generator, harness and the first four components; the remaining MVP
-components follow in dependency order). **Next target after it: Angular.** Morfical grew out of an Angular component library whose specs set guardrails for AI
+**In progress: React Native** (profile, generator, harness and 13 of the 34 MVP components; the rest follow in
+dependency order). **Next target after it: Angular.** Morfical grew out of an Angular component library whose specs set guardrails for AI
 development, so Angular is the natural proof that the context works beyond the reference platforms. It follows
 `skills/morfical-new-target`: a profile `core/platforms/angular.yaml`, tokens reused from the web CSS, contracts and
 conformance tests (Angular component harness), then the 34 MVP components. Open point it will settle: whether the web
@@ -266,15 +266,15 @@ Scenarios run out of those applicable on the target (counts from `build/conforma
 | PRI-15 Icon | ✓ 4/4 | ✓ 3/4 (1 untest.) | ✓ 4/4 | ✓ 4/4 | ✓ 2/2 |
 | FBK-08 Spinner | ✓ 3/3 | ✓ 2/3 (1 N/A) | ✓ 3/3 | ✓ 2/3 (1 untest.) | ✓ 1/1 |
 | ACT-01 Button | ✓ 7/7 | ✓ 3/7 (4 N/A) | ✓ 7/7 (1 partial) | ✓ 3/7 (4 untest.) | ✓ 1/1 (216 variants) |
-| PRI-01 Box | ✓ 5/5 | ✓ 4/5 (1 N/A) | ✓ 5/5 | – | – (auto layout) |
-| PRI-02 Stack | ✓ 3/3 | ✓ 3/3 | ✓ 3/3 | – | – (auto layout) |
-| PRI-03 Inline | ✓ 2/2 | ✓ 2/2 | ✓ 2/2 | – | – (auto layout) |
-| PRI-07 Divider | ✓ 4/4 | ✓ 3/4 (1 partial, 1 untest.) | ✓ 3/4 (1 N/A) | – | ✓ 2/2 |
-| PRI-10 Surface | ✓ 4/4 | ✓ 4/4 | ✓ 4/4 | – | ✓ 2/2 (`padding` outside Figma) |
-| PRI-13 Slot | ✓ 2/2 | modifier, no scenarios | ✓ 2/2 (1 partial) | – | – (no appearance) |
-| PRI-14 VisuallyHidden | ✓ 3/3 | ✓ 1/3 (2 N/A) | ✓ 3/3 | – | – (no appearance) |
-| TYP-01 Text | ✓ 4/4 | ✓ 3/4 (1 N/A) | ✓ 4/4 | – | – (text styles) |
-| TYP-02 Heading | ✓ 4/4 | ✓ 4/4 (2 partial) | ✓ 4/4 (2 partial) | – | – (text styles) |
+| PRI-01 Box | ✓ 5/5 | ✓ 4/5 (1 N/A) | ✓ 5/5 | ✓ 4/5 (1 untest.) | – (auto layout) |
+| PRI-02 Stack | ✓ 3/3 | ✓ 3/3 | ✓ 3/3 | ✓ 3/3 | – (auto layout) |
+| PRI-03 Inline | ✓ 2/2 | ✓ 2/2 | ✓ 2/2 | ✓ 2/2 | – (auto layout) |
+| PRI-07 Divider | ✓ 4/4 | ✓ 3/4 (1 partial, 1 untest.) | ✓ 3/4 (1 N/A) | ✓ 4/4 (1 partial) | ✓ 2/2 |
+| PRI-10 Surface | ✓ 4/4 | ✓ 4/4 | ✓ 4/4 | ✓ 4/4 | ✓ 2/2 (`padding` outside Figma) |
+| PRI-13 Slot | ✓ 2/2 | modifier, no scenarios | ✓ 2/2 (1 partial) | ✓ 2/2 | – (no appearance) |
+| PRI-14 VisuallyHidden | ✓ 3/3 | ✓ 1/3 (2 N/A) | ✓ 3/3 | ✓ 1/3 (2 untest.) | – (no appearance) |
+| TYP-01 Text | ✓ 4/4 | ✓ 3/4 (1 N/A) | ✓ 4/4 | ✓ 3/4 (1 untest.) | – (text styles) |
+| TYP-02 Heading | ✓ 4/4 | ✓ 4/4 (2 partial) | ✓ 4/4 (2 partial) | ✓ 4/4 (2 partial) | – (text styles) |
 | TYP-04 Label | ✓ 4/4 | ✓ 1/4 (3 N/A) | ✓ 4/4 | – | ✓ 1/1 |
 | TYP-05 Link | ✓ 6/6 | ✓ 3/6 (3 N/A) | ✓ 6/6 (1 partial) | – | ✓ 1/1 |
 | FRM-03 HelperText | ✓ 3/3 | ✓ 2/3 (1 N/A) | ✓ 3/3 | – | ✓ 2/2 |
