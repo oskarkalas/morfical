@@ -5,9 +5,11 @@ code base for iOS and Android, so React Native is its own platform with its own 
 native one of the device (VoiceOver, TalkBack), not ARIA in a browser. The shared generator contract, input hash,
 platform profiles and conformance results are in [targets.md](../targets.md).
 
-Status: in progress. The profile, generator, runtime, harness and 13 of the 34 MVP components are done: PRI-12
+Status: in progress. The profile, generator, runtime, harness and 20 of the 34 MVP components are done: PRI-12
 Pressable, PRI-15 Icon, FBK-08 Spinner, ACT-01 Button, the layout primitives (Box, Stack, Inline, Surface, Divider,
-Slot, VisuallyHidden) and Text and Heading. The remaining components follow in dependency order.
+Slot, VisuallyHidden), Text, Heading, the form parts (Label, HelperText, ErrorMessage, FormField, TextField, Checkbox)
+and Link, with BHV-02 controllable state. IconButton and CloseButton wait for Tooltip, which IconButton composes. The
+remaining components follow in dependency order.
 
 ## Package
 
@@ -63,6 +65,15 @@ Pressable, so `onFocus` (hardware keyboard, TV remote) sets `focusVisible`. Sema
 `importantForAccessibility="no-hide-descendants"` and `accessibilityElementsHidden`. The minimum touch target comes
 from `hitSlop` and the `size.target.min` token.
 
+## Fields
+
+React Native has no `<label for>`. A label names a field through `aria-labelledby` (read by Android) pointing at the
+`nativeID` of the label text (`labelIdFor(fieldId)` in `runtime.ts`); FormField also sets `accessibilityLabel` for iOS,
+which has no labelledby. The required indicator is a hidden sibling of that text, so it never enters the name. The
+error and helper text become the field's `accessibilityHint` (error first). A press on a Label focuses the field
+registered under its `for` (`registerField`, `focusField`). React Native has no invalid or required state: the profile
+marks them N/A, FormField still sets `aria-invalid` and `aria-required`.
+
 ## Conformance tests (Jest, React Native Testing Library)
 
 The harness `test/harness.tsx` renders the component inside a scene (`testID="mf-scene"`, fixture `Scene`), records
@@ -99,10 +110,14 @@ so these scenarios count as passed for ☑ but are not verified. They are the ga
   provide it through `ForegroundContext`, Morfical Icon and Spinner read it; Text and Heading always set their own tone.
 - A width of `fill` maps to `alignSelf: 'stretch'`, which fills the cross axis. A part that must fill the main axis of
   a row (Divider lines) adds `flexGrow: 1` itself.
+- Typing (`type`) belongs to the keyboard capability, so text entry scenarios are untestable here even though React
+  Native Testing Library could type into a TextInput. Splitting text entry out of `keyboard` in
+  `core/platforms/_capabilities.yaml` would change the other profiles too; it is an open point.
 - A new LLM file starts with `inputs:HASH`: stamp it before `npm run generate`, the generator rejects the placeholder.
 
 - `stamp --reviewed <ID>` restamps the files of that ID in every target (and records the given model on them).
-  Finish edits before the first stamp, or restore the other targets' lockfile entries afterwards.
+  Finish edits before the first stamp, or reset the header of the edited file to `inputs:HASH` and stamp again
+  without `--reviewed`: only that file is restamped.
 - React Native Testing Library 14 is async: `render`, `fireEvent` and `rerender` return promises.
 - Pressability holds `pressed` for at least 130 ms after release; the harness waits 150 ms after a press phase.
 - Pressability measures the press area on grant; without layout the region would be empty and a move outside would be

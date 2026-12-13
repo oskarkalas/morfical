@@ -222,3 +222,18 @@ export interface Fixture {
   parts?: Record<string, ReactNode>;
   Scene?: import('react').ComponentType<{ children: ReactNode }>;
 }
+
+// --- fields (label ↔ field) ------------------------------------------------------
+
+/**
+ * A label names a field through aria-labelledby (Android) pointing at the nativeID of the label text; the composing
+ * component also sets accessibilityLabel for iOS, which has no labelledby. A press on a label focuses the field
+ * registered under the same id.
+ */
+export const labelIdFor = (fieldId: string) => `${fieldId}-label`;
+const fields = new Map<string, { focus(): void }>();
+export function registerField(id: string, field: { focus(): void } | null) {
+  if (field) fields.set(id, field);
+  else fields.delete(id);
+}
+export const focusField = (id: string) => fields.get(id)?.focus();

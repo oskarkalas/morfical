@@ -766,6 +766,15 @@
       "via": null,
       "stamped": "2026-12-11"
     },
+    "packages/react-native/src/behaviors/controllableState.ts": {
+      "id": "BHV-02",
+      "version": "0.2.0",
+      "inputs": "1ad25a0d9d9083ce",
+      "output": "1838fd5bc77aeec2",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
     "packages/react-native/src/components/Box.tsx": {
       "id": "PRI-01",
       "version": "0.2.0",
@@ -793,11 +802,47 @@
       "via": "morfical-new-target",
       "stamped": "2026-12-13"
     },
+    "packages/react-native/src/components/ErrorMessage.tsx": {
+      "id": "FRM-04",
+      "version": "0.2.1",
+      "inputs": "a34265b77c86a0f8",
+      "output": "5b0ae90be6a61661",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/components/FormField.tsx": {
+      "id": "FRM-02",
+      "version": "0.2.1",
+      "inputs": "73a090b165bfedaf",
+      "output": "bc6f22750cce5424",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
     "packages/react-native/src/components/Heading.tsx": {
       "id": "TYP-02",
       "version": "0.2.1",
       "inputs": "d313e174bcfafc0c",
       "output": "1b8af163f7337755",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/components/HelperText.tsx": {
+      "id": "FRM-03",
+      "version": "0.2.0",
+      "inputs": "a30ab6c83a4dd03e",
+      "output": "eb8e938d58ca7afb",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/components/Checkbox.tsx": {
+      "id": "SEL-01",
+      "version": "0.3.0",
+      "inputs": "41e1bd4d509d9c5d",
+      "output": "53163cf8bf2134b6",
       "model": "claude-opus-5-5",
       "via": "morfical-new-target",
       "stamped": "2026-12-13"
@@ -816,6 +861,24 @@
       "version": "0.2.0",
       "inputs": "febeae016a3ac660",
       "output": "3971843182dc9d61",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/components/Label.tsx": {
+      "id": "TYP-04",
+      "version": "0.2.1",
+      "inputs": "82be3c0bd62ebace",
+      "output": "b3fb3d4b15704543",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/components/Link.tsx": {
+      "id": "TYP-05",
+      "version": "0.3.1",
+      "inputs": "2c1541c1f5370a16",
+      "output": "5574ea3b80278716",
       "model": "claude-opus-5-5",
       "via": "morfical-new-target",
       "stamped": "2026-12-13"
@@ -874,11 +937,38 @@
       "via": "morfical-new-target",
       "stamped": "2026-12-13"
     },
+    "packages/react-native/src/components/TextField.tsx": {
+      "id": "FRM-06",
+      "version": "0.2.0",
+      "inputs": "d722570d5aee3fa2",
+      "output": "022fbec8d157a721",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
     "packages/react-native/src/components/VisuallyHidden.tsx": {
       "id": "PRI-14",
       "version": "0.2.0",
       "inputs": "73e63e0d1e87c247",
       "output": "661d0ba2508571e6",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/fixtures/ErrorMessage.fixture.tsx": {
+      "id": "FRM-04",
+      "version": "0.2.1",
+      "inputs": "a34265b77c86a0f8",
+      "output": "4ac912178ca5d384",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/fixtures/FormField.fixture.tsx": {
+      "id": "FRM-02",
+      "version": "0.2.1",
+      "inputs": "73a090b165bfedaf",
+      "output": "709fcc069c2f8077",
       "model": "claude-opus-5-5",
       "via": "morfical-new-target",
       "stamped": "2026-12-13"
@@ -892,11 +982,38 @@
       "via": "morfical-new-target",
       "stamped": "2026-12-13"
     },
+    "packages/react-native/src/fixtures/HelperText.fixture.tsx": {
+      "id": "FRM-03",
+      "version": "0.2.0",
+      "inputs": "a30ab6c83a4dd03e",
+      "output": "75b17ce3a73bf905",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
     "packages/react-native/src/fixtures/Icon.fixture.tsx": {
       "id": "PRI-15",
       "version": "0.2.0",
       "inputs": "eba8a22cd44ffffe",
       "output": "fe4046e2f76dceae",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/fixtures/Label.fixture.tsx": {
+      "id": "TYP-04",
+      "version": "0.2.1",
+      "inputs": "82be3c0bd62ebace",
+      "output": "35623440c56b3be7",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/fixtures/Link.fixture.tsx": {
+      "id": "TYP-05",
+      "version": "0.3.1",
+      "inputs": "2c1541c1f5370a16",
+      "output": "cecc095732505f1f",
       "model": "claude-opus-5-5",
       "via": "morfical-new-target",
       "stamped": "2026-12-13"
@@ -924,6 +1041,15 @@
       "version": "0.2.0",
       "inputs": "669ff68e9116c2d0",
       "output": "81ed96f11ce1e1b7",
+      "model": "claude-opus-5-5",
+      "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/fixtures/TextField.fixture.tsx": {
+      "id": "FRM-06",
+      "version": "0.2.0",
+      "inputs": "d722570d5aee3fa2",
+      "output": "9689af58490e9e44",
       "model": "claude-opus-5-5",
       "via": "morfical-new-target",
       "stamped": "2026-12-13"
@@ -2245,6 +2371,6 @@
   },
   "contractVersion": "0.3.0",
   "generator": {
-    "morfical": "db575c6"
+    "morfical": "f9ffe9a"
   }
 }
