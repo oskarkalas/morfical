@@ -71,7 +71,10 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
   const r = await render(ui());
   await settle();
 
-  const find = (t: Target): TestInstance | null => screen.queryAllByTestId(idOf(c, t), ALL)[0] ?? null;
+  // A part is found by its testID, or by mfPart when the element carries an item's own identity (inspect tag).
+  const byPart = (id: string) => r.container.queryAll((e) => e.props.mfPart === id);
+  const find = (t: Target): TestInstance | null =>
+    screen.queryAllByTestId(idOf(c, t), ALL)[0] ?? (t && 'fixture' in t ? null : byPart(idOf(c, t))[0]) ?? null;
   const el = (t: Target) => {
     const e = find(t);
     if (!e) throw new Error(`Target ${JSON.stringify(t ?? 'root')} (${idOf(c, t)}) is not in the tree.`);
@@ -246,9 +249,10 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
       for (const [part, parent] of Object.entries(c.parents ?? {})) {
         if (parent === 'none') continue;
         const want = parent === 'root' ? `mf.${c.name}` : `mf.${c.name}.${parent}`;
-        for (const e of screen.queryAllByTestId(`mf.${c.name}.${part}`, ALL)) {
+        const id = `mf.${c.name}.${part}`;
+        for (const e of [...screen.queryAllByTestId(id, ALL), ...byPart(id)]) {
           let ok = false;
-          for (let x = e.parent; x && !ok; x = x.parent) ok = x.props?.testID === want;
+          for (let x = e.parent; x && !ok; x = x.parent) ok = x.props?.testID === want || x.props?.mfPart === want;
           if (!ok) bad.push(`${part} is not inside ${parent}`);
         }
       }

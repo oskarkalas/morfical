@@ -206,14 +206,22 @@ export interface InspectProps {
   testID: string;
   mfStates: string;
   mfTokens: Record<string, string>;
+  /** The part, when testID carries the item's own identity (tag). */
+  mfPart?: string;
 }
 
-export function inspect(component: string, part: string, states: readonly string[], style?: PartStyle, override?: InspectProps): InspectProps {
+/**
+ * tag: the item's own testID (identity from the fixture, e.g. mf-fixture.tabA). The element then keeps that testID and
+ * reports the part as mfPart <Component>.<part>, so one element is both the fixture item and the part.
+ */
+export function inspect(component: string, part: string, states: readonly string[], style?: PartStyle, override?: InspectProps, tag?: string): InspectProps {
   if (override) return override;
+  const id = part === 'root' ? `mf.${component}` : `mf.${component}.${part}`;
   return {
-    testID: part === 'root' ? `mf.${component}` : `mf.${component}.${part}`,
+    testID: tag ?? id,
     mfStates: states.join(' '),
     mfTokens: style?.tokens ?? {},
+    ...(tag ? { mfPart: id } : {}),
   };
 }
 

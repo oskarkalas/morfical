@@ -205,9 +205,9 @@ export function componentContract(spec) {
   }
   s += body.join('\n') + (body.length ? '\n' : '');
   s += `  return s;\n}\n\n`;
-  s += `/** Part report for the conformance harness (testID mf.${N}[.part], states, style tokens). override = root report of a composing component. */\n`;
-  s += `export const ${lc}Inspect = (part: ${N}Part, states: readonly string[], style?: PartStyle, override?: InspectProps) =>\n`;
-  s += `  inspect(${J(N)}, part, states, style, part === 'root' ? override : undefined);\n`;
+  s += `/**\n * Part report for the conformance harness (testID mf.${N}[.part], states, style tokens). override = root report of a\n * composing component; tag = the item's own testID (fixture identity), the part then goes to mfPart.\n */\n`;
+  s += `export const ${lc}Inspect = (part: ${N}Part, states: readonly string[], style?: PartStyle, override?: InspectProps, tag?: string) =>\n`;
+  s += `  inspect(${J(N)}, part, states, style, part === 'root' ? override : undefined, tag);\n`;
   return s;
 }
 

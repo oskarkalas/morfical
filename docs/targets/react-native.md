@@ -5,11 +5,12 @@ code base for iOS and Android, so React Native is its own platform with its own 
 native one of the device (VoiceOver, TalkBack), not ARIA in a browser. The shared generator contract, input hash,
 platform profiles and conformance results are in [targets.md](../targets.md).
 
-Status: in progress. The profile, generator, runtime, harness and 20 of the 34 MVP components are done: PRI-12
+Status: in progress. The profile, generator, runtime, harness and 27 of the 34 MVP components are done: PRI-12
 Pressable, PRI-15 Icon, FBK-08 Spinner, ACT-01 Button, the layout primitives (Box, Stack, Inline, Surface, Divider,
 Slot, VisuallyHidden), Text, Heading, the form parts (Label, HelperText, ErrorMessage, FormField, TextField, Checkbox)
-and Link, with BHV-02 controllable state. IconButton and CloseButton wait for Tooltip, which IconButton composes. The
-remaining components follow in dependency order.
+and Link, Transition, Overlay, ThemeProvider, Card, Collapsible, Tabs and Listbox, with the behaviors BHV-02 controllable
+state, BHV-09 collection selection and BHV-10 presence. IconButton and CloseButton wait for Tooltip, which IconButton
+composes, and Alert for CloseButton; they come with the overlays (Tooltip, Popover, Dialog, Select).
 
 ## Package
 
@@ -49,8 +50,10 @@ every part, resolved from the spec's `visual` section the same way as Compose. `
 (or literal) each property came from. A prop in `platforms.react-native.unsupportedProps` is left out of the contract and
 scenarios with it are N/A.
 
-`<name>Inspect(part, states, style, override)` returns the props that identify a part for the harness: `testID`
-`mf.<Name>[.<part>]`, `mfStates` and `mfTokens`. Unknown props on host components are not sent to the native side. A
+`<name>Inspect(part, states, style, override, tag)` returns the props that identify a part for the harness: `testID`
+`mf.<Name>[.<part>]`, `mfStates` and `mfTokens`. A repeated item that carries its own identity (a tab or option from
+the fixture with `testID="mf-fixture.tabA"`) passes it as `tag`: the element keeps that testID and reports the part as
+`mfPart`, and the harness finds parts by either. Unknown props on host components are not sent to the native side. A
 composing component passes its own report to the composed one as `mfInspect` (Button gives Spinner
 `buttonInspect('spinner', …)`), so the composed root reports the composing identity.
 
@@ -64,6 +67,22 @@ Pressable, so `onFocus` (hardware keyboard, TV remote) sets `focusVisible`. Sema
 (`aria-busy`, `aria-disabled`, `aria-label`), decorative content is hidden with `aria-hidden`,
 `importantForAccessibility="no-hide-descendants"` and `accessibilityElementsHidden`. The minimum touch target comes
 from `hitSlop` and the `size.target.min` token.
+
+## Presence and collections
+
+`behaviors/presence.ts` (BHV-10) drives an `Animated.Value` from 0 to 1 that Transition maps to its effect (opacity,
+scale, a shift by `motion.distance.sm`; slideStart and slideEnd follow `I18nManager.isRTL`). A timer from the
+`motion.duration.<speed>` token ends the phase and sets the final value, so the phase never waits for the animation.
+Reduced motion follows `AccessibilityInfo.isReduceMotionEnabled` at runtime. React Native cannot animate to an automatic
+height, so collapse fades and scales vertically from the top. Content mounted only for keepMounted has `display: none`
+and is hidden from the accessibility tree. ThemeProvider resolves `system` from `useColorScheme` and increased contrast
+(iOS) and provides the token mode through context.
+
+`behaviors/collection.ts` (BHV-09) collects `Tab`, `TabPanel` and `Option` marker elements and holds the selection by
+key. Roving focus and typeahead (BHV-07, BHV-08) are not ported: React Native does not route hardware keys to
+components, so arrow keys, Home, End and typed letters have nothing to act on, and those scenarios are untestable. On
+touch a press selects. A card's surface is a pressable that is not an accessibility element; its title is the only
+control, and a footer action keeps its own press because the innermost pressable takes the touch.
 
 ## Fields
 

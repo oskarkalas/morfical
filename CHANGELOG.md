@@ -28,11 +28,12 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 - **React Native target (in progress):** platform profile `core/platforms/react-native.yaml` (new platform family
   `mobile`), generator `tools/generate/react-native.mjs` (tokens, lucide icons, contracts with resolved part styles,
   Jest conformance tests), hand-written `runtime.ts` and harness (React Native Testing Library in Node), package
-  `packages/react-native` with 20 of the 34 MVP components: PRI-12 Pressable, PRI-15 Icon, FBK-08 Spinner, ACT-01
+  `packages/react-native` with 27 of the 34 MVP components: PRI-12 Pressable, PRI-15 Icon, FBK-08 Spinner, ACT-01
   Button, PRI-01 Box, PRI-02 Stack, PRI-03 Inline, PRI-07 Divider, PRI-10 Surface, PRI-13 Slot, PRI-14 VisuallyHidden,
   TYP-01 Text, TYP-02 Heading, TYP-04 Label, TYP-05 Link, FRM-02 FormField, FRM-03 HelperText, FRM-04 ErrorMessage,
-  FRM-06 TextField and SEL-01 Checkbox, with BHV-02 (62 scenarios run, 24 untestable without a device: keyboard,
-  focus, typing, layout). `npm run test:react-native`, CI job,
+  FRM-06 TextField, SEL-01 Checkbox, PRI-17 Transition, OVL-06 Overlay, SYS-01 ThemeProvider, DAT-06 Card, DAT-14
+  Collapsible, NAV-05 Tabs and SEL-08 Listbox, with BHV-02, BHV-09 and BHV-10 (88 scenarios run, 35 untestable
+  without a device: keyboard, focus, typing, layout). `npm run test:react-native`, CI job,
   `project.mjs --target react-native`, document `docs/targets/react-native.md`. CI installs the package with npm 11:
   npm 10 (Node 22) rejects its lockfile on Linux.
 - GitHub Sponsors: `.github/FUNDING.yml` (Sponsor button on the repository) and a Support section in both READMEs.

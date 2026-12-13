@@ -766,6 +766,15 @@
       "via": null,
       "stamped": "2026-12-11"
     },
+    "packages/react-native/src/behaviors/collection.ts": {
+      "id": "BHV-09",
+      "version": "0.2.0",
+      "inputs": "3796e4364694eaa6",
+      "output": "7fa969a54380a076",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-13"
+    },
     "packages/react-native/src/behaviors/controllableState.ts": {
       "id": "BHV-02",
       "version": "0.2.0",
@@ -773,6 +782,15 @@
       "output": "1838fd5bc77aeec2",
       "model": "claude-opus-5-5",
       "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/behaviors/presence.ts": {
+      "id": "BHV-10",
+      "version": "0.2.0",
+      "inputs": "4bde0a7489346f92",
+      "output": "9fbf85c07a067272",
+      "model": null,
+      "via": null,
       "stamped": "2026-12-13"
     },
     "packages/react-native/src/components/Box.tsx": {
@@ -791,6 +809,24 @@
       "output": "66d0ecbf4f0e13a0",
       "model": "claude-opus-5-5",
       "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/components/Card.tsx": {
+      "id": "DAT-06",
+      "version": "0.2.0",
+      "inputs": "f74ff10124f12c65",
+      "output": "e1c8fdc835fa4d16",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/components/Collapsible.tsx": {
+      "id": "DAT-14",
+      "version": "0.2.0",
+      "inputs": "a55b67f9ac890ad8",
+      "output": "975a52cb07474b49",
+      "model": null,
+      "via": null,
       "stamped": "2026-12-13"
     },
     "packages/react-native/src/components/Divider.tsx": {
@@ -883,6 +919,24 @@
       "via": "morfical-new-target",
       "stamped": "2026-12-13"
     },
+    "packages/react-native/src/components/Listbox.tsx": {
+      "id": "SEL-08",
+      "version": "0.2.0",
+      "inputs": "f546df1ccc80bdf7",
+      "output": "18b48890b444ef7b",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/components/Overlay.tsx": {
+      "id": "OVL-06",
+      "version": "0.2.0",
+      "inputs": "b249eb6553846dc0",
+      "output": "3edebf622f4903f9",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-13"
+    },
     "packages/react-native/src/components/Pressable.tsx": {
       "id": "PRI-12",
       "version": "0.2.0",
@@ -928,6 +982,15 @@
       "via": "morfical-new-target",
       "stamped": "2026-12-13"
     },
+    "packages/react-native/src/components/Tabs.tsx": {
+      "id": "NAV-05",
+      "version": "0.2.0",
+      "inputs": "dbcd27ba8126b375",
+      "output": "25fd470a4f232576",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-13"
+    },
     "packages/react-native/src/components/Text.tsx": {
       "id": "TYP-01",
       "version": "0.2.0",
@@ -946,6 +1009,24 @@
       "via": "morfical-new-target",
       "stamped": "2026-12-13"
     },
+    "packages/react-native/src/components/ThemeProvider.tsx": {
+      "id": "SYS-01",
+      "version": "0.2.0",
+      "inputs": "c547fa59b678958b",
+      "output": "9b62bdc89a28255d",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/components/Transition.tsx": {
+      "id": "PRI-17",
+      "version": "0.2.0",
+      "inputs": "dac7b610246479a0",
+      "output": "9502f9f7813a7ea3",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-13"
+    },
     "packages/react-native/src/components/VisuallyHidden.tsx": {
       "id": "PRI-14",
       "version": "0.2.0",
@@ -953,6 +1034,24 @@
       "output": "661d0ba2508571e6",
       "model": "claude-opus-5-5",
       "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/fixtures/Card.fixture.tsx": {
+      "id": "DAT-06",
+      "version": "0.2.0",
+      "inputs": "f74ff10124f12c65",
+      "output": "64e5f16037f063c3",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/fixtures/Collapsible.fixture.tsx": {
+      "id": "DAT-14",
+      "version": "0.2.0",
+      "inputs": "a55b67f9ac890ad8",
+      "output": "946a659a2397a7f2",
+      "model": null,
+      "via": null,
       "stamped": "2026-12-13"
     },
     "packages/react-native/src/fixtures/ErrorMessage.fixture.tsx": {
@@ -1018,6 +1117,15 @@
       "via": "morfical-new-target",
       "stamped": "2026-12-13"
     },
+    "packages/react-native/src/fixtures/Listbox.fixture.tsx": {
+      "id": "SEL-08",
+      "version": "0.2.0",
+      "inputs": "f546df1ccc80bdf7",
+      "output": "3d9fa680523148b1",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-13"
+    },
     "packages/react-native/src/fixtures/Pressable.fixture.tsx": {
       "id": "PRI-12",
       "version": "0.2.0",
@@ -1036,6 +1144,15 @@
       "via": "morfical-new-target",
       "stamped": "2026-12-13"
     },
+    "packages/react-native/src/fixtures/Tabs.fixture.tsx": {
+      "id": "NAV-05",
+      "version": "0.2.0",
+      "inputs": "dbcd27ba8126b375",
+      "output": "b38952ba2324e751",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-13"
+    },
     "packages/react-native/src/fixtures/Text.fixture.tsx": {
       "id": "TYP-01",
       "version": "0.2.0",
@@ -1052,6 +1169,24 @@
       "output": "9689af58490e9e44",
       "model": "claude-opus-5-5",
       "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/fixtures/ThemeProvider.fixture.tsx": {
+      "id": "SYS-01",
+      "version": "0.2.0",
+      "inputs": "c547fa59b678958b",
+      "output": "77d9707daf03f032",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/fixtures/Transition.fixture.tsx": {
+      "id": "PRI-17",
+      "version": "0.2.0",
+      "inputs": "dac7b610246479a0",
+      "output": "d0f303825ffc6e03",
+      "model": null,
+      "via": null,
       "stamped": "2026-12-13"
     },
     "packages/react-native/src/fixtures/VisuallyHidden.fixture.tsx": {
@@ -2371,6 +2506,6 @@
   },
   "contractVersion": "0.3.0",
   "generator": {
-    "morfical": "f9ffe9a"
+    "morfical": "1663641"
   }
 }
