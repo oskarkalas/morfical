@@ -193,7 +193,7 @@ profile, the spec schema does not change.
 | `react` | web | reference | Vitest browser mode (Chromium) |
 | `swiftui` | ios | reference | XCUITest (iOS simulator) |
 | `compose` | android | reference | Compose UI test on the JVM (Robolectric) |
-| `react-native` | mobile (iOS and Android) | reference, in progress | Jest + React Native Testing Library in Node |
+| `react-native` | mobile (iOS and Android) | reference | Jest + React Native Testing Library in Node |
 | `figma` | design | reference, optional (D7) | Plugin API, `figmaScenarios` |
 
 A profile contains:
@@ -248,8 +248,8 @@ into tests, harness and pitfalls) is in separate documents:
 Each platform document is also the source for the platform skill (D10). A new target = a new profile
 in `core/platforms/` and a new document in `docs/targets/`.
 
-**In progress: React Native** (profile, generator, harness and 27 of the 34 MVP components; the rest follow in
-dependency order). **Next target after it: Angular.** Morfical grew out of an Angular component library whose specs set guardrails for AI
+**React Native** has all 34 MVP components (113 scenarios run, 53 untestable without a device: keyboard, focus,
+typing, layout; see [targets/react-native.md](targets/react-native.md)). **Next target: Angular.** Morfical grew out of an Angular component library whose specs set guardrails for AI
 development, so Angular is the natural proof that the context works beyond the reference platforms. It follows
 `skills/morfical-new-target`: a profile `core/platforms/angular.yaml`, tokens reused from the web CSS, contracts and
 conformance tests (Angular component harness), then the 34 MVP components. Open point it will settle: whether the web
@@ -289,13 +289,13 @@ Scenarios run out of those applicable on the target (counts from `build/conforma
 | NAV-05 Tabs | ✓ 9/9 | ✓ 4/9 (1 partial, 5 N/A) | ✓ 9/9 (2 partial) | ✓ 5/9 (4 untest.) | ✓ 1/1 (Tab + Tabs) |
 | SEL-08 Listbox | ✓ 8/8 | ✓ 6/8 (1 partial, 2 N/A) | ✓ 8/8 (1 partial) | ✓ 6/8 (1 partial, 2 untest.) | ✓ 1/1 (Option + Listbox) |
 | SYS-01 ThemeProvider | ✓ 3/3 | ✓ 2/3 (1 N/A) | ✓ 3/3 | ✓ 2/3 (1 untest.) | – (variable modes) |
-| OVL-02 Tooltip | ✓ 7/7 | ✓ 1/7 (5 N/A, 1 untest.) | ✓ 7/7 (1 partial) | – | ✓ 1/1 |
-| ACT-02 IconButton | ✓ 5/5 | ✓ 3/5 (2 N/A) | ✓ 5/5 (1 partial) | – | ✓ 1/1 |
-| ACT-09 CloseButton | ✓ 4/4 | ✓ 4/4 | ✓ 4/4 | – | ✓ 1/1 |
-| FBK-01 Alert | ✓ 4/4 | ✓ 3/4 (1 partial, 1 untest.) | ✓ 4/4 | – | ✓ 1/1 |
-| OVL-01 Popover | ✓ 8/8 | ✓ 5/8 (1 partial, 3 N/A) | ✓ 8/8 | – | ✓ 1/1 |
-| OVL-07 Dialog | ✓ 8/8 | ✓ 1/8 (1 partial, 7 N/A) | ✓ 8/8 (1 partial) | – | ✓ 1/1 |
-| SEL-05 Select | ✓ 7/7 | ✓ 2/7 (1 partial, 5 N/A) | ✓ 7/7 (1 partial) | – | ✓ 1/1 |
+| OVL-02 Tooltip | ✓ 7/7 | ✓ 1/7 (5 N/A, 1 untest.) | ✓ 7/7 (1 partial) | ✓ 3/7 (4 untest.) | ✓ 1/1 |
+| ACT-02 IconButton | ✓ 5/5 | ✓ 3/5 (2 N/A) | ✓ 5/5 (1 partial) | ✓ 3/5 (2 untest.) | ✓ 1/1 |
+| ACT-09 CloseButton | ✓ 4/4 | ✓ 4/4 | ✓ 4/4 | ✓ 4/4 | ✓ 1/1 |
+| FBK-01 Alert | ✓ 4/4 | ✓ 3/4 (1 partial, 1 untest.) | ✓ 4/4 | ✓ 4/4 | ✓ 1/1 |
+| OVL-01 Popover | ✓ 8/8 | ✓ 5/8 (1 partial, 3 N/A) | ✓ 8/8 | ✓ 5/8 (1 partial, 3 untest.) | ✓ 1/1 |
+| OVL-07 Dialog | ✓ 8/8 | ✓ 1/8 (1 partial, 7 N/A) | ✓ 8/8 (1 partial) | ✓ 3/8 (1 partial, 5 untest.) | ✓ 1/1 |
+| SEL-05 Select | ✓ 7/7 | ✓ 2/7 (1 partial, 5 N/A) | ✓ 7/7 (1 partial) | ✓ 3/7 (1 partial, 4 untest.) | ✓ 1/1 |
 
 Figma: all five groups are rebuilt from the current spec versions (2026-12-09, in the order 1 → 5). All scenarios passed
 and the part tree check (`structure`) is empty for all sets. PRI-10 `padding` is neither an axis nor a property, the scenario is skipped (see [review-mvp.md](review-mvp.md)).

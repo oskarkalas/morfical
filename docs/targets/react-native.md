@@ -5,12 +5,9 @@ code base for iOS and Android, so React Native is its own platform with its own 
 native one of the device (VoiceOver, TalkBack), not ARIA in a browser. The shared generator contract, input hash,
 platform profiles and conformance results are in [targets.md](../targets.md).
 
-Status: in progress. The profile, generator, runtime, harness and 27 of the 34 MVP components are done: PRI-12
-Pressable, PRI-15 Icon, FBK-08 Spinner, ACT-01 Button, the layout primitives (Box, Stack, Inline, Surface, Divider,
-Slot, VisuallyHidden), Text, Heading, the form parts (Label, HelperText, ErrorMessage, FormField, TextField, Checkbox)
-and Link, Transition, Overlay, ThemeProvider, Card, Collapsible, Tabs and Listbox, with the behaviors BHV-02 controllable
-state, BHV-09 collection selection and BHV-10 presence. IconButton and CloseButton wait for Tooltip, which IconButton
-composes, and Alert for CloseButton; they come with the overlays (Tooltip, Popover, Dialog, Select).
+Status: all 34 MVP components, with the behaviors BHV-02 controllable state, BHV-04 positioning, BHV-05 dismissable
+layer, BHV-09 collection selection and BHV-10 presence. 113 scenarios run (10 of them partly, where a step is
+untestable or a state is N/A), 53 are untestable in Node: keyboard, focus, typing and layout need a device runner.
 
 ## Package
 
@@ -84,6 +81,26 @@ components, so arrow keys, Home, End and typed letters have nothing to act on, a
 touch a press selects. A card's surface is a pressable that is not an accessibility element; its title is the only
 control, and a footer action keeps its own press because the innermost pressable takes the touch.
 
+## Overlays
+
+Popover, Select's list and Dialog are layers in a transparent `Modal` (BHV-03). A Modal covers the screen, so a touch
+outside the layer's content lands on its backdrop: a full-screen Pressable marked `mfBackdrop`
+(`behaviors/dismissableLayer.ts`), which closes the layer when the spec allows (BHV-05). A touch on the trigger of an
+open Popover also lands there and closes it. The Android back button and the iOS escape gesture arrive as
+`onRequestClose`, the counterpart of Escape. The Modal keeps the screen reader inside the layer, which replaces focus
+containment (BHV-06) and scroll lock (BHV-11); on open accessibility focus moves into the layer. Placement
+(`behaviors/positioning.ts`, BHV-04) uses the trigger's window rect from `measureInWindow`, flips to the other side
+when the layer does not fit, and clamps it inside the window.
+
+Tooltip is not a layer: it is laid out next to its trigger (absolute) and does not block the screen. It opens on pointer
+hover (mouse, pen, trackpad) after the delay, with warm-up between tooltips; touch never opens it. Its text reaches the
+screen reader as the trigger's `accessibilityHint`, except in IconButton, whose label is already the name. CloseButton
+gives IconButton its own root tokens and report through an internal `mfRoot` callback. Alert is a live region on
+Android (`accessibilityLiveRegion`); iOS has none, so it announces the message with `AccessibilityInfo`.
+
+The harness models the covering Modal: `press` on an element outside the top open Modal presses its `mfBackdrop`
+instead, or nothing when it has none.
+
 ## Fields
 
 React Native has no `<label for>`. A label names a field through `aria-labelledby` (read by Android) pointing at the
@@ -134,6 +151,7 @@ so these scenarios count as passed for ☑ but are not verified. They are the ga
   `core/platforms/_capabilities.yaml` would change the other profiles too; it is an open point.
 - A new LLM file starts with `inputs:HASH`: stamp it before `npm run generate`, the generator rejects the placeholder.
 
+- In React Native 0.89 `View` is a function component: type refs as `ComponentRef<typeof View>`, not `View`.
 - `stamp --reviewed <ID>` restamps the files of that ID in every target (and records the given model on them).
   Finish edits before the first stamp, or reset the header of the edited file to `inputs:HASH` and stamp again
   without `--reviewed`: only that file is restamped.

@@ -103,7 +103,7 @@ translates it to the web, iOS or Android.
 | `core/tokens/recipes.yaml` | recipes deriving tokens from the seed |
 | `brand/seed.yaml` | brand input |
 | `tools/` | validator, token derivation, target generator, test runners |
-| `packages/react`, `packages/swiftui`, `packages/compose`, `packages/react-native` (in progress) | reference implementations and test harnesses |
+| `packages/react`, `packages/swiftui`, `packages/compose`, `packages/react-native` | reference implementations and test harnesses |
 | `docs/` | documentation (see below) |
 
 ## Getting started

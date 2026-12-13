@@ -1,6 +1,6 @@
 # Morfical
 
-A platform-agnostic design system as a context maintainer (D6): YAML component manifests, tokens and conformance kits that projects use to generate UI on any platform. React, SwiftUI and Figma are reference targets.
+A platform-agnostic design system as a context maintainer (D6): YAML component manifests, tokens and conformance kits that projects use to generate UI on any platform. React, SwiftUI, Compose, React Native and Figma are reference targets.
 All repository content (code, specs, docs, changelog, commit messages) is in English.
 
 ## Layout

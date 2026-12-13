@@ -85,18 +85,29 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
     const h = withHandler(e, 'onPointerDown');
     if (h) await fireEvent(h, 'pointerDown', pointerEvent(pointer));
   };
+  // An open Modal covers the screen: a touch outside its content lands on its backdrop (the element marked mfBackdrop),
+  // or nowhere when it has none. Returns the element that actually receives the touch, or null.
+  const touchTarget = (e: TestInstance): TestInstance | null => {
+    const modals = r.container.queryAll((x) => x.type === 'Modal' && x.props.visible !== false);
+    const top = modals[modals.length - 1];
+    if (!top) return e;
+    for (let x: TestInstance | null = e; x; x = x.parent) if (x === top) return e;
+    return top.queryAll((x) => x.props.mfBackdrop === true)[0] ?? null;
+  };
   let responder: TestInstance | null = null;
   let pressedId = '';
 
   return {
     async press(t: Target, pointer: Pointer = 'touch') {
-      const e = el(t);
+      const e = touchTarget(el(t));
+      if (!e) return settle();
       await announcePointer(e, pointer);
       await user.press(e);
       await settle();
     },
     async longPress(t: Target, pointer: Pointer = 'touch') {
-      const e = el(t);
+      const e = touchTarget(el(t));
+      if (!e) return settle();
       await announcePointer(e, pointer);
       await user.longPress(e);
       await settle();

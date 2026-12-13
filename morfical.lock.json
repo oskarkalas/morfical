@@ -784,11 +784,38 @@
       "via": "morfical-new-target",
       "stamped": "2026-12-13"
     },
+    "packages/react-native/src/behaviors/dismissableLayer.ts": {
+      "id": "BHV-05",
+      "version": "0.2.0",
+      "inputs": "5326b61074a5f2c3",
+      "output": "e02fffb2741968c9",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/behaviors/positioning.ts": {
+      "id": "BHV-04",
+      "version": "0.3.0",
+      "inputs": "f758c02d1103922f",
+      "output": "c8b5ee165a910754",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-13"
+    },
     "packages/react-native/src/behaviors/presence.ts": {
       "id": "BHV-10",
       "version": "0.2.0",
       "inputs": "4bde0a7489346f92",
       "output": "9fbf85c07a067272",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/components/Alert.tsx": {
+      "id": "FBK-01",
+      "version": "0.3.0",
+      "inputs": "417104204160ac1c",
+      "output": "39213ecdd857925e",
       "model": null,
       "via": null,
       "stamped": "2026-12-13"
@@ -820,11 +847,29 @@
       "via": null,
       "stamped": "2026-12-13"
     },
+    "packages/react-native/src/components/CloseButton.tsx": {
+      "id": "ACT-09",
+      "version": "0.2.0",
+      "inputs": "0ccc40817b819f0a",
+      "output": "6b59287d92ca9510",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-13"
+    },
     "packages/react-native/src/components/Collapsible.tsx": {
       "id": "DAT-14",
       "version": "0.2.0",
       "inputs": "a55b67f9ac890ad8",
       "output": "975a52cb07474b49",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/components/Dialog.tsx": {
+      "id": "OVL-07",
+      "version": "0.3.1",
+      "inputs": "bc6080b0226e22dc",
+      "output": "ec7473208ea3820e",
       "model": null,
       "via": null,
       "stamped": "2026-12-13"
@@ -892,6 +937,15 @@
       "via": "morfical-new-target",
       "stamped": "2026-12-13"
     },
+    "packages/react-native/src/components/IconButton.tsx": {
+      "id": "ACT-02",
+      "version": "0.2.0",
+      "inputs": "e66ae1d1e07ab924",
+      "output": "68c2424ef80b68e7",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-13"
+    },
     "packages/react-native/src/components/Inline.tsx": {
       "id": "PRI-03",
       "version": "0.2.0",
@@ -937,6 +991,15 @@
       "via": null,
       "stamped": "2026-12-13"
     },
+    "packages/react-native/src/components/Popover.tsx": {
+      "id": "OVL-01",
+      "version": "0.2.0",
+      "inputs": "babec56e8e933cf7",
+      "output": "3e676885a744ae7f",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-13"
+    },
     "packages/react-native/src/components/Pressable.tsx": {
       "id": "PRI-12",
       "version": "0.2.0",
@@ -944,6 +1007,15 @@
       "output": "01f444e6a93b27d4",
       "model": "claude-opus-5-5",
       "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/components/Select.tsx": {
+      "id": "SEL-05",
+      "version": "0.2.0",
+      "inputs": "9d1bb76fd9c0f812",
+      "output": "856fb588cd834c2a",
+      "model": null,
+      "via": null,
       "stamped": "2026-12-13"
     },
     "packages/react-native/src/components/Slot.tsx": {
@@ -1018,6 +1090,15 @@
       "via": null,
       "stamped": "2026-12-13"
     },
+    "packages/react-native/src/components/Tooltip.tsx": {
+      "id": "OVL-02",
+      "version": "0.2.0",
+      "inputs": "255d4984108f9c10",
+      "output": "ea9dc2d8f48d2a70",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-13"
+    },
     "packages/react-native/src/components/Transition.tsx": {
       "id": "PRI-17",
       "version": "0.2.0",
@@ -1036,6 +1117,15 @@
       "via": "morfical-new-target",
       "stamped": "2026-12-13"
     },
+    "packages/react-native/src/fixtures/Alert.fixture.tsx": {
+      "id": "FBK-01",
+      "version": "0.3.0",
+      "inputs": "417104204160ac1c",
+      "output": "7ee5fde0cb08aadd",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-13"
+    },
     "packages/react-native/src/fixtures/Card.fixture.tsx": {
       "id": "DAT-06",
       "version": "0.2.0",
@@ -1050,6 +1140,15 @@
       "version": "0.2.0",
       "inputs": "a55b67f9ac890ad8",
       "output": "946a659a2397a7f2",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/fixtures/Dialog.fixture.tsx": {
+      "id": "OVL-07",
+      "version": "0.3.1",
+      "inputs": "bc6080b0226e22dc",
+      "output": "56a971163f197591",
       "model": null,
       "via": null,
       "stamped": "2026-12-13"
@@ -1099,6 +1198,15 @@
       "via": "morfical-new-target",
       "stamped": "2026-12-13"
     },
+    "packages/react-native/src/fixtures/IconButton.fixture.tsx": {
+      "id": "ACT-02",
+      "version": "0.2.0",
+      "inputs": "e66ae1d1e07ab924",
+      "output": "cb55368a58a7f2a0",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-13"
+    },
     "packages/react-native/src/fixtures/Label.fixture.tsx": {
       "id": "TYP-04",
       "version": "0.2.1",
@@ -1126,6 +1234,15 @@
       "via": null,
       "stamped": "2026-12-13"
     },
+    "packages/react-native/src/fixtures/Popover.fixture.tsx": {
+      "id": "OVL-01",
+      "version": "0.2.0",
+      "inputs": "babec56e8e933cf7",
+      "output": "20ca3a7a7212e572",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-13"
+    },
     "packages/react-native/src/fixtures/Pressable.fixture.tsx": {
       "id": "PRI-12",
       "version": "0.2.0",
@@ -1133,6 +1250,15 @@
       "output": "0748f40308151338",
       "model": "claude-opus-5-5",
       "via": "morfical-new-target",
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/fixtures/Select.fixture.tsx": {
+      "id": "SEL-05",
+      "version": "0.2.0",
+      "inputs": "9d1bb76fd9c0f812",
+      "output": "8be202f68302fec4",
+      "model": null,
+      "via": null,
       "stamped": "2026-12-13"
     },
     "packages/react-native/src/fixtures/Slot.fixture.tsx": {
@@ -1176,6 +1302,15 @@
       "version": "0.2.0",
       "inputs": "c547fa59b678958b",
       "output": "77d9707daf03f032",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/fixtures/Tooltip.fixture.tsx": {
+      "id": "OVL-02",
+      "version": "0.2.0",
+      "inputs": "255d4984108f9c10",
+      "output": "a39a0f3a99d8f7de",
       "model": null,
       "via": null,
       "stamped": "2026-12-13"
@@ -2506,6 +2641,6 @@
   },
   "contractVersion": "0.3.0",
   "generator": {
-    "morfical": "1663641"
+    "morfical": "9154558"
   }
 }

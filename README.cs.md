@@ -103,7 +103,7 @@ platformy.
 | `core/tokens/recipes.yaml` | recepty odvození tokenů ze seedu |
 | `brand/seed.yaml` | vstup značky |
 | `tools/` | validátor, odvození tokenů, generátor targetů, spouštěče testů |
-| `packages/react`, `packages/swiftui`, `packages/compose`, `packages/react-native` (rozpracováno) | referenční implementace a harnessy testů |
+| `packages/react`, `packages/swiftui`, `packages/compose`, `packages/react-native` | referenční implementace a harnessy testů |
 | `docs/` | dokumentace (viz níže) |
 
 ## Začínáme
