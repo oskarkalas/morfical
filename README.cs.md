@@ -88,14 +88,14 @@ platformy.
 
   | Target | Testy | Komponenty, scénáře |
   |---|---|---|
-  | React (web) | Vitest v Chromiu | 61, 304/304 |
-  | Angular 22 (web) | Vitest v Chromiu (unit-test builder Angularu) | 61, 304/304 |
-  | React Native (iOS, Android) | Jest, React Native Testing Library | 61, 191 plně, 13 částečně, 98 netestovatelných bez zařízení |
+  | React (web) | Vitest v Chromiu | 61, 307/307 |
+  | Angular 22 (web) | Vitest v Chromiu (unit-test builder Angularu) | 61, 307/307 |
+  | React Native (iOS, Android) | Jest, React Native Testing Library | 61, 194 plně, 13 částečně, 98 netestovatelných bez zařízení |
   | SwiftUI (iOS 18+), pozastaveno | XCUITest na simulátoru | 38, 94 plně, 13 částečně, zbytek N/A podle profilu iOS |
   | Compose (Android), pozastaveno | Robolectric na JVM | 39, 169 plně, 15 částečně, 2 N/A |
   | Figma | kontrola scénářů vzhledu | 24 komponent, 28/28 |
 
-- Celý katalog (323 položek ve fázích MVP až 3) je v [`CATALOG.md`](CATALOG.md).
+- Celý katalog (322 položek ve fázích MVP až 3) je v [`CATALOG.md`](CATALOG.md).
 - Referenční implementace v `packages/` dokazují, že kontext stačí. Nevydávají se.
 
 ## Struktura repozitáře

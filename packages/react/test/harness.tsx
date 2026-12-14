@@ -7,7 +7,7 @@ import { render } from 'vitest-browser-react';
 import { computeAccessibleName, getRole, isInaccessible } from 'dom-accessibility-api';
 import '../src/generated/tokens.css';
 
-import type { Fixture } from '../src/runtime';
+import { MorphicalAdapters, type AdapterImplementations, type Fixture, type MorphicalAdapterMap } from '../src/runtime';
 
 interface ComponentUnderTest {
   Component: ComponentType<any>;
@@ -49,7 +49,17 @@ const TEST_SOURCES: Record<string, string> = {
 };
 const testSource = (v: unknown) => (typeof v === 'string' && v in TEST_SOURCES ? TEST_SOURCES[v] : v);
 
-export async function mount(c: ComponentUnderTest, given: Record<string, unknown>) {
+// Test implementations of adapters (D13) a scenario plugs in (adapters: [name]): they come from the fixture.
+function testAdapters(fixtureAdapters: AdapterImplementations | undefined, wanted: Record<string, string[]>): MorphicalAdapterMap {
+  return Object.fromEntries(Object.entries(wanted).map(([component, names]) => [component, Object.fromEntries(names.map((n) => {
+    const impl = fixtureAdapters?.[n];
+    if (!impl) throw new Error(`The scenario plugs in the adapter ${n}, but the fixture has no test implementation of it (adapters.${n}).`);
+    return [n, impl];
+  }))]));
+}
+
+export async function mount(c: ComponentUnderTest, given: Record<string, unknown>, adapters: Record<string, string[]> = {}) {
+  const adapterMap = testAdapters(c.fixture?.adapters, adapters);
   const events = Object.fromEntries(c.events.map((e) => [e, vi.fn()]));
   const fromFixture = (v: unknown) => (typeof v === 'string' && c.fixture?.parts && v in c.fixture.parts ? c.fixture.parts[v] : testSource(v));
   let props: Record<string, unknown> = Object.fromEntries(Object.entries(given).map(([k, v]) => [k, fromFixture(v)]));
@@ -58,7 +68,9 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
     <div data-theme="light" data-testid="mf-scene" style={{ padding: 48 }}>
       {/* Default focus point: blur returns focus here, so the next Tab enters the scene from the start. */}
       <span tabIndex={-1} data-mf-focus-start="" />
-      <Scene>{createElement(c.Component, { ...props, ...events })}</Scene>
+      <MorphicalAdapters adapters={adapterMap}>
+        <Scene>{createElement(c.Component, { ...props, ...events })}</Scene>
+      </MorphicalAdapters>
     </div>
   );
   // Test isolation: the pointer from the previous test must not stay over the new scene.

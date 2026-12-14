@@ -226,8 +226,9 @@ What this looks like concretely (files, component contract, style mapping, scena
   for React, SwiftUI and Compose; the Figma library is missing.
 - ~~Structure of `extensions/overrides` and behavior on a core upgrade~~ → no overrides layer: the project changes its
   own copy (D9) within the guardrails (D11), and core changes come as proposals for review (`upgrade`, D13).
-- Adapter interfaces are declared and checked, but the template does not yet emit their types into the generated
-  contracts; today the component code declares them from the manifest.
+- ~~Adapter types in the generated contracts~~ → React, Angular and React Native contracts emit `<Name>Adapters` and
+  `use<Name>Adapters()` / `inject<Name>Adapters()`, the runtime has one place to plug them in, and scenarios test them
+  (`adapters`). SwiftUI and Compose (paused) still lack adapter types and test adapters (catch-up in block S).
 - Format of conformance scenarios and their translation into tests for each platform. React and SwiftUI (XCUITest on the iOS simulator) are solved,
   see [targets.md](targets.md). Figma checks `style` and `present` expectations by reading bound variables (`mfVerify`). SwiftUI still lacks keyboard and pointer steps
   (focus is managed by the system, Full Keyboard Access); such scenarios are skipped.

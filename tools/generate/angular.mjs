@@ -11,8 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   CTX, loadSpecs, inputHash, camel, kebab, partClass, writeFile, GENERATED_HEADER,
-  getPlatform, buildScenario, emptyStats, readyForDone,
-} from './lib.mjs';
+  getPlatform, buildScenario, emptyStats, readyForDone, adaptersTs } from './lib.mjs';
 import { componentCss, visualProps, stepCode, LABEL, HEADER_RE } from './react.mjs';
 import { tokensCss } from './tokens.mjs';
 import { idiomValues } from './idioms.mjs';
@@ -110,9 +109,11 @@ export function componentContract(spec) {
   if (named.length) ng.push('type Signal');
   if (inputs.some(([, p]) => inputDecl(p).includes('booleanAttribute'))) ng.push('booleanAttribute');
   if (inputs.some(([, p]) => inputDecl(p).includes('numberAttribute'))) ng.push('numberAttribute');
+  const adapters = Object.entries(spec.adapters ?? {});
+  if (adapters.some(([, a]) => a.returns === 'node')) ng.push('type Type');
   const rt = ['resolveContract', ...(hasRepeat ? ['resolveItemState'] : []), ...(forward ? ['cx', 'forwardHostAttributes'] : []),
     ...(ctrl.some((c) => c.model) ? ['modelControl'] : []), ...(ctrl.some((c) => !c.model) ? ['outputControl'] : []),
-    'type StateDef', 'type PointerType', 'type IconName', 'type MfContent', 'type MfIdioms'];
+    ...(adapters.length ? ['injectAdapters'] : []), 'type StateDef', 'type PointerType', 'type IconName', 'type MfContent', 'type MfIdioms'];
   const desc = (d) => d.trim().replace(/\*\//g, '* /').replace(/\s*\n\s*/g, ' ');
 
   let s = `// ${GENERATED_HEADER(`${spec.id} ${spec.name} ${spec.version}`)}\n`;
@@ -210,6 +211,12 @@ export function componentContract(spec) {
     s += `export function ${lc}ItemState(props: ${N}Props, interaction: ${N}Interaction = {}) {\n`;
     s += `  return resolveItemState(props, ${lc}Defaults, ${lc}States, interaction);\n}\n`;
   }
+  if (adapters.length) {
+    // A node return is a standalone component rendered with NgComponentOutlet, the params as its inputs.
+    s += `\n${adaptersTs(spec, 'Type<unknown> | null')}\n`;
+    s += `/** Adapter implementations the project provided (provideMorphicalAdapters); a missing one means the fallback. Call in an injection context. */\n`;
+    s += `export const inject${N}Adapters = () => injectAdapters<${N}Adapters>(${J(N)});\n`;
+  }
   return s;
 }
 
@@ -236,7 +243,7 @@ export function componentTests(spec, hasFixture, stats = emptyStats(), results =
     }
     const steps = r.steps.map((x) => (x.code ? x.code : `// ${LABEL[x.status]}: ${x.note}`));
     s += `  test(${J(`${sc.id}: ${sc.title}`)}, async () => {\n`;
-    s += `    const h = await mount(component, ${J(sc.given ?? {})});\n`;
+    s += `    const h = await mount(component, ${J(sc.given ?? {})}${sc.adapters ? `, ${J({ [spec.name]: sc.adapters })}` : ''});\n`;
     s += steps.map((l) => `    ${l}`).join('\n') + '\n';
     s += `    h.structure();\n    await h.unmount();\n  });\n`;
   }

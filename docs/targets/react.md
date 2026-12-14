@@ -37,6 +37,13 @@ States are computed by `use<Name>Contract(props, interaction)` from the contract
 conditional ones (`when`) are evaluated from props, then `suppresses` is applied. `data-state` contains only the states after suppression,
 so the CSS needs no negations.
 
+**Adapters (D13).** A spec with `adapters` gets `<Name>Adapters` (one optional function per adapter, params typed from
+the spec) and `use<Name>Adapters()` in the contract. The app plugs implementations in once:
+`<MorphicalAdapters adapters={{ Icon: { iconArtwork: ({ name }) => <BrandIcon name={name} /> } }}>` (runtime); nested
+providers add to the outer ones. The component calls the adapter and renders the spec's `fallback` when it returns
+nothing. Test implementations sit in the fixture (`adapters`), mark their output with `data-fixture`, and a scenario
+with `adapters: [name]` plugs them in.
+
 ### CSS from `visual`
 
 - `base` goes to the `mf-base` layer, `variants` to `mf-variants`, `states` to `mf-states` sorted by priority

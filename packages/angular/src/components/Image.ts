@@ -1,12 +1,13 @@
-// @morphical-generated PRI-16 Image 0.1.0 inputs:4a6e3e1d577cca29 output:0b030bac98dd27d3
+// @morphical-generated PRI-16 Image 0.1.0 inputs:4a6e3e1d577cca29 output:d16c17749235b3d6
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, effect, signal } from '@angular/core';
-import { ImageContract, imageSelector } from '../generated/Image.contract';
+import { ImageContract, imageSelector, injectImageAdapters } from '../generated/Image.contract';
 import { MfAttrs, MfOutlet } from '../runtime';
 
 /**
  * Image (PRI-16): one image named by alt in every state (aria-hidden with an empty alt). The state (loading, loaded,
  * failed) is measured from the load and error events of the inner img; without src the image is failed at once, shows the
- * fallback and fires no error. The imageSource adapter is not implemented in core: src is used unchanged. Never a focus stop.
+ * fallback and fires no error. The project's imageSource adapter (D13) turns src into the loaded address; without it src is
+ * used unchanged. Never a focus stop.
  */
 @Component({
   selector: imageSelector,
@@ -27,7 +28,7 @@ import { MfAttrs, MfOutlet } from '../runtime';
           [class]="classes.picture"
           alt=""
           [attr.loading]="p.lazy ? 'lazy' : 'eager'"
-          [attr.src]="p.src"
+          [attr.src]="source()"
           (load)="onLoaded(p.src)"
           (error)="onFailed(p.src)"
         />
@@ -42,6 +43,12 @@ import { MfAttrs, MfOutlet } from '../runtime';
   host: { style: 'display: contents' },
 })
 export class Image extends ImageContract {
+  private readonly adapters = injectImageAdapters();
+  /** The address the img loads: src through the imageSource adapter, or src unchanged. */
+  protected readonly source = computed(() => {
+    const src = this.src();
+    return src && this.adapters.imageSource ? this.adapters.imageSource({ src }) : src;
+  });
   /** The outcome of the load for one src; a new src starts loading again. */
   private readonly result = signal<{ src: string; kind: 'loaded' | 'failed' } | null>(null);
 

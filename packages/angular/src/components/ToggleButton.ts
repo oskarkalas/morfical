@@ -1,4 +1,4 @@
-// @morphical-generated ACT-04 ToggleButton 0.1.0 inputs:ce2c51a4875d158b output:761a84493e20d2f5
+// @morphical-generated ACT-04 ToggleButton 0.1.0 inputs:0b24d6c94b138cd4 output:68c67aafceb960e1
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, effect, signal } from '@angular/core';
 import { ToggleButtonContract, toggleButtonSelector, type ToggleButtonProps } from '../generated/ToggleButton.contract';
 import { MfInteractions, type MfInteractionState } from '../behaviors/interactions';

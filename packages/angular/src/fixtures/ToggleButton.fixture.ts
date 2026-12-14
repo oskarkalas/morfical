@@ -1,4 +1,4 @@
-// @morphical-generated ACT-04 ToggleButton 0.1.0 inputs:ce2c51a4875d158b output:5125286086cbf90e
+// @morphical-generated ACT-04 ToggleButton 0.1.0 inputs:0b24d6c94b138cd4 output:b52aeff4ca9dfc13
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 /** A toggle button and a focusable element after it. */

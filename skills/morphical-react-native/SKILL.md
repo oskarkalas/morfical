@@ -58,7 +58,8 @@ Work in the dependency order printed by `check .`.
 - After review and passing tests: `project.mjs stamp . --target react-native --reviewed <ID…> --model <your model id> --via morphical-react-native`,
   then `project.mjs verify .`.
 - Code the manifest cannot express goes through an adapter declared in the manifest (`adapters`), implemented outside
-  generated folders (e.g. `custom/`), never inline in a generated file.
+  generated folders (e.g. `custom/`), never inline in a generated file. It is plugged in through `<MorphicalAdapters>` (runtime) and `use<Name>Adapters()` from the contract; without it
+  the component renders the spec's `fallback`.
 
 ## What the tests cannot see
 

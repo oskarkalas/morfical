@@ -9,8 +9,7 @@ import path from 'node:path';
 import {
   CTX, loadSpecs, getSpec, inputHash, tokenIndex, cssVar, kebab, camel, pascal,
   rootClass, partClass, dataAttr, writeFile, GENERATED_HEADER,
-  getPlatform, semantic, buildScenario, emptyStats, readyForDone,
-} from './lib.mjs';
+  getPlatform, semantic, buildScenario, emptyStats, readyForDone, adaptersTs } from './lib.mjs';
 
 // Translation of abstract roles and states to WAI-ARIA is in the profile core/platforms/react.yaml (D8).
 const PLATFORM = () => getPlatform('react');
@@ -299,7 +298,8 @@ export function componentContract(spec) {
   let s = `// ${GENERATED_HEADER(`${spec.id} ${spec.name} ${spec.version}`)}\n`;
   s += `import type { ReactNode } from 'react';\n`;
   const hasRepeat = Object.values(spec.anatomy ?? {}).some((a) => a.repeat);
-  s += `import { resolveContract, ${hasRepeat ? 'resolveItemState, ' : ''}type StateDef, type PointerType, type IconName } from '../runtime';\n\n`;
+  const hasAdapters = Object.keys(spec.adapters ?? {}).length > 0;
+  s += `import { resolveContract, ${hasRepeat ? 'resolveItemState, ' : ''}${hasAdapters ? 'useAdapters, ' : ''}type StateDef, type PointerType, type IconName } from '../runtime';\n\n`;
   s += `export const ${lc}Meta = {\n  id: ${JSON.stringify(spec.id)},\n  name: ${JSON.stringify(N)},\n  version: ${JSON.stringify(spec.version)},\n  inputHash: ${JSON.stringify(inputHash(spec.id))},\n} as const;\n\n`;
 
   s += `export interface ${N}Props {\n`;
@@ -336,6 +336,11 @@ export function componentContract(spec) {
     s += `\n/** States of one item of a repeated part (${repeated.join(', ')}): component props + item props, item interaction. */\n`;
     s += `export function ${lc}ItemState(props: ${N}Props, interaction: ${N}Interaction = {}) {\n`;
     s += `  return resolveItemState(props, ${lc}Defaults, ${lc}States, interaction);\n}\n`;
+  }
+  if (hasAdapters) {
+    s += `\n${adaptersTs(spec, 'ReactNode')}\n`;
+    s += `/** Adapter implementations the project plugged in (MorphicalAdapters); a missing one means the fallback. */\n`;
+    s += `export const use${N}Adapters = () => useAdapters<${N}Adapters>(${JSON.stringify(N)});\n`;
   }
   return s;
 }
@@ -424,7 +429,7 @@ export function componentTests(spec, hasFixture, stats = emptyStats(), results =
     }
     const steps = r.steps.map((x) => (x.code ? x.code : `// ${LABEL[x.status]}: ${x.note}`));
     s += `  test(${JSON.stringify(`${sc.id}: ${sc.title}`)}, async () => {\n`;
-    s += `    const h = await mount(component, ${JSON.stringify(sc.given ?? {})});\n`;
+    s += `    const h = await mount(component, ${JSON.stringify(sc.given ?? {})}${sc.adapters ? `, ${JSON.stringify({ [spec.name]: sc.adapters })}` : ''});\n`;
     s += steps.map((l) => `    ${l}`).join('\n') + '\n';
     s += `    h.structure();\n    await h.unmount();\n  });\n`;
   }

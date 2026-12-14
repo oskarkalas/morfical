@@ -1,4 +1,4 @@
-/* @morphical-generated SEL-06 NativeSelect 0.1.0 inputs:79bc21ab80e976bc output:a11f53b9d3153c6f */
+/* @morphical-generated SEL-06 NativeSelect 0.1.0 inputs:07848df97ed872c1 output:46ba091143b8c8eb */
 /* The native select keeps the platform's list; its own appearance is reset inside the frame and the chevron lies over its end. */
 @layer mf-reset {
   .mf-NativeSelect .mf-NativeSelect__select {

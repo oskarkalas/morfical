@@ -79,7 +79,7 @@ Lists what Morphical offers, grouped by category. For each item it shows the pha
 targets), whether a manifest exists (`spec` = ready to export) and ● when your project already has it.
 
 ```bash
-npx morphical catalog              # everything (323 items)
+npx morphical catalog              # everything (322 items)
 npx morphical catalog dialog       # search by ID, name, description or category
 npx morphical catalog --spec       # only what can be exported today
 ```

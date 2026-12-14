@@ -245,6 +245,7 @@ function checkInternal(f, s, kind) {
       coveredRules.add(r);
     }
     for (const t of sc.platforms?.exclude ?? []) if (!platforms.has(t)) err(f, `${w}.platforms.exclude: unknown target ${t}`);
+    for (const a of sc.adapters ?? []) if (!(a in (s.adapters ?? {}))) err(f, `${w}.adapters: unknown adapter ${a}`);
     for (const [k, v] of Object.entries(sc.given ?? {})) {
       if (!isProp(k)) err(f, `${w}.given: unknown ${isBhv ? 'option' : 'prop'} ${k}`);
       else if (!propValueOk(k, v)) err(f, `${w}.given: ${k} cannot have the value ${JSON.stringify(v)}`);

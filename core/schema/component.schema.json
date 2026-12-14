@@ -857,6 +857,12 @@
           "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" }
         },
         "given": { "description": "Initial props (options for behaviors) at render.", "type": "object" },
+        "adapters": {
+          "description": "Adapters (D13) the harness plugs in for this scenario, with the test implementations from the fixture. Without it every adapter is missing and the component uses the fallback.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" }
+        },
         "platforms": {
           "description": "Exclusions: targets where the scenario does not apply even though the platform profile allows it (intentionally different behavior). Common platform differences (keyboard, pointer) belong in the profile, not here.",
           "type": "object",

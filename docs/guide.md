@@ -176,7 +176,9 @@ A project-specific change to an adopted or own component:
 
 What the manifest cannot express goes through an adapter (D13): declare it in the manifest under `adapters`, write the
 implementation in your own folder (e.g. `custom/`) and point to it with `implementations`. Never put own code inside a
-generated file.
+generated file. The app plugs the implementations in once near its root: `<MorphicalAdapters adapters={{ Icon: { iconArtwork } }}>`
+(React, React Native) or `provideMorphicalAdapters({ Icon: { iconArtwork } })` (Angular); the type is `<Name>Adapters`
+from the component's contract. Brand icons, the logo and image addresses (CDN, signed URLs) go this way.
 
 The manifest in the Morphical core is never touched. Newer core versions come only as proposals:
 `upgrade .` lists them, `upgrade . --apply` updates manifests the project did not change, and for changed ones it writes

@@ -1,4 +1,4 @@
-// @morphical-generated SEL-11 FilterChip 0.1.0 inputs:feb234d0e1272c1a output:856a4c49bc3bf4d1
+// @morphical-generated SEL-11 FilterChip 0.1.0 inputs:4a56b2c3985f9205 output:719d87f54b14e037
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 /** A chip and a focusable element after it. */

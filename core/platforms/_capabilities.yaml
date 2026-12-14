@@ -24,3 +24,5 @@ scrolling:
 geometry:
   description: Measuring element position and size.
   expectations: [geometry]
+adapters:
+  description: Adapters (D13) the harness plugs in with test implementations from the fixture (required by a scenario's adapters list, not by a step).

@@ -1,4 +1,4 @@
-// @morphical-generated SEL-11 FilterChip 0.1.0 inputs:feb234d0e1272c1a output:85612c57703fbcf7
+// @morphical-generated SEL-11 FilterChip 0.1.0 inputs:4a56b2c3985f9205 output:5919f76649b500e9
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, effect, signal } from '@angular/core';
 import { FilterChipContract, filterChipSelector, type FilterChipProps } from '../generated/FilterChip.contract';
 import { MfInteractions, type MfInteractionState } from '../behaviors/interactions';

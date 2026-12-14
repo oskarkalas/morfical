@@ -13,10 +13,12 @@ import {
   afterNextRender,
   effect,
   inject,
+  makeEnvironmentProviders,
   input,
   signal,
   untracked,
   type EmbeddedViewRef,
+  type EnvironmentProviders,
   type InputSignal,
   type InputSignalWithTransform,
   type ModelSignal,
@@ -290,4 +292,38 @@ export class MfPresent {
       mark.remove();
     });
   }
+}
+
+// --- adapters (D13) -------------------------------------------------------------------
+
+/** A component's adapter implementations, e.g. { iconArtwork: (p) => MyIconComponent }. */
+export type AdapterImplementations = Record<string, ((params: any) => unknown) | undefined>;
+/** Adapters by component name: { Icon: IconAdapters, Logo: LogoAdapters }. */
+export type MorphicalAdapterMap = Partial<Record<string, AdapterImplementations>>;
+
+export const MORPHICAL_ADAPTERS = new InjectionToken<MorphicalAdapterMap>('MORPHICAL_ADAPTERS', { factory: () => ({}) });
+
+/**
+ * Where a project plugs in its adapter code (D13), in the application (or a route's) providers: the implementation lives in
+ * the project's own folder (custom/), the component reads it through inject<Name>Adapters() and falls back to the spec's
+ * fallback without it. An adapter that returns a node returns a standalone component; the params are its inputs.
+ * Providers in a child injector add to (and override) the parent ones, per component and adapter.
+ */
+export function provideMorphicalAdapters(adapters: MorphicalAdapterMap): EnvironmentProviders {
+  return makeEnvironmentProviders([
+    {
+      provide: MORPHICAL_ADAPTERS,
+      useFactory: () => {
+        const outer = inject(MORPHICAL_ADAPTERS, { skipSelf: true, optional: true }) ?? {};
+        const value: MorphicalAdapterMap = { ...outer };
+        for (const [k, v] of Object.entries(adapters)) value[k] = { ...outer[k], ...v };
+        return value;
+      },
+    },
+  ]);
+}
+
+/** Adapters of one component; generated contracts wrap it as inject<Name>Adapters(). Call in an injection context. */
+export function injectAdapters<T>(component: string): Partial<T> {
+  return (inject(MORPHICAL_ADAPTERS)[component] ?? {}) as Partial<T>;
 }

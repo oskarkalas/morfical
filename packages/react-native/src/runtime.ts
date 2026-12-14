@@ -1,6 +1,6 @@
 // Runtime support for generated contracts (src/generated/*.contract.ts).
 // Part of the generator, not its output: changed by hand together with tools/generate/react-native.mjs.
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, createElement, useContext, type ReactNode } from 'react';
 import { Platform, type TextStyle, type ViewStyle } from 'react-native';
 import { MORPHICAL_TOKENS, type MorphicalMode, type MorphicalTokens } from './generated/tokens';
 
@@ -249,6 +249,8 @@ export function inspect(component: string, part: string, states: readonly string
 export interface Fixture {
   parts?: Record<string, ReactNode>;
   Scene?: import('react').ComponentType<{ children: ReactNode }>;
+  /** Test implementations of the component's adapters; a scenario with adapters: [name] plugs them in. */
+  adapters?: AdapterImplementations;
 }
 
 // --- fields (label ↔ field) ------------------------------------------------------
@@ -265,3 +267,29 @@ export function registerField(id: string, field: { focus(): void } | null) {
   else fields.delete(id);
 }
 export const focusField = (id: string) => fields.get(id)?.focus();
+
+// --- adapters (D13) -------------------------------------------------------------------
+
+/** A component's adapter implementations, e.g. { iconArtwork: (p) => … }. */
+export type AdapterImplementations = Record<string, ((params: any) => unknown) | undefined>;
+/** Adapters by component name: { Icon: IconAdapters, Logo: LogoAdapters }. */
+export type MorphicalAdapterMap = Partial<Record<string, AdapterImplementations>>;
+
+const AdaptersContext = createContext<MorphicalAdapterMap>({});
+
+/**
+ * Where a project plugs in its adapter code (D13), once near the root of the app: the implementation lives in the project's
+ * own folder (custom/), the component calls it through use<Name>Adapters() and falls back to the spec's fallback without it.
+ * Nested providers add to (and override) the outer ones, per component and adapter.
+ */
+export function MorphicalAdapters({ adapters, children }: { adapters: MorphicalAdapterMap; children?: ReactNode }) {
+  const outer = useContext(AdaptersContext);
+  const value: MorphicalAdapterMap = { ...outer };
+  for (const [k, v] of Object.entries(adapters)) value[k] = { ...outer[k], ...v };
+  return createElement(AdaptersContext.Provider, { value }, children);
+}
+
+/** Adapters of one component; generated contracts wrap it as use<Name>Adapters(). */
+export function useAdapters<T>(component: string): Partial<T> {
+  return (useContext(AdaptersContext)[component] ?? {}) as Partial<T>;
+}

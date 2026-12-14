@@ -404,8 +404,10 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | SYS-04 | SuspenseFallback | Unified loading state for async content | FBK-09, FBK-08 | 2 | ☐ |
 | SYS-05 | ToastProvider | Toast queue and region | FBK-03 | 1 | ☐ |
 | SYS-06 | OverlayProvider | Layer management, z-index, stack dismiss | BHV-03, BHV-05, FND-10 | 1 | ☐ |
-| SYS-07 | IconProvider | Icon set registration | FND-13 | 1 | ☐ |
 | SYS-08 | DensityProvider | Density switch for a subtree | FND-14 | 2 | ☐ |
+
+SYS-07 IconProvider was removed (2026-12-14): a project plugs in its own icon artwork through the `iconArtwork` adapter
+of Icon (PRI-15), with the adapters for the whole app in one place (`MorphicalAdapters` / `provideMorphicalAdapters`).
 
 ## 19. Patterns and templates (PAT)
 

@@ -9,8 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   CTX, MODES, loadSpecs, inputHash, tokenIndex, flattenTokens, loadTokens, camel, writeFile, GENERATED_HEADER,
-  getPlatform, semantic, buildScenario, emptyStats, readyForDone,
-} from './lib.mjs';
+  getPlatform, semantic, buildScenario, emptyStats, readyForDone, adaptersTs } from './lib.mjs';
 import { ICONS, lucideNodes } from './icons.mjs';
 
 export const TARGET = 'react-native';
@@ -157,7 +156,8 @@ export function componentContract(spec) {
 
   let s = `// ${GENERATED_HEADER(`${spec.id} ${spec.name} ${spec.version}`)}\n`;
   s += `import type { ReactNode } from 'react';\n`;
-  s += `import { resolveContract, ${repeated.length ? 'resolveItemState, ' : ''}inspect, PartStyle, type InspectProps, type MorphicalTokens, type StateDef, type PointerType, type IconName } from '../runtime';\n\n`;
+  const hasAdapters = Object.keys(spec.adapters ?? {}).length > 0;
+  s += `import { resolveContract, ${repeated.length ? 'resolveItemState, ' : ''}${hasAdapters ? 'useAdapters, ' : ''}inspect, PartStyle, type InspectProps, type MorphicalTokens, type StateDef, type PointerType, type IconName } from '../runtime';\n\n`;
   s += `export const ${lc}Meta = {\n  id: ${J(spec.id)},\n  name: ${J(N)},\n  version: ${J(spec.version)},\n  inputHash: ${J(inputHash(spec.id))},\n} as const;\n\n`;
 
   s += `export interface ${N}Props {\n`;
@@ -208,6 +208,11 @@ export function componentContract(spec) {
   s += `/**\n * Part report for the conformance harness (testID mf.${N}[.part], states, style tokens). override = root report of a\n * composing component; tag = the item's own testID (fixture identity), the part then goes to mfPart.\n */\n`;
   s += `export const ${lc}Inspect = (part: ${N}Part, states: readonly string[], style?: PartStyle, override?: InspectProps, tag?: string) =>\n`;
   s += `  inspect(${J(N)}, part, states, style, part === 'root' ? override : undefined, tag);\n`;
+  if (hasAdapters) {
+    s += `\n${adaptersTs(spec, 'ReactNode')}\n`;
+    s += `/** Adapter implementations the project plugged in (MorphicalAdapters); a missing one means the fallback. */\n`;
+    s += `export const use${N}Adapters = () => useAdapters<${N}Adapters>(${J(N)});\n`;
+  }
   return s;
 }
 
@@ -290,7 +295,7 @@ export function componentTests(spec, hasFixture, stats = emptyStats(), results =
     }
     const given = Object.fromEntries(Object.entries(sc.given ?? {}).filter(([k]) => !unsupported(spec, k)));
     s += `  test(${J(`${sc.id}: ${sc.title}`)}, async () => {\n`;
-    s += `    const h = await mount(component, ${J(given)});\n`;
+    s += `    const h = await mount(component, ${J(given)}${sc.adapters ? `, ${J({ [spec.name]: sc.adapters })}` : ''});\n`;
     s += r.steps.map((x) => `    ${x.code ?? `// ${LABEL[x.status]}: ${x.note}`}`).join('\n') + '\n';
     s += `    h.structure();\n    await h.unmount();\n  });\n`;
   }

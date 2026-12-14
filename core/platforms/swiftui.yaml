@@ -7,6 +7,7 @@ status: paused   # 2026-12-14: new components deferred until the catalog is done
 description: Reference target for iOS 18+. Semantics via SwiftUI accessibility modifiers, verification via XCUITest.
 testTool: XCUITest (iOS simulator)
 capabilities:
+  adapters: { support: unsupported, reason: "Adapters (D13) are not implemented on this target yet: no adapter types in the contract, no test adapters in the XCUITest host; catch-up in block S (target paused since 2026-12-14)." }
   keyboard: { support: outOfScope, reason: "Keyboard and focus are not tested on iOS (author's decision 2026-12-09); iPad does have a hardware keyboard." }
   pointer: { support: supported, testable: false, reason: "iPadOS has a pointer, XCUITest on the simulator cannot drive it (touch only)." }
   announcements: { support: supported, testable: false, reason: "XCUITest does not read VoiceOver announcements." }

@@ -1,4 +1,4 @@
-// @morphical-generated SEL-06 NativeSelect 0.1.0 inputs:79bc21ab80e976bc output:ef3397d072ed092a
+// @morphical-generated SEL-06 NativeSelect 0.1.0 inputs:07848df97ed872c1 output:86779440cf3e00fb
 import { useRef, type ChangeEvent, type ReactNode } from 'react';
 import { mergeProps, useFocusRing, useHover } from 'react-aria';
 import '../generated/NativeSelect.css';

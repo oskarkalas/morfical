@@ -213,7 +213,8 @@ profile, the spec schema does not change.
 A profile contains:
 
 - **`capabilities`:** capabilities from `core/platforms/_capabilities.yaml` (`keyboard`, `pointer`, `touch`, `announcements`,
-  `viewport`, `scrolling`, `geometry`). For each capability, the file says which actions and expectations require it.
+  `viewport`, `scrolling`, `geometry`, `adapters`). For each capability, the file says which actions and expectations
+  require it; `adapters` is required by a scenario's `adapters` list (SwiftUI and Compose: unsupported until block S).
   The value is `supported` (default), `unsupported` (the platform does not have it), `outOfScope` (it has it, but it is
   not tested; e.g. keyboard on iOS), and `testable: false` when the platform has it but the test tool does not (pointer in XCUITest).
 - **`semantics`:** translation of abstract roles (`a11yRole`) and states (`a11yState`) from the spec to the target: web `expanded` →
@@ -303,7 +304,7 @@ Scenarios run out of those applicable on the target (counts from `build/conforma
 | Component | React | Angular | SwiftUI | Compose | React Native | Figma |
 |---|---|---|---|---|---|---|
 | PRI-12 Pressable | ✓ 7/7 | ✓ 7/7 | ✓ 1/7 (3 N/A, 3 untest.) | ✓ 7/7 | ✓ 4/7 (3 untest.) | – (no appearance) |
-| PRI-15 Icon | ✓ 4/4 | ✓ 4/4 | ✓ 3/4 (1 untest.) | ✓ 4/4 | ✓ 4/4 | ✓ 2/2 |
+| PRI-15 Icon | ✓ 6/6 | ✓ 6/6 | ✓ 3/6 (2 N/A, 1 untest.) | ✓ 4/6 (2 N/A) | ✓ 6/6 | ✓ 2/2 |
 | FBK-08 Spinner | ✓ 3/3 | ✓ 3/3 | ✓ 2/3 (1 N/A) | ✓ 3/3 | ✓ 2/3 (1 untest.) | ✓ 1/1 |
 | ACT-01 Button | ✓ 7/7 | ✓ 7/7 | ✓ 3/7 (4 N/A) | ✓ 7/7 (1 partial) | ✓ 3/7 (4 untest.) | ✓ 1/1 (216 variants) |
 | PRI-01 Box | ✓ 5/5 | ✓ 5/5 | ✓ 4/5 (1 N/A) | ✓ 5/5 | ✓ 4/5 (1 untest.) | – (auto layout) |
@@ -351,7 +352,7 @@ Scenarios run out of those applicable on the target (counts from `build/conforma
 | FBK-14 StatusIndicator | ✓ 4/4 | ✓ 4/4 | deferred (paused) | deferred (paused) | ✓ 3/4 (1 untest.) | planned (D11) |
 | FBK-05 ProgressBar | ✓ 5/5 | ✓ 5/5 | deferred (paused) | deferred (paused) | ✓ 4/5 (1 untest.) | planned (D11) |
 | FBK-09 Skeleton | ✓ 3/3 | ✓ 3/3 | deferred (paused) | deferred (paused) | ✓ 2/3 (1 untest.) | planned (D11) |
-| MED-12 Logo | ✓ 4/4 | ✓ 4/4 | deferred (paused) | deferred (paused) | ✓ 3/4 (1 untest.) | planned (D11) |
+| MED-12 Logo | ✓ 5/5 | ✓ 5/5 | deferred (paused) | deferred (paused) | ✓ 4/5 (1 untest.) | planned (D11) |
 | PRI-08 AspectRatio | ✓ 3/3 | ✓ 3/3 | deferred (paused) | deferred (paused) | ✓ 1/3 (2 untest.) | – (auto layout) |
 | PRI-16 Image | ✓ 9/9 | ✓ 9/9 | deferred (paused) | deferred (paused) | ✓ 8/9 (1 partial, 1 untest.) | planned (D11) |
 | DAT-01 Avatar | ✓ 9/9 | ✓ 9/9 | deferred (paused) | deferred (paused) | ✓ 8/9 (1 partial, 1 untest.) | planned (D11) |

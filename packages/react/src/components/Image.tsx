@@ -1,8 +1,8 @@
-// @morphical-generated PRI-16 Image 0.1.0 inputs:4a6e3e1d577cca29 output:c7d1024790134d3d
+// @morphical-generated PRI-16 Image 0.1.0 inputs:4a6e3e1d577cca29 output:80465b2c936ccdf6
 import { useEffect, useState, type CSSProperties, type Ref } from 'react';
 import '../generated/Image.css';
 import './Image.css';
-import { imageClasses, useImageContract, type ImageProps } from '../generated/Image.contract';
+import { imageClasses, useImageAdapters, useImageContract, type ImageProps } from '../generated/Image.contract';
 import { cx } from '../runtime';
 
 export type Phase = 'loading' | 'loaded' | 'failed';
@@ -10,10 +10,11 @@ export type Phase = 'loading' | 'loaded' | 'failed';
 /**
  * Image with a required text alternative (PRI-16). The root is one image named by alt in every state; the picture is an
  * img hidden from assistive technologies and drawn only once it has loaded. Without src the state is failed at once.
- * The imageSource adapter is not implemented in core: src is used unchanged.
+ * The project's imageSource adapter (D13) turns src into the loaded address; without it src is used unchanged.
  */
 export function Image(props: ImageProps & { ref?: Ref<HTMLSpanElement>; onPhaseChange?: (phase: Phase) => void; fallbackWhileLoading?: boolean }) {
-  const src = props.src ?? null;
+  const { imageSource } = useImageAdapters();
+  const src = props.src == null || props.src === '' || !imageSource ? props.src ?? null : imageSource({ src: props.src });
   const [result, setResult] = useState<{ src: string | null; phase: Phase }>({ src, phase: 'loading' });
   // A changed src starts over; without src the image is failed at once.
   const phase: Phase = src === null || src === '' ? 'failed' : result.src === src ? result.phase : 'loading';

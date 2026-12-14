@@ -192,7 +192,7 @@ export function getPlatform(id) {
 
 // Capabilities a step requires (per _capabilities.yaml).
 export function stepRequires(st) {
-  const out = [];
+  const out = [...(st.requires ?? [])];
   for (const [cap, c] of Object.entries(loadCapabilities())) {
     if (st.do && (c.actions ?? []).includes(st.do)) out.push(cap);
     else if (st.expect && (c.expectations ?? []).includes(st.expect)) out.push(cap);
@@ -234,6 +234,11 @@ export function buildScenario(platform, spec, sc, translate) {
   const used = [sc.given ?? {}, ...sc.steps.filter((st) => st.do === 'setProps').map((st) => st.props ?? {})];
   const bad = [...new Set(used.flatMap((p) => Object.keys(p)).filter((k) => unsup.includes(k)))];
   if (bad.length) return { status: 'na', reason: `${platform.name} does not support prop ${bad.join(', ')} (platforms.${platform.id}.unsupportedProps).`, steps: [] };
+  if (sc.adapters?.length) {
+    // Plugging in test adapters is a capability of the target's harness (_capabilities.yaml: adapters).
+    const cap = stepCapability(platform, { requires: ['adapters'] });
+    if (cap.status !== 'ok') return { status: cap.status, reason: cap.reason, steps: [] };
+  }
   const steps = [];
   let action = null; // worst action that cannot be performed
   let worstExpect = 'ok';
@@ -273,3 +278,27 @@ export const emptyStats = () => ({ full: 0, partial: 0, debt: 0, na: 0, untestab
 export const readyForDone = (stats) => stats.debt === 0 && stats.untranslated === 0;
 export const statsLine = (s) =>
   `${s.full} full, ${s.partial} partial, ${s.debt} debt, ${s.na} N/A, ${s.untestable} untestable, ${s.untranslated} untranslated`;
+
+// --- adapters (D13) ------------------------------------------------------------
+
+/**
+ * TypeScript interface of a component's adapters (D13) for the web and React Native contracts. nodeType is the
+ * platform's type for returns: node (ReactNode, an Angular component Type). Every adapter is optional: without an
+ * implementation the component uses the fallback from the spec.
+ */
+export function adaptersTs(spec, nodeType) {
+  const entries = Object.entries(spec.adapters ?? {});
+  if (!entries.length) return '';
+  const param = (d) => (d.type === 'enum' ? d.values.map((v) => JSON.stringify(v)).join(' | ') : d.type === 'icon' ? 'IconName'
+    : d.type === 'integer' ? 'number' : ['string', 'number', 'boolean'].includes(d.type) ? d.type : 'unknown');
+  const ret = (r) => (r === 'node' ? nodeType : ['string', 'number', 'boolean', 'void'].includes(r) ? r : 'unknown');
+  const doc = (t) => t.trim().replace(/\*\//g, '* /').replace(/\s*\n\s*/g, ' ');
+  let s = `/** Adapters (D13): extension points the project fills with its own code (runtime: MorphicalAdapters). */\n`;
+  s += `export interface ${spec.name}Adapters {\n`;
+  for (const [n, a] of entries) {
+    s += `  /** ${doc(a.description)}${a.fallback ? ` Without it: ${doc(a.fallback)}` : ''} */\n`;
+    const ps = Object.entries(a.params ?? {}).map(([k, d]) => `${k}: ${param(d)}`).join('; ');
+    s += `  ${n}?: (${ps ? `params: { ${ps} }` : ''}) => ${ret(a.returns ?? 'void')};\n`;
+  }
+  return s + `}\n`;
+}

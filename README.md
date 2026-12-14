@@ -87,14 +87,14 @@ translates it to the web, iOS or Android.
 
   | Target | Tests | Components, scenarios |
   |---|---|---|
-  | React (web) | Vitest in Chromium | 61, 304/304 |
-  | Angular 22 (web) | Vitest in Chromium (Angular unit-test builder) | 61, 304/304 |
-  | React Native (iOS, Android) | Jest, React Native Testing Library | 61, 191 full, 13 partial, 98 untestable without a device |
+  | React (web) | Vitest in Chromium | 61, 307/307 |
+  | Angular 22 (web) | Vitest in Chromium (Angular unit-test builder) | 61, 307/307 |
+  | React Native (iOS, Android) | Jest, React Native Testing Library | 61, 194 full, 13 partial, 98 untestable without a device |
   | SwiftUI (iOS 18+), paused | XCUITest on the simulator | 38, 94 full, 13 partial, the rest N/A per the iOS profile |
   | Compose (Android), paused | Robolectric on the JVM | 39, 169 full, 15 partial, 2 N/A |
   | Figma | visual scenario checks | 24 components, 28/28 |
 
-- The full catalog (323 items in phases MVP to 3) is in [`CATALOG.md`](CATALOG.md).
+- The full catalog (322 items in phases MVP to 3) is in [`CATALOG.md`](CATALOG.md).
 - The reference implementations in `packages/` prove the context is sufficient. They are not published as packages.
 - Version `0.x`: specs are in `draft` state and may change without notice.
 

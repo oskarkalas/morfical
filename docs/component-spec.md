@@ -208,16 +208,27 @@ Core manifests have no `deviations`; the validator rejects them.
 
 ```yaml
 adapters:
-  renderLeadingIcon:
-    description: Brand icon set instead of the Icon component.
-    params: { name: { type: string }, size: { type: enum, values: [sm, md, lg] } }
+  iconArtwork:                    # Icon (PRI-15)
+    description: The project's own artwork for an abstract icon name.
+    params: { name: { type: icon, required: true }, size: { type: enum, values: [sm, md, lg] } }
     returns: node                 # node | boolean | string | number | void
-    fallback: Icon (PRI-15)
+    fallback: The set from the seed (icon.set).
 ```
 
 A project copy adds `implementations: { react: custom/brand-icon.tsx }`; the file lives outside generated folders, and
 `check` verifies it exists, is not a generated file and lists it. Core manifests declare adapters, never implementations.
-The adapter interface is part of the component interface (a change makes dependents stale, D12).
+The adapter interface is part of the component interface (a change makes dependents stale, D12). The generated contract
+types it (`<Name>Adapters`) and the app plugs implementations in once near its root (`MorphicalAdapters`,
+`provideMorphicalAdapters`, see the platform documents); every adapter is optional and the component uses the `fallback`
+without it. Core adapters: `iconArtwork` (Icon), `logoArtwork` (Logo), `imageSource` (Image). An app-wide setting the
+project supplies as code is an adapter of the component that uses it, not a provider component (SYS-07 IconProvider was
+dropped for `iconArtwork`).
+
+A scenario tests the composed component with `adapters: [name]`: the harness plugs in the test implementation from the
+fixture (React and React Native `fixture.adapters`, Angular a static `adapters` on the fixture class), which marks its
+output as a fixture part named in `fixture.parts`, so a step can target it (`{ expect: present, target: artwork }`).
+Without `adapters` every adapter is missing and the fallback runs. Plugging in test adapters is the `adapters` capability
+of a target (`_capabilities.yaml`); a target without it skips such scenarios.
 
 ## Behavior spec (BHV)
 

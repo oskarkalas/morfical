@@ -58,6 +58,10 @@ the fixture with `testID="mf-fixture.tabA"`) passes it as `tag`: the element kee
 composing component passes its own report to the composed one as `mfInspect` (Button gives Spinner
 `buttonInspect('spinner', …)`), so the composed root reports the composing identity.
 
+A spec with `adapters` (D13) adds `<Name>Adapters` and `use<Name>Adapters()`, the same as React; the app plugs
+implementations in with `<MorphicalAdapters adapters={…}>` from the runtime. Node artwork (Icon, Logo) reads the color
+from `ForegroundContext`. Test implementations sit in the fixture (`adapters`) and carry `testID="mf-fixture.<part>"`.
+
 ## Components
 
 `usePressable` in `components/Pressable.tsx` is BHV-01 for every interactive component: props for the React Native

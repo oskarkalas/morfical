@@ -8,6 +8,8 @@ description: Reference target for Android. Semantics via Modifier.semantics, ver
 testTool: Compose UI test (androidx.compose.ui.test, Robolectric)
 conventions:
   pressFocus: { na: "On Android a touch or mouse press does not focus the element (touch mode): the pressed element gets no focus, and focus does not return to it after closing." }
+capabilities:
+  adapters: { support: unsupported, reason: "Adapters (D13) are not implemented on this target yet: no adapter types in the contract, no test adapters in the Robolectric harness; catch-up in block S (target paused since 2026-12-14)." }
 semantics:
   roles:
     button: Role.Button

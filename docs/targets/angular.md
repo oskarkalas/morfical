@@ -58,6 +58,11 @@ layout-transparent, and the root stays inside it, so Text's `as` keeps working.
 - `<name>Idioms` (the idioms the contract was generated with) and `<name>Selector` (the component selector).
 - `<name>Inputs` (input names), `<name>Outputs` (spec event → output name), `<name>Models` (spec events emitted by a
   `model()` with the bare value → payload key) and `<name>Slots` (named content → marker attribute) for the harness.
+- `<Name>Adapters` and `inject<Name>Adapters()` for a spec with `adapters` (D13). The app provides implementations once
+  with `provideMorphicalAdapters({ Icon: { iconArtwork: () => BrandIcon } })` in its (or a route's) providers; a child
+  injector adds to the parent. An adapter that returns a node returns a standalone component, which the component
+  renders with `NgComponentOutlet` and the adapter's params as its inputs (so it declares them as inputs). Test
+  implementations are a static `adapters` property of the fixture class; a scenario with `adapters: [name]` plugs them in.
 - With the `content-projection` or `both` idiom, a marker directive `<Name><Prop>Slot` per named content
   (`[mfFooter]`), exported from `src/index.ts`.
 - `@Directive() abstract class <Name>Contract` with one signal input per prop (`input.required()` for a required prop,

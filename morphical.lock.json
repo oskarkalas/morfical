@@ -103,19 +103,19 @@
     "packages/angular/src/components/Alert.css": {
       "id": "FBK-01",
       "version": "0.3.0",
-      "inputs": "417104204160ac1c",
-      "output": "429c254a1b1a8f27",
+      "inputs": "d04fcdff25c7300d",
+      "output": "770d5d98f0d050af",
       "model": "claude-opus-5-5",
-      "via": "docs/targets/angular.md",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/Alert.ts": {
       "id": "FBK-01",
       "version": "0.3.0",
-      "inputs": "417104204160ac1c",
-      "output": "18909761e05e951f",
+      "inputs": "d04fcdff25c7300d",
+      "output": "592a9a2d66f1543e",
       "model": "claude-opus-5-5",
-      "via": "docs/targets/angular.md",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/AspectRatio.css": {
@@ -175,10 +175,10 @@
     "packages/angular/src/components/Button.ts": {
       "id": "ACT-01",
       "version": "0.2.0",
-      "inputs": "efa1401e097930b0",
-      "output": "9a55a8ec30182e5f",
+      "inputs": "701c0b7b2e0f6214",
+      "output": "25b91bc7f243c16b",
       "model": "claude-opus-5-5",
-      "via": "docs/targets/angular.md",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/ButtonGroup.ts": {
@@ -220,19 +220,19 @@
     "packages/angular/src/components/Checkbox.css": {
       "id": "SEL-01",
       "version": "0.3.0",
-      "inputs": "41e1bd4d509d9c5d",
-      "output": "84a9c328ff169539",
+      "inputs": "907d4405a4766abb",
+      "output": "ae719d0cb1a12060",
       "model": "claude-opus-5-5",
-      "via": "docs/targets/angular.md",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/Checkbox.ts": {
       "id": "SEL-01",
       "version": "0.3.0",
-      "inputs": "41e1bd4d509d9c5d",
-      "output": "76355292486d37d7",
+      "inputs": "907d4405a4766abb",
+      "output": "cf2f5ca014fb497a",
       "model": "claude-opus-5-5",
-      "via": "docs/targets/angular.md",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/CloseButton.ts": {
@@ -265,19 +265,19 @@
     "packages/angular/src/components/Collapsible.css": {
       "id": "DAT-14",
       "version": "0.2.0",
-      "inputs": "a55b67f9ac890ad8",
-      "output": "adef9bc98943a94d",
+      "inputs": "0b182d0053d26707",
+      "output": "4eb5b8043371cd6d",
       "model": "claude-opus-5-5",
-      "via": "docs/targets/angular.md",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/Collapsible.ts": {
       "id": "DAT-14",
       "version": "0.2.0",
-      "inputs": "a55b67f9ac890ad8",
-      "output": "19ca8c90dbf02ce0",
+      "inputs": "0b182d0053d26707",
+      "output": "082b3c3d3b7e84a2",
       "model": "claude-opus-5-5",
-      "via": "docs/targets/angular.md",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/Container.css": {
@@ -355,10 +355,10 @@
     "packages/angular/src/components/ErrorMessage.ts": {
       "id": "FRM-04",
       "version": "0.2.1",
-      "inputs": "a34265b77c86a0f8",
-      "output": "8c7c4e5e86c334d4",
-      "model": "claude-sonnet-5-5",
-      "via": "docs/targets/angular.md",
+      "inputs": "56a2b42d848022f1",
+      "output": "c00c79103579c49d",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/Fieldset.css": {
@@ -382,19 +382,19 @@
     "packages/angular/src/components/FilterChip.css": {
       "id": "SEL-11",
       "version": "0.1.0",
-      "inputs": "feb234d0e1272c1a",
-      "output": "77b8bc43699d0c26",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "inputs": "4a56b2c3985f9205",
+      "output": "7b3b114053cfe013",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/FilterChip.ts": {
       "id": "SEL-11",
       "version": "0.1.0",
-      "inputs": "feb234d0e1272c1a",
-      "output": "85612c57703fbcf7",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "inputs": "4a56b2c3985f9205",
+      "output": "5919f76649b500e9",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/FormField.ts": {
@@ -453,29 +453,29 @@
     },
     "packages/angular/src/components/Icon.css": {
       "id": "PRI-15",
-      "version": "0.2.0",
-      "inputs": "c9b82d4308e780b6",
-      "output": "a7a3561822b2f931",
-      "model": "claude-sonnet-5-5",
-      "via": "docs/targets/angular.md",
+      "version": "0.3.0",
+      "inputs": "47ba15022b3da8fe",
+      "output": "6e6e8c010cc1079b",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/Icon.ts": {
       "id": "PRI-15",
-      "version": "0.2.0",
-      "inputs": "c9b82d4308e780b6",
-      "output": "f69c8d7f822901af",
-      "model": "claude-sonnet-5-5",
-      "via": "docs/targets/angular.md",
+      "version": "0.3.0",
+      "inputs": "47ba15022b3da8fe",
+      "output": "db1ac730c7989ef4",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/IconButton.ts": {
       "id": "ACT-02",
       "version": "0.2.0",
-      "inputs": "e66ae1d1e07ab924",
-      "output": "e3c34e9abe073775",
+      "inputs": "de0de1afb68d4a71",
+      "output": "73c227e483aea3ab",
       "model": "claude-opus-5-5",
-      "via": "docs/targets/angular.md",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/Image.css": {
@@ -483,17 +483,17 @@
       "version": "0.1.0",
       "inputs": "4a6e3e1d577cca29",
       "output": "71f3422f50f6e275",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/Image.ts": {
       "id": "PRI-16",
       "version": "0.1.0",
       "inputs": "4a6e3e1d577cca29",
-      "output": "0b030bac98dd27d3",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "output": "d16c17749235b3d6",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/Inline.ts": {
@@ -525,11 +525,11 @@
     },
     "packages/angular/src/components/Link.ts": {
       "id": "TYP-05",
-      "version": "0.2.0",
-      "inputs": "2c1541c1f5370a16",
-      "output": "7bf3b2414d9ffd22",
+      "version": "0.3.1",
+      "inputs": "0aa4562d04659965",
+      "output": "ce7ca085064a9b04",
       "model": "claude-opus-5-5",
-      "via": "docs/targets/angular.md",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/List.css": {
@@ -570,38 +570,38 @@
     },
     "packages/angular/src/components/Logo.css": {
       "id": "MED-12",
-      "version": "0.1.0",
-      "inputs": "847c0613eb2d5ab1",
-      "output": "1f8f200e72f4adf6",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D2 platform agents)",
+      "version": "0.1.1",
+      "inputs": "c6e282a24956ecff",
+      "output": "099b7860b79ce845",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/Logo.ts": {
       "id": "MED-12",
-      "version": "0.1.0",
-      "inputs": "847c0613eb2d5ab1",
-      "output": "b58b65ad9ee73fad",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D2 platform agents)",
+      "version": "0.1.1",
+      "inputs": "c6e282a24956ecff",
+      "output": "c79f36584df6c019",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/NativeSelect.css": {
       "id": "SEL-06",
       "version": "0.1.0",
-      "inputs": "79bc21ab80e976bc",
-      "output": "a11f53b9d3153c6f",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "inputs": "07848df97ed872c1",
+      "output": "46ba091143b8c8eb",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/NativeSelect.ts": {
       "id": "SEL-06",
       "version": "0.1.0",
-      "inputs": "79bc21ab80e976bc",
-      "output": "84bfde5d5bc66cb1",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "inputs": "07848df97ed872c1",
+      "output": "c2fdf4d0461a774b",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/Overlay.css": {
@@ -688,10 +688,10 @@
     "packages/angular/src/components/Select.ts": {
       "id": "SEL-05",
       "version": "0.2.0",
-      "inputs": "9d1bb76fd9c0f812",
-      "output": "1fa56f75bfed71da",
+      "inputs": "e69f0733ea1c2c6e",
+      "output": "c2ff29e89d7a1fd3",
       "model": "claude-opus-5-5",
-      "via": "docs/targets/angular.md",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/Skeleton.css": {
@@ -850,19 +850,19 @@
     "packages/angular/src/components/Tag.css": {
       "id": "DAT-04",
       "version": "0.1.0",
-      "inputs": "1a4352d1bf490a65",
-      "output": "9d4e107faf8eb899",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "inputs": "af86062b4bcb4f0a",
+      "output": "c99a28a0a3634799",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/Tag.ts": {
       "id": "DAT-04",
       "version": "0.1.0",
-      "inputs": "1a4352d1bf490a65",
-      "output": "7dc3c6855fbe05b6",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "inputs": "af86062b4bcb4f0a",
+      "output": "840fae858908c07c",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/Text.css": {
@@ -904,19 +904,19 @@
     "packages/angular/src/components/TextField.css": {
       "id": "FRM-06",
       "version": "0.2.0",
-      "inputs": "d722570d5aee3fa2",
-      "output": "86647a0b8f086827",
+      "inputs": "44eb6895aba8ed78",
+      "output": "df3e5af994850634",
       "model": "claude-opus-5-5",
-      "via": "docs/targets/angular.md",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/TextField.ts": {
       "id": "FRM-06",
       "version": "0.2.0",
-      "inputs": "d722570d5aee3fa2",
-      "output": "17cf9153e74738c9",
+      "inputs": "44eb6895aba8ed78",
+      "output": "2df3df967ead3145",
       "model": "claude-opus-5-5",
-      "via": "docs/targets/angular.md",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/ThemeProvider.ts": {
@@ -931,10 +931,10 @@
     "packages/angular/src/components/ToggleButton.ts": {
       "id": "ACT-04",
       "version": "0.1.0",
-      "inputs": "ce2c51a4875d158b",
-      "output": "761a84493e20d2f5",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "inputs": "0b24d6c94b138cd4",
+      "output": "68c67aafceb960e1",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/Tooltip.css": {
@@ -1003,10 +1003,10 @@
     "packages/angular/src/fixtures/Alert.fixture.ts": {
       "id": "FBK-01",
       "version": "0.3.0",
-      "inputs": "417104204160ac1c",
-      "output": "4f70805e76fc793c",
+      "inputs": "d04fcdff25c7300d",
+      "output": "21e1f104e91fe254",
       "model": "claude-opus-5-5",
-      "via": "docs/targets/angular.md",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/fixtures/AspectRatio.fixture.ts": {
@@ -1066,10 +1066,10 @@
     "packages/angular/src/fixtures/Collapsible.fixture.ts": {
       "id": "DAT-14",
       "version": "0.2.0",
-      "inputs": "a55b67f9ac890ad8",
-      "output": "504a5b7d395d4acf",
+      "inputs": "0b182d0053d26707",
+      "output": "eaa5a3770bcd1459",
       "model": "claude-opus-5-5",
-      "via": "docs/targets/angular.md",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/fixtures/Container.fixture.ts": {
@@ -1102,10 +1102,10 @@
     "packages/angular/src/fixtures/ErrorMessage.fixture.ts": {
       "id": "FRM-04",
       "version": "0.2.1",
-      "inputs": "a34265b77c86a0f8",
-      "output": "bf6fc325e943b11c",
-      "model": "claude-sonnet-5-5",
-      "via": "docs/targets/angular.md",
+      "inputs": "56a2b42d848022f1",
+      "output": "dd6f5ee8cb66cf6e",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/fixtures/Fieldset.fixture.ts": {
@@ -1120,10 +1120,10 @@
     "packages/angular/src/fixtures/FilterChip.fixture.ts": {
       "id": "SEL-11",
       "version": "0.1.0",
-      "inputs": "feb234d0e1272c1a",
-      "output": "856a4c49bc3bf4d1",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "inputs": "4a56b2c3985f9205",
+      "output": "719d87f54b14e037",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/fixtures/FormField.fixture.ts": {
@@ -1164,20 +1164,20 @@
     },
     "packages/angular/src/fixtures/Icon.fixture.ts": {
       "id": "PRI-15",
-      "version": "0.2.0",
-      "inputs": "c9b82d4308e780b6",
-      "output": "621490ca5d5af376",
-      "model": "claude-sonnet-5-5",
-      "via": "docs/targets/angular.md",
+      "version": "0.3.0",
+      "inputs": "47ba15022b3da8fe",
+      "output": "ff71b1ee83b8580a",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/fixtures/IconButton.fixture.ts": {
       "id": "ACT-02",
       "version": "0.2.0",
-      "inputs": "e66ae1d1e07ab924",
-      "output": "17315cb57f70cc5d",
+      "inputs": "de0de1afb68d4a71",
+      "output": "873ba906127eca89",
       "model": "claude-opus-5-5",
-      "via": "docs/targets/angular.md",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/fixtures/Image.fixture.ts": {
@@ -1185,8 +1185,8 @@
       "version": "0.1.0",
       "inputs": "4a6e3e1d577cca29",
       "output": "255a5b982faf27fe",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/fixtures/Kbd.fixture.ts": {
@@ -1209,11 +1209,11 @@
     },
     "packages/angular/src/fixtures/Link.fixture.ts": {
       "id": "TYP-05",
-      "version": "0.2.0",
-      "inputs": "2c1541c1f5370a16",
-      "output": "bb51cf4bbe7a5333",
+      "version": "0.3.1",
+      "inputs": "0aa4562d04659965",
+      "output": "5f503de4339c1997",
       "model": "claude-opus-5-5",
-      "via": "docs/targets/angular.md",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/fixtures/List.fixture.ts": {
@@ -1234,13 +1234,22 @@
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/fixtures/Logo.fixture.ts": {
+      "id": "MED-12",
+      "version": "0.1.1",
+      "inputs": "c6e282a24956ecff",
+      "output": "1fd084c2f265fd70",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/fixtures/NativeSelect.fixture.ts": {
       "id": "SEL-06",
       "version": "0.1.0",
-      "inputs": "79bc21ab80e976bc",
-      "output": "7e15b16350fd0f83",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "inputs": "07848df97ed872c1",
+      "output": "46623fa57169fefb",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/fixtures/Paragraph.fixture.ts": {
@@ -1273,10 +1282,10 @@
     "packages/angular/src/fixtures/Select.fixture.ts": {
       "id": "SEL-05",
       "version": "0.2.0",
-      "inputs": "9d1bb76fd9c0f812",
-      "output": "c144f4bd5cae2f2a",
+      "inputs": "e69f0733ea1c2c6e",
+      "output": "cc1ef149ef76ed94",
       "model": "claude-opus-5-5",
-      "via": "docs/targets/angular.md",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/fixtures/Skeleton.fixture.ts": {
@@ -1345,10 +1354,10 @@
     "packages/angular/src/fixtures/TextField.fixture.ts": {
       "id": "FRM-06",
       "version": "0.2.0",
-      "inputs": "d722570d5aee3fa2",
-      "output": "b96198543cf0414d",
+      "inputs": "44eb6895aba8ed78",
+      "output": "bfb8dd6125743efb",
       "model": "claude-opus-5-5",
-      "via": "docs/targets/angular.md",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/fixtures/ThemeProvider.fixture.ts": {
@@ -1363,10 +1372,10 @@
     "packages/angular/src/fixtures/ToggleButton.fixture.ts": {
       "id": "ACT-04",
       "version": "0.1.0",
-      "inputs": "ce2c51a4875d158b",
-      "output": "5125286086cbf90e",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "inputs": "0b24d6c94b138cd4",
+      "output": "b52aeff4ca9dfc13",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/fixtures/Tooltip.fixture.ts": {
@@ -1435,10 +1444,10 @@
     "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Alert.kt": {
       "id": "FBK-01",
       "version": "0.3.0",
-      "inputs": "417104204160ac1c",
-      "output": "91d3a98a5e4bf324",
-      "model": null,
-      "via": null,
+      "inputs": "d04fcdff25c7300d",
+      "output": "39ce05d4ab1ef1f9",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Box.kt": {
@@ -1453,10 +1462,10 @@
     "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Button.kt": {
       "id": "ACT-01",
       "version": "0.2.0",
-      "inputs": "efa1401e097930b0",
-      "output": "e3f4eebf07297755",
-      "model": null,
-      "via": null,
+      "inputs": "701c0b7b2e0f6214",
+      "output": "9f7b2ff741d84322",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Card.kt": {
@@ -1480,10 +1489,10 @@
     "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Checkbox.kt": {
       "id": "SEL-01",
       "version": "0.3.0",
-      "inputs": "41e1bd4d509d9c5d",
-      "output": "64768b066a5d4274",
-      "model": null,
-      "via": null,
+      "inputs": "907d4405a4766abb",
+      "output": "16707d393c10711b",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/compose/morphical/src/main/kotlin/dev/morphical/components/CloseButton.kt": {
@@ -1507,10 +1516,10 @@
     "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Collapsible.kt": {
       "id": "DAT-14",
       "version": "0.2.0",
-      "inputs": "a55b67f9ac890ad8",
-      "output": "a79936752d08235e",
-      "model": null,
-      "via": null,
+      "inputs": "0b182d0053d26707",
+      "output": "83ac08fb80730dd0",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Dialog.kt": {
@@ -1534,10 +1543,10 @@
     "packages/compose/morphical/src/main/kotlin/dev/morphical/components/ErrorMessage.kt": {
       "id": "FRM-04",
       "version": "0.2.1",
-      "inputs": "a34265b77c86a0f8",
-      "output": "e2cea885feaa1683",
-      "model": null,
-      "via": null,
+      "inputs": "56a2b42d848022f1",
+      "output": "ff5f9e6bc9c7486f",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/compose/morphical/src/main/kotlin/dev/morphical/components/FormField.kt": {
@@ -1569,20 +1578,20 @@
     },
     "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Icon.kt": {
       "id": "PRI-15",
-      "version": "0.2.0",
-      "inputs": "c9b82d4308e780b6",
-      "output": "104aa51f0d0ad4df",
-      "model": null,
-      "via": null,
+      "version": "0.3.0",
+      "inputs": "47ba15022b3da8fe",
+      "output": "8419910fa6949e2c",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/compose/morphical/src/main/kotlin/dev/morphical/components/IconButton.kt": {
       "id": "ACT-02",
       "version": "0.2.0",
-      "inputs": "e66ae1d1e07ab924",
-      "output": "ca449426127b8b96",
-      "model": null,
-      "via": null,
+      "inputs": "de0de1afb68d4a71",
+      "output": "faa610852ecfe009",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Inline.kt": {
@@ -1615,10 +1624,10 @@
     "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Link.kt": {
       "id": "TYP-05",
       "version": "0.3.1",
-      "inputs": "2c1541c1f5370a16",
-      "output": "1d95005a39f89dac",
-      "model": null,
-      "via": null,
+      "inputs": "0aa4562d04659965",
+      "output": "0d991ee12d27dcd3",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Listbox.kt": {
@@ -1669,10 +1678,10 @@
     "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Select.kt": {
       "id": "SEL-05",
       "version": "0.2.0",
-      "inputs": "9d1bb76fd9c0f812",
-      "output": "8f6d730d6582366b",
-      "model": null,
-      "via": null,
+      "inputs": "e69f0733ea1c2c6e",
+      "output": "821750551fd7055c",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Slot.kt": {
@@ -1741,10 +1750,10 @@
     "packages/compose/morphical/src/main/kotlin/dev/morphical/components/TextField.kt": {
       "id": "FRM-06",
       "version": "0.2.0",
-      "inputs": "d722570d5aee3fa2",
-      "output": "f7ef73ae14ec3a5d",
-      "model": null,
-      "via": null,
+      "inputs": "44eb6895aba8ed78",
+      "output": "43e270d3e86b9b71",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/compose/morphical/src/main/kotlin/dev/morphical/components/ThemeProvider.kt": {
@@ -1786,10 +1795,10 @@
     "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/AlertFixture.kt": {
       "id": "FBK-01",
       "version": "0.3.0",
-      "inputs": "417104204160ac1c",
-      "output": "8ea13c77af5aca7d",
-      "model": null,
-      "via": null,
+      "inputs": "d04fcdff25c7300d",
+      "output": "8885c96fe486eef3",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/CardFixture.kt": {
@@ -1822,10 +1831,10 @@
     "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/CollapsibleFixture.kt": {
       "id": "DAT-14",
       "version": "0.2.0",
-      "inputs": "a55b67f9ac890ad8",
-      "output": "d1b122a005629dcc",
-      "model": null,
-      "via": null,
+      "inputs": "0b182d0053d26707",
+      "output": "74fc71b6997a0b78",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/DialogFixture.kt": {
@@ -1840,10 +1849,10 @@
     "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/ErrorMessageFixture.kt": {
       "id": "FRM-04",
       "version": "0.2.1",
-      "inputs": "a34265b77c86a0f8",
-      "output": "22d30f59026658cc",
-      "model": null,
-      "via": null,
+      "inputs": "56a2b42d848022f1",
+      "output": "966509d78d6dbc14",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/FormFieldFixture.kt": {
@@ -1876,19 +1885,19 @@
     "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/IconButtonFixture.kt": {
       "id": "ACT-02",
       "version": "0.2.0",
-      "inputs": "e66ae1d1e07ab924",
-      "output": "3c7226d004871046",
-      "model": null,
-      "via": null,
+      "inputs": "de0de1afb68d4a71",
+      "output": "eb6c3d167369da42",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/IconFixture.kt": {
       "id": "PRI-15",
-      "version": "0.2.0",
-      "inputs": "c9b82d4308e780b6",
-      "output": "776be1bd1a2f084d",
-      "model": null,
-      "via": null,
+      "version": "0.3.0",
+      "inputs": "47ba15022b3da8fe",
+      "output": "4409f33c22ca78ef",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/KbdFixture.kt": {
@@ -1912,10 +1921,10 @@
     "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/LinkFixture.kt": {
       "id": "TYP-05",
       "version": "0.3.1",
-      "inputs": "2c1541c1f5370a16",
-      "output": "3bd2ccfc8d7dda10",
-      "model": null,
-      "via": null,
+      "inputs": "0aa4562d04659965",
+      "output": "286ddb6c554bc771",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/ListboxFixture.kt": {
@@ -1957,10 +1966,10 @@
     "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/SelectFixture.kt": {
       "id": "SEL-05",
       "version": "0.2.0",
-      "inputs": "9d1bb76fd9c0f812",
-      "output": "6b70c3f19825aba5",
-      "model": null,
-      "via": null,
+      "inputs": "e69f0733ea1c2c6e",
+      "output": "b8f84eadef90c15b",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/SlotFixture.kt": {
@@ -1984,10 +1993,10 @@
     "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/TextFieldFixture.kt": {
       "id": "FRM-06",
       "version": "0.2.0",
-      "inputs": "d722570d5aee3fa2",
-      "output": "bba98c32bb4be302",
-      "model": null,
-      "via": null,
+      "inputs": "44eb6895aba8ed78",
+      "output": "0d58a24590deb744",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/TextFixture.kt": {
@@ -2038,19 +2047,19 @@
     "packages/figma/components/Alert.js": {
       "id": "FBK-01",
       "version": "0.3.0",
-      "inputs": "417104204160ac1c",
-      "output": "e86b7670de823359",
-      "model": null,
-      "via": null,
+      "inputs": "d04fcdff25c7300d",
+      "output": "25bd99c2e32627e0",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/figma/components/Button.js": {
       "id": "ACT-01",
       "version": "0.2.0",
-      "inputs": "efa1401e097930b0",
-      "output": "b7402ab092a700c3",
-      "model": null,
-      "via": null,
+      "inputs": "701c0b7b2e0f6214",
+      "output": "02d4dc63298b71ba",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/figma/components/Card.js": {
@@ -2065,10 +2074,10 @@
     "packages/figma/components/Checkbox.js": {
       "id": "SEL-01",
       "version": "0.3.0",
-      "inputs": "41e1bd4d509d9c5d",
-      "output": "43bd29c6344bf253",
-      "model": null,
-      "via": null,
+      "inputs": "907d4405a4766abb",
+      "output": "9125e3aba410d062",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/figma/components/CloseButton.js": {
@@ -2083,10 +2092,10 @@
     "packages/figma/components/Collapsible.js": {
       "id": "DAT-14",
       "version": "0.2.0",
-      "inputs": "a55b67f9ac890ad8",
-      "output": "ec331241ef781ecd",
-      "model": null,
-      "via": null,
+      "inputs": "0b182d0053d26707",
+      "output": "d0913d35023e13e2",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/figma/components/Dialog.js": {
@@ -2110,10 +2119,10 @@
     "packages/figma/components/ErrorMessage.js": {
       "id": "FRM-04",
       "version": "0.2.1",
-      "inputs": "a34265b77c86a0f8",
-      "output": "b85fa17aa99be252",
-      "model": null,
-      "via": null,
+      "inputs": "56a2b42d848022f1",
+      "output": "6aed9ad590bd142f",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/figma/components/FormField.js": {
@@ -2136,20 +2145,20 @@
     },
     "packages/figma/components/Icon.js": {
       "id": "PRI-15",
-      "version": "0.2.0",
-      "inputs": "c9b82d4308e780b6",
-      "output": "7ced405f0943dbc4",
-      "model": null,
-      "via": null,
+      "version": "0.3.0",
+      "inputs": "47ba15022b3da8fe",
+      "output": "14bad00debca9c0c",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/figma/components/IconButton.js": {
       "id": "ACT-02",
       "version": "0.2.0",
-      "inputs": "e66ae1d1e07ab924",
-      "output": "44f1b0c80161dc5f",
-      "model": null,
-      "via": null,
+      "inputs": "de0de1afb68d4a71",
+      "output": "eaf13d4096e9f742",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/figma/components/Label.js": {
@@ -2164,10 +2173,10 @@
     "packages/figma/components/Link.js": {
       "id": "TYP-05",
       "version": "0.3.1",
-      "inputs": "2c1541c1f5370a16",
-      "output": "1d37ef71135f677b",
-      "model": null,
-      "via": null,
+      "inputs": "0aa4562d04659965",
+      "output": "94b6f6352ea74ee6",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/figma/components/Listbox.js": {
@@ -2200,10 +2209,10 @@
     "packages/figma/components/Select.js": {
       "id": "SEL-05",
       "version": "0.2.0",
-      "inputs": "9d1bb76fd9c0f812",
-      "output": "7a87e1e75952f224",
-      "model": null,
-      "via": null,
+      "inputs": "e69f0733ea1c2c6e",
+      "output": "d3de0c6fd1a778d9",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/figma/components/Spinner.js": {
@@ -2236,10 +2245,10 @@
     "packages/figma/components/TextField.js": {
       "id": "FRM-06",
       "version": "0.2.0",
-      "inputs": "d722570d5aee3fa2",
-      "output": "4b3b73d5acd5d341",
-      "model": null,
-      "via": null,
+      "inputs": "44eb6895aba8ed78",
+      "output": "b057af328b2ab080",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/figma/components/Tooltip.js": {
@@ -2299,10 +2308,10 @@
     "packages/react-native/src/components/Alert.tsx": {
       "id": "FBK-01",
       "version": "0.3.0",
-      "inputs": "417104204160ac1c",
-      "output": "c1d66e7a8a74e6ae",
-      "model": null,
-      "via": null,
+      "inputs": "d04fcdff25c7300d",
+      "output": "a34a808131b62646",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/components/AspectRatio.tsx": {
@@ -2344,10 +2353,10 @@
     "packages/react-native/src/components/Button.tsx": {
       "id": "ACT-01",
       "version": "0.2.0",
-      "inputs": "efa1401e097930b0",
-      "output": "941d0290ebc2eb4b",
-      "model": null,
-      "via": null,
+      "inputs": "701c0b7b2e0f6214",
+      "output": "f5c45328b6805f21",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/components/ButtonGroup.tsx": {
@@ -2380,10 +2389,10 @@
     "packages/react-native/src/components/Checkbox.tsx": {
       "id": "SEL-01",
       "version": "0.3.0",
-      "inputs": "41e1bd4d509d9c5d",
-      "output": "3fbd2e1e65321f74",
-      "model": null,
-      "via": null,
+      "inputs": "907d4405a4766abb",
+      "output": "5d9a9f431cb668d4",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/components/CloseButton.tsx": {
@@ -2407,10 +2416,10 @@
     "packages/react-native/src/components/Collapsible.tsx": {
       "id": "DAT-14",
       "version": "0.2.0",
-      "inputs": "a55b67f9ac890ad8",
-      "output": "9031349889c867af",
-      "model": null,
-      "via": null,
+      "inputs": "0b182d0053d26707",
+      "output": "23eaedcd3653ae11",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/components/Container.tsx": {
@@ -2452,10 +2461,10 @@
     "packages/react-native/src/components/ErrorMessage.tsx": {
       "id": "FRM-04",
       "version": "0.2.1",
-      "inputs": "a34265b77c86a0f8",
-      "output": "2b224406bfe3b627",
-      "model": null,
-      "via": null,
+      "inputs": "56a2b42d848022f1",
+      "output": "757c03a25ff78804",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/components/Fieldset.tsx": {
@@ -2470,10 +2479,10 @@
     "packages/react-native/src/components/FilterChip.tsx": {
       "id": "SEL-11",
       "version": "0.1.0",
-      "inputs": "feb234d0e1272c1a",
-      "output": "614590f006de6392",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "inputs": "4a56b2c3985f9205",
+      "output": "bc921b0fb0647d03",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/components/FormField.tsx": {
@@ -2514,29 +2523,29 @@
     },
     "packages/react-native/src/components/Icon.tsx": {
       "id": "PRI-15",
-      "version": "0.2.0",
-      "inputs": "c9b82d4308e780b6",
-      "output": "be5e286513caa64f",
-      "model": null,
-      "via": null,
+      "version": "0.3.0",
+      "inputs": "47ba15022b3da8fe",
+      "output": "0c1982898203e5a6",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/components/IconButton.tsx": {
       "id": "ACT-02",
       "version": "0.2.0",
-      "inputs": "e66ae1d1e07ab924",
-      "output": "7ceda65a6dc0a856",
-      "model": null,
-      "via": null,
+      "inputs": "de0de1afb68d4a71",
+      "output": "1d1a565b46a02cc1",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/components/Image.tsx": {
       "id": "PRI-16",
       "version": "0.1.0",
       "inputs": "4a6e3e1d577cca29",
-      "output": "62811c0adf12ee90",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "output": "91482b6402fddd4c",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/components/Inline.tsx": {
@@ -2569,10 +2578,10 @@
     "packages/react-native/src/components/Link.tsx": {
       "id": "TYP-05",
       "version": "0.3.1",
-      "inputs": "2c1541c1f5370a16",
-      "output": "c52c6fa6b680c1e4",
-      "model": null,
-      "via": null,
+      "inputs": "0aa4562d04659965",
+      "output": "eebd8084edb81c85",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/components/List.tsx": {
@@ -2595,20 +2604,20 @@
     },
     "packages/react-native/src/components/Logo.tsx": {
       "id": "MED-12",
-      "version": "0.1.0",
-      "inputs": "847c0613eb2d5ab1",
-      "output": "cb018921b48d1cfa",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D2 platform agents)",
+      "version": "0.1.1",
+      "inputs": "c6e282a24956ecff",
+      "output": "7c4e2def9b74f82c",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/components/NativeSelect.tsx": {
       "id": "SEL-06",
       "version": "0.1.0",
-      "inputs": "79bc21ab80e976bc",
-      "output": "771b9ca5e499617a",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "inputs": "07848df97ed872c1",
+      "output": "3feb5e63ac209f4b",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/components/Overlay.tsx": {
@@ -2659,10 +2668,10 @@
     "packages/react-native/src/components/Select.tsx": {
       "id": "SEL-05",
       "version": "0.2.0",
-      "inputs": "9d1bb76fd9c0f812",
-      "output": "039990d8f1e3292f",
-      "model": null,
-      "via": null,
+      "inputs": "e69f0733ea1c2c6e",
+      "output": "42cc0773f0200371",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/components/Skeleton.tsx": {
@@ -2758,10 +2767,10 @@
     "packages/react-native/src/components/Tag.tsx": {
       "id": "DAT-04",
       "version": "0.1.0",
-      "inputs": "1a4352d1bf490a65",
-      "output": "faa2b34d4fd21276",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "inputs": "af86062b4bcb4f0a",
+      "output": "e16321973aef5712",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/components/Text.tsx": {
@@ -2785,10 +2794,10 @@
     "packages/react-native/src/components/TextField.tsx": {
       "id": "FRM-06",
       "version": "0.2.0",
-      "inputs": "d722570d5aee3fa2",
-      "output": "da94cd1746e963c6",
-      "model": null,
-      "via": null,
+      "inputs": "44eb6895aba8ed78",
+      "output": "c2b2763fd43e5318",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/components/ThemeProvider.tsx": {
@@ -2803,10 +2812,10 @@
     "packages/react-native/src/components/ToggleButton.tsx": {
       "id": "ACT-04",
       "version": "0.1.0",
-      "inputs": "ce2c51a4875d158b",
-      "output": "1c6ea37b36a4a056",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "inputs": "0b24d6c94b138cd4",
+      "output": "3f7b82617b7dd665",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/components/Tooltip.tsx": {
@@ -2848,10 +2857,10 @@
     "packages/react-native/src/fixtures/Alert.fixture.tsx": {
       "id": "FBK-01",
       "version": "0.3.0",
-      "inputs": "417104204160ac1c",
-      "output": "43c865889cfc3623",
-      "model": null,
-      "via": null,
+      "inputs": "d04fcdff25c7300d",
+      "output": "96da4e9f5ce4bc72",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/fixtures/AspectRatio.fixture.tsx": {
@@ -2911,10 +2920,10 @@
     "packages/react-native/src/fixtures/Collapsible.fixture.tsx": {
       "id": "DAT-14",
       "version": "0.2.0",
-      "inputs": "a55b67f9ac890ad8",
-      "output": "17c019209c663324",
-      "model": null,
-      "via": null,
+      "inputs": "0b182d0053d26707",
+      "output": "530609a45f6d973a",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/fixtures/Container.fixture.tsx": {
@@ -2947,10 +2956,10 @@
     "packages/react-native/src/fixtures/ErrorMessage.fixture.tsx": {
       "id": "FRM-04",
       "version": "0.2.1",
-      "inputs": "a34265b77c86a0f8",
-      "output": "46067b7243a3954e",
-      "model": null,
-      "via": null,
+      "inputs": "56a2b42d848022f1",
+      "output": "349d1d8b6554de25",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/fixtures/Fieldset.fixture.tsx": {
@@ -2965,10 +2974,10 @@
     "packages/react-native/src/fixtures/FilterChip.fixture.tsx": {
       "id": "SEL-11",
       "version": "0.1.0",
-      "inputs": "feb234d0e1272c1a",
-      "output": "af5f1d78bdecf605",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "inputs": "4a56b2c3985f9205",
+      "output": "4228d2bf14c05847",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/fixtures/FormField.fixture.tsx": {
@@ -3009,20 +3018,20 @@
     },
     "packages/react-native/src/fixtures/Icon.fixture.tsx": {
       "id": "PRI-15",
-      "version": "0.2.0",
-      "inputs": "c9b82d4308e780b6",
-      "output": "26d4b6a5d2999a09",
-      "model": null,
-      "via": null,
+      "version": "0.3.0",
+      "inputs": "47ba15022b3da8fe",
+      "output": "c3625cf021fda0bf",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/fixtures/IconButton.fixture.tsx": {
       "id": "ACT-02",
       "version": "0.2.0",
-      "inputs": "e66ae1d1e07ab924",
-      "output": "6da9fc77f5750d49",
-      "model": null,
-      "via": null,
+      "inputs": "de0de1afb68d4a71",
+      "output": "2f2359efba407249",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/fixtures/Image.fixture.tsx": {
@@ -3030,8 +3039,8 @@
       "version": "0.1.0",
       "inputs": "4a6e3e1d577cca29",
       "output": "275594b8f120e5e9",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/fixtures/Kbd.fixture.tsx": {
@@ -3055,10 +3064,10 @@
     "packages/react-native/src/fixtures/Link.fixture.tsx": {
       "id": "TYP-05",
       "version": "0.3.1",
-      "inputs": "2c1541c1f5370a16",
-      "output": "e96a859d547bd9bf",
-      "model": null,
-      "via": null,
+      "inputs": "0aa4562d04659965",
+      "output": "c21d03b9534e2b04",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/fixtures/List.fixture.tsx": {
@@ -3079,13 +3088,22 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/react-native/src/fixtures/Logo.fixture.tsx": {
+      "id": "MED-12",
+      "version": "0.1.1",
+      "inputs": "c6e282a24956ecff",
+      "output": "6bd28cf5900256f6",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
+      "stamped": "2026-12-14"
+    },
     "packages/react-native/src/fixtures/NativeSelect.fixture.tsx": {
       "id": "SEL-06",
       "version": "0.1.0",
-      "inputs": "79bc21ab80e976bc",
-      "output": "e705db5775e53995",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "inputs": "07848df97ed872c1",
+      "output": "17faae139bb51e3b",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/fixtures/Paragraph.fixture.tsx": {
@@ -3118,10 +3136,10 @@
     "packages/react-native/src/fixtures/Select.fixture.tsx": {
       "id": "SEL-05",
       "version": "0.2.0",
-      "inputs": "9d1bb76fd9c0f812",
-      "output": "18451e0ba16ff545",
-      "model": null,
-      "via": null,
+      "inputs": "e69f0733ea1c2c6e",
+      "output": "07fcc9b7aef70ff4",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/fixtures/Skeleton.fixture.tsx": {
@@ -3190,10 +3208,10 @@
     "packages/react-native/src/fixtures/TextField.fixture.tsx": {
       "id": "FRM-06",
       "version": "0.2.0",
-      "inputs": "d722570d5aee3fa2",
-      "output": "1491136d16f73ce2",
-      "model": null,
-      "via": null,
+      "inputs": "44eb6895aba8ed78",
+      "output": "735c4087c9700614",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/fixtures/ThemeProvider.fixture.tsx": {
@@ -3208,10 +3226,10 @@
     "packages/react-native/src/fixtures/ToggleButton.fixture.tsx": {
       "id": "ACT-04",
       "version": "0.1.0",
-      "inputs": "ce2c51a4875d158b",
-      "output": "6190f48207a1902c",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "inputs": "0b24d6c94b138cd4",
+      "output": "af28a785b358d2cd",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/fixtures/Tooltip.fixture.tsx": {
@@ -3343,19 +3361,19 @@
     "packages/react/src/components/Alert.css": {
       "id": "FBK-01",
       "version": "0.3.0",
-      "inputs": "417104204160ac1c",
-      "output": "429c254a1b1a8f27",
-      "model": null,
-      "via": null,
+      "inputs": "d04fcdff25c7300d",
+      "output": "770d5d98f0d050af",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/Alert.tsx": {
       "id": "FBK-01",
       "version": "0.3.0",
-      "inputs": "417104204160ac1c",
-      "output": "65c648866f811035",
-      "model": null,
-      "via": null,
+      "inputs": "d04fcdff25c7300d",
+      "output": "5ba424d717448410",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/AspectRatio.css": {
@@ -3424,10 +3442,10 @@
     "packages/react/src/components/Button.tsx": {
       "id": "ACT-01",
       "version": "0.2.0",
-      "inputs": "efa1401e097930b0",
-      "output": "4fe71a9e8faa618d",
-      "model": null,
-      "via": null,
+      "inputs": "701c0b7b2e0f6214",
+      "output": "3a0c32fb4d7c426c",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/ButtonGroup.tsx": {
@@ -3469,19 +3487,19 @@
     "packages/react/src/components/Checkbox.css": {
       "id": "SEL-01",
       "version": "0.3.0",
-      "inputs": "41e1bd4d509d9c5d",
-      "output": "84a9c328ff169539",
-      "model": null,
-      "via": null,
+      "inputs": "907d4405a4766abb",
+      "output": "ae719d0cb1a12060",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/Checkbox.tsx": {
       "id": "SEL-01",
       "version": "0.3.0",
-      "inputs": "41e1bd4d509d9c5d",
-      "output": "f7645ef67de016fa",
-      "model": null,
-      "via": null,
+      "inputs": "907d4405a4766abb",
+      "output": "c9947d4a073232c4",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/CloseButton.tsx": {
@@ -3514,19 +3532,19 @@
     "packages/react/src/components/Collapsible.css": {
       "id": "DAT-14",
       "version": "0.2.0",
-      "inputs": "a55b67f9ac890ad8",
-      "output": "adef9bc98943a94d",
-      "model": null,
-      "via": null,
+      "inputs": "0b182d0053d26707",
+      "output": "4eb5b8043371cd6d",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/Collapsible.tsx": {
       "id": "DAT-14",
       "version": "0.2.0",
-      "inputs": "a55b67f9ac890ad8",
-      "output": "9a3550afba13abf8",
-      "model": null,
-      "via": null,
+      "inputs": "0b182d0053d26707",
+      "output": "5219fc0578a0ee57",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/Container.css": {
@@ -3604,10 +3622,10 @@
     "packages/react/src/components/ErrorMessage.tsx": {
       "id": "FRM-04",
       "version": "0.2.1",
-      "inputs": "a34265b77c86a0f8",
-      "output": "f9e8d6ddea678b63",
-      "model": null,
-      "via": null,
+      "inputs": "56a2b42d848022f1",
+      "output": "4e014357c954fc71",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/Fieldset.css": {
@@ -3631,19 +3649,19 @@
     "packages/react/src/components/FilterChip.css": {
       "id": "SEL-11",
       "version": "0.1.0",
-      "inputs": "feb234d0e1272c1a",
-      "output": "e422f4ab5e916a4d",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "inputs": "4a56b2c3985f9205",
+      "output": "8e4b934c5fd035b9",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/FilterChip.tsx": {
       "id": "SEL-11",
       "version": "0.1.0",
-      "inputs": "feb234d0e1272c1a",
-      "output": "c580d4e92ba467de",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "inputs": "4a56b2c3985f9205",
+      "output": "8ca4ab3d680ae781",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/FormField.tsx": {
@@ -3702,29 +3720,29 @@
     },
     "packages/react/src/components/Icon.css": {
       "id": "PRI-15",
-      "version": "0.2.0",
-      "inputs": "c9b82d4308e780b6",
-      "output": "a7a3561822b2f931",
-      "model": null,
-      "via": null,
+      "version": "0.3.0",
+      "inputs": "47ba15022b3da8fe",
+      "output": "6e6e8c010cc1079b",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/Icon.tsx": {
       "id": "PRI-15",
-      "version": "0.2.0",
-      "inputs": "c9b82d4308e780b6",
-      "output": "9dd9ee92975a654b",
-      "model": null,
-      "via": null,
+      "version": "0.3.0",
+      "inputs": "47ba15022b3da8fe",
+      "output": "f5408ba315a57590",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/IconButton.tsx": {
       "id": "ACT-02",
       "version": "0.2.0",
-      "inputs": "e66ae1d1e07ab924",
-      "output": "e4f18c3cfeff7757",
-      "model": null,
-      "via": null,
+      "inputs": "de0de1afb68d4a71",
+      "output": "7b703ec4ec7a4383",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/Image.css": {
@@ -3732,17 +3750,17 @@
       "version": "0.1.0",
       "inputs": "4a6e3e1d577cca29",
       "output": "ad03034feb6c0d41",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/Image.tsx": {
       "id": "PRI-16",
       "version": "0.1.0",
       "inputs": "4a6e3e1d577cca29",
-      "output": "c7d1024790134d3d",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "output": "80465b2c936ccdf6",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/Inline.tsx": {
@@ -3775,10 +3793,10 @@
     "packages/react/src/components/Link.tsx": {
       "id": "TYP-05",
       "version": "0.3.1",
-      "inputs": "2c1541c1f5370a16",
-      "output": "ea2799f1f5ad6cc7",
-      "model": null,
-      "via": null,
+      "inputs": "0aa4562d04659965",
+      "output": "47923694a12b6e9c",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/List.css": {
@@ -3819,38 +3837,38 @@
     },
     "packages/react/src/components/Logo.css": {
       "id": "MED-12",
-      "version": "0.1.0",
-      "inputs": "847c0613eb2d5ab1",
-      "output": "a93eecfcaf0271e3",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D2 platform agents)",
+      "version": "0.1.1",
+      "inputs": "c6e282a24956ecff",
+      "output": "73f41c7b8c58ce1f",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/Logo.tsx": {
       "id": "MED-12",
-      "version": "0.1.0",
-      "inputs": "847c0613eb2d5ab1",
-      "output": "1a37f2f240c6abd9",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D2 platform agents)",
+      "version": "0.1.1",
+      "inputs": "c6e282a24956ecff",
+      "output": "349f9eea324635eb",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/NativeSelect.css": {
       "id": "SEL-06",
       "version": "0.1.0",
-      "inputs": "79bc21ab80e976bc",
-      "output": "1056be80b20087ed",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "inputs": "07848df97ed872c1",
+      "output": "3158dbb4ecd2be85",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/NativeSelect.tsx": {
       "id": "SEL-06",
       "version": "0.1.0",
-      "inputs": "79bc21ab80e976bc",
-      "output": "ef3397d072ed092a",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "inputs": "07848df97ed872c1",
+      "output": "86779440cf3e00fb",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/Overlay.css": {
@@ -3937,10 +3955,10 @@
     "packages/react/src/components/Select.tsx": {
       "id": "SEL-05",
       "version": "0.2.0",
-      "inputs": "9d1bb76fd9c0f812",
-      "output": "a9426fda3fb6e875",
-      "model": null,
-      "via": null,
+      "inputs": "e69f0733ea1c2c6e",
+      "output": "b140bfaee36a65a2",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/Skeleton.css": {
@@ -4099,19 +4117,19 @@
     "packages/react/src/components/Tag.css": {
       "id": "DAT-04",
       "version": "0.1.0",
-      "inputs": "1a4352d1bf490a65",
-      "output": "52e1010d2fff3b76",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "inputs": "af86062b4bcb4f0a",
+      "output": "5927daed543eeceb",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/Tag.tsx": {
       "id": "DAT-04",
       "version": "0.1.0",
-      "inputs": "1a4352d1bf490a65",
-      "output": "d59f3c23f7fb771f",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "inputs": "af86062b4bcb4f0a",
+      "output": "325a0d94d8c6885a",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/Text.css": {
@@ -4153,19 +4171,19 @@
     "packages/react/src/components/TextField.css": {
       "id": "FRM-06",
       "version": "0.2.0",
-      "inputs": "d722570d5aee3fa2",
-      "output": "86647a0b8f086827",
-      "model": null,
-      "via": null,
+      "inputs": "44eb6895aba8ed78",
+      "output": "df3e5af994850634",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/TextField.tsx": {
       "id": "FRM-06",
       "version": "0.2.0",
-      "inputs": "d722570d5aee3fa2",
-      "output": "04e22283682bc3be",
-      "model": null,
-      "via": null,
+      "inputs": "44eb6895aba8ed78",
+      "output": "45285c7806c25422",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/ThemeProvider.tsx": {
@@ -4180,10 +4198,10 @@
     "packages/react/src/components/ToggleButton.tsx": {
       "id": "ACT-04",
       "version": "0.1.0",
-      "inputs": "ce2c51a4875d158b",
-      "output": "bb5bf981d57e37a4",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "inputs": "0b24d6c94b138cd4",
+      "output": "22da1e6db4896528",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/Tooltip.css": {
@@ -4252,10 +4270,10 @@
     "packages/react/src/fixtures/Alert.fixture.tsx": {
       "id": "FBK-01",
       "version": "0.3.0",
-      "inputs": "417104204160ac1c",
-      "output": "183b8006ce871e0a",
-      "model": null,
-      "via": null,
+      "inputs": "d04fcdff25c7300d",
+      "output": "249e871c34a8b5e6",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/fixtures/AspectRatio.fixture.tsx": {
@@ -4315,10 +4333,10 @@
     "packages/react/src/fixtures/Collapsible.fixture.tsx": {
       "id": "DAT-14",
       "version": "0.2.0",
-      "inputs": "a55b67f9ac890ad8",
-      "output": "0f492d9e191962df",
-      "model": null,
-      "via": null,
+      "inputs": "0b182d0053d26707",
+      "output": "cd77b1e0d709a015",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/fixtures/Container.fixture.tsx": {
@@ -4351,10 +4369,10 @@
     "packages/react/src/fixtures/ErrorMessage.fixture.tsx": {
       "id": "FRM-04",
       "version": "0.2.1",
-      "inputs": "a34265b77c86a0f8",
-      "output": "20cc7642e447926a",
-      "model": null,
-      "via": null,
+      "inputs": "56a2b42d848022f1",
+      "output": "ac7309a8a11a870b",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/fixtures/Fieldset.fixture.tsx": {
@@ -4369,10 +4387,10 @@
     "packages/react/src/fixtures/FilterChip.fixture.tsx": {
       "id": "SEL-11",
       "version": "0.1.0",
-      "inputs": "feb234d0e1272c1a",
-      "output": "f7e05262b0733bef",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "inputs": "4a56b2c3985f9205",
+      "output": "2c95004325e966db",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/fixtures/FormField.fixture.tsx": {
@@ -4413,20 +4431,20 @@
     },
     "packages/react/src/fixtures/Icon.fixture.tsx": {
       "id": "PRI-15",
-      "version": "0.2.0",
-      "inputs": "c9b82d4308e780b6",
-      "output": "f5babb7d1abed7cf",
-      "model": null,
-      "via": null,
+      "version": "0.3.0",
+      "inputs": "47ba15022b3da8fe",
+      "output": "c66bcbb528145bf1",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/fixtures/IconButton.fixture.tsx": {
       "id": "ACT-02",
       "version": "0.2.0",
-      "inputs": "e66ae1d1e07ab924",
-      "output": "575288d413e3a281",
-      "model": null,
-      "via": null,
+      "inputs": "de0de1afb68d4a71",
+      "output": "dcc78b493c926a47",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/fixtures/Image.fixture.tsx": {
@@ -4434,8 +4452,8 @@
       "version": "0.1.0",
       "inputs": "4a6e3e1d577cca29",
       "output": "711edac8b5e51ff6",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/fixtures/Kbd.fixture.tsx": {
@@ -4459,10 +4477,10 @@
     "packages/react/src/fixtures/Link.fixture.tsx": {
       "id": "TYP-05",
       "version": "0.3.1",
-      "inputs": "2c1541c1f5370a16",
-      "output": "72e9fc1eae4570c7",
-      "model": null,
-      "via": null,
+      "inputs": "0aa4562d04659965",
+      "output": "b147eaac4e182704",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/fixtures/List.fixture.tsx": {
@@ -4483,13 +4501,22 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/react/src/fixtures/Logo.fixture.tsx": {
+      "id": "MED-12",
+      "version": "0.1.1",
+      "inputs": "c6e282a24956ecff",
+      "output": "8024a7a8ac73b1a9",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
+      "stamped": "2026-12-14"
+    },
     "packages/react/src/fixtures/NativeSelect.fixture.tsx": {
       "id": "SEL-06",
       "version": "0.1.0",
-      "inputs": "79bc21ab80e976bc",
-      "output": "fad061ec1093838d",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "inputs": "07848df97ed872c1",
+      "output": "a741ebeebbbccf38",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/fixtures/Paragraph.fixture.tsx": {
@@ -4522,10 +4549,10 @@
     "packages/react/src/fixtures/Select.fixture.tsx": {
       "id": "SEL-05",
       "version": "0.2.0",
-      "inputs": "9d1bb76fd9c0f812",
-      "output": "0bd8feb1dc57a54a",
-      "model": null,
-      "via": null,
+      "inputs": "e69f0733ea1c2c6e",
+      "output": "6ba85d05b3698853",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/fixtures/Skeleton.fixture.tsx": {
@@ -4594,10 +4621,10 @@
     "packages/react/src/fixtures/TextField.fixture.tsx": {
       "id": "FRM-06",
       "version": "0.2.0",
-      "inputs": "d722570d5aee3fa2",
-      "output": "0e825ed66e9b047c",
-      "model": null,
-      "via": null,
+      "inputs": "44eb6895aba8ed78",
+      "output": "bc70510e8863530c",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/fixtures/ThemeProvider.fixture.tsx": {
@@ -4612,10 +4639,10 @@
     "packages/react/src/fixtures/ToggleButton.fixture.tsx": {
       "id": "ACT-04",
       "version": "0.1.0",
-      "inputs": "ce2c51a4875d158b",
-      "output": "580926c20cf62f89",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D3 platform agents)",
+      "inputs": "0b24d6c94b138cd4",
+      "output": "a3cb32939820d436",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/fixtures/Tooltip.fixture.tsx": {
@@ -4657,10 +4684,10 @@
     "packages/swiftui/Conformance/Host/Fixtures/AlertFixture.swift": {
       "id": "FBK-01",
       "version": "0.3.0",
-      "inputs": "417104204160ac1c",
-      "output": "df3c98af22a36436",
-      "model": null,
-      "via": null,
+      "inputs": "d04fcdff25c7300d",
+      "output": "8ff0c2e580e4386e",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/swiftui/Conformance/Host/Fixtures/CardFixture.swift": {
@@ -4693,10 +4720,10 @@
     "packages/swiftui/Conformance/Host/Fixtures/CollapsibleFixture.swift": {
       "id": "DAT-14",
       "version": "0.2.0",
-      "inputs": "a55b67f9ac890ad8",
-      "output": "c22dcd73da520a5d",
-      "model": null,
-      "via": null,
+      "inputs": "0b182d0053d26707",
+      "output": "983404a4f5034de6",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/swiftui/Conformance/Host/Fixtures/DialogFixture.swift": {
@@ -4711,10 +4738,10 @@
     "packages/swiftui/Conformance/Host/Fixtures/ErrorMessageFixture.swift": {
       "id": "FRM-04",
       "version": "0.2.1",
-      "inputs": "a34265b77c86a0f8",
-      "output": "bc66bfc419b14f28",
-      "model": null,
-      "via": null,
+      "inputs": "56a2b42d848022f1",
+      "output": "a24e5fecebb02bd6",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/swiftui/Conformance/Host/Fixtures/FormFieldFixture.swift": {
@@ -4747,19 +4774,19 @@
     "packages/swiftui/Conformance/Host/Fixtures/IconButtonFixture.swift": {
       "id": "ACT-02",
       "version": "0.2.0",
-      "inputs": "e66ae1d1e07ab924",
-      "output": "55f170c839f85def",
-      "model": null,
-      "via": null,
+      "inputs": "de0de1afb68d4a71",
+      "output": "260bcf08a5d88a5b",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/swiftui/Conformance/Host/Fixtures/IconFixture.swift": {
       "id": "PRI-15",
-      "version": "0.2.0",
-      "inputs": "c9b82d4308e780b6",
-      "output": "570bb429e13a8b5b",
-      "model": null,
-      "via": null,
+      "version": "0.3.0",
+      "inputs": "47ba15022b3da8fe",
+      "output": "096d7824df0456c2",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/swiftui/Conformance/Host/Fixtures/KbdFixture.swift": {
@@ -4783,10 +4810,10 @@
     "packages/swiftui/Conformance/Host/Fixtures/LinkFixture.swift": {
       "id": "TYP-05",
       "version": "0.3.1",
-      "inputs": "2c1541c1f5370a16",
-      "output": "9070b863fe05e5dc",
-      "model": null,
-      "via": null,
+      "inputs": "0aa4562d04659965",
+      "output": "623ed4b8de323ae3",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/swiftui/Conformance/Host/Fixtures/ListboxFixture.swift": {
@@ -4828,10 +4855,10 @@
     "packages/swiftui/Conformance/Host/Fixtures/SelectFixture.swift": {
       "id": "SEL-05",
       "version": "0.2.0",
-      "inputs": "9d1bb76fd9c0f812",
-      "output": "5f2ab5542b0f92cf",
-      "model": null,
-      "via": null,
+      "inputs": "e69f0733ea1c2c6e",
+      "output": "8ba64e953d0e2b3f",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/swiftui/Conformance/Host/Fixtures/SpacerFixture.swift": {
@@ -4855,10 +4882,10 @@
     "packages/swiftui/Conformance/Host/Fixtures/TextFieldFixture.swift": {
       "id": "FRM-06",
       "version": "0.2.0",
-      "inputs": "d722570d5aee3fa2",
-      "output": "1f6aa04cf1f9ca43",
-      "model": null,
-      "via": null,
+      "inputs": "44eb6895aba8ed78",
+      "output": "45d5f7388b21c1c0",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/swiftui/Conformance/Host/Fixtures/TextFixture.swift": {
@@ -4936,10 +4963,10 @@
     "packages/swiftui/Sources/Morphical/Components/Alert.swift": {
       "id": "FBK-01",
       "version": "0.3.0",
-      "inputs": "417104204160ac1c",
-      "output": "edbf8d6d58dcf4e5",
-      "model": null,
-      "via": null,
+      "inputs": "d04fcdff25c7300d",
+      "output": "dee27b4895bce19c",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/swiftui/Sources/Morphical/Components/Box.swift": {
@@ -4954,10 +4981,10 @@
     "packages/swiftui/Sources/Morphical/Components/Button.swift": {
       "id": "ACT-01",
       "version": "0.2.0",
-      "inputs": "efa1401e097930b0",
-      "output": "821fee76023c732e",
-      "model": null,
-      "via": null,
+      "inputs": "701c0b7b2e0f6214",
+      "output": "e115458df4043794",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/swiftui/Sources/Morphical/Components/Card.swift": {
@@ -4981,10 +5008,10 @@
     "packages/swiftui/Sources/Morphical/Components/Checkbox.swift": {
       "id": "SEL-01",
       "version": "0.3.0",
-      "inputs": "41e1bd4d509d9c5d",
-      "output": "304ba8bc53b15a7f",
-      "model": null,
-      "via": null,
+      "inputs": "907d4405a4766abb",
+      "output": "8f87b47e354ef728",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/swiftui/Sources/Morphical/Components/CloseButton.swift": {
@@ -5008,10 +5035,10 @@
     "packages/swiftui/Sources/Morphical/Components/Collapsible.swift": {
       "id": "DAT-14",
       "version": "0.2.0",
-      "inputs": "a55b67f9ac890ad8",
-      "output": "125b9738c31c90c7",
-      "model": null,
-      "via": null,
+      "inputs": "0b182d0053d26707",
+      "output": "89eee9ec083ee7ae",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/swiftui/Sources/Morphical/Components/Dialog.swift": {
@@ -5035,10 +5062,10 @@
     "packages/swiftui/Sources/Morphical/Components/ErrorMessage.swift": {
       "id": "FRM-04",
       "version": "0.2.1",
-      "inputs": "a34265b77c86a0f8",
-      "output": "d63f987453358ef9",
-      "model": null,
-      "via": null,
+      "inputs": "56a2b42d848022f1",
+      "output": "0adad65de2093bdf",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/swiftui/Sources/Morphical/Components/FormField.swift": {
@@ -5070,20 +5097,20 @@
     },
     "packages/swiftui/Sources/Morphical/Components/Icon.swift": {
       "id": "PRI-15",
-      "version": "0.2.0",
-      "inputs": "c9b82d4308e780b6",
-      "output": "4aa55eec9c99c30c",
-      "model": null,
-      "via": null,
+      "version": "0.3.0",
+      "inputs": "47ba15022b3da8fe",
+      "output": "6ab86fa6a0859359",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/swiftui/Sources/Morphical/Components/IconButton.swift": {
       "id": "ACT-02",
       "version": "0.2.0",
-      "inputs": "e66ae1d1e07ab924",
-      "output": "6e3091733fcb068e",
-      "model": null,
-      "via": null,
+      "inputs": "de0de1afb68d4a71",
+      "output": "619b2801d56b1f4c",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/swiftui/Sources/Morphical/Components/Inline.swift": {
@@ -5116,10 +5143,10 @@
     "packages/swiftui/Sources/Morphical/Components/Link.swift": {
       "id": "TYP-05",
       "version": "0.3.1",
-      "inputs": "2c1541c1f5370a16",
-      "output": "10ba24146867cd48",
-      "model": null,
-      "via": null,
+      "inputs": "0aa4562d04659965",
+      "output": "1a89331fd04217bd",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/swiftui/Sources/Morphical/Components/Listbox.swift": {
@@ -5170,10 +5197,10 @@
     "packages/swiftui/Sources/Morphical/Components/Select.swift": {
       "id": "SEL-05",
       "version": "0.2.0",
-      "inputs": "9d1bb76fd9c0f812",
-      "output": "a7982774c39886bd",
-      "model": null,
-      "via": null,
+      "inputs": "e69f0733ea1c2c6e",
+      "output": "02ce582fdf054161",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/swiftui/Sources/Morphical/Components/Slot.swift": {
@@ -5242,10 +5269,10 @@
     "packages/swiftui/Sources/Morphical/Components/TextField.swift": {
       "id": "FRM-06",
       "version": "0.2.0",
-      "inputs": "d722570d5aee3fa2",
-      "output": "a10099a290bdf81d",
-      "model": null,
-      "via": null,
+      "inputs": "44eb6895aba8ed78",
+      "output": "fcad161572c4c5a7",
+      "model": "claude-opus-5-5",
+      "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
     "packages/swiftui/Sources/Morphical/Components/ThemeProvider.swift": {
@@ -5287,6 +5314,6 @@
   },
   "contractVersion": "0.3.0",
   "generator": {
-    "morphical": "7a11207"
+    "morphical": "84917ab"
   }
 }

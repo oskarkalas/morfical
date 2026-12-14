@@ -13,6 +13,16 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Added
 
+- Adapters (D13) at runtime on React, Angular and React Native. Contracts emit `<Name>Adapters` and
+  `use<Name>Adapters()` / `inject<Name>Adapters()`. Each runtime has one place to plug implementations in
+  (`MorphicalAdapters`, `provideMorphicalAdapters`; nested ones add to the outer). A scenario can test the composed
+  component with `adapters: [name]`: the harness plugs in the fixture's test implementation. The `adapters` capability
+  is in `_capabilities.yaml`; it is unsupported on paused SwiftUI and Compose until block S. Documented in
+  `docs/component-spec.md`, `docs/guide.md`, the platform documents and skills.
+- Icon (PRI-15) 0.3.0: the `iconArtwork` adapter. The project's own artwork for an abstract icon name replaces the seed's
+  set inside the same root with the same size, color and semantics. Two scenarios cover it.
+- Logo (MED-12) 0.1.1: a fixture with a test `logoArtwork` and an `adapter-artwork` scenario. Logo and Image now call
+  their adapters (`logoArtwork`, `imageSource`) on the three active targets, where before they always used the fallback.
 - `npm run test:one -- <ID|Name>… [--target react,react-native,angular]` (`tools/test-one.mjs`): conformance tests of
   selected components only, with a short report (one line per component and target, a failure as its test name and the
   first lines of its message, type errors of the selected components first). For the write-test-fix loop of
@@ -143,6 +153,11 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
   to body.
 - React: Portal takes its z-index from the new layer tokens (`--mf-layer-*`), and Popover uses the `popover` layer, which
   sits above `modal`, so a Popover opened inside a Dialog is no longer hidden behind it.
+
+### Removed
+
+- SYS-07 IconProvider from the catalog (322 items): a project's icon artwork goes through the `iconArtwork` adapter of
+  Icon, plugged in with the other adapters in one place.
 
 ## [0.2.0] - 2026-12-13
 - Both READMEs call Morphical an open source **AI UI specification** and link to its definition, the website, the

@@ -1,4 +1,4 @@
-// @morphical-generated DAT-04 Tag 0.1.0 inputs:1a4352d1bf490a65 output:d59f3c23f7fb771f
+// @morphical-generated DAT-04 Tag 0.1.0 inputs:af86062b4bcb4f0a output:325a0d94d8c6885a
 import '../generated/Tag.css';
 import './Tag.css';
 import { tagClasses, useTagContract, type TagProps } from '../generated/Tag.contract';

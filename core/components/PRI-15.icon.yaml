@@ -3,14 +3,15 @@ specVersion: "0.3"
 id: PRI-15
 name: Icon
 kind: primitive
-version: 0.2.0
+version: 0.3.0
 phase: MVP
 status: draft
 summary: An icon from the brand set (icon.set) at a token size, with an inherited color or one from the foreground roles, decorative or labeled.
 description: >
   The only way to render an icon in components. The set and stroke width come from the seed (icon.set, icon.strokeWidth),
   so changing the set does not change component specs. The icon name is abstract (check, chevronDown, externalLink),
-  the generator maps it to a concrete set (lucide, SF Symbols).
+  the generator maps it to a concrete set (lucide, SF Symbols). A project with its own icon artwork plugs it in through
+  the iconArtwork adapter: one implementation for the whole app, every component that uses Icon picks it up.
 rationale: Components never name a concrete icon set, so changing the brand set in the seed changes every icon without touching a spec.
 
 dependsOn:
@@ -69,10 +70,22 @@ a11y:
     button without text) has a label, or its parent carries the name (IconButton). Directional icons (arrows, chevrons)
     are mirrored in RTL, the generator takes this from the icon catalog (the mirrorInRtl flag).
 
+adapters:
+  iconArtwork:
+    description: >
+      The project's own artwork for an abstract icon name (a brand icon set, icons from an asset catalog). It draws only
+      the glyph: size, color, the decorative or labeled semantics and RTL mirroring stay with Icon.
+    params:
+      name: { type: icon, required: true }
+      size: { type: enum, values: [sm, md, lg] }
+    returns: node
+    fallback: The set from the seed (icon.set).
+
 fixture:
-  description: Icon next to text.
+  description: Icon next to text. The test implementation of iconArtwork draws a plain square marked artwork.
   parts:
     text: Text "Sent".
+    artwork: Test artwork returned by the iconArtwork adapter.
 
 invariants:
   - id: decorative-without-label
@@ -84,6 +97,10 @@ invariants:
   - id: abstract-name
     rule: The icon name is abstract from the icon catalog. The generator maps it to the concrete set from the seed.
     verifiedBy: review
+  - id: artwork-from-adapter
+    rule: >
+      With the iconArtwork adapter the glyph is the adapter's artwork inside the same root; size, color and semantics
+      (decorative or labeled) do not change. Without it the glyph comes from the seed's set.
 
 mustNot:
   - Render an icon in a component other than through Icon (inline vector, a platform symbol directly).
@@ -145,3 +162,27 @@ conformance:
     steps:
       - { do: render }
       - { expect: style, property: foreground, value: none }
+
+  - id: adapter-artwork
+    title: The project's artwork from the iconArtwork adapter replaces the set; the icon stays decorative.
+    covers: [artwork-from-adapter, decorative-without-label]
+    given: { name: check }
+    adapters: [iconArtwork]
+    platforms: { exclude: [figma], reason: Runtime behavior; Figma swaps icon instances. }
+    steps:
+      - { do: render }
+      - { expect: present, target: artwork, value: true }
+      - { expect: attribute, name: hidden, value: true }
+      - { expect: style, property: iconSize, value: "{size.icon.md}" }
+
+  - id: adapter-artwork-labelled
+    title: With the adapter a labeled icon keeps the image role and its name.
+    covers: [artwork-from-adapter]
+    given: { name: check, label: Sent }
+    adapters: [iconArtwork]
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: present, target: artwork, value: true }
+      - { expect: role, value: image }
+      - { expect: accessibleName, value: Sent }

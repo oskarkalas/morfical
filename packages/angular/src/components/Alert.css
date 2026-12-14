@@ -1,4 +1,4 @@
-/* @morphical-generated FBK-01 Alert 0.3.0 inputs:417104204160ac1c output:429c254a1b1a8f27 */
+/* @morphical-generated FBK-01 Alert 0.3.0 inputs:d04fcdff25c7300d output:770d5d98f0d050af */
 /* The content column (title, message, actions) takes the rest of the row between the icon and the close button and may shrink below the text width. */
 @layer mf-base {
   .mf-Alert .mf-Alert__content {

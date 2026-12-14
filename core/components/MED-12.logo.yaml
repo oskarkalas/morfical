@@ -3,7 +3,7 @@ specVersion: "0.3"
 id: MED-12
 name: Logo
 kind: component
-version: 0.1.0
+version: 0.1.1
 phase: "1"
 status: draft
 summary: The brand logo as one image with the brand name, full or as a symbol, at a token height and in the default or inverse color.
@@ -91,6 +91,11 @@ adapters:
     returns: node
     fallback: Wordmark from label in typography.heading.sm (full), or the first letter of label centered in a rounded square (symbol).
 
+fixture:
+  description: The test implementation of logoArtwork draws a plain shape marked brandArtwork.
+  parts:
+    brandArtwork: Test artwork returned by the logoArtwork adapter.
+
 invariants:
   - id: one-image
     rule: The logo is one image whose accessible name is the label; its artwork is hidden from assistive technologies.
@@ -162,3 +167,15 @@ conformance:
       - { do: render }
       - { do: tab }
       - { expect: focused, value: false }
+
+  - id: adapter-artwork
+    title: The project's artwork from the logoArtwork adapter replaces the wordmark; the logo stays one image named by the brand name.
+    covers: [one-image]
+    given: { label: Acme }
+    adapters: [logoArtwork]
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: present, target: brandArtwork, value: true }
+      - { expect: role, value: image }
+      - { expect: accessibleName, value: Acme }

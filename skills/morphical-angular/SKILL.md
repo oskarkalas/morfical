@@ -64,7 +64,8 @@ Work in the dependency order printed by `check .` (layers), so dependencies alre
 - After review and passing tests: `project.mjs stamp . --target angular --reviewed <ID…> --model <your model id> --via morphical-angular`,
   then `project.mjs verify .`.
 - Code the manifest cannot express goes through an adapter declared in the manifest (`adapters`), implemented outside
-  generated folders (e.g. `custom/`), never inline in a generated file.
+  generated folders (e.g. `custom/`), never inline in a generated file. It is plugged in through `provideMorphicalAdapters()` (runtime) and `inject<Name>Adapters()` from the contract; a node adapter returns a standalone component rendered with `NgComponentOutlet`, params as inputs; without it
+  the component renders the spec's `fallback`.
 
 ## Pitfalls
 

@@ -1,4 +1,4 @@
-// @morphical-generated SEL-06 NativeSelect 0.1.0 inputs:79bc21ab80e976bc output:84bfde5d5bc66cb1
+// @morphical-generated SEL-06 NativeSelect 0.1.0 inputs:07848df97ed872c1 output:c2fdf4d0461a774b
 import { ChangeDetectionStrategy, Component, ElementRef, ViewEncapsulation, afterRenderEffect, computed, effect, signal, viewChild } from '@angular/core';
 import { NativeSelectContract, nativeSelectSelector, type NativeSelectProps } from '../generated/NativeSelect.contract';
 import { formFieldClasses } from '../generated/FormField.contract';

@@ -22,7 +22,7 @@ import { expect, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { computeAccessibleName, getRole, isInaccessible } from 'dom-accessibility-api';
 
-import { MF_FIXTURE_PARTS, type FixtureParts } from '../src/runtime';
+import { MF_FIXTURE_PARTS, provideMorphicalAdapters, type AdapterImplementations, type FixtureParts, type MorphicalAdapterMap } from '../src/runtime';
 
 interface ComponentUnderTest {
   Component: Type<unknown>;
@@ -37,8 +37,11 @@ interface ComponentUnderTest {
   /** Named content → its ng-content selector (marker attribute). */
   slots?: Record<string, string>;
   parents?: Record<string, string>;
-  /** Fixture component (src/fixtures): <ng-template mfPart> parts and the scene around <ng-content />. */
-  fixture?: Type<unknown>;
+  /**
+   * Fixture component (src/fixtures): <ng-template mfPart> parts and the scene around <ng-content />. Test implementations
+   * of the component's adapters are its static adapters property.
+   */
+  fixture?: Type<unknown> & { adapters?: AdapterImplementations };
 }
 
 type Target = { part: string } | { fixture: string } | undefined;
@@ -83,10 +86,20 @@ const TEST_SOURCES: Record<string, string> = {
 };
 const testSource = (v: unknown) => (typeof v === 'string' && v in TEST_SOURCES ? TEST_SOURCES[v] : v);
 
-export async function mount(c: ComponentUnderTest, given: Record<string, unknown>) {
+// Test implementations of adapters (D13) a scenario plugs in (adapters: [name]): they come from the fixture.
+function testAdapters(fixtureAdapters: AdapterImplementations | undefined, wanted: Record<string, string[]>): MorphicalAdapterMap {
+  return Object.fromEntries(Object.entries(wanted).map(([component, names]) => [component, Object.fromEntries(names.map((n) => {
+    const impl = fixtureAdapters?.[n];
+    if (!impl) throw new Error(`The scenario plugs in the adapter ${n}, but the fixture has no test implementation of it (adapters.${n}).`);
+    return [n, impl];
+  }))]));
+}
+
+export async function mount(c: ComponentUnderTest, given: Record<string, unknown>, adapters: Record<string, string[]> = {}) {
   // Test isolation: the pointer from the previous test must not stay over the new scene.
   await userEvent.hover(document.body, { position: { x: 1, y: 1 }, force: true });
   TestBed.resetTestingModule();
+  TestBed.configureTestingModule({ providers: [provideMorphicalAdapters(testAdapters(c.fixture?.adapters, adapters))] });
   const sceneFixture = TestBed.createComponent(TestScene);
   sceneFixture.detectChanges();
   const scene = (sceneFixture.nativeElement as HTMLElement).querySelector('[data-testid="mf-scene"]') as HTMLElement;

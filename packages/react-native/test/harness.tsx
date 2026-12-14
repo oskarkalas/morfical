@@ -10,7 +10,7 @@ import {
 } from '@testing-library/react-native/dist/helpers/accessibility';
 import type { TestInstance } from 'test-renderer';
 
-import type { Fixture } from '../src/runtime';
+import { MorphicalAdapters, type AdapterImplementations, type Fixture, type MorphicalAdapterMap } from '../src/runtime';
 
 interface ComponentUnderTest {
   Component: ComponentType<any>;
@@ -50,7 +50,17 @@ function withHandler(e: TestInstance | null, handler: string): TestInstance | nu
 const sleep = (ms: number) => act(async () => { await new Promise<void>((r) => setTimeout(r, ms)); });
 const settle = () => sleep(20);
 
-export async function mount(c: ComponentUnderTest, given: Record<string, unknown>) {
+// Test implementations of adapters (D13) a scenario plugs in (adapters: [name]): they come from the fixture.
+function testAdapters(fixtureAdapters: AdapterImplementations | undefined, wanted: Record<string, string[]>): MorphicalAdapterMap {
+  return Object.fromEntries(Object.entries(wanted).map(([component, names]) => [component, Object.fromEntries(names.map((n) => {
+    const impl = fixtureAdapters?.[n];
+    if (!impl) throw new Error(`The scenario plugs in the adapter ${n}, but the fixture has no test implementation of it (adapters.${n}).`);
+    return [n, impl];
+  }))]));
+}
+
+export async function mount(c: ComponentUnderTest, given: Record<string, unknown>, adapters: Record<string, string[]> = {}) {
+  const adapterMap = testAdapters(c.fixture?.adapters, adapters);
   const events = Object.fromEntries(c.events.map((e) => [e, jest.fn()]));
   const fromFixture = (v: unknown) => (typeof v === 'string' && c.fixture?.parts && v in c.fixture.parts ? c.fixture.parts[v] : v);
   let props: Record<string, unknown> = Object.fromEntries(Object.entries(given).map(([k, v]) => [k, fromFixture(v)]));
@@ -58,7 +68,9 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
   const Scene = c.fixture?.Scene ?? (({ children }: { children: ReactNode }) => <>{children}</>);
   const ui = () => (
     <View testID="mf-scene" style={{ padding: 48 }}>
-      <Scene>{mounted ? createElement(c.Component, { ...props, ...events }) : null}</Scene>
+      <MorphicalAdapters adapters={adapterMap}>
+        <Scene>{mounted ? createElement(c.Component, { ...props, ...events }) : null}</Scene>
+      </MorphicalAdapters>
     </View>
   );
   // Announcements through the API (AccessibilityInfo): plain or queued = polite, interrupting = assertive.
