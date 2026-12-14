@@ -1,4 +1,4 @@
-# Morfical
+# Morphical
 
 A platform-agnostic design system as a context maintainer (D6): YAML component manifests, tokens and conformance kits that projects use to generate UI on any platform. React, SwiftUI, Compose, React Native and Figma are reference targets.
 All repository content (code, specs, docs, changelog, commit messages) is in English.
@@ -10,15 +10,15 @@ All repository content (code, specs, docs, changelog, commit messages) is in Eng
 - `core/behaviors/<ID>.<kebab-name>.yaml` – headless behaviors (BHV)
 - `core/tokens/recipes.yaml` – recipes deriving tokens from the seed
 - `brand/seed.yaml` – brand input
-- `bin/morfical.mjs` – CLI of the installable package (`npm i -D github:oskarkalas/morfical`, `npx morfical <command>`): project commands, `catalog`, `tokens`; `files` in `package.json` decides what ships (no reference implementations)
-- `core/icons/lucide.json` – vendored icon data (`npm run icons:vendor`), so an installed Morfical needs no lucide-react
+- `bin/morphical.mjs` – CLI of the installable package (`npm i -D github:oskarkalas/morphical`, `npx morphical <command>`): project commands, `catalog`, `tokens`; `files` in `package.json` decides what ships (no reference implementations)
+- `core/icons/lucide.json` – vendored icon data (`npm run icons:vendor`), so an installed Morphical needs no lucide-react
 - `tools/validate.mjs`, `tools/derive-tokens.mjs` – validator and token derivation
-- `tools/project.mjs` – manifests in the project (D9): `export` into `<project>/morfical/` (overwrites nothing), `check` of the local set, `generate` template parts from the local set (React, SwiftUI, Compose; through `configure` in `tools/generate/lib.mjs`), `stamp` hashes and lockfile in the project, `verify`, `upgrade` (proposals from the core into `morfical/upgrade/`)
+- `tools/project.mjs` – manifests in the project (D9): `export` into `<project>/morphical/` (overwrites nothing), `check` of the local set, `generate` template parts from the local set (React, SwiftUI, Compose; through `configure` in `tools/generate/lib.mjs`), `stamp` hashes and lockfile in the project, `verify`, `upgrade` (proposals from the core into `morphical/upgrade/`)
 - `tools/docs-data.mjs` – data export for the documentation website (`npm run docs:data`)
 - `tools/generate/` – target generator (tokens → CSS/Swift, spec → CSS, contracts and tests for React)
 - `packages/react/` – React package: `src/components/` (LLM, committed, header with the input hash), `src/generated/` and `test/conformance/` (template, gitignored), `test/harness.tsx`
 - `packages/swiftui/` – Swift Package (iOS 18), components, host and XCUITests in `Conformance/`
-- `packages/compose/` – Gradle project for Android: `morfical/src/main/kotlin/dev/morfical/components/` (LLM), `generated/` and tests `conformance/generated/` (template, gitignored), `Support.kt` and `Harness.kt` by hand
+- `packages/compose/` – Gradle project for Android: `morphical/src/main/kotlin/dev/morphical/components/` (LLM), `generated/` and tests `conformance/generated/` (template, gitignored), `Support.kt` and `Harness.kt` by hand
 - `packages/react-native/` – React Native package (own `package-lock.json`, not a workspace): `src/components/`, `src/behaviors/`, `src/fixtures/` (LLM), `src/generated/` and `test/conformance/` (template, gitignored), `src/runtime.ts` and `test/harness.tsx` by hand
 - `build/` – output (gitignored, do not edit)
 - `.github/workflows/check.yml` – CI: `npm run check`, `test:react` and `test:react-native` on push, pull request and `v*` tags
@@ -29,11 +29,11 @@ All repository content (code, specs, docs, changelog, commit messages) is in Eng
   (name and logo outside the license)
 - `CATALOG.md` – catalog of all components with ID, dependencies, phase and state (☐ ◐ ☑); read by the validator
 - `CHANGELOG.md` – history of changes (section `[Unreleased]` for uncommitted ones)
-- `skills/<name>/SKILL.md` – optional guide skills (D10): `morfical` (based on `docs/guide.md`),
-  `morfical-react|swiftui|compose` (based on `docs/targets/<platform>.md`), `morfical-new-target`; update them when the source changes
+- `skills/<name>/SKILL.md` – optional guide skills (D10): `morphical` (based on `docs/guide.md`),
+  `morphical-react|swiftui|compose` (based on `docs/targets/<platform>.md`), `morphical-new-target`; update them when the source changes
 - `.claude-plugin/` (Claude Code plugin and marketplace, icon) and `hooks/` (plugin hook: `check` after a change in
-  `<project>/morfical/`); check with `claude plugin validate .`. The maintainer's local development hook is separate in `.claude/hooks/`
-- `docs/` – `cli.md` (installing and using the CLI, also published at morfical.com/docs/cli), `guide.md` (guide from input to components in the project, D10), `generation-flow.md` (decisions D1–D10, processes), `component-spec.md` (how to write a spec), `tokens.md`, `targets.md` (shared generator contract, profiles, status) and `targets/<platform>.md` (React, SwiftUI, Compose, Figma; source of the platform skills), `review-mvp.md` (findings from generation for review)
+  `<project>/morphical/`); check with `claude plugin validate .`. The maintainer's local development hook is separate in `.claude/hooks/`
+- `docs/` – `cli.md` (installing and using the CLI, also published at morphical.io/docs/cli), `guide.md` (guide from input to components in the project, D10), `generation-flow.md` (decisions D1–D10, processes), `component-spec.md` (how to write a spec), `tokens.md`, `targets.md` (shared generator contract, profiles, status) and `targets/<platform>.md` (React, SwiftUI, Compose, Figma; source of the platform skills), `review-mvp.md` (findings from generation for review)
 
 ## Commands
 
@@ -41,9 +41,9 @@ All repository content (code, specs, docs, changelog, commit messages) is in Eng
 - `npm run tokens` – token derivation + WCAG contrast check
 - `npm run generate` – tokens and the template part of targets, reports stale implementations (input hash)
 - `npm run check` – validation, tokens, generation and `verify`; run before every commit
-- `npm run stamp [-- --reviewed ID…] [--model <id>] [--via <skill>]` / `npm run verify` – input and output hashes in LLM file headers and `morfical.lock.json` / check that nothing was edited after stamping and nothing is stale (D12)
+- `npm run stamp [-- --reviewed ID…] [--model <id>] [--via <skill>]` / `npm run verify` – input and output hashes in LLM file headers and `morphical.lock.json` / check that nothing was edited after stamping and nothing is stale (D12)
 - `npm run project -- export --to <project> [ID…]` / `check <project>` / `generate <project> --into <folder>` / `stamp <project>` / `verify <project>` / `upgrade <project>` – manifests in the project (D9): transfer, check with guardrails (D11), generation (`--target react|swiftui|compose`), hash and lockfile, verification (D12), core upgrade proposals (D13)
-- `npm run docs:data` – one JSON with specs, catalog and conformance results for the documentation website (`build/docs/morfical-docs.json`, read by `../morfical_web`); run `npm run generate` first
+- `npm run docs:data` – one JSON with specs, catalog and conformance results for the documentation website (`build/docs/morphical-docs.json`, read by `../morphical_web`); run `npm run generate` first
 - `npm run test:react` – conformance tests in Chromium (generation with `--strict`, typecheck, Vitest browser mode)
 - `npm run check:swift` – type check of the Swift output
 - `npm run test:compose` – Compose conformance tests on the JVM (Robolectric); needs JDK 17 and the Android SDK with `platforms;android-37.1`

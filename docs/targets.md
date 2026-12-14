@@ -11,26 +11,26 @@ The generator is in `tools/generate/`, the output in `packages/`.
 | Output | Who | Where | Commit |
 |---|---|---|---|
 | Tokens as CSS variables | template | `packages/react/src/generated/tokens.css` | no (gitignore) |
-| Tokens as Swift constants | template | `packages/swiftui/Sources/Morfical/Generated/MorficalTokens.swift` | no |
+| Tokens as Swift constants | template | `packages/swiftui/Sources/Morphical/Generated/MorphicalTokens.swift` | no |
 | Component CSS from the `visual` section | template | `packages/react/src/generated/<Name>.css` | no |
 | Component contract (prop types, defaults, states, classes) | template | `packages/react/src/generated/<Name>.contract.ts` | no |
 | Tests from conformance scenarios | template | `packages/react/test/conformance/<ID>.<Name>.test.tsx` | no |
 | Package index | template | `packages/react/src/index.ts` | no |
-| SwiftUI contract (props, states, style, slots, events) | template | `packages/swiftui/Sources/Morfical/Generated/Morfical<Name>Contract.swift` | no |
+| SwiftUI contract (props, states, style, slots, events) | template | `packages/swiftui/Sources/Morphical/Generated/Morphical<Name>Contract.swift` | no |
 | Host registry and XCUITests | template | `packages/swiftui/Conformance/{Host,UITests}/Generated/` | no |
-| SwiftUI component | LLM | `packages/swiftui/Sources/Morfical/Components/<Name>.swift` | yes |
+| SwiftUI component | LLM | `packages/swiftui/Sources/Morphical/Components/<Name>.swift` | yes |
 | SwiftUI fixture | LLM | `packages/swiftui/Conformance/Host/Fixtures/<Name>Fixture.swift` | yes |
-| Compose tokens, icons and contracts | template | `packages/compose/morfical/src/main/kotlin/dev/morfical/generated/` | no |
-| Compose conformance tests | template | `packages/compose/morfical/src/test/kotlin/dev/morfical/conformance/generated/` | no |
-| Compose component | LLM | `packages/compose/morfical/src/main/kotlin/dev/morfical/components/<Name>.kt` | yes |
-| Compose fixture | LLM | `packages/compose/morfical/src/test/kotlin/dev/morfical/conformance/fixtures/<Name>Fixture.kt` | yes |
+| Compose tokens, icons and contracts | template | `packages/compose/morphical/src/main/kotlin/dev/morphical/generated/` | no |
+| Compose conformance tests | template | `packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/generated/` | no |
+| Compose component | LLM | `packages/compose/morphical/src/main/kotlin/dev/morphical/components/<Name>.kt` | yes |
+| Compose fixture | LLM | `packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/<Name>Fixture.kt` | yes |
 | React Native tokens, icons, contracts and index | template | `packages/react-native/src/generated/`, `packages/react-native/src/index.ts` | no |
 | React Native conformance tests | template | `packages/react-native/test/conformance/` | no |
 | React Native component, behaviors, fixture | LLM | `packages/react-native/src/{components,behaviors,fixtures}/` | yes |
 | Component logic | LLM | `packages/react/src/components/<Name>.tsx` (+ optionally `<Name>.css`) | yes |
 | Behavior hooks (BHV) shared by components | LLM | `packages/react/src/behaviors/<camelName>.ts` or `.tsx` (`usePresence`, `useControllableState`, `Portal`, `usePositioning`, …) | yes |
 | Scenario fixtures | LLM | `packages/react/src/fixtures/<Name>.fixture.tsx` | yes |
-| Runtime support and harness | by hand (part of the generator) | `packages/react/src/runtime.ts`, `packages/react/test/harness.tsx`, `packages/swiftui/Sources/Morfical/Support.swift`, `packages/swiftui/Conformance/` (project, host, harness), `packages/compose/` (Gradle, `Support.kt`, `conformance/Harness.kt`), `packages/react-native/src/runtime.ts`, `packages/react-native/test/harness.tsx` | yes |
+| Runtime support and harness | by hand (part of the generator) | `packages/react/src/runtime.ts`, `packages/react/test/harness.tsx`, `packages/swiftui/Sources/Morphical/Support.swift`, `packages/swiftui/Conformance/` (project, host, harness), `packages/compose/` (Gradle, `Support.kt`, `conformance/Harness.kt`), `packages/react-native/src/runtime.ts`, `packages/react-native/test/harness.tsx` | yes |
 
 Template output does not need to be committed, because it is recreated and always the same (`npm run generate`).
 LLM output is committed: it is not deterministic and expensive to produce.
@@ -43,7 +43,7 @@ Manual edits of generated code are forbidden (D3), including the LLM part. When 
 Every LLM file starts with a header:
 
 ```
-// @morfical-generated ACT-01 Button 0.2.0 inputs:3af9aecebb60810c output:8c1d0f42a7b95e13
+// @morphical-generated ACT-01 Button 0.2.0 inputs:3af9aecebb60810c output:8c1d0f42a7b95e13
 ```
 
 `inputs` is a hash of the component's own spec, the **interface** of each direct dependency (`interfaceOf` in
@@ -70,9 +70,9 @@ in the header from the spec and fills in both hashes. It also covers a contract 
 change the code. `--reviewed` warns when a file outside the impact set was regenerated. It is not used without review: the
 hash is the only safeguard that the implementation matches the spec.
 
-**Lockfile.** `stamp` records every LLM file in `morfical.lock.json` (repository or project root): ID, spec version,
-input and output hash, the model (`--model` or `MORFICAL_MODEL`) and the skill or prompt (`--via` or `MORFICAL_VIA`)
-that wrote it, the date, and the Morfical commit of the generator. The reference implementations in `packages/` are
+**Lockfile.** `stamp` records every LLM file in `morphical.lock.json` (repository or project root): ID, spec version,
+input and output hash, the model (`--model` or `MORPHICAL_MODEL`) and the skill or prompt (`--via` or `MORPHICAL_VIA`)
+that wrote it, the date, and the Morphical commit of the generator. The reference implementations in `packages/` are
 recorded with `via: reference implementation (pre-D12)`.
 
 **Verify.** `npm run verify` (part of `npm run check`) and `project.mjs verify <project>` fail on a file edited after
@@ -85,7 +85,7 @@ whoever owns the design system.
 from conformance scenarios.
 
 **In the project (D9)** the inputs come from the local copy of the manifests that generation transferred into the
-project, not from the Morfical core. The input hash is computed the same way, only over the local set: when the project
+project, not from the Morphical core. The input hash is computed the same way, only over the local set: when the project
 changes the manifest of a component or its dependencies, the header shows which implementations need to be reviewed.
 Transfer and checking are done by `tools/project.mjs` (section below).
 
@@ -97,13 +97,13 @@ node tools/project.mjs check <project> [--json]
 node tools/project.mjs upgrade <project> [ID…] [--apply] [--accept ID…]
 ```
 
-**Export** copies into `<project>/morfical/` the manifests of the given components and all their dependencies (without
+**Export** copies into `<project>/morphical/` the manifests of the given components and all their dependencies (without
 IDs, all specs). It does not copy FND dependencies, the token recipes cover those.
 
 ```
-<project>/morfical/
+<project>/morphical/
   README.md              rules for the project's people and AI tools (in English)
-  manifest.json          origin of each manifest (ID, version, file hash, Morfical commit), contract version,
+  manifest.json          origin of each manifest (ID, version, file hash, Morphical commit), contract version,
                          targets, export history
   origin/                read-only snapshots of the adopted manifests (guardrails D11, upgrade D13)
   upgrade/               proposals from a newer core, only after upgrade (D13)
@@ -114,13 +114,13 @@ IDs, all specs). It does not copy FND dependencies, the token recipes cover thos
   seed.yaml              brand seed (default from brand/seed.yaml, the project changes it)
 ```
 
-- **It overwrites nothing.** A file already in the project stays, even if it has changed in Morfical in the meantime
+- **It overwrites nothing.** A file already in the project stays, even if it has changed in Morphical in the meantime
   (listed as "kept"). A repeated export only adds new components and missing dependencies. Origin is recorded only for
   newly added manifests.
 - `manifest.json` is for information only, nothing is pulled based on it (D9). The snapshot in `origin/` is written with
   each new manifest, and filled in for older exports while the core still has the same file.
 
-**The check** (`check`) runs over the local set and the schemas from `morfical/schema/`:
+**The check** (`check`) runs over the local set and the schemas from `morphical/schema/`:
 
 - schema and file name (`<ID>.<kebab-name>.yaml`), duplicate IDs;
 - dependencies: each is in the project, or `tokens/recipes.yaml` covers it (FND); missing ones are listed with the export command;
@@ -140,13 +140,13 @@ The check is simpler than `validate.mjs`: the project has no catalog, so it does
 catalog or internal spec references (parts, props in scenarios). That remains with the validation in the core, where the manifest came from.
 
 **The project's own components** have an ID from a category in the schema with a number 90–99 (e.g. `DAT-90`), so they
-never collide with the Morfical catalog (the highest number in the catalog today is 26).
+never collide with the Morphical catalog (the highest number in the catalog today is 26).
 
 **Project tokens** are derived from the local seed (paths are relative to the folder the command runs from):
 
 ```bash
-node <morfical>/tools/derive-tokens.mjs --seed morfical/seed.yaml --recipes morfical/tokens/recipes.yaml \
-  --specs morfical/components --out build/morfical-tokens
+node <morphical>/tools/derive-tokens.mjs --seed morphical/seed.yaml --recipes morphical/tokens/recipes.yaml \
+  --specs morphical/components --out build/morphical-tokens
 ```
 
 **Generation** (`generate`) and **hash** (`stamp`) over the local set:
@@ -157,21 +157,21 @@ node tools/project.mjs stamp <project> [--reviewed ID…] [--model <id>] [--via 
 node tools/project.mjs verify <project>
 ```
 
-`generate` runs `check`, derives tokens from the project's seed into `morfical/build/tokens/`, switches the generator to
+`generate` runs `check`, derives tokens from the project's seed into `morphical/build/tokens/`, switches the generator to
 the local set (`configure` in `tools/generate/lib.mjs`: manifests, profiles, tokens, contract version from
 `manifest.json`, output into the project) and runs the template part of the target. Scenario results go to
-`morfical/build/conformance/`. The package folder (`--into`) is saved in `manifest.json`. Targets `react`, `swiftui`
+`morphical/build/conformance/`. The package folder (`--into`) is saved in `manifest.json`. Targets `react`, `swiftui`
 and `compose` (the `TARGETS` table in `tools/project.mjs`): on the first run, the package configuration is copied into
 the package too (`package.json` and Vitest, `Package.swift` and the Xcode project, Gradle), which then belongs to the
 project. Generator parts (runtime support, harness) are copied on every run.
 The package layout is in the "In the project" sections of [react](targets/react.md#in-the-project-d9),
 [swiftui](targets/swiftui.md#in-the-project-d9) and [compose](targets/compose.md#in-the-project-d9).
-`stamp` fills in the hashes from the local set into the headers of the project's LLM files and writes `morfical.lock.json`
+`stamp` fills in the hashes from the local set into the headers of the project's LLM files and writes `morphical.lock.json`
 in the project root, just like `npm run stamp` in the core; `verify` checks them for all generated targets.
 
 **Upgrade** (`upgrade`, D13) compares each adopted manifest with the current core. Manifests the project did not change are
 updated together with their snapshot with `--apply`. For a changed one it writes the core version to
-`morfical/upgrade/` and prints the size of the core change (origin → core); the project merges it into its copy by review,
+`morphical/upgrade/` and prints the size of the core change (origin → core); the project merges it into its copy by review,
 runs `check`, and `--accept ID…` makes the core version the new origin. New core dependencies are listed with the export
 command. It never overwrites a modified manifest.
 
@@ -249,9 +249,9 @@ Each platform document is also the source for the platform skill (D10). A new ta
 in `core/platforms/` and a new document in `docs/targets/`.
 
 **React Native** has all 34 MVP components (113 scenarios run, 53 untestable without a device: keyboard, focus,
-typing, layout; see [targets/react-native.md](targets/react-native.md)). **Next target: Angular.** Morfical grew out of an Angular component library whose specs set guardrails for AI
+typing, layout; see [targets/react-native.md](targets/react-native.md)). **Next target: Angular.** Morphical grew out of an Angular component library whose specs set guardrails for AI
 development, so Angular is the natural proof that the context works beyond the reference platforms. It follows
-`skills/morfical-new-target`: a profile `core/platforms/angular.yaml`, tokens reused from the web CSS, contracts and
+`skills/morphical-new-target`: a profile `core/platforms/angular.yaml`, tokens reused from the web CSS, contracts and
 conformance tests (Angular component harness), then the 34 MVP components. Open point it will settle: whether the web
 profile splits into a platform (web semantics, shared by React and Angular) and a stack.
 

@@ -325,7 +325,7 @@ for (const mode of seed.modes) {
       const value = r.resolve(p);
       const node = pickModeForAlias(entry.node, mode);
       const token = { $type: entry.type, $value: fmt(entry.type, value) };
-      if (isAlias(node)) token.$extensions = { 'dev.morfical': { alias: node } };
+      if (isAlias(node)) token.$extensions = { 'dev.morphical': { alias: node } };
       setDeep(tree, p, token);
       count++;
     } catch (e) { errors.push(`[${mode}] ${e.message}`); }

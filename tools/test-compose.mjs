@@ -21,5 +21,5 @@ if (!env.JAVA_HOME || !env.ANDROID_HOME) {
 const dir = path.join(ROOT, 'packages/compose');
 const gradlew = path.join(dir, 'gradlew');
 const cmd = fs.existsSync(gradlew) ? gradlew : 'gradle';
-const r = spawnSync(cmd, ['-p', dir, ':morfical:testDebugUnitTest', '--console=plain', ...process.argv.slice(2)], { cwd: ROOT, env, stdio: 'inherit' });
+const r = spawnSync(cmd, ['-p', dir, ':morphical:testDebugUnitTest', '--console=plain', ...process.argv.slice(2)], { cwd: ROOT, env, stdio: 'inherit' });
 process.exit(r.status ?? 1);

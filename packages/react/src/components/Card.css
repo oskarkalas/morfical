@@ -1,4 +1,4 @@
-/* @morfical-generated DAT-06 Card 0.2.0 inputs:f74ff10124f12c65 output:0197bb88430a2dac */
+/* @morphical-generated DAT-06 Card 0.2.0 inputs:f74ff10124f12c65 output:b858f55270f51ceb */
 /* Removes native heading and paragraph margins, full-width media, stretched link of the interactive card. */
 @layer mf-reset {
   .mf-Card :is(h1, h2, h3, h4, h5, h6, p) {

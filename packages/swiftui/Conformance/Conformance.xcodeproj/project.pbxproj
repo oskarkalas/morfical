@@ -12,7 +12,7 @@
 		A0000000000000000APPPRD /* Host.app */ = { isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Host.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A0000000000000000UITPRD /* UITests.xctest */ = { isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = UITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A00000000000000000PKGRF = { isa = XCLocalSwiftPackageReference; relativePath = ".."; };
-		A00000000000000000PKGDP /* Morfical */ = { isa = XCSwiftPackageProductDependency; productName = Morfical; };
+		A00000000000000000PKGDP /* Morphical */ = { isa = XCSwiftPackageProductDependency; productName = Morphical; };
 		A00000000000000000PKGBF = { isa = PBXBuildFile; productRef = A00000000000000000PKGDP; };
 		A0000000000000000APPSRC = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = ( ); runOnlyForDeploymentPostprocessing = 0; };
 		A0000000000000000APPFRW = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = ( A00000000000000000PKGBF ); runOnlyForDeploymentPostprocessing = 0; };
@@ -46,9 +46,9 @@
 		};
 		A0000000000000000PRJDBG = { isa = XCBuildConfiguration; buildSettings = { SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; IPHONEOS_DEPLOYMENT_TARGET = 18.0; SWIFT_VERSION = 5.0; CODE_SIGNING_ALLOWED = NO; ONLY_ACTIVE_ARCH = YES; }; name = Debug; };
 		A0000000000000000PRJCFL = { isa = XCConfigurationList; buildConfigurations = ( A0000000000000000PRJDBG ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
-		A0000000000000000APPDBG = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = dev.morfical.conformance.host; PRODUCT_NAME = "$(TARGET_NAME)"; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Debug; };
+		A0000000000000000APPDBG = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = dev.morphical.conformance.host; PRODUCT_NAME = "$(TARGET_NAME)"; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Debug; };
 		A0000000000000000APPCFL = { isa = XCConfigurationList; buildConfigurations = ( A0000000000000000APPDBG ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
-		A0000000000000000UITDBG = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = dev.morfical.conformance.uitests; PRODUCT_NAME = "$(TARGET_NAME)"; GENERATE_INFOPLIST_FILE = YES; TEST_TARGET_NAME = Host; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Debug; };
+		A0000000000000000UITDBG = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = dev.morphical.conformance.uitests; PRODUCT_NAME = "$(TARGET_NAME)"; GENERATE_INFOPLIST_FILE = YES; TEST_TARGET_NAME = Host; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Debug; };
 		A0000000000000000UITCFL = { isa = XCConfigurationList; buildConfigurations = ( A0000000000000000UITDBG ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
 	};
 	rootObject = A00000000000000000PROJ;

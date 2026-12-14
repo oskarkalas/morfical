@@ -1,13 +1,13 @@
 // Stamping and verifying the LLM-written files (D1, D12). Each such file starts with the header
-//   @morfical-generated <ID> <Name> <spec version> inputs:<hash> output:<hash>
+//   @morphical-generated <ID> <Name> <spec version> inputs:<hash> output:<hash>
 // inputs = hash of the manifest and the interfaces of its direct dependencies (lib.mjs inputHash): which manifest state the
 // code was written from. output = hash of the file itself: proof that nobody edited it after it was generated and reviewed.
 //
 //   npm run stamp [-- --reviewed ID…] [--model <id>] [--via <skill or prompt>]
 //       Fills inputs:HASH in new files and the output hash of every file it touches, and records them in the lockfile
-//       (morfical.lock.json). --reviewed: files of these IDs get the current spec version and hashes, only after the file was
+//       (morphical.lock.json). --reviewed: files of these IDs get the current spec version and hashes, only after the file was
 //       reviewed or regenerated and matches the manifest (the tool does not check the content). --model and --via record
-//       which model and which skill or prompt wrote the code (also MORFICAL_MODEL, MORFICAL_VIA).
+//       which model and which skill or prompt wrote the code (also MORPHICAL_MODEL, MORPHICAL_VIA).
 //   npm run verify
 //       Fails when a file was edited after stamping (output hash), is not in the lockfile, or is stale (manifest changed).
 // In a project (D9) the same over the local set: node tools/project.mjs stamp|verify <project>.
@@ -15,23 +15,32 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
-import { CTX, inputHash, getSpec, morficalSource } from './lib.mjs';
+import { CTX, inputHash, getSpec, morphicalSource } from './lib.mjs';
 
 export const CORE_DIRS = [
   'packages/react/src/components', 'packages/react/src/fixtures', 'packages/react/src/behaviors',
-  'packages/swiftui/Sources/Morfical/Components', 'packages/swiftui/Conformance/Host/Fixtures', 'packages/swiftui/Sources/Morfical/Behaviors', 'packages/figma/components',
-  'packages/compose/morfical/src/main/kotlin/dev/morfical/components', 'packages/compose/morfical/src/main/kotlin/dev/morfical/behaviors', 'packages/compose/morfical/src/test/kotlin/dev/morfical/conformance/fixtures',
+  'packages/swiftui/Sources/Morphical/Components', 'packages/swiftui/Conformance/Host/Fixtures', 'packages/swiftui/Sources/Morphical/Behaviors', 'packages/figma/components',
+  'packages/compose/morphical/src/main/kotlin/dev/morphical/components', 'packages/compose/morphical/src/main/kotlin/dev/morphical/behaviors', 'packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures',
   'packages/react-native/src/components', 'packages/react-native/src/fixtures', 'packages/react-native/src/behaviors',
 ];
-export const LOCK = 'morfical.lock.json';
+export const LOCK = 'morphical.lock.json';
+// Before the rename to Morphical (0.3.0) the lockfile was morfical.lock.json and headers said @morfical-generated.
+// Both are still read; stamp migrates them (renames the lockfile, rewrites the header of a file it touches).
+const LEGACY_LOCK = 'morfical.lock.json';
+function migrateLock(lockPath) {
+  const legacy = path.join(path.dirname(lockPath), LEGACY_LOCK);
+  if (path.basename(lockPath) === LOCK && !fs.existsSync(lockPath) && fs.existsSync(legacy)) return legacy;
+  return lockPath;
+}
 
-const HEADER = /@morfical-generated (\S+) (\S+) (\S+) inputs:(\S+)(?: output:(\S+))?/;
+const HEADER = /@(?:morphical|morfical)-generated (\S+) (\S+) (\S+) inputs:(\S+)(?: output:(\S+))?/;
 // Output hash: the file with its own output value blanked out, line endings normalized.
 export function outputHash(text) {
-  const norm = text.replace(/\r\n/g, '\n').replace(HEADER, (m, id, name, ver, inp) => `@morfical-generated ${id} ${name} ${ver} inputs:${inp} output:-`);
+  // The prefix is kept as written (legacy @morfical-generated files keep their hash).
+  const norm = text.replace(/\r\n/g, '\n').replace(HEADER, (m) => `${m.replace(/ output:\S+$/, '')} output:-`);
   return crypto.createHash('sha256').update(norm).digest('hex').slice(0, 16);
 }
-const withOutput = (text, h) => text.replace(HEADER, (m, id, name, ver, inp) => `@morfical-generated ${id} ${name} ${ver} inputs:${inp} output:${h}`);
+const withOutput = (text, h) => text.replace(HEADER, (m) => `${m.replace(/ output:\S+$/, '')} output:${h}`);
 
 function* headerFiles(dirs) {
   for (const d of dirs) {
@@ -41,30 +50,33 @@ function* headerFiles(dirs) {
       const p = path.join(dir, f);
       if (!fs.statSync(p).isFile()) continue;
       const text = fs.readFileSync(p, 'utf8');
-      if (text.includes('@morfical-generated')) yield { rel: path.posix.join(d, f), p, text };
+      if (text.includes('@morphical-generated') || text.includes('@morfical-generated')) yield { rel: path.posix.join(d, f), p, text };
     }
   }
 }
 
 const readLock = (lockPath) => fs.existsSync(lockPath) ? JSON.parse(fs.readFileSync(lockPath, 'utf8'))
-  : { about: 'Morfical lockfile (D12): for each LLM-written file, the manifest state it was written from (inputs), the hash of the reviewed file (output), and the model and skill or prompt that wrote it. Written by stamp, checked by verify. Do not edit by hand.', files: {} };
-const generatorCommit = morficalSource;
+  : { about: 'Morphical lockfile (D12): for each LLM-written file, the manifest state it was written from (inputs), the hash of the reviewed file (output), and the model and skill or prompt that wrote it. Written by stamp, checked by verify. Do not edit by hand.', files: {} };
+const generatorCommit = morphicalSource;
 
 // dirs: folders relative to CTX.outRoot. Returns the number of stamped files.
-export function stamp(dirs, reviewed = [], { lockPath = path.join(CTX.outRoot, LOCK), model = process.env.MORFICAL_MODEL, via = process.env.MORFICAL_VIA } = {}) {
-  const lock = readLock(lockPath);
+export function stamp(dirs, reviewed = [], { lockPath = path.join(CTX.outRoot, LOCK), model = process.env.MORPHICAL_MODEL ?? process.env.MORFICAL_MODEL, via = process.env.MORPHICAL_VIA ?? process.env.MORFICAL_VIA } = {}) {
+  const legacyLock = migrateLock(lockPath);
+  const lock = readLock(legacyLock);
   const today = new Date().toISOString().slice(0, 10);
   let n = 0;
   for (const { rel, p, text } of headerFiles(dirs)) {
     let s = text;
     const hm = s.match(HEADER);
-    if (!hm) throw new Error(`${rel}: malformed @morfical-generated header (expected <ID> <Name> <version> inputs:<hash>).`);
+    if (!hm) throw new Error(`${rel}: malformed @morphical-generated header (expected <ID> <Name> <version> inputs:<hash>).`);
     const id = hm[1];
     const isReviewed = reviewed.includes(id);
+    // A touched legacy header is rewritten to the new prefix.
+    if (s.includes('@morfical-generated')) s = s.replace('@morfical-generated', '@morphical-generated');
     if (isReviewed) {
       if (hm[4] === inputHash(id) && hm[5] && hm[5] === outputHash(s)) console.log(`  note: ${id} was not affected by a manifest change and the file is unchanged (${rel})`);
       else if (hm[4] === inputHash(id)) console.log(`  ⚠ ${id}: regenerated outside the impact set (no manifest change reached it): ${rel}`);
-      s = s.replace(HEADER, () => `@morfical-generated ${id} ${hm[2]} ${getSpec(id).version} inputs:HASH${hm[5] ? ` output:${hm[5]}` : ''}`);
+      s = s.replace(HEADER, () => `@morphical-generated ${id} ${hm[2]} ${getSpec(id).version} inputs:HASH${hm[5] ? ` output:${hm[5]}` : ''}`);
     }
     const fillInputs = s.includes('inputs:HASH');
     const entry = lock.files[rel];
@@ -84,17 +96,18 @@ export function stamp(dirs, reviewed = [], { lockPath = path.join(CTX.outRoot, L
   for (const rel of Object.keys(lock.files)) if (dirs.some((d) => rel.startsWith(`${d}/`)) && !fs.existsSync(path.join(CTX.outRoot, rel))) delete lock.files[rel];
   if (n || !fs.existsSync(lockPath)) {
     lock.contractVersion = CTX.contractVersion;
-    lock.generator = { morfical: generatorCommit() };
+    lock.generator = { morphical: generatorCommit() };
     lock.files = Object.fromEntries(Object.entries(lock.files).sort(([a], [b]) => a.localeCompare(b)));
     fs.writeFileSync(lockPath, `${JSON.stringify(lock, null, 2)}\n`);
   }
+  if (legacyLock !== lockPath && fs.existsSync(lockPath)) fs.rmSync(legacyLock);
   console.log(`stamped ${n} files, lockfile ${path.relative(CTX.outRoot, lockPath)}`);
   return n;
 }
 
 // Returns { edited, unstamped, unlocked, stale, missing }; prints them. Edited = changed after stamping (by hand or outside the flow).
 export function verify(dirs, { lockPath = path.join(CTX.outRoot, LOCK), quiet = false } = {}) {
-  const lock = readLock(lockPath);
+  const lock = readLock(migrateLock(lockPath));
   const r = { edited: [], unstamped: [], unlocked: [], stale: [], missing: [] };
   const seen = new Set();
   for (const { rel, text } of headerFiles(dirs)) {
@@ -132,6 +145,6 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   } else {
     const ri = argv.indexOf('--reviewed');
     const reviewed = ri < 0 ? [] : argv.slice(ri + 1).filter((a, i, all) => !a.startsWith('--') && !['--model', '--via'].includes(all[i - 1]));
-    stamp(CORE_DIRS, reviewed, { model: opt('model') ?? process.env.MORFICAL_MODEL, via: opt('via') ?? process.env.MORFICAL_VIA });
+    stamp(CORE_DIRS, reviewed, { model: opt('model') ?? process.env.MORPHICAL_MODEL, via: opt('via') ?? process.env.MORPHICAL_VIA });
   }
 }

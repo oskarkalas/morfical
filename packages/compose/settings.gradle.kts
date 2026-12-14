@@ -13,5 +13,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "morfical-compose"
-include(":morfical")
+rootProject.name = "morphical-compose"
+include(":morphical")

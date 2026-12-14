@@ -230,12 +230,12 @@ platforms:
     implementation:
       - { library: SwiftUI, api: Button + ButtonStyle }
     unsupportedProps: [type]
-    notes: Style as MorficalButtonStyle; loading through .disabled(false) plus custom action suppression so VoiceOver focus stays.
+    notes: Style as MorphicalButtonStyle; loading through .disabled(false) plus custom action suppression so VoiceOver focus stays.
   compose:
     implementation:
-      - { library: Morfical, api: "MorficalPressable (PRI-12) + Row styled from the contract" }
+      - { library: Morphical, api: "MorphicalPressable (PRI-12) + Row styled from the contract" }
     unsupportedProps: [type]
-    notes: loading blocks the action, the button stays focusable. The nested spinner and icons have no semantics of their own (clearAndSetSemantics), they inherit color through LocalMorficalContentColor.
+    notes: loading blocks the action, the button stays focusable. The nested spinner and icons have no semantics of their own (clearAndSetSemantics), they inherit color through LocalMorphicalContentColor.
   figma:
     componentSetName: Button
     stateAxis: [hover, pressed, focusVisible, loading, disabled]

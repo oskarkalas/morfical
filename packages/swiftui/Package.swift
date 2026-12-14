@@ -2,9 +2,9 @@
 import PackageDescription
 
 let package = Package(
-    name: "Morfical",
+    name: "Morphical",
     platforms: [.iOS(.v18), .macOS(.v15)],
-    products: [.library(name: "Morfical", targets: ["Morfical"])],
-    targets: [.target(name: "Morfical", path: "Sources/Morfical")],
+    products: [.library(name: "Morphical", targets: ["Morphical"])],
+    targets: [.target(name: "Morphical", path: "Sources/Morphical")],
     swiftLanguageModes: [.v5]
 )

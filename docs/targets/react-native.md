@@ -11,7 +11,7 @@ untestable or a state is N/A), 53 are untestable in Node: keyboard, focus, typin
 
 ## Package
 
-`packages/react-native` (`@morfical/react-native`, private, not a workspace of the root package: it has its own
+`packages/react-native` (`@morphical/react-native`, private, not a workspace of the root package: it has its own
 `package-lock.json`). Peer dependencies `react`, `react-native` and `react-native-svg` (icons and the spinner). Tests run
 in Node through Jest and the `@react-native/jest-preset`, with React Native Testing Library 14 (`test-renderer`):
 no device, simulator or emulator. Setup: `npm ci --prefix packages/react-native`, then `npm run test:react-native`
@@ -26,11 +26,11 @@ no device, simulator or emulator. Setup: `npm ci --prefix packages/react-native`
 
 ## Tokens (`generated/tokens.ts`)
 
-`MORFICAL_TOKENS` holds one flat object per mode (`light`, `dark`, `highContrast`), keyed by the token path
-(`t['color.intent.primary.solid.bg']`), typed by the `MorficalTokens` interface. Colors are hex strings (React Native
+`MORPHICAL_TOKENS` holds one flat object per mode (`light`, `dark`, `highContrast`), keyed by the token path
+(`t['color.intent.primary.solid.bg']`), typed by the `MorphicalTokens` interface. Colors are hex strings (React Native
 accepts `#RRGGBBAA`), dimensions are points, durations milliseconds, composite tokens are objects (`Typography`,
 `FocusRing`, `Shadow`, `TransitionToken` from `runtime.ts`). Typography keeps `lineHeight` as a multiplier, `textStyle()`
-turns it into points. The active mode is carried by `MorficalThemeContext` (`useMorficalTokens()`, default light).
+turns it into points. The active mode is carried by `MorphicalThemeContext` (`useMorphicalTokens()`, default light).
 
 **Font family.** React Native cannot tell whether a named font is bundled. `textStyle()` uses a named font from the token's list
 only after the app calls `registerFonts('Inter', 'JetBrains Mono')`; otherwise it takes the first generic name: monospace →
@@ -147,7 +147,7 @@ so these scenarios count as passed for ☑ but are not verified. They are the ga
 ## Pitfalls
 
 - Text color is not inherited from a View in React Native. Components with a foreground (Box, Surface, Button)
-  provide it through `ForegroundContext`, Morfical Icon and Spinner read it; Text and Heading always set their own tone.
+  provide it through `ForegroundContext`, Morphical Icon and Spinner read it; Text and Heading always set their own tone.
 - A width of `fill` maps to `alignSelf: 'stretch'`, which fills the cross axis. A part that must fill the main axis of
   a row (Divider lines) adds `flexGrow: 1` itself.
 - Typing (`type`) belongs to the keyboard capability, so text entry scenarios are untestable here even though React

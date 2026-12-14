@@ -1,8 +1,8 @@
 // Spec → deterministic parts of the SwiftUI target (D1):
-//   - Sources/Morfical/Generated/Morfical<Name>Contract.swift  props (Decodable), states, style from visual, slots, events
+//   - Sources/Morphical/Generated/Morphical<Name>Contract.swift  props (Decodable), states, style from visual, slots, events
 //   - Conformance/Host/Generated/Registry.swift                 host: component id → view from JSON props
 //   - Conformance/UITests/Generated/<ID>_<Name>Tests.swift      conformance scenarios as XCUITest
-// The component (Sources/Morfical/Components/<Name>.swift) and fixture (Conformance/Host/Fixtures/<Name>Fixture.swift)
+// The component (Sources/Morphical/Components/<Name>.swift) and fixture (Conformance/Host/Fixtures/<Name>Fixture.swift)
 // are written by an LLM from the spec and the contract. This script checks their input hash.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,7 +12,7 @@ import { swiftName } from './tokens.mjs';
 // Swift Package root (default packages/swiftui, in a project per --into). In a project it is imported only after configure().
 const PKG = CTX.pkg.swiftui;
 const TOKENS = tokenIndex('light');
-const HEADER_RE = /@morfical-generated\s+(\S+)\s+(\S+)\s+(\S+)\s+inputs:([0-9a-f]+)/;
+const HEADER_RE = /@(?:morphical|morfical)-generated\s+(\S+)\s+(\S+)\s+(\S+)\s+inputs:([0-9a-f]+)/;
 
 const SWIFT_KEYWORDS = new Set([
   'associatedtype', 'class', 'deinit', 'enum', 'extension', 'fileprivate', 'func', 'import', 'init', 'inout', 'internal',
@@ -33,8 +33,8 @@ const typeName = (s) => {
   return ['Type', 'Protocol', 'Self', 'Any'].includes(n) ? `${n}Kind` : n;
 };
 const str = (s) => JSON.stringify(String(s));
-export const contractName = (spec) => `Morfical${spec.name}Contract`;
-export const componentName = (spec) => `Morfical${spec.name}`;
+export const contractName = (spec) => `Morphical${spec.name}Contract`;
+export const componentName = (spec) => `Morphical${spec.name}`;
 
 // --- props ----------------------------------------------------------------
 
@@ -90,7 +90,7 @@ function condExpr(spec, cond = {}, { statesVar = 'states', scope = 'p' } = {}) {
 const isTokenRef = (v) => typeof v === 'string' && /^\{[^}]+\}$/.test(v);
 const ALIGN = { start: '.start', center: '.center', end: '.end', stretch: '.stretch', baseline: '.baseline', between: '.between' };
 
-// Spec property + value → [[MorficalPartStyle field, Swift expression]] and a record in tokens.
+// Spec property + value → [[MorphicalPartStyle field, Swift expression]] and a record in tokens.
 function styleAssign(spec, prop, value) {
   const tok = isTokenRef(value);
   let expr;
@@ -155,7 +155,7 @@ function styleBlock(spec, partsStyle, indent) {
 
 // --- contract ---------------------------------------------------------------
 
-const PAYLOAD_SWIFT = { boolean: 'Bool', string: 'String', number: 'Double', integer: 'Int', pointerType: 'MorficalPointerType', key: 'String', value: 'String' };
+const PAYLOAD_SWIFT = { boolean: 'Bool', string: 'String', number: 'Double', integer: 'Int', pointerType: 'MorphicalPointerType', key: 'String', value: 'String' };
 
 export function componentContract(spec) {
   const C = contractName(spec);
@@ -192,10 +192,10 @@ export function componentContract(spec) {
   s += props.map(([k]) => `            self.${ident(k)} = ${ident(k)}\n`).join('');
   s += `        }\n\n`;
   s += `        public init(from decoder: Decoder) throws {\n`;
-  s += props.length ? `            let c = try decoder.container(keyedBy: MorficalCodingKey.self)\n` : `            _ = decoder\n`;
+  s += props.length ? `            let c = try decoder.container(keyedBy: MorphicalCodingKey.self)\n` : `            _ = decoder\n`;
   for (const [k, p] of props) {
     const t = propType(k, p);
-    const key = `MorficalCodingKey(${str(k)})`;
+    const key = `MorphicalCodingKey(${str(k)})`;
     if (p.required) s += `            ${ident(k)} = try c.decode(${t}.self, forKey: ${key})\n`;
     else if (isOptional(p)) s += `            ${ident(k)} = try c.decodeIfPresent(${t}.self, forKey: ${key})\n`;
     else s += `            ${ident(k)} = try c.decodeIfPresent(${t}.self, forKey: ${key}) ?? ${literal(k, p, p.default)}\n`;
@@ -250,11 +250,11 @@ export function componentContract(spec) {
 
   // Style: base → variants → states by priority (later overrides earlier, like CSS layers).
   s += `    public struct Style: Sendable {\n`;
-  for (const p of parts) s += `        public var ${ident(p)} = MorficalPartStyle()\n`;
-  s += `        public init() {}\n\n        public subscript(part: Part) -> MorficalPartStyle {\n            switch part {\n`;
+  for (const p of parts) s += `        public var ${ident(p)} = MorphicalPartStyle()\n`;
+  s += `        public init() {}\n\n        public subscript(part: Part) -> MorphicalPartStyle {\n            switch part {\n`;
   for (const p of parts) s += `            case .${ident(p)}: return ${ident(p)}\n`;
   s += `            }\n        }\n    }\n\n`;
-  s += `    public static func style(_ p: Props, _ states: [State], _ t: MorficalTokens) -> Style {\n`;
+  s += `    public static func style(_ p: Props, _ states: [State], _ t: MorphicalTokens) -> Style {\n`;
   s += `        _ = (p, states, t)\n        var s = Style()\n`;
   const body = [];
   body.push(...styleBlock(spec, spec.visual?.base, '        '));
@@ -274,8 +274,8 @@ export function componentContract(spec) {
   s += `        return s\n    }\n\n`;
 
   s += `    /// Part report for the inspector and identifier for XCUITest (mf.${spec.name}[.part]).\n`;
-  s += `    public static func inspect(_ part: Part, _ states: [State], _ style: MorficalPartStyle, identify: Bool = true, item: String? = nil) -> MorficalInspect {\n`;
-  s += `        MorficalInspect(component: name, part: part.rawValue, states: states.map(\\.rawValue), tokens: style.tokens, identify: identify, item: item)\n`;
+  s += `    public static func inspect(_ part: Part, _ states: [State], _ style: MorphicalPartStyle, identify: Bool = true, item: String? = nil) -> MorphicalInspect {\n`;
+  s += `        MorphicalInspect(component: name, part: part.rawValue, states: states.map(\\.rawValue), tokens: style.tokens, identify: identify, item: item)\n`;
   s += `    }\n}\n`;
   return s;
 }
@@ -370,7 +370,7 @@ export function componentTests(spec, stats, results) {
 // --- host ---------------------------------------------------------------------
 
 function registry(implemented) {
-  let s = `// ${GENERATED_HEADER('component specs with an implementation')}\nimport SwiftUI\nimport Morfical\n\n`;
+  let s = `// ${GENERATED_HEADER('component specs with an implementation')}\nimport SwiftUI\nimport Morphical\n\n`;
   s += `/// Component view from JSON props (given + setProps), slots from the fixture, events into the recorder.\n`;
   s += `@MainActor func makeComponent(_ id: String, json: Data, recorder: Recorder) throws -> AnyView {\n`;
   s += `    let given = (try JSONSerialization.jsonObject(with: json)) as? [String: Any] ?? [:]\n`;
@@ -394,7 +394,7 @@ function registry(implemented) {
 
 // --- implementations (LLM) and hashes ------------------------------------------
 
-const LLM_DIRS = ['Sources/Morfical/Components', 'Conformance/Host/Fixtures', 'Sources/Morfical/Behaviors'];
+const LLM_DIRS = ['Sources/Morphical/Components', 'Conformance/Host/Fixtures', 'Sources/Morphical/Behaviors'];
 export function swiftLlmFiles() {
   const out = [];
   for (const d of LLM_DIRS) {
@@ -402,7 +402,7 @@ export function swiftLlmFiles() {
     if (!fs.existsSync(dir)) continue;
     for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.swift'))) {
       const m = fs.readFileSync(path.join(dir, f), 'utf8').match(HEADER_RE);
-      if (!m) throw new Error(`${PKG}/${d}/${f}: missing @morfical-generated header.`);
+      if (!m) throw new Error(`${PKG}/${d}/${f}: missing @morphical-generated header.`);
       out.push({ dir: d, file: f, id: m[1], name: m[2], hash: m[4] });
     }
   }
@@ -419,7 +419,7 @@ export function generateSwift() {
   const implemented = [];
   for (const [id, { spec }] of loadSpecs()) {
     if (!spec.anatomy) continue;
-    written.push(writeFile(`${PKG}/Sources/Morfical/Generated/${contractName(spec)}.swift`, componentContract(spec)));
+    written.push(writeFile(`${PKG}/Sources/Morphical/Generated/${contractName(spec)}.swift`, componentContract(spec)));
     if (!impl.has(id)) { report.missing.push(id); continue; }
     report.ok.push(id);
     // No scenario for SwiftUI (Slot is a modifier on SwiftUI): no registry, fixture or tests.

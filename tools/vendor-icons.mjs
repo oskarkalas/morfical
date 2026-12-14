@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT } from './generate/lib.mjs';
-process.env.MORFICAL_ICONS_FROM_PACKAGE = '1';
+process.env.MORPHICAL_ICONS_FROM_PACKAGE = '1';
 const { ICONS, lucideNodes } = await import('./generate/icons.mjs');
 const pkg = path.join(ROOT, 'node_modules/lucide-react');
 const out = {

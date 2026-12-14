@@ -3,7 +3,7 @@
 // a new run = a new scenario (clean view and record), the same run with changed props = setProps.
 // It writes events and inspector reports to MF_IPC/state.json (with run), where the XCUITest harness reads them.
 import SwiftUI
-import Morfical
+import Morphical
 
 @main
 struct HostApp: App {
@@ -28,7 +28,7 @@ struct HostView: View {
             if let s = scenario {
                 content(s)
                     // The inspector and the recorder belong to one run: reports from the old view (onDisappear) are discarded.
-                    .environment(\.morficalInspector, HostInspector(session: session, run: s.run))
+                    .environment(\.morphicalInspector, HostInspector(session: session, run: s.run))
                     .id(s.run)
             } else {
                 Text("No scenario (MF_IPC/scenario.json).")
@@ -136,7 +136,7 @@ final class Recorder: @unchecked Sendable {
 }
 
 /// Inspector: the last report of each part (component.part).
-final class HostInspector: MorficalInspector, @unchecked Sendable {
+final class HostInspector: MorphicalInspector, @unchecked Sendable {
     let session: HostSession
     let run: String
     init(session: HostSession, run: String) { (self.session, self.run) = (session, run) }
@@ -152,27 +152,27 @@ extension View {
     /// Fixture part: identifier fixture.<name> and a report that the inspector is attached (present = in the view tree,
     /// even when it is currently transparent and XCUITest does not see it).
     func fixturePart(_ name: String) -> some View {
-        modifier(MorficalInspect(component: "fixture", part: name, states: [], tokens: [:], identify: false))
+        modifier(MorphicalInspect(component: "fixture", part: name, states: [], tokens: [:], identify: false))
             .accessibilityIdentifier("fixture.\(name)")
     }
 }
 
 /// Component fixture (Fixtures/<Name>Fixture.swift, LLM): parts for given and the scene around the component.
 /// A scene part carries the identifier fixture.<name>.
-@MainActor protocol MorficalFixture {
+@MainActor protocol MorphicalFixture {
     static func part(_ name: String) -> AnyView?
     static func scene(_ content: AnyView) -> AnyView
 }
 
-extension MorficalFixture {
+extension MorphicalFixture {
     static func part(_ name: String) -> AnyView? { nil }
     static func scene(_ content: AnyView) -> AnyView { content }
 }
 
-enum NoFixture: MorficalFixture {}
+enum NoFixture: MorphicalFixture {}
 
 /// Slot value from given: fixture part name → its view, otherwise text.
-@MainActor func slot<F: MorficalFixture>(_ value: Any?, _ fixture: F.Type) -> AnyView? {
+@MainActor func slot<F: MorphicalFixture>(_ value: Any?, _ fixture: F.Type) -> AnyView? {
     guard let s = value as? String else { return nil }
     return fixture.part(s) ?? AnyView(Text(s))
 }

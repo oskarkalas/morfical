@@ -78,11 +78,11 @@ const SWIFT_TYPES = {
   fontWeight: 'Font.Weight',
   string: 'String',
   fontFamily: '[String]',
-  cubicBezier: 'MorficalBezier',
-  typography: 'MorficalTypography',
-  focusRing: 'MorficalFocusRing',
-  shadow: 'MorficalShadow',
-  transition: 'MorficalTransitionToken',
+  cubicBezier: 'MorphicalBezier',
+  typography: 'MorphicalTypography',
+  focusRing: 'MorphicalFocusRing',
+  shadow: 'MorphicalShadow',
+  transition: 'MorphicalTransitionToken',
 };
 
 const num = (n) => (Number.isInteger(n) ? `${n}` : `${n}`);
@@ -103,15 +103,15 @@ function swiftValue(t) {
     case 'fontWeight': return swiftWeight(v);
     case 'string': return JSON.stringify(v);
     case 'fontFamily': return `[${v.map((f) => JSON.stringify(f)).join(', ')}]`;
-    case 'cubicBezier': return `MorficalBezier(${v.map(num).join(', ')})`;
+    case 'cubicBezier': return `MorphicalBezier(${v.map(num).join(', ')})`;
     case 'typography':
-      return `MorficalTypography(fontFamily: [${v.fontFamily.map((f) => JSON.stringify(f)).join(', ')}], size: ${dim(v.fontSize)}, weight: ${swiftWeight(v.fontWeight)}, lineHeight: ${num(v.lineHeight)}, letterSpacing: ${dim(v.letterSpacing)})`;
+      return `MorphicalTypography(fontFamily: [${v.fontFamily.map((f) => JSON.stringify(f)).join(', ')}], size: ${dim(v.fontSize)}, weight: ${swiftWeight(v.fontWeight)}, lineHeight: ${num(v.lineHeight)}, letterSpacing: ${dim(v.letterSpacing)})`;
     case 'focusRing':
-      return `MorficalFocusRing(color: ${swiftColor(v.color)}, width: ${dim(v.width)}, offset: ${dim(v.offset)})`;
+      return `MorphicalFocusRing(color: ${swiftColor(v.color)}, width: ${dim(v.width)}, offset: ${dim(v.offset)})`;
     case 'shadow':
-      return `MorficalShadow(color: ${swiftColor(v.color)}, x: ${dim(v.offsetX)}, y: ${dim(v.offsetY)}, blur: ${dim(v.blur)}, spread: ${dim(v.spread)})`;
+      return `MorphicalShadow(color: ${swiftColor(v.color)}, x: ${dim(v.offsetX)}, y: ${dim(v.offsetY)}, blur: ${dim(v.blur)}, spread: ${dim(v.spread)})`;
     case 'transition':
-      return `MorficalTransitionToken(duration: ${seconds(v.duration)}, delay: ${seconds(v.delay)}, curve: MorficalBezier(${v.timingFunction.map(num).join(', ')}))`;
+      return `MorphicalTransitionToken(duration: ${seconds(v.duration)}, delay: ${seconds(v.delay)}, curve: MorphicalBezier(${v.timingFunction.map(num).join(', ')}))`;
     default:
       throw new Error(`Unknown token type ${t.type}.`);
   }
@@ -135,14 +135,14 @@ export function tokensSwift() {
   if (new Set(names).size !== names.length) throw new Error('Token name collision in Swift.');
 
   let s = `// ${GENERATED_HEADER('build/tokens')}\nimport SwiftUI\n\n`;
-  s += `public enum MorficalMode: String, CaseIterable, Sendable { ${MODES.map((m) => `case ${m}`).join('; ')} }\n\n`;
-  s += `public struct MorficalTokens: Sendable {\n`;
+  s += `public enum MorphicalMode: String, CaseIterable, Sendable { ${MODES.map((m) => `case ${m}`).join('; ')} }\n\n`;
+  s += `public struct MorphicalTokens: Sendable {\n`;
   for (const [i, t] of light.entries()) s += `  public let ${names[i]}: ${SWIFT_TYPES[t.type]}\n`;
-  s += `\n  public static func forMode(_ mode: MorficalMode) -> MorficalTokens {\n    switch mode {\n`;
+  s += `\n  public static func forMode(_ mode: MorphicalMode) -> MorphicalTokens {\n    switch mode {\n`;
   for (const m of MODES) s += `    case .${m}: return .${m}\n`;
   s += `    }\n  }\n`;
   for (const m of MODES) {
-    s += `\n  public static let ${m} = MorficalTokens(\n`;
+    s += `\n  public static let ${m} = MorphicalTokens(\n`;
     s += byMode[m].map((t, i) => `    ${names[i]}: ${swiftValue(t)}`).join(',\n');
     s += `\n  )\n`;
   }
@@ -153,6 +153,6 @@ export function tokensSwift() {
 export function generateTokens() {
   return [
     writeFile('packages/react/src/generated/tokens.css', tokensCss()),
-    writeFile('packages/swiftui/Sources/Morfical/Generated/MorficalTokens.swift', tokensSwift()),
+    writeFile('packages/swiftui/Sources/Morphical/Generated/MorphicalTokens.swift', tokensSwift()),
   ];
 }

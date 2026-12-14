@@ -4,59 +4,59 @@ Reference target for iOS (profile `core/platforms/swiftui.yaml`). The shared gen
 platform profiles and conformance results are in [targets.md](../targets.md).
 
 
-Package `packages/swiftui` (Swift Package, iOS 18, macOS 15, tools 6.0 in Swift 5 language mode; iOS 18 because of `Group(subviews:)` and container values for collections). The component is `Morfical<Name>` (`MorficalButton`),
-the contract namespace `Morfical<Name>Contract`. Both appearance and behavior rely on native elements (D2): Button
+Package `packages/swiftui` (Swift Package, iOS 18, macOS 15, tools 6.0 in Swift 5 language mode; iOS 18 because of `Group(subviews:)` and container values for collections). The component is `Morphical<Name>` (`MorphicalButton`),
+the contract namespace `Morphical<Name>Contract`. Both appearance and behavior rely on native elements (D2): Button
 with a custom ButtonStyle, Image(systemName:), ProgressView.
 
 
 ## Tokens (Swift)
 
-`MorficalTokens` has a property for each token (`colorIntentPrimarySolidBg`) and values for each mode
-(`MorficalTokens.light`, `.dark`, `.highContrast`, `forMode(_:)`). Dimensions are `CGFloat` in points, durations
-in seconds, composite tokens have types from `Support.swift` (`MorficalTypography`, `MorficalFocusRing`,
-`MorficalShadow`, `MorficalTransition`). Check: `npm run check:swift`.
+`MorphicalTokens` has a property for each token (`colorIntentPrimarySolidBg`) and values for each mode
+(`MorphicalTokens.light`, `.dark`, `.highContrast`, `forMode(_:)`). Dimensions are `CGFloat` in points, durations
+in seconds, composite tokens have types from `Support.swift` (`MorphicalTypography`, `MorphicalFocusRing`,
+`MorphicalShadow`, `MorphicalTransition`). Check: `npm run check:swift`.
 
-**Font family.** `MorficalTypography.font` takes the first family in the token's list that is installed, or the system font in
+**Font family.** `MorphicalTypography.font` takes the first family in the token's list that is installed, or the system font in
 the design of the first generic name before it (monospace → `.monospaced`, serif → `.serif`). A named font that is not
 installed ("JetBrains Mono") is skipped, not passed to `.custom`, which would silently fall back to the proportional system font.
 
-## Contract (`Generated/Morfical<Name>Contract.swift`)
+## Contract (`Generated/Morphical<Name>Contract.swift`)
 
 | Member | Content |
 |---|---|
 | `Props` | value props (enum, boolean, string, number, icon) with defaults; `Decodable`, a missing key = the default value. Enum props are nested enums (`Size`, `Intent`), a name Swift does not allow for a member type gets the suffix `Kind` (`type` → `TypeKind`) |
 | `Slots` | `node` props as `AnyView` |
-| `Events`, `<Event>Event` | optional closures and payload (`Encodable`); `pointerType` is `MorficalPointerType` |
+| `Events`, `<Event>Event` | optional closures and payload (`Encodable`); `pointerType` is `MorphicalPointerType` |
 | `State`, `Interaction`, `states(p, i)` | active states after suppression by priority; the component supplies interaction states, the rest come from conditions on props (also on earlier states, `$state`) |
-| `Style`, `style(p, states, tokens)` | `MorficalPartStyle` for each part: base → variants → states by priority (a later one overwrites an earlier one, like CSS layers) |
+| `Style`, `style(p, states, tokens)` | `MorphicalPartStyle` for each part: base → variants → states by priority (a later one overwrites an earlier one, like CSS layers) |
 | `inspect(part, states, style)` | modifier: inspector reports and the identifier for XCUITest |
 
 Props from `platforms.swiftui.unsupportedProps` are not in the contract, and visual rules that depend on them are skipped.
-`MorficalPartStyle` carries values from tokens (colors, dimensions, typography, shadow, focus ring, transition) and in `tokens` the
+`MorphicalPartStyle` carries values from tokens (colors, dimensions, typography, shadow, focus ring, transition) and in `tokens` the
 token path or keyword for them. Keywords: `background`/`borderColor` `none` → `Color.clear`,
 `foreground` `none` → nil (the color is inherited), dimensions `none` → 0,
-`fill`/`hug` → `MorficalLength`. The tokens of the active mode are in the environment (`\.morficalTokens`, default light).
+`fill`/`hug` → `MorphicalLength`. The tokens of the active mode are in the environment (`\.morphicalTokens`, default light).
 
-**Layout and style:** `morficalStyle(_:)` applies `MorficalPartStyle` (typography, color, padding, dimensions, background,
-border, shadow, opacity), `MorficalFlexLayout` is the flexbox counterpart (axis, gap, `align` with stretch and baseline,
+**Layout and style:** `morphicalStyle(_:)` applies `MorphicalPartStyle` (typography, color, padding, dimensions, background,
+border, shadow, opacity), `MorphicalFlexLayout` is the flexbox counterpart (axis, gap, `align` with stretch and baseline,
 `justify` with between, wrapping) and takes children individually and through `AnyView`. A container with the generic role is one accessibility
-element with children (`morficalContainer()`), so the identifier belongs to it. A nested `ViewModifier` in a generic
+element with children (`morphicalContainer()`), so the identifier belongs to it. A nested `ViewModifier` in a generic
 view is named outside the view (the `Content` parameter would collide with `ViewModifier.Content`).
 
 The component has a canonical `init(props:slots:events:)` (the conformance test host calls it) and a convenience init for the app
-(`MorficalButton("Save", intent: .primary) { … }`). A component that has no scenario on SwiftUI (Slot is the modifier
-`morficalSlot(onPress:)`) does not belong in the host registry and needs no fixture. Fixtures import `Morfical`.
+(`MorphicalButton("Save", intent: .primary) { … }`). A component that has no scenario on SwiftUI (Slot is the modifier
+`morphicalSlot(onPress:)`) does not belong in the host registry and needs no fixture. Fixtures import `Morphical`.
 
-**Behaviors** (`Sources/Morfical/Behaviors/`, LLM with a header like components): `MorficalPresence` (BHV-10) keeps content
+**Behaviors** (`Sources/Morphical/Behaviors/`, LLM with a header like components): `MorphicalPresence` (BHV-10) keeps content
 mounted during exit, the duration is `motion.duration.<speed>`, with reduced motion without animation. Transition effects go through
-`visualEffect` (rendering only), so the exiting content stays in the tree. The transition token type is `MorficalTransitionToken`
-(`MorficalTransition` is the PRI-17 component).
+`visualEffect` (rendering only), so the exiting content stays in the tree. The transition token type is `MorphicalTransitionToken`
+(`MorphicalTransition` is the PRI-17 component).
 
-**Collections** (Tabs, Listbox; `Behaviors/Collection.swift`): children are regular views marked with `.morficalItem(key, disabled:,
-textValue:, identifier:)` or `.morficalPanel(key)`, the component reads them through `Group(subviews:)` and container values
+**Collections** (Tabs, Listbox; `Behaviors/Collection.swift`): children are regular views marked with `.morphicalItem(key, disabled:,
+textValue:, identifier:)` or `.morphicalPanel(key)`, the component reads them through `Group(subviews:)` and container values
 (the counterpart of `collectItems` in React). `identifier` goes to the item element (the tab button), not the content. Selection per BHV-09
-is `morficalSelect`; `onSelectionChange` carries space-separated keys (type `string` from the spec). **Field** (`Behaviors/Field.swift`):
-FormField passes the control a `MorficalFieldContext` in the environment, and `.morficalField()` takes from it the name (label),
+is `morphicalSelect`; `onSelectionChange` carries space-separated keys (type `string` from the spec). **Field** (`Behaviors/Field.swift`):
+FormField passes the control a `MorphicalFieldContext` in the environment, and `.morphicalField()` takes from it the name (label),
 hint (error and description, the counterpart of aria-describedby) and disabling. The visible label, error and description are hidden from VoiceOver,
 they are read from the field.
 
@@ -68,7 +68,7 @@ is marked by the generator as N/A with a reason. A role SwiftUI cannot give a cu
 `presentationCompactAdaptation(.popover)` (the system closes it on a press outside), Dialog is `.sheet` (dimming, focus and dismissal by gesture
 are handled by the system, `dismissible: false` and the alert variant = `interactiveDismissDisabled`), Select is a `Menu` with a `Picker` (SwiftUI does not report
 the open state), Tooltip is `.help` + `accessibilityHint` (not shown on touch, no bubble is drawn). The presentation content
-gets `morficalTokens` and `morficalInspector` from the trigger's environment again (a sheet does not inherit it reliably).
+gets `morphicalTokens` and `morphicalInspector` from the trigger's environment again (a sheet does not inherit it reliably).
 `check:swift` runs the generator first: a file without a hash in the header (`npm run stamp`) or a missing fixture stops
 the check before `swiftc` runs.
 
@@ -93,10 +93,10 @@ output in `build/swiftui`). One test: `npm run test:swift -- -only-testing:UITes
 | `Conformance/UITests/Generated/<ID>_<Name>Tests.swift` | template | no |
 | `Conformance/Host/Fixtures/<Name>Fixture.swift` | LLM | yes |
 
-**Scenario run:** the host is launched once for the whole run with `MF_IPC` (a directory in `/tmp/morfical-conformance/`, the simulator
+**Scenario run:** the host is launched once for the whole run with `MF_IPC` (a directory in `/tmp/morphical-conformance/`, the simulator
 shares the file system with the Mac). Each scenario writes `scenario.json` with a new `run`, the component and `given`; the host
 renders a clean view (`.id(run)`) and resets the log. `setProps` overwrites the props with the same `run`. Events and inspector
-reports go to `state.json` with `run`, reports from an old view are discarded. The inspector (`MorficalInspector` in the environment, nil in the app) receives
+reports go to `state.json` with `run`, reports from an old view are discarded. The inspector (`MorphicalInspector` in the environment, nil in the app) receives
 from the component the active states, style token paths and the presence of each part, like `data-state` in the DOM.
 
 **Targets:** root `mf.<Name>`, part `mf.<Name>.<part>` (identifier), fixture part `fixture.<name>`. Button content
@@ -138,10 +138,10 @@ Pressable reports `touch` on iOS and `mouse` on macOS.
 
 - **Known gaps (phase 1):** `expectStyle` returns `none` when a part has not reported yet, so an `expect none` check can
   pass before the view renders (Box `unset-not-applied`, Paragraph `no-measure`); the harness should wait for a report from the
-  current run. A flexible Spacer grows only in a native HStack/VStack: `MorficalFlexLayout` (Stack, Inline) does not hand
+  current run. A flexible Spacer grows only in a native HStack/VStack: `MorphicalFlexLayout` (Stack, Inline) does not hand
   leftover space to a flexible child yet (the rule is `verifiedBy: review`).
 
-- A fixture must have `import Morfical`, otherwise the host does not find the component.
+- A fixture must have `import Morphical`, otherwise the host does not find the component.
 - `accessibilityLabeledPair` gives a relation on iOS, but not a name: the field name is set through `accessibilityLabel`.
 - BSD `sed` on macOS does not know `\b`, scripts over Swift files must not use it.
 - Run XCUITests on an idle machine. While running alongside another heavy build (Gradle),
@@ -149,14 +149,14 @@ Pressable reports `touch` on iOS and `mouse` on macOS.
 
 ## In the project (D9)
 
-`node <morfical>/tools/project.mjs generate <project> --target swiftui --into <folder>` generates the template part
+`node <morphical>/tools/project.mjs generate <project> --target swiftui --into <folder>` generates the template part
 from the project's local manifests. The package folder has the same layout as `packages/swiftui`:
 
 | Path in `<folder>` | Who | Commit |
 |---|---|---|
-| `Sources/Morfical/Generated/` (tokens, contracts), `Conformance/Host/Generated/`, `Conformance/UITests/Generated/` | template | no |
-| `Sources/Morfical/Support.swift`, `Conformance/Host/HostApp.swift`, `Conformance/UITests/Support/Harness.swift` | part of the generator, copied on every `generate` | no |
+| `Sources/Morphical/Generated/` (tokens, contracts), `Conformance/Host/Generated/`, `Conformance/UITests/Generated/` | template | no |
+| `Sources/Morphical/Support.swift`, `Conformance/Host/HostApp.swift`, `Conformance/UITests/Support/Harness.swift` | part of the generator, copied on every `generate` | no |
 | `Package.swift`, `Conformance/Conformance.xcodeproj` | copied on the first `generate`, then they belong to the project | yes |
-| `Sources/Morfical/Components/`, `Sources/Morfical/Behaviors/`, `Conformance/Host/Fixtures/` | the project's LLM, header with hash (`stamp --target swiftui`) | yes |
+| `Sources/Morphical/Components/`, `Sources/Morphical/Behaviors/`, `Conformance/Host/Fixtures/` | the project's LLM, header with hash (`stamp --target swiftui`) | yes |
 
 Tests: `xcodebuild test -project Conformance/Conformance.xcodeproj -scheme Conformance -destination 'platform=iOS Simulator,…'` in the package folder (Xcode with an iOS 18+ simulator).

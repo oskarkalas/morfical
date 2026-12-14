@@ -1,6 +1,6 @@
 # Changelog
 
-Changes in the Morfical project: schemas, specs, tokens, tools and documentation.
+Changes in the Morphical project: schemas, specs, tokens, tools and documentation.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package follows
 [Semantic Versioning](https://semver.org/) (rules in [CONTRIBUTING.md](CONTRIBUTING.md#versioning-and-releases)).
 New changes go into the **Unreleased** section; a release turns it into a version section.
@@ -10,6 +10,22 @@ The repository history before the public release (2026-12-11) was private and ha
 commit. Commit hashes mentioned in the entries below refer to that private history.
 
 ## [Unreleased]
+
+### Changed
+
+- **Renamed to Morphical** (was Morfical); the website moved to https://morphical.io (morfical.com redirects there) and the
+  repository to `oskarkalas/morphical`. Everything that carried the name follows: the CLI (`bin/morphical.mjs`), the
+  lockfile (`morphical.lock.json`), the header of LLM-written files (`@morphical-generated`), the skills
+  (`morphical`, `morphical-react`, …), the Claude plugin, the reference packages (`@morphical/react`,
+  `@morphical/react-native`, Swift `Morphical`, Kotlin `dev.morphical`), type names (`Morphical…`) and the
+  `MORPHICAL_*` environment variables. CSS keeps the `mf-` prefix.
+- **Migration for projects:** nothing breaks. The generators and `verify` still read `@morfical-generated` headers and
+  `morfical.lock.json` (and `MORFICAL_MODEL` / `MORFICAL_VIA`); `stamp` renames the lockfile and rewrites the header of
+  every file it touches. Reinstall the Claude plugin under its new name.
+
+- CATALOG: the 23 MVP foundations and behaviors are ☑ (all 57 MVP items are done); TYP-06 is named Code. Of the D1 items,
+  FND-10, 11, 12, 14, PRI-05, PRI-06 and TYP-03 are ☑; Code and Kbd wait for their Figma builders, the three behaviors
+  for their first components (◐).
 
 ### Added
 
@@ -21,11 +37,6 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 - Specs for BHV-12 LiveAnnouncer, BHV-22 Clipboard and BHV-23 MediaQuery. They are implemented with their first
   components (CopyButton, Toast, AppShell), which verify them.
 
-### Changed
-
-- CATALOG: the 23 MVP foundations and behaviors are ☑ (all 57 MVP items are done); TYP-06 is named Code. Of the D1 items,
-  FND-10, 11, 12, 14, PRI-05, PRI-06 and TYP-03 are ☑; Code and Kbd wait for their Figma builders, the three behaviors
-  for their first components (◐).
 
 ### Fixed
 
@@ -42,10 +53,10 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Changed
 
-- Both READMEs call Morfical an open source **AI UI specification** and link to its definition, the website, the
-  library overview and the glossary on morfical.com.
+- Both READMEs call Morphical an open source **AI UI specification** and link to its definition, the website, the
+  library overview and the glossary on morphical.io.
 - `CLAUDE.md` keeps only what contributors need (layout, commands, rules); the maintainer's working notes moved to a
-  gitignored `CLAUDE.local.md`, which Claude Code loads automatically. Contact e-mail `developer@morfical.com` in
+  gitignored `CLAUDE.local.md`, which Claude Code loads automatically. Contact e-mail `developer@morphical.io` in
   `package.json` and the plugin manifests.
 
 ### Removed
@@ -62,7 +73,7 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
   Modal layers with a backdrop that receives outside touches. `npm run test:react-native`, CI job,
   `project.mjs --target react-native`, document `docs/targets/react-native.md`. CI installs the package with npm 11:
   npm 10 (Node 22) rejects its lockfile on Linux.
-- Skill `morfical-react-native`: writing React Native components against the contract, stamping and verification,
+- Skill `morphical-react-native`: writing React Native components against the contract, stamping and verification,
   and what the Node tests cannot see. The guide skill, `docs/guide.md` and both READMEs list it.
 - The docs data (`tools/docs-data.mjs`) carries the React Native conformance results.
 - GitHub Sponsors: `.github/FUNDING.yml` (Sponsor button on the repository) and a Support section in both READMEs.
@@ -77,14 +88,14 @@ private history before it.
 ### Added
 
 - **Versioning and releases:** rules and the release checklist in `CONTRIBUTING.md`, the changelog sorted by version,
-  and the install pinned to a release tag in the docs (`github:oskarkalas/morfical#v0.1.0`).
+  and the install pinned to a release tag in the docs (`github:oskarkalas/morphical#v0.1.0`).
 
 ### Changed
 
 - `docs/cli.md`: command sections have short headings (the command name) with the usage in a code block below.
-- README (both languages) and the GitHub description open with the main purpose: Morfical is the source of truth
+- README (both languages) and the GitHub description open with the main purpose: Morphical is the source of truth
   that an AI coding agent connects to when it builds UI components.
-- Skill `morfical`: the trigger examples in its description are English, with a note that requests in other languages
+- Skill `morphical`: the trigger examples in its description are English, with a note that requests in other languages
   apply too.
 
 ### Added
@@ -94,17 +105,17 @@ private history before it.
   READMEs and the guide, and published on the website as /docs/cli (synced from this file).
 - **Public release:** the repository history is squashed into one initial commit (the private history held work notes and
   early commit messages in Czech and a private Figma file key); the content is unchanged.
-- **Installable CLI (`morfical` 0.1.0):** `package.json` is now a package (`bin`, `files`, metadata; reference
-  implementations stay out, only the runtime and scaffold files `generate` copies ship). `npm i -D github:oskarkalas/morfical`
-  then `npx morfical <command>`: `catalog` (new: the catalog with spec availability and ● for what the project has),
+- **Installable CLI (`morphical` 0.1.0):** `package.json` is now a package (`bin`, `files`, metadata; reference
+  implementations stay out, only the runtime and scaffold files `generate` copies ship). `npm i -D github:oskarkalas/morphical`
+  then `npx morphical <command>`: `catalog` (new: the catalog with spec availability and ● for what the project has),
   `export`, `check`, `generate`, `stamp`, `verify`, `upgrade`, `tokens`. The project folder defaults to the current
   folder; flag parsing no longer mistakes an ID for the project. `export` records `source` (package, commit or version,
-  path, repository) in `manifest.json` and writes a Morfical block (between markers, nothing else touched) into the
+  path, repository) in `manifest.json` and writes a Morphical block (between markers, nothing else touched) into the
   project's `AGENTS.md` and `CLAUDE.md`, so AI tools find the manifests and look in the catalog before writing their own
   component (`--no-agents` skips it). Exporting a catalog item without a spec explains how to write it as an own
   manifest. Icon data vendored to `core/icons/lucide.json` (`npm run icons:vendor`, ISC license kept). Verified by
   packing (124 files, 458 kB) and installing into a scratch app: catalog, export, check, generate for React, SwiftUI and
-  Compose, stamp, verify, upgrade. Guide, skill `morfical`, both READMEs and the README written into projects use `npx morfical`.
+  Compose, stamp, verify, upgrade. Guide, skill `morphical`, both READMEs and the README written into projects use `npx morphical`.
 
 - **Scenarios for review-only invariants (D11):** seven new scenarios (OVL-07 `alert-press-outside`, TYP-02
   `size-keeps-level`, FRM-02 `part-order`, FRM-04 `icon-hidden`, PRI-10 `no-padding`, TYP-05 `underlined`) and a
@@ -128,16 +139,16 @@ private history before it.
   five prohibitions, fixed `label`, `onPress`, `loading`, `disabled`) and ACT-09 CloseButton 0.2.0 (three invariants,
   three prohibitions). `docs/component-spec.md` (Guardrails), `docs/generation-flow.md` (D11–D13).
 - **Generated code as build output (D12):** every LLM file header carries an output hash next to the input hash
-  (`inputs:… output:…`), `stamp` writes both and the lockfile `morfical.lock.json` (ID, version, hashes, model, skill or
+  (`inputs:… output:…`), `stamp` writes both and the lockfile `morphical.lock.json` (ID, version, hashes, model, skill or
   prompt, date, generator commit; `--model`, `--via`). New `npm run verify` (part of `npm run check`) and
   `project.mjs verify <project>` fail on a file edited after stamping, unstamped, missing from the lockfile or stale.
   All 230 reference files stamped and recorded as `reference implementation (pre-D12)`.
 - **Project tools for the guardrails and upgrades (D11, D13):** `export` keeps snapshots of adopted manifests in
-  `morfical/origin/` (filled in for older exports while the core has the same file). `check` compares every modified
+  `morphical/origin/` (filled in for older exports while the core has the same file). `check` compares every modified
   manifest with its snapshot (fixed entries unchanged, extendable ones only extended, invariants, their scenarios,
   `mustNot` and `a11y` only extended, otherwise a deviation with a reason), checks invariant coverage, reports the
   interface hash (`--json`) and lists adapters in use. New `upgrade <project> [--apply] [--accept ID…]`: updates
-  unchanged manifests, writes proposals for modified ones to `morfical/upgrade/`, never merges silently.
+  unchanged manifests, writes proposals for modified ones to `morphical/upgrade/`, never merges silently.
   Tried on a scratch project: extension accepted, a changed fixed prop, a removed invariant and a removed prohibition
   rejected, a deviation accepted; a hand edit and a stale file caught by `verify`; upgrade fast-forward, proposal and accept.
 - **Adapters (D13):** named extension points with a typed interface in the manifest (`params`, `returns`, `fallback`);
@@ -152,8 +163,8 @@ private history before it.
   New `dependentsOf` for the impact set. All implementations re-stamped after review (no code change).
 - **specVersion 0.3** in all 57 specs and both schemas (backward compatible additions only). D3 now says how it is enforced.
   The open question on `extensions/overrides` and core upgrades is closed by D11 and D13. Guide steps 6 to 8, the
-  `morfical` and platform skills (guardrails, patch regeneration, `--model`/`--via`, `verify`, `upgrade`),
-  `morfical-new-target`, `docs/targets.md` (input and output hash, lockfile, verify, upgrade, Angular as the next
+  `morphical` and platform skills (guardrails, patch regeneration, `--model`/`--via`, `verify`, `upgrade`),
+  `morphical-new-target`, `docs/targets.md` (input and output hash, lockfile, verify, upgrade, Angular as the next
   target), both READMEs and the README written into projects updated.
 
 ### Verified
@@ -163,19 +174,19 @@ private history before it.
 
 - **`tools/docs-data.mjs` (`npm run docs:data`):** one JSON for the documentation website with the catalog (sections
   and items), every spec (components and behaviors, full content plus dependents) and the conformance results per
-  target (React, SwiftUI, Compose; Figma library coverage). Output `build/docs/morfical-docs.json`.
+  target (React, SwiftUI, Compose; Figma library coverage). Output `build/docs/morphical-docs.json`.
 - **Accent color in the seed** (`color.accent`, seed schema): a second brand color, primary when no value is set. New palette
   `color.palette.accent.*` and intent `color.intent.accent.*` (341 tokens instead of 310, 93 contrast checks instead of 81).
   The default brand keeps all other values unchanged; React 161/161, Compose and the Swift type check passed, Figma
   updated through `tokens.js` (see Verified). On GardenHut: the lime `#C7E37A` lands exactly on step 200
   of the palette, the solid intent background is olive `#647A00` for contrast. MVP components do not offer the intent yet.
   `docs/tokens.md` and the guide (image → seed table) updated.
-- **Guide skills (D10)** in `skills/` (`SKILL.md` format, in English): `morfical` (two opening questions and the guide
-  steps with confirmation points), `morfical-react`, `morfical-swiftui`, `morfical-compose` (writing and changing components,
-  verification by tests, based on `docs/targets/<platform>.md`) and `morfical-new-target` (a new platform or stack).
+- **Guide skills (D10)** in `skills/` (`SKILL.md` format, in English): `morphical` (two opening questions and the guide
+  steps with confirmation points), `morphical-react`, `morphical-swiftui`, `morphical-compose` (writing and changing components,
+  verification by tests, based on `docs/targets/<platform>.md`) and `morphical-new-target` (a new platform or stack).
 - **Claude Code plugin and marketplace** (`.claude-plugin/plugin.json`, `marketplace.json`, icon): the whole
   repository is a plugin, so the skills have the tools available. The hook `hooks/check-manifest.mjs` runs
-  `project.mjs check` after a manifest, seed or profile in `<project>/morfical/` changes; it returns the result to the agent
+  `project.mjs check` after a manifest, seed or profile in `<project>/morphical/` changes; it returns the result to the agent
   and asks it to fix any error. `claude plugin validate .` passed (only the warning that `CLAUDE.md` is not loaded from
   a plugin remains). Described in `docs/guide.md` (Skills in this repository), a section in both READMEs, layout in `CLAUDE.md`.
 - **Generation from the local set for SwiftUI and Compose too:** `project.mjs generate|stamp --target swiftui|compose`.
@@ -201,7 +212,7 @@ private history before it.
 - **Decision D10: a guide, not a dependency** (`docs/generation-flow.md`). An AI skill or plugin is optional,
   the process is in `guide.md` and the logic in the tools. Links in both READMEs (step 0 of the process, documentation) and `CLAUDE.md`.
 - **`tools/project.mjs` (`npm run project`): manifests in the project (D9).** `export --to <project> [--target …] [ID…]`
-  copies into `<project>/morfical/` the component manifests with their dependencies, schemas, platform profiles, token
+  copies into `<project>/morphical/` the component manifests with their dependencies, schemas, platform profiles, token
   recipes, the seed, a `README.md` with rules for AI tools and a `manifest.json` with provenance (ID, version, hash, commit).
   It never overwrites existing files, a repeated export only adds. `check <project>` verifies the local set (schema,
   file name, dependencies, cycles, layers), shows adopted, modified and own manifests and the input hash of each
@@ -215,7 +226,7 @@ private history before it.
   by the local set. The original manifest in core is not consulted again, provenance (ID, version, hash) is recorded for information only.
   Reflected in D3, the open questions (folder structure in the project, optional manual adoption of core changes instead of
   `extensions/overrides`), `docs/targets.md` (input hash over the local set), both READMEs and `CLAUDE.md`.
-- **Apache 2.0 license** (`LICENSE`) and `NOTICE`: the Morfical name and logo are not part of the license (section 6).
+- **Apache 2.0 license** (`LICENSE`) and `NOTICE`: the Morphical name and logo are not part of the license (section 6).
 - **`README.md` in English** for the open source release. The Czech version moved to `README.cs.md`,
   both link to each other and now have sections on contributing and the license.
 - **`CONTRIBUTING.md`** (in English): project status (0.x, specs in `draft`), language (issues and PRs in English or Czech),
@@ -224,7 +235,7 @@ private history before it.
 - `TODO.md`: tasks for releasing the project as open source (license, English README, CONTRIBUTING, demo, switching the repo).
 - `TODO.md`: result of the repository check before release (no secrets in files or history) and open
   decisions (author's email in the commit history, Figma file key, internal notes in `CLAUDE.md`).
-  The email stays in history, later commits will use a Morfical email.
+  The email stays in history, later commits will use a Morphical email.
 - **Website: dark mode.** Follows the system setting, a toggle in the header (moon/sun) stores the choice in
   `localStorage` and applies it before the first render. Colors are tokens on `:root` (light by default, dark through
   `prefers-color-scheme` and `data-theme`). In dark mode the logo is white and the butterfly and the hero heading shift
@@ -234,7 +245,7 @@ private history before it.
 
 - **Compose Dialog** ignored the alert variant: it closed on a scrim press and showed the close button. **Compose
   ErrorMessage** exposed its decorative icon to accessibility services. Both found by the new scenarios and fixed as
-  patches of the LLM files (`stamp --reviewed`, `via: morfical-compose (patch)`).
+  patches of the LLM files (`stamp --reviewed`, `via: morphical-compose (patch)`).
 
 - **Modes from the seed in a project:** `project.mjs generate` always generated light, dark and highContrast, and with a seed
   `modes: [light, dark]` it failed on a missing `highContrast.json` (found by a trial session with the plugin). `MODES`
@@ -256,7 +267,7 @@ private history before it.
   changed): 5 sections, 23 component sets, 11,540 variable bindings, 0 broken. `docs/targets/figma.md`: a change only
   in tokens needs only `tokens.js`.
 - **Plugin for real:** a Claude Code session with `--plugin-dir` in an empty project (input: conversation, React, ACT-01).
-  The `morfical` skill loaded on its own, ran export, seed, tokens, `generate`, then `morfical-react` wrote 4 components
+  The `morphical` skill loaded on its own, ran export, seed, tokens, `generate`, then `morphical-react` wrote 4 components
   and 2 fixtures, `stamp`, 21/21 tests in Chromium (40 steps, 2.5 min). The session's findings are fixed above.
 - **Plugin with an image as input** (GardenHut UI sample, React, ACT-01, SEL-01, DAT-06): a seed with a rationale for every
   value (primary `#2E6B2E`, green-tinted grays as hex, cream background and text through `overrides`, Inter, scale 1.25),
@@ -300,14 +311,14 @@ private history before it.
 
 ### Removed
 
-- The morfical.com website moved to a separate repository `../morfical_web` (`site/`, `tools/serve-site.mjs` → `tools/serve.mjs`,
+- The morphical.io website moved to a separate repository `../morphical_web` (`site/`, `tools/serve-site.mjs` → `tools/serve.mjs`,
   `docs/site.md`, the `npm run site` preview). Links in `README.md` and `CLAUDE.md` updated.
 
 ## 2026-12-09 (README, Figma from current specs, website hero, `f73ad1c`)
 
 ### Added
 
-- `README.md`: what Morfical is, how the flow works (seed → tokens → components, optionally Figma), target status,
+- `README.md`: what Morphical is, how the flow works (seed → tokens → components, optionally Figma), target status,
   repository layout, commands and the process for using it in a project and for adding a component.
 
 ### Changed
@@ -327,7 +338,7 @@ private history before it.
   "Generate" in the heading is colored with the same colors as the butterfly (shared `@property` colors on `.hero-fold`).
 - The description in `package.json` matches the project direction (context maintainer, Compose among the reference targets).
 
-## 2026-12-09 (morfical.com website, spec prose without `aria-*`, `979a97a`, `44ce34b`)
+## 2026-12-09 (morphical.io website, spec prose without `aria-*`, `979a97a`, `44ce34b`)
 
 ### Changed
 
@@ -354,7 +365,7 @@ private history before it.
 
 ### Added
 
-- **The morfical.com website** (`site/`): a static landing page in a black and white editorial style (hero with the logo, the flow
+- **The morphical.io website** (`site/`): a static landing page in a black and white editorial style (hero with the logo, the flow
   seed → tokens → library → conformance, a manifest sample, platforms, principles, catalog). The logo is a butterfly
   with a transparent background for light and dark surfaces. Described in `docs/site.md`.
 - `npm run site` and `tools/serve-site.mjs`: a local static server for previewing the website.
@@ -369,7 +380,7 @@ private history before it.
 - The SwiftUI harness translates `visible`: an element in the tree with a frame in the window larger than 1 × 1 point whose snapshot is not
   a single color. XCUITest reports the frame without ancestor clipping, so only the snapshot reveals visually hidden content.
 - Profile `swiftui`: `valueNow` → accessibility value (progress in percent, an indeterminate indicator has no percentage).
-- SwiftUI inspector: `MorficalInspect(…, item:)` and `inspect(…, item:)` in contracts. A part repeated for collection items
+- SwiftUI inspector: `MorphicalInspect(…, item:)` and `inspect(…, item:)` in contracts. A part repeated for collection items
   is also reported under the item's identifier, so the state of a specific tab or option can be checked (`fixture.<name>`).
 
 ### Changed
@@ -385,11 +396,11 @@ private history before it.
 - **Compose: the remaining 13 MVP components** (Card, Collapsible, IconButton, CloseButton, FormField, TextField, Alert, Tooltip,
   Tabs, Listbox, Popover, Dialog, Select). Compose has **34/34 components, 161 scenarios (145 full, 14 partial, 2 N/A),
   0 debt, all ready for ☑**.
-- Behaviors on Compose: collections and selection (BHV-09, `behaviors/Collection.kt`: `MorficalItem` and `MorficalPanel` registry,
-  `morficalSelect`, roving focus `MorficalRoving`, typeahead) and field context (FRM-02, `behaviors/Field.kt`:
-  `LocalMorficalField`, `Modifier.morficalField()`).
-- `LocalMorficalTrigger` (`Support.kt`): the trigger modifier in a slot (Popover, Select), used by Pressable
-  and `FixtureAction`. `MorficalAnchoredPosition`: popup position next to the trigger with flipping and shifting into the window.
+- Behaviors on Compose: collections and selection (BHV-09, `behaviors/Collection.kt`: `MorphicalItem` and `MorphicalPanel` registry,
+  `morphicalSelect`, roving focus `MorphicalRoving`, typeahead) and field context (FRM-02, `behaviors/Field.kt`:
+  `LocalMorphicalField`, `Modifier.morphicalField()`).
+- `LocalMorphicalTrigger` (`Support.kt`): the trigger modifier in a slot (Popover, Select), used by Pressable
+  and `FixtureAction`. `MorphicalAnchoredPosition`: popup position next to the trigger with flipping and shifting into the window.
 - The Compose harness translates `announced` (live region), `geometry` (on-screen rectangles across windows), `resize`
   (display size), `type` character by character, and state and style on scene parts (`fixture.<name>`).
 - Platform profile: optional `conventions.pressFocus` (schema `platform.schema.json`). On Android, focus on
@@ -400,7 +411,7 @@ private history before it.
 - The Compose harness emulates Android windows: keys go to the topmost focusable window (popup, dialog), a press outside
   a popup sends `ACTION_OUTSIDE`, touch mode applies in all windows, a press targets the uncovered part of the element.
   `setProps` immediately announces the state write (`Snapshot.sendApplyNotifications`).
-- Compose generator: `inspect(…, tag)` gives a part its own test tag and a `MorficalPartKey` key, the harness looks up both.
+- Compose generator: `inspect(…, tag)` gives a part its own test tag and a `MorphicalPartKey` key, the harness looks up both.
 - Presence (Compose) attaches content in the same composition as `present`, not later in an effect.
 
 ### Removed
@@ -414,8 +425,8 @@ private history before it.
 - **Compose: 17 more components** (layers 0 to 2: Box, Stack, Inline, Surface, Text, ThemeProvider, Slot,
   VisuallyHidden, Divider, Heading, Label, HelperText, ErrorMessage, Link, Checkbox, Transition, Overlay) and the
   Presence behavior (BHV-10). Compose 21/34 components, 74 full, 4 partial, 1 N/A, all ready for ☑.
-- `Support.kt`: shared style and layout (`morficalStyle`, `MorficalProvide`, `MorficalFlex`, `MorficalPlainText`),
-  linking a label to a field (`LocalMorficalFields`, `morficalFieldId`).
+- `Support.kt`: shared style and layout (`morphicalStyle`, `MorphicalProvide`, `MorphicalFlex`, `MorphicalPlainText`),
+  linking a label to a field (`LocalMorphicalFields`, `morphicalFieldId`).
 - Compose harness: name from content, `FixtureAction` and `FixtureText` for fixtures.
 
 ### Changed
@@ -431,13 +442,13 @@ private history before it.
 
 - **Compose (Android) reference target** – a vertical slice of PRI-12 Pressable, PRI-15 Icon, FBK-08 Spinner, ACT-01 Button,
   21/21 scenarios (20 full, 1 partial: Android has no `busy`), 4/4 ready for ☑. Gradle project `packages/compose`
-  (Android library `:morfical`, compileSdk 37.1, Compose BOM 2026.12, no Material) with a wrapper.
-- Generator `tools/generate/compose.mjs`: tokens in Kotlin (the `MorficalTokens` interface and an object per mode,
-  because of the JVM limit of 255 parameters), lucide icons as `ImageVector` (`MorficalIcons`), contracts for all 34 components
-  (`Morfical<Name>Contract`), conformance tests (Compose UI test on the JVM through Robolectric) and `build/conformance/compose.json`.
-- Runtime support `Support.kt` (composite token types, `MorficalPartStyle`, `LocalMorficalTokens`,
-  `LocalMorficalContentColor`, an inspector through custom semantics keys) and the harness `conformance/Harness.kt`.
-- `npm run test:compose` (`tools/test-compose.mjs`): generation with `--strict` and `./gradlew :morfical:testDebugUnitTest`,
+  (Android library `:morphical`, compileSdk 37.1, Compose BOM 2026.12, no Material) with a wrapper.
+- Generator `tools/generate/compose.mjs`: tokens in Kotlin (the `MorphicalTokens` interface and an object per mode,
+  because of the JVM limit of 255 parameters), lucide icons as `ImageVector` (`MorphicalIcons`), contracts for all 34 components
+  (`Morphical<Name>Contract`), conformance tests (Compose UI test on the JVM through Robolectric) and `build/conformance/compose.json`.
+- Runtime support `Support.kt` (composite token types, `MorphicalPartStyle`, `LocalMorphicalTokens`,
+  `LocalMorphicalContentColor`, an inspector through custom semantics keys) and the harness `conformance/Harness.kt`.
+- `npm run test:compose` (`tools/test-compose.mjs`): generation with `--strict` and `./gradlew :morphical:testDebugUnitTest`,
   finds the JDK and Android SDK on its own.
 - A shared icon set `tools/generate/icons.mjs` (lucide, used by Figma and Compose).
 
@@ -477,7 +488,7 @@ private history before it.
 - `docs/targets.md` (new section Platform profiles and conformance results, status table from `build/conformance`),
   `docs/component-spec.md` (Accessibility semantics), D8 in `docs/generation-flow.md`.
 
-- **Project direction** (`docs/generation-flow.md`): Morfical is a context maintainer (D6), the project generates the components,
+- **Project direction** (`docs/generation-flow.md`): Morphical is a context maintainer (D6), the project generates the components,
   React, SwiftUI and Figma are reference targets. The output can be any platform with this kind of interface.
   Revised decisions D1 (the project generates) and D4 (seed from a UI sample too), new D7 (Figma optional) and D8 (platform
   profiles, an N/A scenario = passed, an untranslated one blocks ☑). Process B is the context build, ☑ defined per D8.
@@ -498,7 +509,7 @@ private history before it.
 - **Tokens** `size.arrow.sm/md.width/height` (overlay arrow, triangle), `size.tooltip.maxWidth` (320 px),
   `motion.distance.sm` (8 px). 309 tokens in total.
 - **Property `distance`** in the schema (`partStyle`): the movement distance of a transition. React `--mf-motion-distance`,
-  SwiftUI `MorficalPartStyle.distance`.
+  SwiftUI `MorphicalPartStyle.distance`.
 - `npm run stamp -- --reviewed ID…`: restamping an implementation that a dependency or contract change does not affect (after review).
 - Figma: helper `h.arrow` (a triangle from a polygon, placed after rotation by `absoluteBoundingBox`).
 - `docs/review-mvp.md` (`b2482d0`): findings from generating on three targets for spec review (dimensions without a token, anatomy without hierarchy,
@@ -510,7 +521,7 @@ private history before it.
 - **Figma runtime layer** `packages/figma/runtime.js`: variants from axes and states, style from `visual`, mapping properties to
   bound variables and styles, component properties (TEXT, BOOLEAN, INSTANCE_SWAP), `_Slot` slots, lucide icons
   and the scenario check `mfVerify` (reading bindings back as tokens).
-- **Figma builders** `packages/figma/components/` for 24 components with their own look. Library in the file "morfical UI":
+- **Figma builders** `packages/figma/components/` for 24 components with their own look. Library in the file "morphical UI":
   28 scenarios passed, 1 skipped (PRI-10 `padding`), DAT-14 without scenarios.
 - `docs/targets.md`: Figma section (scripts and their order, template and LLM, mapping, check, Figma quirks) and a Figma column
   in the status table.
@@ -518,27 +529,27 @@ private history before it.
   AccessibilityNotification), OVL-02 Tooltip (`.help`), OVL-01 Popover (`.popover`), OVL-07 Dialog (`.sheet`), SEL-05 Select
   (`Menu` + `Picker`) (`e00dee0`). **SwiftUI has all 34 MVP components:** 75 scenarios full, 17 partial, 47 skipped, 0 errors.
 - **SwiftUI components** (`cd041d3`): FRM-02 FormField, FRM-06 TextField, NAV-05 Tabs, SEL-08 Listbox and the collection behavior (BHV-09,
-  `morficalItem`, `morficalPanel`, `morficalSelect`) and field context (`morficalField`). 27/34 components in total,
+  `morphicalItem`, `morphicalPanel`, `morphicalSelect`) and field context (`morphicalField`). 27/34 components in total,
   60 scenarios full, 13 partial, 37 skipped, 0 errors.
 - **SwiftUI generator:** a scenario with an unsupported prop in `given` or `setProps` is skipped with a reason. The role `tablist`
-  is a note (SwiftUI has no tabBar container). `MorficalLength.points` in the runtime layer.
+  is a note (SwiftUI has no tabBar container). `MorphicalLength.points` in the runtime layer.
 - **SwiftUI components** (`5e6ec51`): TYP-05 Link, FRM-03 HelperText, FRM-04 ErrorMessage, SEL-01 Checkbox (Toggle for VoiceOver,
   mixed state "partially"), PRI-17 Transition, OVL-06 Overlay, DAT-14 Collapsible, DAT-06 Card and the BHV-10 Presence behavior
-  (`Sources/Morfical/Behaviors/`). 23/34 components in total, 48 scenarios full, 8 partial, 26 skipped, 0 errors.
+  (`Sources/Morphical/Behaviors/`). 23/34 components in total, 48 scenarios full, 8 partial, 26 skipped, 0 errors.
 - **SwiftUI harness:** `aria-checked` as a toggle value, `fixturePart` (fixture presence through the inspector),
   `setProps` confirmation by a revision from the host.
 - **SwiftUI components, primitives layer** (`7df8f6b`): PRI-01 Box, PRI-02 Stack, PRI-03 Inline, PRI-07 Divider, PRI-10 Surface,
   PRI-14 VisuallyHidden, TYP-01 Text, TYP-02 Heading, TYP-04 Label, SYS-01 ThemeProvider, PRI-13 Slot as the modifier
-  `morficalSlot(onPress:)`. 15 components in total, 30 scenarios full, 4 partial, 17 skipped, 0 errors.
-- **SwiftUI runtime layer:** `morficalStyle(_:)` (applying `MorficalPartStyle`), `MorficalFlexLayout` (a flexbox counterpart),
-  `morficalContainer()`, `MorficalLabelPair` (accessibilityLabeledPair).
-- **SwiftUI target** (`tools/generate/swiftui.mjs`): a `Morfical<Name>Contract.swift` contract for each component (props as
+  `morphicalSlot(onPress:)`. 15 components in total, 30 scenarios full, 4 partial, 17 skipped, 0 errors.
+- **SwiftUI runtime layer:** `morphicalStyle(_:)` (applying `MorphicalPartStyle`), `MorphicalFlexLayout` (a flexbox counterpart),
+  `morphicalContainer()`, `MorphicalLabelPair` (accessibilityLabeledPair).
+- **SwiftUI target** (`tools/generate/swiftui.mjs`): a `Morphical<Name>Contract.swift` contract for each component (props as
   Decodable with defaults, slots, events, states with suppression, style from `visual` with token paths), a host registry
   and conformance scenarios as XCUITest. The contracts of all 34 components compile.
 - **Conformance project** `packages/swiftui/Conformance/`: the Host app (props from a file, event log, inspector),
   XCUITest harness, `npm run test:swift` (latest iOS simulator). Keyboard and pointer steps are skipped with a reason.
-- **SwiftUI runtime layer** (`Support.swift`): `MorficalPartStyle`, `MorficalLength`, `MorficalPointerType`, the inspector
-  and the `MorficalInspect` modifier, tokens in the environment (`morficalTokens`).
+- **SwiftUI runtime layer** (`Support.swift`): `MorphicalPartStyle`, `MorphicalLength`, `MorphicalPointerType`, the inspector
+  and the `MorphicalInspect` modifier, tokens in the environment (`morphicalTokens`).
 - **SwiftUI components:** PRI-12 Pressable, PRI-15 Icon (mapped to SF Symbols), FBK-08 Spinner, ACT-01 Button
   (8 scenarios full, 1 partial, 12 skipped) (`0e2698a`).
 - `docs/targets.md`: SwiftUI section (contract, host, translation of steps and expectations, status).
@@ -572,7 +583,7 @@ private history before it.
 - `npm run stamp` stamps Figma builders too.
 - **SwiftUI package:** minimum iOS 18 and macOS 15 (`Group(subviews:)` and container values for collections), swift-tools 6.0
   in Swift 5 language mode. `check:swift` checks `Behaviors/` too.
-- **SwiftUI tokens:** the transition token type `MorficalTransition` → `MorficalTransitionToken` (clash with the PRI-17 component).
+- **SwiftUI tokens:** the transition token type `MorphicalTransition` → `MorphicalTransitionToken` (clash with the PRI-17 component).
 - **SwiftUI harness:** scenario readiness is detected by the host taking it over, not by the presence of the root (a component
   may start hidden). A name composed of several texts is compared without the joining comma.
 - **SwiftUI conformance:** the host launches once for the whole run and scenarios are switched by `scenario.json` with a run id
@@ -622,7 +633,7 @@ private history before it.
 ### Added
 
 - **Target generator (`tools/generate/`, `npm run generate`):**
-  - Tokens → CSS variables (`--mf-*`, modes through `data-theme`, `@layer` layers) and Swift constants (`MorficalTokens`).
+  - Tokens → CSS variables (`--mf-*`, modes through `data-theme`, `@layer` layers) and Swift constants (`MorphicalTokens`).
   - Spec → component CSS from the `visual` section (expanding `$prop`, conditions to selectors, states by priority).
   - Spec → component contract for React (prop types, defaults, states with suppression, classes, data attributes).
   - Conformance scenarios → tests in Vitest browser mode (Chromium through Playwright), harness `packages/react/test/harness.tsx`.
@@ -728,6 +739,6 @@ private history before it.
 - `TODO.md`: BHV-04, BHV-10 and PRI-12 in state ◐. The BHV-04 item renamed to "Positioning / Floating" to match the name in the spec (`78dd653`).
 - `docs/component-spec.md`: fixed a sentence about schemas (behaviors now have their own schema). The hardcoded MVP layer order replaced with a reference to `npm run validate` (`78dd653`).
 
-[Unreleased]: https://github.com/oskarkalas/morfical/compare/v0.2.0...HEAD
-[0.2.0]: https://github.com/oskarkalas/morfical/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/oskarkalas/morfical/releases/tag/v0.1.0
+[Unreleased]: https://github.com/oskarkalas/morphical/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/oskarkalas/morphical/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/oskarkalas/morphical/releases/tag/v0.1.0

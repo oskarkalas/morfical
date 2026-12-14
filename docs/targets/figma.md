@@ -34,7 +34,7 @@ or the runtime layer changes. Check after an update: the number of sets and of b
   assembling a component set with properties (`mfBuild`, `mfComposite`) and the scenario check (`mfVerify`).
 - **Contract** (template): from each spec, the script gets `anatomy`, `props`, `states`, `visual`, `variants`, `figma`
   and the scenarios usable in Figma (`figmaScenarios`).
-- **Builders** `packages/figma/components/<Name>.js` (LLM, header `@morfical-generated <ID> <Name> <version> inputs:HASH`,
+- **Builders** `packages/figma/components/<Name>.js` (LLM, header `@morphical-generated <ID> <Name> <version> inputs:HASH`,
   `npm run stamp`): they compose the layer tree of one variant. Options `preview` (sample values), `axes`, `previewWidth`,
   `setName` and `rootPart` (a set for a repeated part, Option and Tab), `composite` (a composite component from instances of a set),
   `verifyState`. `npm run generate` reports stale and missing builders as for the other targets.

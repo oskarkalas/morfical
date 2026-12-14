@@ -68,7 +68,7 @@ const ajv = new Ajv2020({ allErrors: true, strict: true, strictRequired: false, 
 const loadSchema = (n) => JSON.parse(fs.readFileSync(path.join(ROOT, 'core/schema', n), 'utf8'));
 ajv.addSchema(loadSchema('component.schema.json'));
 const schemaFor = {
-  component: ajv.getSchema('https://morfical.dev/schema/component.schema.json'),
+  component: ajv.getSchema('https://morphical.dev/schema/component.schema.json'),
   behavior: ajv.compile(loadSchema('behavior.schema.json')),
 };
 // Platform profiles (D8): schema, known capabilities, translation only of words from the a11yRole / a11yState vocabulary.

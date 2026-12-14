@@ -16,9 +16,9 @@ export const CONTRACT_VERSION = '0.3.0';
 
 export const readYaml = (p) => YAML.parse(fs.readFileSync(p, 'utf8'));
 
-// Which Morfical produced something: the git commit in a checkout, the package version when installed (node_modules).
+// Which Morphical produced something: the git commit in a checkout, the package version when installed (node_modules).
 export const PACKAGE = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-export function morficalSource() {
+export function morphicalSource() {
   if (fs.existsSync(path.join(ROOT, '.git'))) {
     try {
       return execFileSync('git', ['-C', ROOT, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
@@ -27,7 +27,7 @@ export function morficalSource() {
   return `v${PACKAGE.version}`;
 }
 
-// Where the generator reads from and writes to. Defaults = Morfical core (this repository). A project (D9) switches them
+// Where the generator reads from and writes to. Defaults = Morphical core (this repository). A project (D9) switches them
 // through configure(): the project's local manifests, profiles and tokens, output into the project (tools/project.mjs generate).
 export const CTX = {
   specDirs: [path.join(ROOT, 'core/components'), path.join(ROOT, 'core/behaviors')],
@@ -35,7 +35,7 @@ export const CTX = {
   tokensDir: path.join(ROOT, 'build/tokens', BRAND),
   outRoot: ROOT,
   contractVersion: CONTRACT_VERSION,
-  pkg: { react: 'packages/react', swiftui: 'packages/swiftui', compose: 'packages/compose/morfical', 'react-native': 'packages/react-native' },
+  pkg: { react: 'packages/react', swiftui: 'packages/swiftui', compose: 'packages/compose/morphical', 'react-native': 'packages/react-native' },
   conformanceDir: 'build/conformance',
 };
 export function configure(o) {

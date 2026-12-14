@@ -67,7 +67,7 @@ a11y:
 fixture:
   description: A paragraph long enough to wrap.
   parts:
-    content: Text "Morfical keeps one specification for every platform. Change a token and every target follows on its next generation."
+    content: Text "Morphical keeps one specification for every platform. Change a token and every target follows on its next generation."
 
 invariants:
   - id: reading-style
@@ -122,7 +122,7 @@ conformance:
     platforms: { exclude: [figma], reason: Runtime behavior. }
     steps:
       - { do: render }
-      - { expect: accessibleName, value: Morfical keeps one specification for every platform. Change a token and every target follows on its next generation. }
+      - { expect: accessibleName, value: Morphical keeps one specification for every platform. Change a token and every target follows on its next generation. }
 
   - id: not-focusable
     title: The paragraph is not a focus stop.

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://morfical.dev/schema/behavior.schema.json",
-  "title": "Morfical behavior specification",
+  "$id": "https://morphical.dev/schema/behavior.schema.json",
+  "title": "Morphical behavior specification",
   "description": "Headless behavior (BHV): logic without appearance that components share (D2). The spec describes the contract: WHAT must happen. Platforms fulfill it by mapping to libraries (React Aria, native SwiftUI). Props, conditions and scenario steps are shared with the component schema.",
   "type": "object",
   "required": [

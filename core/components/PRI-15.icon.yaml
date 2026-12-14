@@ -102,8 +102,8 @@ platforms:
     notes: The map of abstract names to SF Symbols sits next to the lucide map. A missing symbol = a build error.
   compose:
     implementation:
-      - { library: Compose UI, api: "Image with an ImageVector from MorficalIcons (generated lucide paths), ColorFilter.tint" }
-    notes: The same set as web and Figma (lucide), not Material icons. A decorative icon uses hideFromAccessibility, the color without tone comes from LocalMorficalContentColor.
+      - { library: Compose UI, api: "Image with an ImageVector from MorphicalIcons (generated lucide paths), ColorFilter.tint" }
+    notes: The same set as web and Figma (lucide), not Material icons. A decorative icon uses hideFromAccessibility, the color without tone comes from LocalMorphicalContentColor.
   figma:
     componentSetName: Icon
     instanceSwapProps: [name]

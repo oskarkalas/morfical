@@ -2,7 +2,7 @@
 // Data for the documentation website: one JSON with the catalog, every spec (components and behaviors) and the
 // conformance results per target. The website renders it; the repository stays the single source of truth.
 //
-//   node tools/docs-data.mjs [--out build/docs/morfical-docs.json]
+//   node tools/docs-data.mjs [--out build/docs/morphical-docs.json]
 //
 // Reads core/components, core/behaviors, CATALOG.md, build/conformance/<target>.json (run `npm run generate` first)
 // and packages/figma/components (Figma library coverage). Writes nothing else.
@@ -14,7 +14,7 @@ import { ROOT, loadSpecs } from './generate/lib.mjs';
 
 const argv = process.argv.slice(2);
 const opt = (k, d) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : d; };
-const OUT = path.resolve(process.env.INIT_CWD ?? process.cwd(), opt('out', path.join(ROOT, 'build/docs/morfical-docs.json')));
+const OUT = path.resolve(process.env.INIT_CWD ?? process.cwd(), opt('out', path.join(ROOT, 'build/docs/morphical-docs.json')));
 
 // Catalog: sections with their items (ID, name, description, dependencies, phase, status).
 function parseCatalog() {
@@ -64,7 +64,7 @@ let commit = 'unknown';
 try { commit = execFileSync('git', ['-C', ROOT, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim(); } catch {}
 
 const data = {
-  generatedFrom: { repository: 'https://github.com/oskarkalas/morfical', commit },
+  generatedFrom: { repository: 'https://github.com/oskarkalas/morphical', commit },
   targets: Object.fromEntries(TARGETS.map((t) => [t, conformance[t]?.stats ?? null])),
   catalog: parseCatalog(),
   specs: items,

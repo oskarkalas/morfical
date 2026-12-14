@@ -1,13 +1,16 @@
-# Morfical
+# Morphical
 
 **The source of truth for AI coding agents that build UI components.** Connect your agent (Claude Code or any tool
-that can run commands) to Morfical, and it builds your component library from a platform-agnostic description instead
+that can run commands) to Morphical, and it builds your component library from a platform-agnostic description instead
 of guessing: what each component is, its props, states and accessibility, its look in design tokens, how it must
 behave, and what must never change. The agent generates the components in your stack (web, iOS, Android, Figma or
 anything else), and a conformance test kit proves they match.
 
-Morfical is an open source **AI UI specification**, not a component library
-([what that means](https://morfical.com/docs/concepts/ai-ui-specification/)). It ships **context** that the agent
+Morphical was called **Morfical** until December 2026; the website moved from morfical.com to
+[morphical.io](https://morphical.io).
+
+Morphical is an open source **AI UI specification**, not a component library
+([what that means](https://morphical.io/docs/concepts/ai-ui-specification/)). It ships **context** that the agent
 follows, and a CLI that brings it into your project ([install](docs/cli.md)):
 
 - **Manifests:** YAML specs of components and behaviors (anatomy, props, states, a11y, dependencies, test scenarios).
@@ -19,10 +22,10 @@ follows, and a CLI that brings it into your project ([install](docs/cli.md)):
   map onto it.
 
 The manifests travel with the generated components. Each project keeps its own copy, evolves it together with its
-components and uses it as the source of truth for its AI tools. Morfical is the starting catalog, not a dependency.
+components and uses it as the source of truth for its AI tools. Morphical is the starting catalog, not a dependency.
 
-Website and documentation: [morfical.com](https://morfical.com) (a page per component and behavior, the
-[library overview](https://morfical.com/docs/library/) and a [glossary](https://morfical.com/docs/glossary/)).
+Website and documentation: [morphical.io](https://morphical.io) (a page per component and behavior, the
+[library overview](https://morphical.io/docs/library/) and a [glossary](https://morphical.io/docs/glossary/)).
 
 > Czech version of this README: [`README.cs.md`](README.cs.md).
 
@@ -31,13 +34,13 @@ Website and documentation: [morfical.com](https://morfical.com) (a page per comp
 ```
 UI sample (image) ─▶ brand seed + tokens ─┬─▶ [optional] Figma library ─▶ layouts, screens
                                           │        │ look                 ▲ edits back (review diff)
-Morfical manifests ───────────────────────┴─▶ components in your project's code (web, iOS, Android, …)
+Morphical manifests ───────────────────────┴─▶ components in your project's code (web, iOS, Android, …)
                                               behavior, props, states, a11y from the manifests
 ```
 
 1. **Brand:** a `seed.yaml` (colors, type, shape, density, motion) is written from a UI sample or an existing brand.
    Tokens for all modes are derived from it.
-2. **Generation:** Morfical templates deterministically produce tokens, contracts and tests for the target platform.
+2. **Generation:** Morphical templates deterministically produce tokens, contracts and tests for the target platform.
    The component logic is written by the project's LLM from the spec and the contract.
 3. **Verification:** conformance tests built from the spec scenarios check behavior, accessibility and token binding.
    A component is done when it passes.
@@ -121,14 +124,14 @@ npm run check          # validate specs, derive tokens, generate targets, verify
 | `npm run validate` | validates specs: schema, references, dependencies, cycles |
 | `npm run tokens` | derives tokens from the seed and checks WCAG contrast |
 | `npm run generate` | tokens, contracts and tests for targets; reports stale implementations |
-| `npm run stamp` / `npm run verify` | writes input and output hashes into LLM file headers and `morfical.lock.json` / fails on hand edits, unstamped or stale files |
+| `npm run stamp` / `npm run verify` | writes input and output hashes into LLM file headers and `morphical.lock.json` / fails on hand edits, unstamped or stale files |
 | `npm run test:react` | web conformance tests in Chromium |
 | `npm run test:swift` | iOS conformance tests (XCUITest) |
 | `npm run check:swift` | Swift output type check only |
 | `npm run test:compose` | Android conformance tests (Robolectric) |
 | `npm run test:react-native` | React Native conformance tests (Jest, React Native Testing Library) |
 | `npm run figma:import` | review diff of visual edits from Figma (`--apply` writes them into the seed) |
-| `npm run project -- export --to <dir> [ID…]` | copies manifests (with dependencies), schemas, profiles and the seed into `<dir>/morfical/` without overwriting |
+| `npm run project -- export --to <dir> [ID…]` | copies manifests (with dependencies), schemas, profiles and the seed into `<dir>/morphical/` without overwriting |
 | `npm run project -- check <dir>` | checks a project's local manifests: schema, dependencies, cycles, what the project changed |
 | `npm run project -- generate <dir> --into <pkg>` | generates tokens, contracts and tests from the project's local manifests (`--target react`, `swiftui`, `compose`) |
 | `npm run project -- stamp <dir>` | writes input and output hashes into the project's component file headers and its lockfile (`--model`, `--via`) |
@@ -143,20 +146,20 @@ Generated output goes to `build/`, conformance results per target to `build/conf
 ### Install the CLI in your project
 
 ```bash
-npm i -D github:oskarkalas/morfical#v0.2.0          # or without installing: npx github:oskarkalas/morfical#v0.2.0 <command>
-npx morfical catalog button                  # what Morfical offers, ● = already in your project
-npx morfical export --target react ACT-01    # manifests with dependencies into morfical/, a pointer in AGENTS.md and CLAUDE.md
-npx morfical check                           # local manifests and their guardrails
-npx morfical generate --target react --into ui
-npx morfical verify                          # in CI: no hand-edited or stale generated code
+npm i -D github:oskarkalas/morphical#v0.2.0          # or without installing: npx github:oskarkalas/morphical#v0.2.0 <command>
+npx morphical catalog button                  # what Morphical offers, ● = already in your project
+npx morphical export --target react ACT-01    # manifests with dependencies into morphical/, a pointer in AGENTS.md and CLAUDE.md
+npx morphical check                           # local manifests and their guardrails
+npx morphical generate --target react --into ui
+npx morphical verify                          # in CI: no hand-edited or stale generated code
 ```
 
 The package carries the manifests, schemas, platform profiles, token recipes, the catalog, the guide and the skills, so
-an AI tool in your project finds new specs in `node_modules/morfical` and the CLI. Projects without Node can run
-`node <checkout>/bin/morfical.mjs` the same way. Installation, every command and the everyday tasks are described in
-[docs/cli.md](docs/cli.md) (also at [morfical.com/docs/cli](https://morfical.com/docs/cli/)).
+an AI tool in your project finds new specs in `node_modules/morphical` and the CLI. Projects without Node can run
+`node <checkout>/bin/morphical.mjs` the same way. Installation, every command and the everyday tasks are described in
+[docs/cli.md](docs/cli.md) (also at [morphical.io/docs/cli](https://morphical.io/docs/cli/)).
 
-### Use Morfical in your project
+### Use Morphical in your project
 
 0. Follow the step-by-step [guide](docs/guide.md). An AI skill or plugin can walk you through it, but is not required.
 1. Adjust `brand/seed.yaml` to your brand (or derive it from a UI sample) and run `npm run tokens`.
@@ -168,7 +171,7 @@ an AI tool in your project finds new specs in `node_modules/morfical` and the CL
    generated code.
 5. Keep the manifests. Generation copies each component's manifest (and those of its dependencies) into your
    project. From then on that local copy is the source of truth for your project and its AI tools: a project-specific
-   change goes into the local manifest first, then into the code and the tests. The original manifest in Morfical
+   change goes into the local manifest first, then into the code and the tests. The original manifest in Morphical
    is not consulted again, so your context evolves with your project while keeping the dependencies between
    components ([decision D9](docs/generation-flow.md#manifests-in-the-project-d9)). `check` guards what the manifest
    marks as fixed and its invariants ([D11–D13](docs/generation-flow.md#manifest-as-source-ai-as-compiler-d11d13)).
@@ -204,14 +207,14 @@ an AI tool in your project finds new specs in `node_modules/morfical` and the CL
 ## AI guide (optional)
 
 The process works with any AI tool or none: it is in [`docs/guide.md`](docs/guide.md) and the tools. The `skills/`
-folder adds guide skills (`SKILL.md` format): `morfical` walks you from an image, a Figma file or a conversation to
-verified components, `morfical-react`, `morfical-swiftui`, `morfical-compose` and `morfical-react-native` write code for one platform,
-`morfical-new-target` adds a platform. In Claude Code the repository is also a plugin with these skills and a hook
+folder adds guide skills (`SKILL.md` format): `morphical` walks you from an image, a Figma file or a conversation to
+verified components, `morphical-react`, `morphical-swiftui`, `morphical-compose` and `morphical-react-native` write code for one platform,
+`morphical-new-target` adds a platform. In Claude Code the repository is also a plugin with these skills and a hook
 that checks your project's manifests after every edit:
 
 ```
-/plugin marketplace add oskarkalas/morfical
-/plugin install morfical@morfical
+/plugin marketplace add oskarkalas/morphical
+/plugin install morphical@morphical
 ```
 
 ## Contributing
@@ -221,11 +224,11 @@ Contributions are welcome. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) first: ever
 
 ## Support
 
-Morfical is free and open source. If it saves you time, you can support its development:
+Morphical is free and open source. If it saves you time, you can support its development:
 
 [![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/oskarkalas)
 
 ## License
 
 Code, specs, tokens and documentation are licensed under the [Apache License 2.0](LICENSE).
-The name "Morfical" and its logo are not covered by the license, see [`NOTICE`](NOTICE).
+The name "Morphical" and its logo are not covered by the license, see [`NOTICE`](NOTICE).

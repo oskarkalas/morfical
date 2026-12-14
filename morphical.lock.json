@@ -1,0 +1,3006 @@
+{
+  "about": "Morphical lockfile (D12): for each LLM-written file, the manifest state it was written from (inputs), the hash of the reviewed file (output), and the model and skill or prompt that wrote it. Written by stamp, checked by verify. Do not edit by hand.",
+  "files": {
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/behaviors/Collection.kt": {
+      "id": "BHV-09",
+      "version": "0.2.0",
+      "inputs": "3796e4364694eaa6",
+      "output": "3f9f5aa30dfa13e6",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/behaviors/Field.kt": {
+      "id": "FRM-02",
+      "version": "0.2.1",
+      "inputs": "73a090b165bfedaf",
+      "output": "f9f40851ec34c009",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/behaviors/Presence.kt": {
+      "id": "BHV-10",
+      "version": "0.2.0",
+      "inputs": "4bde0a7489346f92",
+      "output": "932d723a224841aa",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Alert.kt": {
+      "id": "FBK-01",
+      "version": "0.3.0",
+      "inputs": "417104204160ac1c",
+      "output": "91d3a98a5e4bf324",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Box.kt": {
+      "id": "PRI-01",
+      "version": "0.2.0",
+      "inputs": "5969fec5819d0131",
+      "output": "4dc022798020fffe",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Button.kt": {
+      "id": "ACT-01",
+      "version": "0.2.0",
+      "inputs": "efa1401e097930b0",
+      "output": "e3f4eebf07297755",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Card.kt": {
+      "id": "DAT-06",
+      "version": "0.2.0",
+      "inputs": "f74ff10124f12c65",
+      "output": "1de9167598f21ba4",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Center.kt": {
+      "id": "PRI-05",
+      "version": "0.1.0",
+      "inputs": "a0cfc3dc110a74d5",
+      "output": "9bbce97adf429970",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/CloseButton.kt": {
+      "id": "ACT-09",
+      "version": "0.2.0",
+      "inputs": "0ccc40817b819f0a",
+      "output": "897e2461576a3fc4",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Code.kt": {
+      "id": "TYP-06",
+      "version": "0.1.0",
+      "inputs": "4fa6eaa49feb6a2c",
+      "output": "4fe5e8ccebad9616",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Collapsible.kt": {
+      "id": "DAT-14",
+      "version": "0.2.0",
+      "inputs": "a55b67f9ac890ad8",
+      "output": "a79936752d08235e",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Dialog.kt": {
+      "id": "OVL-07",
+      "version": "0.3.1",
+      "inputs": "bc6080b0226e22dc",
+      "output": "5dda4ea6e50eb8d5",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Divider.kt": {
+      "id": "PRI-07",
+      "version": "0.2.0",
+      "inputs": "a90d3d83f0008e77",
+      "output": "9555c5d74f293723",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/ErrorMessage.kt": {
+      "id": "FRM-04",
+      "version": "0.2.1",
+      "inputs": "a34265b77c86a0f8",
+      "output": "e2cea885feaa1683",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/FormField.kt": {
+      "id": "FRM-02",
+      "version": "0.2.1",
+      "inputs": "73a090b165bfedaf",
+      "output": "3e0eee5eea6dc23e",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Heading.kt": {
+      "id": "TYP-02",
+      "version": "0.2.1",
+      "inputs": "d313e174bcfafc0c",
+      "output": "6e70435cc8d12a12",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/HelperText.kt": {
+      "id": "FRM-03",
+      "version": "0.2.0",
+      "inputs": "a30ab6c83a4dd03e",
+      "output": "7f51172df34f12ff",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Checkbox.kt": {
+      "id": "SEL-01",
+      "version": "0.3.0",
+      "inputs": "41e1bd4d509d9c5d",
+      "output": "64768b066a5d4274",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Icon.kt": {
+      "id": "PRI-15",
+      "version": "0.2.0",
+      "inputs": "c9b82d4308e780b6",
+      "output": "104aa51f0d0ad4df",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/IconButton.kt": {
+      "id": "ACT-02",
+      "version": "0.2.0",
+      "inputs": "e66ae1d1e07ab924",
+      "output": "ca449426127b8b96",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Inline.kt": {
+      "id": "PRI-03",
+      "version": "0.2.0",
+      "inputs": "febeae016a3ac660",
+      "output": "ae981c12531531c3",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Kbd.kt": {
+      "id": "TYP-07",
+      "version": "0.1.0",
+      "inputs": "ef1893fb9f092b43",
+      "output": "e2ebadcf18f2b844",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Label.kt": {
+      "id": "TYP-04",
+      "version": "0.2.1",
+      "inputs": "82be3c0bd62ebace",
+      "output": "32cab2a551a4f184",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Link.kt": {
+      "id": "TYP-05",
+      "version": "0.3.1",
+      "inputs": "2c1541c1f5370a16",
+      "output": "1d95005a39f89dac",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Listbox.kt": {
+      "id": "SEL-08",
+      "version": "0.2.0",
+      "inputs": "f546df1ccc80bdf7",
+      "output": "ee3342a6a3ac0f59",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Overlay.kt": {
+      "id": "OVL-06",
+      "version": "0.2.0",
+      "inputs": "b249eb6553846dc0",
+      "output": "b2832e446b1d41c2",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Paragraph.kt": {
+      "id": "TYP-03",
+      "version": "0.1.0",
+      "inputs": "79e77106fcfc9617",
+      "output": "697cc8c63d62cf88",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Popover.kt": {
+      "id": "OVL-01",
+      "version": "0.2.0",
+      "inputs": "babec56e8e933cf7",
+      "output": "8e5e1ef5e482cbbd",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Pressable.kt": {
+      "id": "PRI-12",
+      "version": "0.2.0",
+      "inputs": "9d37cc4dbb15f700",
+      "output": "0a850e82dad63c76",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Select.kt": {
+      "id": "SEL-05",
+      "version": "0.2.0",
+      "inputs": "9d1bb76fd9c0f812",
+      "output": "8f6d730d6582366b",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Slot.kt": {
+      "id": "PRI-13",
+      "version": "0.2.0",
+      "inputs": "909d36fb0d1d665b",
+      "output": "973619e8b62f0324",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Spacer.kt": {
+      "id": "PRI-06",
+      "version": "0.1.0",
+      "inputs": "f008384640571cb9",
+      "output": "9e8badb3bc4bf10e",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Spinner.kt": {
+      "id": "FBK-08",
+      "version": "0.2.0",
+      "inputs": "18813a9839c76420",
+      "output": "b4b49c7c6fdb189e",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Stack.kt": {
+      "id": "PRI-02",
+      "version": "0.2.0",
+      "inputs": "ca5e2a770f8536c7",
+      "output": "534829cf7f5a5290",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Surface.kt": {
+      "id": "PRI-10",
+      "version": "0.2.1",
+      "inputs": "dedf99ddec4ee2c7",
+      "output": "9e4555a1fc8b7787",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Tabs.kt": {
+      "id": "NAV-05",
+      "version": "0.2.0",
+      "inputs": "dbcd27ba8126b375",
+      "output": "778b4e8a9cf20ea3",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Text.kt": {
+      "id": "TYP-01",
+      "version": "0.2.0",
+      "inputs": "669ff68e9116c2d0",
+      "output": "d9bbed80d23f722e",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/TextField.kt": {
+      "id": "FRM-06",
+      "version": "0.2.0",
+      "inputs": "d722570d5aee3fa2",
+      "output": "f7ef73ae14ec3a5d",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/ThemeProvider.kt": {
+      "id": "SYS-01",
+      "version": "0.2.0",
+      "inputs": "c547fa59b678958b",
+      "output": "d5afbb440109fa99",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Tooltip.kt": {
+      "id": "OVL-02",
+      "version": "0.2.0",
+      "inputs": "255d4984108f9c10",
+      "output": "7dc1b4d11e8cf0b0",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Transition.kt": {
+      "id": "PRI-17",
+      "version": "0.2.0",
+      "inputs": "dac7b610246479a0",
+      "output": "bd5ab2c218aa96db",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/VisuallyHidden.kt": {
+      "id": "PRI-14",
+      "version": "0.2.0",
+      "inputs": "73e63e0d1e87c247",
+      "output": "ef4abf0a03bab5d2",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/AlertFixture.kt": {
+      "id": "FBK-01",
+      "version": "0.3.0",
+      "inputs": "417104204160ac1c",
+      "output": "8ea13c77af5aca7d",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/CardFixture.kt": {
+      "id": "DAT-06",
+      "version": "0.2.0",
+      "inputs": "f74ff10124f12c65",
+      "output": "0ac30490fc5f1fd2",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/CenterFixture.kt": {
+      "id": "PRI-05",
+      "version": "0.1.0",
+      "inputs": "a0cfc3dc110a74d5",
+      "output": "3444a86797e2a0a4",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/CodeFixture.kt": {
+      "id": "TYP-06",
+      "version": "0.1.0",
+      "inputs": "4fa6eaa49feb6a2c",
+      "output": "d55ba35a1b839e47",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/CollapsibleFixture.kt": {
+      "id": "DAT-14",
+      "version": "0.2.0",
+      "inputs": "a55b67f9ac890ad8",
+      "output": "d1b122a005629dcc",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/DialogFixture.kt": {
+      "id": "OVL-07",
+      "version": "0.3.1",
+      "inputs": "bc6080b0226e22dc",
+      "output": "07fd29c1576b1f63",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/ErrorMessageFixture.kt": {
+      "id": "FRM-04",
+      "version": "0.2.1",
+      "inputs": "a34265b77c86a0f8",
+      "output": "22d30f59026658cc",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/FormFieldFixture.kt": {
+      "id": "FRM-02",
+      "version": "0.2.1",
+      "inputs": "73a090b165bfedaf",
+      "output": "1638d2ed2ac550bc",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/HeadingFixture.kt": {
+      "id": "TYP-02",
+      "version": "0.2.1",
+      "inputs": "d313e174bcfafc0c",
+      "output": "5ef765f00ae75aa1",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/HelperTextFixture.kt": {
+      "id": "FRM-03",
+      "version": "0.2.0",
+      "inputs": "a30ab6c83a4dd03e",
+      "output": "db75f072a1148c01",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/IconButtonFixture.kt": {
+      "id": "ACT-02",
+      "version": "0.2.0",
+      "inputs": "e66ae1d1e07ab924",
+      "output": "3c7226d004871046",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/IconFixture.kt": {
+      "id": "PRI-15",
+      "version": "0.2.0",
+      "inputs": "c9b82d4308e780b6",
+      "output": "776be1bd1a2f084d",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/KbdFixture.kt": {
+      "id": "TYP-07",
+      "version": "0.1.0",
+      "inputs": "ef1893fb9f092b43",
+      "output": "5c7f80f3c044da7a",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/LabelFixture.kt": {
+      "id": "TYP-04",
+      "version": "0.2.1",
+      "inputs": "82be3c0bd62ebace",
+      "output": "3c6c5fab467cccf3",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/LinkFixture.kt": {
+      "id": "TYP-05",
+      "version": "0.3.1",
+      "inputs": "2c1541c1f5370a16",
+      "output": "3bd2ccfc8d7dda10",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/ListboxFixture.kt": {
+      "id": "SEL-08",
+      "version": "0.2.0",
+      "inputs": "f546df1ccc80bdf7",
+      "output": "37c3d903ed1e6b43",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/ParagraphFixture.kt": {
+      "id": "TYP-03",
+      "version": "0.1.0",
+      "inputs": "79e77106fcfc9617",
+      "output": "0010a688ac23363e",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/PopoverFixture.kt": {
+      "id": "OVL-01",
+      "version": "0.2.0",
+      "inputs": "babec56e8e933cf7",
+      "output": "2762d0268b23846b",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/PressableFixture.kt": {
+      "id": "PRI-12",
+      "version": "0.2.0",
+      "inputs": "9d37cc4dbb15f700",
+      "output": "69cc3bf4331a1b13",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/SelectFixture.kt": {
+      "id": "SEL-05",
+      "version": "0.2.0",
+      "inputs": "9d1bb76fd9c0f812",
+      "output": "6b70c3f19825aba5",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/SlotFixture.kt": {
+      "id": "PRI-13",
+      "version": "0.2.0",
+      "inputs": "909d36fb0d1d665b",
+      "output": "f199059b9cc7fdb9",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/TabsFixture.kt": {
+      "id": "NAV-05",
+      "version": "0.2.0",
+      "inputs": "dbcd27ba8126b375",
+      "output": "4e4a1158824ed829",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/TextFieldFixture.kt": {
+      "id": "FRM-06",
+      "version": "0.2.0",
+      "inputs": "d722570d5aee3fa2",
+      "output": "bba98c32bb4be302",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/TextFixture.kt": {
+      "id": "TYP-01",
+      "version": "0.2.0",
+      "inputs": "669ff68e9116c2d0",
+      "output": "9bd51a92177c11af",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/ThemeProviderFixture.kt": {
+      "id": "SYS-01",
+      "version": "0.2.0",
+      "inputs": "c547fa59b678958b",
+      "output": "7d874d1c1cb8b875",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/TooltipFixture.kt": {
+      "id": "OVL-02",
+      "version": "0.2.0",
+      "inputs": "255d4984108f9c10",
+      "output": "cc5d70c5aa1f3e0a",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/TransitionFixture.kt": {
+      "id": "PRI-17",
+      "version": "0.2.0",
+      "inputs": "dac7b610246479a0",
+      "output": "62623949d918dc93",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures/VisuallyHiddenFixture.kt": {
+      "id": "PRI-14",
+      "version": "0.2.0",
+      "inputs": "73e63e0d1e87c247",
+      "output": "ec24a09bec3859d7",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/figma/components/Alert.js": {
+      "id": "FBK-01",
+      "version": "0.3.0",
+      "inputs": "417104204160ac1c",
+      "output": "e86b7670de823359",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/figma/components/Button.js": {
+      "id": "ACT-01",
+      "version": "0.2.0",
+      "inputs": "efa1401e097930b0",
+      "output": "b7402ab092a700c3",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/figma/components/Card.js": {
+      "id": "DAT-06",
+      "version": "0.2.0",
+      "inputs": "f74ff10124f12c65",
+      "output": "2416edfae6e64408",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/figma/components/CloseButton.js": {
+      "id": "ACT-09",
+      "version": "0.2.0",
+      "inputs": "0ccc40817b819f0a",
+      "output": "d0184048878d8bb8",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/figma/components/Collapsible.js": {
+      "id": "DAT-14",
+      "version": "0.2.0",
+      "inputs": "a55b67f9ac890ad8",
+      "output": "ec331241ef781ecd",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/figma/components/Dialog.js": {
+      "id": "OVL-07",
+      "version": "0.3.1",
+      "inputs": "bc6080b0226e22dc",
+      "output": "d6745c0e41693bf8",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/figma/components/Divider.js": {
+      "id": "PRI-07",
+      "version": "0.2.0",
+      "inputs": "a90d3d83f0008e77",
+      "output": "a55bd74632532954",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/figma/components/ErrorMessage.js": {
+      "id": "FRM-04",
+      "version": "0.2.1",
+      "inputs": "a34265b77c86a0f8",
+      "output": "b85fa17aa99be252",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/figma/components/FormField.js": {
+      "id": "FRM-02",
+      "version": "0.2.1",
+      "inputs": "73a090b165bfedaf",
+      "output": "300c1509d4d43b78",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/figma/components/HelperText.js": {
+      "id": "FRM-03",
+      "version": "0.2.0",
+      "inputs": "a30ab6c83a4dd03e",
+      "output": "3c3912d5e179e9a3",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/figma/components/Checkbox.js": {
+      "id": "SEL-01",
+      "version": "0.3.0",
+      "inputs": "41e1bd4d509d9c5d",
+      "output": "43bd29c6344bf253",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/figma/components/Icon.js": {
+      "id": "PRI-15",
+      "version": "0.2.0",
+      "inputs": "c9b82d4308e780b6",
+      "output": "7ced405f0943dbc4",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/figma/components/IconButton.js": {
+      "id": "ACT-02",
+      "version": "0.2.0",
+      "inputs": "e66ae1d1e07ab924",
+      "output": "44f1b0c80161dc5f",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/figma/components/Label.js": {
+      "id": "TYP-04",
+      "version": "0.2.1",
+      "inputs": "82be3c0bd62ebace",
+      "output": "b9a3019ce024195d",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/figma/components/Link.js": {
+      "id": "TYP-05",
+      "version": "0.3.1",
+      "inputs": "2c1541c1f5370a16",
+      "output": "1d37ef71135f677b",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/figma/components/Listbox.js": {
+      "id": "SEL-08",
+      "version": "0.2.0",
+      "inputs": "f546df1ccc80bdf7",
+      "output": "d4a546b4e92f666c",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/figma/components/Overlay.js": {
+      "id": "OVL-06",
+      "version": "0.2.0",
+      "inputs": "b249eb6553846dc0",
+      "output": "0a1c585d53407036",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/figma/components/Popover.js": {
+      "id": "OVL-01",
+      "version": "0.2.0",
+      "inputs": "babec56e8e933cf7",
+      "output": "f7bd5aad29ce7461",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/figma/components/Select.js": {
+      "id": "SEL-05",
+      "version": "0.2.0",
+      "inputs": "9d1bb76fd9c0f812",
+      "output": "7a87e1e75952f224",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/figma/components/Spinner.js": {
+      "id": "FBK-08",
+      "version": "0.2.0",
+      "inputs": "18813a9839c76420",
+      "output": "520e83bbabe0d899",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/figma/components/Surface.js": {
+      "id": "PRI-10",
+      "version": "0.2.1",
+      "inputs": "dedf99ddec4ee2c7",
+      "output": "7158ce6997dc38f2",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/figma/components/Tabs.js": {
+      "id": "NAV-05",
+      "version": "0.2.0",
+      "inputs": "dbcd27ba8126b375",
+      "output": "c22ed45316441b54",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/figma/components/TextField.js": {
+      "id": "FRM-06",
+      "version": "0.2.0",
+      "inputs": "d722570d5aee3fa2",
+      "output": "4b3b73d5acd5d341",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/figma/components/Tooltip.js": {
+      "id": "OVL-02",
+      "version": "0.2.0",
+      "inputs": "255d4984108f9c10",
+      "output": "3765140e8f6153ea",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/behaviors/collection.ts": {
+      "id": "BHV-09",
+      "version": "0.2.0",
+      "inputs": "3796e4364694eaa6",
+      "output": "92a77e4fca584bed",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/behaviors/controllableState.ts": {
+      "id": "BHV-02",
+      "version": "0.2.0",
+      "inputs": "1ad25a0d9d9083ce",
+      "output": "c684b97bed6c6389",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/behaviors/dismissableLayer.ts": {
+      "id": "BHV-05",
+      "version": "0.2.0",
+      "inputs": "5326b61074a5f2c3",
+      "output": "6106313564ac427f",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/behaviors/positioning.ts": {
+      "id": "BHV-04",
+      "version": "0.3.0",
+      "inputs": "f758c02d1103922f",
+      "output": "f08dadf497c20930",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/behaviors/presence.ts": {
+      "id": "BHV-10",
+      "version": "0.2.0",
+      "inputs": "4bde0a7489346f92",
+      "output": "454bed9e2a9f7f33",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Alert.tsx": {
+      "id": "FBK-01",
+      "version": "0.3.0",
+      "inputs": "417104204160ac1c",
+      "output": "c1d66e7a8a74e6ae",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Box.tsx": {
+      "id": "PRI-01",
+      "version": "0.2.0",
+      "inputs": "5969fec5819d0131",
+      "output": "26735f582f0a28c7",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Button.tsx": {
+      "id": "ACT-01",
+      "version": "0.2.0",
+      "inputs": "efa1401e097930b0",
+      "output": "941d0290ebc2eb4b",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Card.tsx": {
+      "id": "DAT-06",
+      "version": "0.2.0",
+      "inputs": "f74ff10124f12c65",
+      "output": "998eb9a1415bdb9b",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Center.tsx": {
+      "id": "PRI-05",
+      "version": "0.1.0",
+      "inputs": "a0cfc3dc110a74d5",
+      "output": "962d5e63b63cf3ca",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/CloseButton.tsx": {
+      "id": "ACT-09",
+      "version": "0.2.0",
+      "inputs": "0ccc40817b819f0a",
+      "output": "7d992935ce018c58",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Code.tsx": {
+      "id": "TYP-06",
+      "version": "0.1.0",
+      "inputs": "4fa6eaa49feb6a2c",
+      "output": "3a3bb36aa8a94152",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Collapsible.tsx": {
+      "id": "DAT-14",
+      "version": "0.2.0",
+      "inputs": "a55b67f9ac890ad8",
+      "output": "9031349889c867af",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Dialog.tsx": {
+      "id": "OVL-07",
+      "version": "0.3.1",
+      "inputs": "bc6080b0226e22dc",
+      "output": "d0b0fb7f228c2026",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Divider.tsx": {
+      "id": "PRI-07",
+      "version": "0.2.0",
+      "inputs": "a90d3d83f0008e77",
+      "output": "7a4fb68b6eaf8f6c",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/ErrorMessage.tsx": {
+      "id": "FRM-04",
+      "version": "0.2.1",
+      "inputs": "a34265b77c86a0f8",
+      "output": "2b224406bfe3b627",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/FormField.tsx": {
+      "id": "FRM-02",
+      "version": "0.2.1",
+      "inputs": "73a090b165bfedaf",
+      "output": "b1f28f944aea8c75",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Heading.tsx": {
+      "id": "TYP-02",
+      "version": "0.2.1",
+      "inputs": "d313e174bcfafc0c",
+      "output": "3cbdda2658d41079",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/HelperText.tsx": {
+      "id": "FRM-03",
+      "version": "0.2.0",
+      "inputs": "a30ab6c83a4dd03e",
+      "output": "4f58aa5d2991be5c",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Checkbox.tsx": {
+      "id": "SEL-01",
+      "version": "0.3.0",
+      "inputs": "41e1bd4d509d9c5d",
+      "output": "3fbd2e1e65321f74",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Icon.tsx": {
+      "id": "PRI-15",
+      "version": "0.2.0",
+      "inputs": "c9b82d4308e780b6",
+      "output": "be5e286513caa64f",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/IconButton.tsx": {
+      "id": "ACT-02",
+      "version": "0.2.0",
+      "inputs": "e66ae1d1e07ab924",
+      "output": "7ceda65a6dc0a856",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Inline.tsx": {
+      "id": "PRI-03",
+      "version": "0.2.0",
+      "inputs": "febeae016a3ac660",
+      "output": "bef43d8cc4d5cbc1",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Kbd.tsx": {
+      "id": "TYP-07",
+      "version": "0.1.0",
+      "inputs": "ef1893fb9f092b43",
+      "output": "7137a6474023b854",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Label.tsx": {
+      "id": "TYP-04",
+      "version": "0.2.1",
+      "inputs": "82be3c0bd62ebace",
+      "output": "ed380e3e5d5c2376",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Link.tsx": {
+      "id": "TYP-05",
+      "version": "0.3.1",
+      "inputs": "2c1541c1f5370a16",
+      "output": "c52c6fa6b680c1e4",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Listbox.tsx": {
+      "id": "SEL-08",
+      "version": "0.2.0",
+      "inputs": "f546df1ccc80bdf7",
+      "output": "27f95c7d0483a58a",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Overlay.tsx": {
+      "id": "OVL-06",
+      "version": "0.2.0",
+      "inputs": "b249eb6553846dc0",
+      "output": "eef9c1640398dcb3",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Paragraph.tsx": {
+      "id": "TYP-03",
+      "version": "0.1.0",
+      "inputs": "79e77106fcfc9617",
+      "output": "801e117e7a78c51c",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Popover.tsx": {
+      "id": "OVL-01",
+      "version": "0.2.0",
+      "inputs": "babec56e8e933cf7",
+      "output": "510d52c4d59748f4",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Pressable.tsx": {
+      "id": "PRI-12",
+      "version": "0.2.0",
+      "inputs": "9d37cc4dbb15f700",
+      "output": "3077fc5458f58364",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Select.tsx": {
+      "id": "SEL-05",
+      "version": "0.2.0",
+      "inputs": "9d1bb76fd9c0f812",
+      "output": "039990d8f1e3292f",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Slot.tsx": {
+      "id": "PRI-13",
+      "version": "0.2.0",
+      "inputs": "909d36fb0d1d665b",
+      "output": "72980039df3fbd48",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Spacer.tsx": {
+      "id": "PRI-06",
+      "version": "0.1.0",
+      "inputs": "f008384640571cb9",
+      "output": "bbb92b5d14f61046",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Spinner.tsx": {
+      "id": "FBK-08",
+      "version": "0.2.0",
+      "inputs": "18813a9839c76420",
+      "output": "c6e50184ae3e7154",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Stack.tsx": {
+      "id": "PRI-02",
+      "version": "0.2.0",
+      "inputs": "ca5e2a770f8536c7",
+      "output": "26f90b633d24e9d8",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Surface.tsx": {
+      "id": "PRI-10",
+      "version": "0.2.1",
+      "inputs": "dedf99ddec4ee2c7",
+      "output": "ae06f607afb51077",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Tabs.tsx": {
+      "id": "NAV-05",
+      "version": "0.2.0",
+      "inputs": "dbcd27ba8126b375",
+      "output": "095a0da1ae332c91",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Text.tsx": {
+      "id": "TYP-01",
+      "version": "0.2.0",
+      "inputs": "669ff68e9116c2d0",
+      "output": "0f5ade790e36f4a2",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/TextField.tsx": {
+      "id": "FRM-06",
+      "version": "0.2.0",
+      "inputs": "d722570d5aee3fa2",
+      "output": "da94cd1746e963c6",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/ThemeProvider.tsx": {
+      "id": "SYS-01",
+      "version": "0.2.0",
+      "inputs": "c547fa59b678958b",
+      "output": "ea4624a5abcd7699",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Tooltip.tsx": {
+      "id": "OVL-02",
+      "version": "0.2.0",
+      "inputs": "255d4984108f9c10",
+      "output": "e6deb7e8ecd77433",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Transition.tsx": {
+      "id": "PRI-17",
+      "version": "0.2.0",
+      "inputs": "dac7b610246479a0",
+      "output": "537b749ee9b1d86c",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/VisuallyHidden.tsx": {
+      "id": "PRI-14",
+      "version": "0.2.0",
+      "inputs": "73e63e0d1e87c247",
+      "output": "7cd1be719197d71d",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/Alert.fixture.tsx": {
+      "id": "FBK-01",
+      "version": "0.3.0",
+      "inputs": "417104204160ac1c",
+      "output": "43c865889cfc3623",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/Card.fixture.tsx": {
+      "id": "DAT-06",
+      "version": "0.2.0",
+      "inputs": "f74ff10124f12c65",
+      "output": "4361089fa2b97483",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/Center.fixture.tsx": {
+      "id": "PRI-05",
+      "version": "0.1.0",
+      "inputs": "a0cfc3dc110a74d5",
+      "output": "af5ef3aa1f1a0ab0",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/Code.fixture.tsx": {
+      "id": "TYP-06",
+      "version": "0.1.0",
+      "inputs": "4fa6eaa49feb6a2c",
+      "output": "48cfc18ded83f30d",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/Collapsible.fixture.tsx": {
+      "id": "DAT-14",
+      "version": "0.2.0",
+      "inputs": "a55b67f9ac890ad8",
+      "output": "17c019209c663324",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/Dialog.fixture.tsx": {
+      "id": "OVL-07",
+      "version": "0.3.1",
+      "inputs": "bc6080b0226e22dc",
+      "output": "f52bc1c07690b22f",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/ErrorMessage.fixture.tsx": {
+      "id": "FRM-04",
+      "version": "0.2.1",
+      "inputs": "a34265b77c86a0f8",
+      "output": "46067b7243a3954e",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/FormField.fixture.tsx": {
+      "id": "FRM-02",
+      "version": "0.2.1",
+      "inputs": "73a090b165bfedaf",
+      "output": "f70bd754427847c0",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/Heading.fixture.tsx": {
+      "id": "TYP-02",
+      "version": "0.2.1",
+      "inputs": "d313e174bcfafc0c",
+      "output": "5519d4b862a7d77c",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/HelperText.fixture.tsx": {
+      "id": "FRM-03",
+      "version": "0.2.0",
+      "inputs": "a30ab6c83a4dd03e",
+      "output": "25320e777b378d99",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/Icon.fixture.tsx": {
+      "id": "PRI-15",
+      "version": "0.2.0",
+      "inputs": "c9b82d4308e780b6",
+      "output": "26d4b6a5d2999a09",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/IconButton.fixture.tsx": {
+      "id": "ACT-02",
+      "version": "0.2.0",
+      "inputs": "e66ae1d1e07ab924",
+      "output": "6da9fc77f5750d49",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/Kbd.fixture.tsx": {
+      "id": "TYP-07",
+      "version": "0.1.0",
+      "inputs": "ef1893fb9f092b43",
+      "output": "a62e8c441040bca0",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/Label.fixture.tsx": {
+      "id": "TYP-04",
+      "version": "0.2.1",
+      "inputs": "82be3c0bd62ebace",
+      "output": "6673d5f113d41e9c",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/Link.fixture.tsx": {
+      "id": "TYP-05",
+      "version": "0.3.1",
+      "inputs": "2c1541c1f5370a16",
+      "output": "e96a859d547bd9bf",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/Listbox.fixture.tsx": {
+      "id": "SEL-08",
+      "version": "0.2.0",
+      "inputs": "f546df1ccc80bdf7",
+      "output": "34f263dea855aa40",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/Paragraph.fixture.tsx": {
+      "id": "TYP-03",
+      "version": "0.1.0",
+      "inputs": "79e77106fcfc9617",
+      "output": "32b407e37cb6e74f",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/Popover.fixture.tsx": {
+      "id": "OVL-01",
+      "version": "0.2.0",
+      "inputs": "babec56e8e933cf7",
+      "output": "dfec845edefdf9a0",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/Pressable.fixture.tsx": {
+      "id": "PRI-12",
+      "version": "0.2.0",
+      "inputs": "9d37cc4dbb15f700",
+      "output": "d5e427571e02ffa1",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/Select.fixture.tsx": {
+      "id": "SEL-05",
+      "version": "0.2.0",
+      "inputs": "9d1bb76fd9c0f812",
+      "output": "18451e0ba16ff545",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/Slot.fixture.tsx": {
+      "id": "PRI-13",
+      "version": "0.2.0",
+      "inputs": "909d36fb0d1d665b",
+      "output": "d66c6454b4ed1297",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/Tabs.fixture.tsx": {
+      "id": "NAV-05",
+      "version": "0.2.0",
+      "inputs": "dbcd27ba8126b375",
+      "output": "73c2a3d2731a6e40",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/Text.fixture.tsx": {
+      "id": "TYP-01",
+      "version": "0.2.0",
+      "inputs": "669ff68e9116c2d0",
+      "output": "d354dc68d6551756",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/TextField.fixture.tsx": {
+      "id": "FRM-06",
+      "version": "0.2.0",
+      "inputs": "d722570d5aee3fa2",
+      "output": "1491136d16f73ce2",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/ThemeProvider.fixture.tsx": {
+      "id": "SYS-01",
+      "version": "0.2.0",
+      "inputs": "c547fa59b678958b",
+      "output": "754b7c18f3ec4494",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/Tooltip.fixture.tsx": {
+      "id": "OVL-02",
+      "version": "0.2.0",
+      "inputs": "255d4984108f9c10",
+      "output": "878de2fc2d9a06c8",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/Transition.fixture.tsx": {
+      "id": "PRI-17",
+      "version": "0.2.0",
+      "inputs": "dac7b610246479a0",
+      "output": "6a224d6975f14f3b",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/VisuallyHidden.fixture.tsx": {
+      "id": "PRI-14",
+      "version": "0.2.0",
+      "inputs": "73e63e0d1e87c247",
+      "output": "97af70ac42b253ae",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/behaviors/collection.ts": {
+      "id": "BHV-09",
+      "version": "0.2.0",
+      "inputs": "3796e4364694eaa6",
+      "output": "cd48e234b8f19f31",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/behaviors/controllableState.ts": {
+      "id": "BHV-02",
+      "version": "0.2.0",
+      "inputs": "1ad25a0d9d9083ce",
+      "output": "c684b97bed6c6389",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/behaviors/dismissableLayer.ts": {
+      "id": "BHV-05",
+      "version": "0.2.0",
+      "inputs": "5326b61074a5f2c3",
+      "output": "dea1d4fb6b72888d",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/behaviors/focusScope.ts": {
+      "id": "BHV-06",
+      "version": "0.2.0",
+      "inputs": "11b98f73e579df33",
+      "output": "4ead19fff991187a",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/behaviors/portal.tsx": {
+      "id": "BHV-03",
+      "version": "0.2.0",
+      "inputs": "c26ba6ae60fe4dc0",
+      "output": "98c4c9cac2f8074c",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/behaviors/positioning.ts": {
+      "id": "BHV-04",
+      "version": "0.3.0",
+      "inputs": "f758c02d1103922f",
+      "output": "3274e9d80e3b6283",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/behaviors/presence.ts": {
+      "id": "BHV-10",
+      "version": "0.2.0",
+      "inputs": "4bde0a7489346f92",
+      "output": "0c785462a918d976",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/behaviors/rovingFocus.ts": {
+      "id": "BHV-07",
+      "version": "0.2.0",
+      "inputs": "a0c89f88015b683e",
+      "output": "0a7d2ab788c455c3",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/behaviors/scrollLock.ts": {
+      "id": "BHV-11",
+      "version": "0.2.0",
+      "inputs": "b5f0965f23b78013",
+      "output": "d18c3be003fd14a5",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/behaviors/typeahead.ts": {
+      "id": "BHV-08",
+      "version": "0.2.0",
+      "inputs": "3c12a1b2476314c9",
+      "output": "0e8bd7d605ca11ca",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Alert.css": {
+      "id": "FBK-01",
+      "version": "0.3.0",
+      "inputs": "417104204160ac1c",
+      "output": "429c254a1b1a8f27",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Alert.tsx": {
+      "id": "FBK-01",
+      "version": "0.3.0",
+      "inputs": "417104204160ac1c",
+      "output": "65c648866f811035",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Box.tsx": {
+      "id": "PRI-01",
+      "version": "0.2.0",
+      "inputs": "5969fec5819d0131",
+      "output": "b568a5c530503d71",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Button.tsx": {
+      "id": "ACT-01",
+      "version": "0.2.0",
+      "inputs": "efa1401e097930b0",
+      "output": "4fe71a9e8faa618d",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Card.css": {
+      "id": "DAT-06",
+      "version": "0.2.0",
+      "inputs": "f74ff10124f12c65",
+      "output": "b858f55270f51ceb",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Card.tsx": {
+      "id": "DAT-06",
+      "version": "0.2.0",
+      "inputs": "f74ff10124f12c65",
+      "output": "e7a68f935eecc1df",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Center.tsx": {
+      "id": "PRI-05",
+      "version": "0.1.0",
+      "inputs": "a0cfc3dc110a74d5",
+      "output": "90495eb771b62082",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/CloseButton.tsx": {
+      "id": "ACT-09",
+      "version": "0.2.0",
+      "inputs": "0ccc40817b819f0a",
+      "output": "ee97b78deb9d3777",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Code.css": {
+      "id": "TYP-06",
+      "version": "0.1.0",
+      "inputs": "4fa6eaa49feb6a2c",
+      "output": "b3e1304bdad50d74",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Code.tsx": {
+      "id": "TYP-06",
+      "version": "0.1.0",
+      "inputs": "4fa6eaa49feb6a2c",
+      "output": "994aaab2eb69b99b",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Collapsible.css": {
+      "id": "DAT-14",
+      "version": "0.2.0",
+      "inputs": "a55b67f9ac890ad8",
+      "output": "adef9bc98943a94d",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Collapsible.tsx": {
+      "id": "DAT-14",
+      "version": "0.2.0",
+      "inputs": "a55b67f9ac890ad8",
+      "output": "9a3550afba13abf8",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Dialog.css": {
+      "id": "OVL-07",
+      "version": "0.3.1",
+      "inputs": "bc6080b0226e22dc",
+      "output": "9c61fe4976531981",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Dialog.tsx": {
+      "id": "OVL-07",
+      "version": "0.3.1",
+      "inputs": "bc6080b0226e22dc",
+      "output": "bf0575f356a8f3c1",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Divider.css": {
+      "id": "PRI-07",
+      "version": "0.2.0",
+      "inputs": "a90d3d83f0008e77",
+      "output": "ab9e97d6bc809e78",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Divider.tsx": {
+      "id": "PRI-07",
+      "version": "0.2.0",
+      "inputs": "a90d3d83f0008e77",
+      "output": "a30b3338981b3f6c",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/ErrorMessage.tsx": {
+      "id": "FRM-04",
+      "version": "0.2.1",
+      "inputs": "a34265b77c86a0f8",
+      "output": "f9e8d6ddea678b63",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/FormField.tsx": {
+      "id": "FRM-02",
+      "version": "0.2.1",
+      "inputs": "73a090b165bfedaf",
+      "output": "eb9675cb0c0c2bc8",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Heading.css": {
+      "id": "TYP-02",
+      "version": "0.2.1",
+      "inputs": "d313e174bcfafc0c",
+      "output": "bf00dbb098e3ddd8",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Heading.tsx": {
+      "id": "TYP-02",
+      "version": "0.2.1",
+      "inputs": "d313e174bcfafc0c",
+      "output": "7f4f2e243e6f7966",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/HelperText.tsx": {
+      "id": "FRM-03",
+      "version": "0.2.0",
+      "inputs": "a30ab6c83a4dd03e",
+      "output": "4566d60a52be7f42",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Checkbox.css": {
+      "id": "SEL-01",
+      "version": "0.3.0",
+      "inputs": "41e1bd4d509d9c5d",
+      "output": "84a9c328ff169539",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Checkbox.tsx": {
+      "id": "SEL-01",
+      "version": "0.3.0",
+      "inputs": "41e1bd4d509d9c5d",
+      "output": "f7645ef67de016fa",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Icon.css": {
+      "id": "PRI-15",
+      "version": "0.2.0",
+      "inputs": "c9b82d4308e780b6",
+      "output": "a7a3561822b2f931",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Icon.tsx": {
+      "id": "PRI-15",
+      "version": "0.2.0",
+      "inputs": "c9b82d4308e780b6",
+      "output": "9dd9ee92975a654b",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/IconButton.tsx": {
+      "id": "ACT-02",
+      "version": "0.2.0",
+      "inputs": "e66ae1d1e07ab924",
+      "output": "e4f18c3cfeff7757",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Inline.tsx": {
+      "id": "PRI-03",
+      "version": "0.2.0",
+      "inputs": "febeae016a3ac660",
+      "output": "42196d5893d57ef9",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Kbd.tsx": {
+      "id": "TYP-07",
+      "version": "0.1.0",
+      "inputs": "ef1893fb9f092b43",
+      "output": "42520bd202fd8e27",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Label.tsx": {
+      "id": "TYP-04",
+      "version": "0.2.1",
+      "inputs": "82be3c0bd62ebace",
+      "output": "de32fb1cf7d99dc7",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Link.tsx": {
+      "id": "TYP-05",
+      "version": "0.3.1",
+      "inputs": "2c1541c1f5370a16",
+      "output": "ea2799f1f5ad6cc7",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Listbox.css": {
+      "id": "SEL-08",
+      "version": "0.2.0",
+      "inputs": "f546df1ccc80bdf7",
+      "output": "ddab7e4060792a0f",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Listbox.tsx": {
+      "id": "SEL-08",
+      "version": "0.2.0",
+      "inputs": "f546df1ccc80bdf7",
+      "output": "c93965415fcbf47d",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Overlay.css": {
+      "id": "OVL-06",
+      "version": "0.2.0",
+      "inputs": "b249eb6553846dc0",
+      "output": "2402778319caf9f6",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Overlay.tsx": {
+      "id": "OVL-06",
+      "version": "0.2.0",
+      "inputs": "b249eb6553846dc0",
+      "output": "d82fe30c6f7eae8c",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Paragraph.css": {
+      "id": "TYP-03",
+      "version": "0.1.0",
+      "inputs": "79e77106fcfc9617",
+      "output": "991d008d1c477efd",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Paragraph.tsx": {
+      "id": "TYP-03",
+      "version": "0.1.0",
+      "inputs": "79e77106fcfc9617",
+      "output": "1721c5eceae3d517",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Popover.css": {
+      "id": "OVL-01",
+      "version": "0.2.0",
+      "inputs": "babec56e8e933cf7",
+      "output": "38c97e3edb7810c8",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Popover.tsx": {
+      "id": "OVL-01",
+      "version": "0.2.0",
+      "inputs": "babec56e8e933cf7",
+      "output": "7ea8918fdef5deec",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Pressable.tsx": {
+      "id": "PRI-12",
+      "version": "0.2.0",
+      "inputs": "9d37cc4dbb15f700",
+      "output": "5e6d62c9a813d64a",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Select.tsx": {
+      "id": "SEL-05",
+      "version": "0.2.0",
+      "inputs": "9d1bb76fd9c0f812",
+      "output": "a9426fda3fb6e875",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Slot.tsx": {
+      "id": "PRI-13",
+      "version": "0.2.0",
+      "inputs": "909d36fb0d1d665b",
+      "output": "ad5a306f6ae1b67d",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Spacer.css": {
+      "id": "PRI-06",
+      "version": "0.1.0",
+      "inputs": "f008384640571cb9",
+      "output": "79cd555034287b06",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Spacer.tsx": {
+      "id": "PRI-06",
+      "version": "0.1.0",
+      "inputs": "f008384640571cb9",
+      "output": "0e414491844ea153",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Spinner.css": {
+      "id": "FBK-08",
+      "version": "0.2.0",
+      "inputs": "18813a9839c76420",
+      "output": "83893f6f696fc735",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Spinner.tsx": {
+      "id": "FBK-08",
+      "version": "0.2.0",
+      "inputs": "18813a9839c76420",
+      "output": "586f5fa9752f4e32",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Stack.tsx": {
+      "id": "PRI-02",
+      "version": "0.2.0",
+      "inputs": "ca5e2a770f8536c7",
+      "output": "92b1d96258a7fcee",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Surface.tsx": {
+      "id": "PRI-10",
+      "version": "0.2.1",
+      "inputs": "dedf99ddec4ee2c7",
+      "output": "186d3b83f0ff7496",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Tabs.css": {
+      "id": "NAV-05",
+      "version": "0.2.0",
+      "inputs": "dbcd27ba8126b375",
+      "output": "46bc0ef35aca41de",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Tabs.tsx": {
+      "id": "NAV-05",
+      "version": "0.2.0",
+      "inputs": "dbcd27ba8126b375",
+      "output": "901f8e1564379582",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Text.css": {
+      "id": "TYP-01",
+      "version": "0.2.0",
+      "inputs": "669ff68e9116c2d0",
+      "output": "45731fc181db26b4",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Text.tsx": {
+      "id": "TYP-01",
+      "version": "0.2.0",
+      "inputs": "669ff68e9116c2d0",
+      "output": "1dab420be2b6040a",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/TextField.css": {
+      "id": "FRM-06",
+      "version": "0.2.0",
+      "inputs": "d722570d5aee3fa2",
+      "output": "86647a0b8f086827",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/TextField.tsx": {
+      "id": "FRM-06",
+      "version": "0.2.0",
+      "inputs": "d722570d5aee3fa2",
+      "output": "04e22283682bc3be",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/ThemeProvider.tsx": {
+      "id": "SYS-01",
+      "version": "0.2.0",
+      "inputs": "c547fa59b678958b",
+      "output": "2e1c81b720bb50ea",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Tooltip.css": {
+      "id": "OVL-02",
+      "version": "0.2.0",
+      "inputs": "255d4984108f9c10",
+      "output": "f4b7fdc4bb2cd2af",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Tooltip.tsx": {
+      "id": "OVL-02",
+      "version": "0.2.0",
+      "inputs": "255d4984108f9c10",
+      "output": "32f8970937e06512",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Transition.css": {
+      "id": "PRI-17",
+      "version": "0.2.0",
+      "inputs": "dac7b610246479a0",
+      "output": "d6f246291cf7d789",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Transition.tsx": {
+      "id": "PRI-17",
+      "version": "0.2.0",
+      "inputs": "dac7b610246479a0",
+      "output": "8b9e5ac4336c109c",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/VisuallyHidden.tsx": {
+      "id": "PRI-14",
+      "version": "0.2.0",
+      "inputs": "73e63e0d1e87c247",
+      "output": "97ec3fdbf4216fc2",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/Alert.fixture.tsx": {
+      "id": "FBK-01",
+      "version": "0.3.0",
+      "inputs": "417104204160ac1c",
+      "output": "183b8006ce871e0a",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/Card.fixture.tsx": {
+      "id": "DAT-06",
+      "version": "0.2.0",
+      "inputs": "f74ff10124f12c65",
+      "output": "5c8b871633b33003",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/Center.fixture.tsx": {
+      "id": "PRI-05",
+      "version": "0.1.0",
+      "inputs": "a0cfc3dc110a74d5",
+      "output": "d07089ac7cf5f2c7",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/Code.fixture.tsx": {
+      "id": "TYP-06",
+      "version": "0.1.0",
+      "inputs": "4fa6eaa49feb6a2c",
+      "output": "38398b91cd523f8b",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/Collapsible.fixture.tsx": {
+      "id": "DAT-14",
+      "version": "0.2.0",
+      "inputs": "a55b67f9ac890ad8",
+      "output": "0f492d9e191962df",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/Dialog.fixture.tsx": {
+      "id": "OVL-07",
+      "version": "0.3.1",
+      "inputs": "bc6080b0226e22dc",
+      "output": "c8272b50ba54629b",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/ErrorMessage.fixture.tsx": {
+      "id": "FRM-04",
+      "version": "0.2.1",
+      "inputs": "a34265b77c86a0f8",
+      "output": "20cc7642e447926a",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/FormField.fixture.tsx": {
+      "id": "FRM-02",
+      "version": "0.2.1",
+      "inputs": "73a090b165bfedaf",
+      "output": "b0ed806a5a3500d5",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/Heading.fixture.tsx": {
+      "id": "TYP-02",
+      "version": "0.2.1",
+      "inputs": "d313e174bcfafc0c",
+      "output": "4c0ca3b45f8b2472",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/HelperText.fixture.tsx": {
+      "id": "FRM-03",
+      "version": "0.2.0",
+      "inputs": "a30ab6c83a4dd03e",
+      "output": "301667b0bb1b0b00",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/Icon.fixture.tsx": {
+      "id": "PRI-15",
+      "version": "0.2.0",
+      "inputs": "c9b82d4308e780b6",
+      "output": "f5babb7d1abed7cf",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/IconButton.fixture.tsx": {
+      "id": "ACT-02",
+      "version": "0.2.0",
+      "inputs": "e66ae1d1e07ab924",
+      "output": "575288d413e3a281",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/Kbd.fixture.tsx": {
+      "id": "TYP-07",
+      "version": "0.1.0",
+      "inputs": "ef1893fb9f092b43",
+      "output": "d95a7366ae45f053",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/Label.fixture.tsx": {
+      "id": "TYP-04",
+      "version": "0.2.1",
+      "inputs": "82be3c0bd62ebace",
+      "output": "99afa066e4adf036",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/Link.fixture.tsx": {
+      "id": "TYP-05",
+      "version": "0.3.1",
+      "inputs": "2c1541c1f5370a16",
+      "output": "72e9fc1eae4570c7",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/Listbox.fixture.tsx": {
+      "id": "SEL-08",
+      "version": "0.2.0",
+      "inputs": "f546df1ccc80bdf7",
+      "output": "69a2555b85103861",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/Paragraph.fixture.tsx": {
+      "id": "TYP-03",
+      "version": "0.1.0",
+      "inputs": "79e77106fcfc9617",
+      "output": "2bfe19d76a50c3fa",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/Popover.fixture.tsx": {
+      "id": "OVL-01",
+      "version": "0.2.0",
+      "inputs": "babec56e8e933cf7",
+      "output": "a512d199cff36c63",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/Pressable.fixture.tsx": {
+      "id": "PRI-12",
+      "version": "0.2.0",
+      "inputs": "9d37cc4dbb15f700",
+      "output": "1d8d129d5032136d",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/Select.fixture.tsx": {
+      "id": "SEL-05",
+      "version": "0.2.0",
+      "inputs": "9d1bb76fd9c0f812",
+      "output": "0bd8feb1dc57a54a",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/Slot.fixture.tsx": {
+      "id": "PRI-13",
+      "version": "0.2.0",
+      "inputs": "909d36fb0d1d665b",
+      "output": "486d50d4ac583206",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/Tabs.fixture.tsx": {
+      "id": "NAV-05",
+      "version": "0.2.0",
+      "inputs": "dbcd27ba8126b375",
+      "output": "de4c6cd3ec4cf303",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/Text.fixture.tsx": {
+      "id": "TYP-01",
+      "version": "0.2.0",
+      "inputs": "669ff68e9116c2d0",
+      "output": "4213cfcb59b0b6af",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/TextField.fixture.tsx": {
+      "id": "FRM-06",
+      "version": "0.2.0",
+      "inputs": "d722570d5aee3fa2",
+      "output": "0e825ed66e9b047c",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/ThemeProvider.fixture.tsx": {
+      "id": "SYS-01",
+      "version": "0.2.0",
+      "inputs": "c547fa59b678958b",
+      "output": "46963a5e8b118561",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/Tooltip.fixture.tsx": {
+      "id": "OVL-02",
+      "version": "0.2.0",
+      "inputs": "255d4984108f9c10",
+      "output": "ad192b10017dc9f1",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/Transition.fixture.tsx": {
+      "id": "PRI-17",
+      "version": "0.2.0",
+      "inputs": "dac7b610246479a0",
+      "output": "e995bf3fe9e53257",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/VisuallyHidden.fixture.tsx": {
+      "id": "PRI-14",
+      "version": "0.2.0",
+      "inputs": "73e63e0d1e87c247",
+      "output": "e2d74785c2af02fe",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Conformance/Host/Fixtures/AlertFixture.swift": {
+      "id": "FBK-01",
+      "version": "0.3.0",
+      "inputs": "417104204160ac1c",
+      "output": "df3c98af22a36436",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Conformance/Host/Fixtures/CardFixture.swift": {
+      "id": "DAT-06",
+      "version": "0.2.0",
+      "inputs": "f74ff10124f12c65",
+      "output": "bbdc7b13815922be",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Conformance/Host/Fixtures/CenterFixture.swift": {
+      "id": "PRI-05",
+      "version": "0.1.0",
+      "inputs": "a0cfc3dc110a74d5",
+      "output": "0ea143f9df758e89",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Conformance/Host/Fixtures/CodeFixture.swift": {
+      "id": "TYP-06",
+      "version": "0.1.0",
+      "inputs": "4fa6eaa49feb6a2c",
+      "output": "f253017d20df5357",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Conformance/Host/Fixtures/CollapsibleFixture.swift": {
+      "id": "DAT-14",
+      "version": "0.2.0",
+      "inputs": "a55b67f9ac890ad8",
+      "output": "c22dcd73da520a5d",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Conformance/Host/Fixtures/DialogFixture.swift": {
+      "id": "OVL-07",
+      "version": "0.3.1",
+      "inputs": "bc6080b0226e22dc",
+      "output": "774f0aefa4cb7238",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Conformance/Host/Fixtures/ErrorMessageFixture.swift": {
+      "id": "FRM-04",
+      "version": "0.2.1",
+      "inputs": "a34265b77c86a0f8",
+      "output": "bc66bfc419b14f28",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Conformance/Host/Fixtures/FormFieldFixture.swift": {
+      "id": "FRM-02",
+      "version": "0.2.1",
+      "inputs": "73a090b165bfedaf",
+      "output": "743ea793b7726a87",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Conformance/Host/Fixtures/HeadingFixture.swift": {
+      "id": "TYP-02",
+      "version": "0.2.1",
+      "inputs": "d313e174bcfafc0c",
+      "output": "44435519ebc82792",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Conformance/Host/Fixtures/HelperTextFixture.swift": {
+      "id": "FRM-03",
+      "version": "0.2.0",
+      "inputs": "a30ab6c83a4dd03e",
+      "output": "99218a872a18f0eb",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Conformance/Host/Fixtures/IconButtonFixture.swift": {
+      "id": "ACT-02",
+      "version": "0.2.0",
+      "inputs": "e66ae1d1e07ab924",
+      "output": "55f170c839f85def",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Conformance/Host/Fixtures/IconFixture.swift": {
+      "id": "PRI-15",
+      "version": "0.2.0",
+      "inputs": "c9b82d4308e780b6",
+      "output": "570bb429e13a8b5b",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Conformance/Host/Fixtures/KbdFixture.swift": {
+      "id": "TYP-07",
+      "version": "0.1.0",
+      "inputs": "ef1893fb9f092b43",
+      "output": "ebc370cb2a06e12a",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Conformance/Host/Fixtures/LabelFixture.swift": {
+      "id": "TYP-04",
+      "version": "0.2.1",
+      "inputs": "82be3c0bd62ebace",
+      "output": "a3440b6c01be0a6d",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Conformance/Host/Fixtures/LinkFixture.swift": {
+      "id": "TYP-05",
+      "version": "0.3.1",
+      "inputs": "2c1541c1f5370a16",
+      "output": "9070b863fe05e5dc",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Conformance/Host/Fixtures/ListboxFixture.swift": {
+      "id": "SEL-08",
+      "version": "0.2.0",
+      "inputs": "f546df1ccc80bdf7",
+      "output": "658a91b1f0f0f8d3",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Conformance/Host/Fixtures/ParagraphFixture.swift": {
+      "id": "TYP-03",
+      "version": "0.1.0",
+      "inputs": "79e77106fcfc9617",
+      "output": "82bad6647e716830",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Conformance/Host/Fixtures/PopoverFixture.swift": {
+      "id": "OVL-01",
+      "version": "0.2.0",
+      "inputs": "babec56e8e933cf7",
+      "output": "8970eaa1b41d74fd",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Conformance/Host/Fixtures/PressableFixture.swift": {
+      "id": "PRI-12",
+      "version": "0.2.0",
+      "inputs": "9d37cc4dbb15f700",
+      "output": "267eb9f137765fde",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Conformance/Host/Fixtures/SelectFixture.swift": {
+      "id": "SEL-05",
+      "version": "0.2.0",
+      "inputs": "9d1bb76fd9c0f812",
+      "output": "5f2ab5542b0f92cf",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Conformance/Host/Fixtures/SpacerFixture.swift": {
+      "id": "PRI-06",
+      "version": "0.1.0",
+      "inputs": "f008384640571cb9",
+      "output": "5be8b8c0f62002aa",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Conformance/Host/Fixtures/TabsFixture.swift": {
+      "id": "NAV-05",
+      "version": "0.2.0",
+      "inputs": "dbcd27ba8126b375",
+      "output": "39502512fb751131",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Conformance/Host/Fixtures/TextFieldFixture.swift": {
+      "id": "FRM-06",
+      "version": "0.2.0",
+      "inputs": "d722570d5aee3fa2",
+      "output": "1f6aa04cf1f9ca43",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Conformance/Host/Fixtures/TextFixture.swift": {
+      "id": "TYP-01",
+      "version": "0.2.0",
+      "inputs": "669ff68e9116c2d0",
+      "output": "93eb8d94451fcbd6",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Conformance/Host/Fixtures/ThemeProviderFixture.swift": {
+      "id": "SYS-01",
+      "version": "0.2.0",
+      "inputs": "c547fa59b678958b",
+      "output": "9b8f1cbf2a5a9e3a",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Conformance/Host/Fixtures/TooltipFixture.swift": {
+      "id": "OVL-02",
+      "version": "0.2.0",
+      "inputs": "255d4984108f9c10",
+      "output": "906bad71163bf9e1",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Conformance/Host/Fixtures/TransitionFixture.swift": {
+      "id": "PRI-17",
+      "version": "0.2.0",
+      "inputs": "dac7b610246479a0",
+      "output": "bcf4c3fe73bbd076",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Conformance/Host/Fixtures/VisuallyHiddenFixture.swift": {
+      "id": "PRI-14",
+      "version": "0.2.0",
+      "inputs": "73e63e0d1e87c247",
+      "output": "ec2eb393ca4c5e84",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Behaviors/Collection.swift": {
+      "id": "BHV-09",
+      "version": "0.2.0",
+      "inputs": "3796e4364694eaa6",
+      "output": "b4d222415aafcca1",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Behaviors/Field.swift": {
+      "id": "FRM-02",
+      "version": "0.2.1",
+      "inputs": "73a090b165bfedaf",
+      "output": "ca094d6d84f50eca",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Behaviors/Presence.swift": {
+      "id": "BHV-10",
+      "version": "0.2.0",
+      "inputs": "4bde0a7489346f92",
+      "output": "c3933b02f3e513c9",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Alert.swift": {
+      "id": "FBK-01",
+      "version": "0.3.0",
+      "inputs": "417104204160ac1c",
+      "output": "edbf8d6d58dcf4e5",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Box.swift": {
+      "id": "PRI-01",
+      "version": "0.2.0",
+      "inputs": "5969fec5819d0131",
+      "output": "4774bcbdf72659a8",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Button.swift": {
+      "id": "ACT-01",
+      "version": "0.2.0",
+      "inputs": "efa1401e097930b0",
+      "output": "821fee76023c732e",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Card.swift": {
+      "id": "DAT-06",
+      "version": "0.2.0",
+      "inputs": "f74ff10124f12c65",
+      "output": "a8b0910e631e3f91",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Center.swift": {
+      "id": "PRI-05",
+      "version": "0.1.0",
+      "inputs": "a0cfc3dc110a74d5",
+      "output": "5d47b1ff450cad4c",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/CloseButton.swift": {
+      "id": "ACT-09",
+      "version": "0.2.0",
+      "inputs": "0ccc40817b819f0a",
+      "output": "471275e4ab57171f",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Code.swift": {
+      "id": "TYP-06",
+      "version": "0.1.0",
+      "inputs": "4fa6eaa49feb6a2c",
+      "output": "120b74d2f29e6ad7",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Collapsible.swift": {
+      "id": "DAT-14",
+      "version": "0.2.0",
+      "inputs": "a55b67f9ac890ad8",
+      "output": "125b9738c31c90c7",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Dialog.swift": {
+      "id": "OVL-07",
+      "version": "0.3.1",
+      "inputs": "bc6080b0226e22dc",
+      "output": "532ad00f4a9c1fb6",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Divider.swift": {
+      "id": "PRI-07",
+      "version": "0.2.0",
+      "inputs": "a90d3d83f0008e77",
+      "output": "e2b581452820cefc",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/ErrorMessage.swift": {
+      "id": "FRM-04",
+      "version": "0.2.1",
+      "inputs": "a34265b77c86a0f8",
+      "output": "d63f987453358ef9",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/FormField.swift": {
+      "id": "FRM-02",
+      "version": "0.2.1",
+      "inputs": "73a090b165bfedaf",
+      "output": "b801347be83d8276",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Heading.swift": {
+      "id": "TYP-02",
+      "version": "0.2.1",
+      "inputs": "d313e174bcfafc0c",
+      "output": "97a931b021525192",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/HelperText.swift": {
+      "id": "FRM-03",
+      "version": "0.2.0",
+      "inputs": "a30ab6c83a4dd03e",
+      "output": "c525b78a718561eb",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Checkbox.swift": {
+      "id": "SEL-01",
+      "version": "0.3.0",
+      "inputs": "41e1bd4d509d9c5d",
+      "output": "304ba8bc53b15a7f",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Icon.swift": {
+      "id": "PRI-15",
+      "version": "0.2.0",
+      "inputs": "c9b82d4308e780b6",
+      "output": "4aa55eec9c99c30c",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/IconButton.swift": {
+      "id": "ACT-02",
+      "version": "0.2.0",
+      "inputs": "e66ae1d1e07ab924",
+      "output": "6e3091733fcb068e",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Inline.swift": {
+      "id": "PRI-03",
+      "version": "0.2.0",
+      "inputs": "febeae016a3ac660",
+      "output": "3a9164deeda88b50",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Kbd.swift": {
+      "id": "TYP-07",
+      "version": "0.1.0",
+      "inputs": "ef1893fb9f092b43",
+      "output": "1366c98ce84b74f8",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Label.swift": {
+      "id": "TYP-04",
+      "version": "0.2.1",
+      "inputs": "82be3c0bd62ebace",
+      "output": "f0760d63df18c33e",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Link.swift": {
+      "id": "TYP-05",
+      "version": "0.3.1",
+      "inputs": "2c1541c1f5370a16",
+      "output": "10ba24146867cd48",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Listbox.swift": {
+      "id": "SEL-08",
+      "version": "0.2.0",
+      "inputs": "f546df1ccc80bdf7",
+      "output": "4c807ece20c1fe71",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Overlay.swift": {
+      "id": "OVL-06",
+      "version": "0.2.0",
+      "inputs": "b249eb6553846dc0",
+      "output": "b1a595762474ab7b",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Paragraph.swift": {
+      "id": "TYP-03",
+      "version": "0.1.0",
+      "inputs": "79e77106fcfc9617",
+      "output": "48565e0e18687540",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Popover.swift": {
+      "id": "OVL-01",
+      "version": "0.2.0",
+      "inputs": "babec56e8e933cf7",
+      "output": "890fa00a79cb2f14",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Pressable.swift": {
+      "id": "PRI-12",
+      "version": "0.2.0",
+      "inputs": "9d37cc4dbb15f700",
+      "output": "3ef7224dece648d3",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Select.swift": {
+      "id": "SEL-05",
+      "version": "0.2.0",
+      "inputs": "9d1bb76fd9c0f812",
+      "output": "a7982774c39886bd",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Slot.swift": {
+      "id": "PRI-13",
+      "version": "0.2.0",
+      "inputs": "909d36fb0d1d665b",
+      "output": "905122dc3e99ffea",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Spacer.swift": {
+      "id": "PRI-06",
+      "version": "0.1.0",
+      "inputs": "f008384640571cb9",
+      "output": "4c1336987f97037d",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Spinner.swift": {
+      "id": "FBK-08",
+      "version": "0.2.0",
+      "inputs": "18813a9839c76420",
+      "output": "c8e0c11a3ee50621",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Stack.swift": {
+      "id": "PRI-02",
+      "version": "0.2.0",
+      "inputs": "ca5e2a770f8536c7",
+      "output": "4a715b1b34fe90de",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Surface.swift": {
+      "id": "PRI-10",
+      "version": "0.2.1",
+      "inputs": "dedf99ddec4ee2c7",
+      "output": "b7bce7afd20a0cbb",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Tabs.swift": {
+      "id": "NAV-05",
+      "version": "0.2.0",
+      "inputs": "dbcd27ba8126b375",
+      "output": "f2b2a321e694f752",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Text.swift": {
+      "id": "TYP-01",
+      "version": "0.2.0",
+      "inputs": "669ff68e9116c2d0",
+      "output": "10e41c624600f156",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/TextField.swift": {
+      "id": "FRM-06",
+      "version": "0.2.0",
+      "inputs": "d722570d5aee3fa2",
+      "output": "a10099a290bdf81d",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/ThemeProvider.swift": {
+      "id": "SYS-01",
+      "version": "0.2.0",
+      "inputs": "c547fa59b678958b",
+      "output": "71212f63d6d87efb",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Tooltip.swift": {
+      "id": "OVL-02",
+      "version": "0.2.0",
+      "inputs": "255d4984108f9c10",
+      "output": "2d5a8cc15aa8cd77",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/Transition.swift": {
+      "id": "PRI-17",
+      "version": "0.2.0",
+      "inputs": "dac7b610246479a0",
+      "output": "5349e0c3de3c725f",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Sources/Morphical/Components/VisuallyHidden.swift": {
+      "id": "PRI-14",
+      "version": "0.2.0",
+      "inputs": "73e63e0d1e87c247",
+      "output": "326a2744e14014cd",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    }
+  },
+  "contractVersion": "0.3.0",
+  "generator": {
+    "morphical": "229a732"
+  }
+}

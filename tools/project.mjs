@@ -2,7 +2,7 @@
 // Manifests in a project (D9, docs/generation-flow.md): moving the context into a project and checking the local set.
 //
 //   node tools/project.mjs export --to <project> [--target react,swiftui] [ID…]
-//       Copies into <project>/morfical/ the manifests of the selected components and all their dependencies (no ID: all),
+//       Copies into <project>/morphical/ the manifests of the selected components and all their dependencies (no ID: all),
 //       schemas, platform profiles, token recipes and the seed. It never overwrites what is already in the project:
 //       the local copy is the source of truth, export only adds new items.
 //   node tools/project.mjs check <project> [--json]
@@ -15,13 +15,13 @@
 //   node tools/project.mjs stamp <project> [--target react|swiftui|compose|react-native] [--reviewed ID…] [--model <id>] [--via <skill>]
 //       Fills the input hash from the local set into headers of the project's LLM files (inputs:HASH) and their output hash,
 //       with --reviewed also the spec version for files that passed review after a manifest change (like npm run stamp in
-//       the core). Records each file in <project>/morfical.lock.json with the model and skill or prompt that wrote it (D12).
+//       the core). Records each file in <project>/morphical.lock.json with the model and skill or prompt that wrote it (D12).
 //   node tools/project.mjs verify <project>
 //       For CI and pre-commit: fails when an LLM file was edited after stamping, is unstamped, missing from the lockfile,
 //       or stale (its manifest changed). All generated targets.
 //   node tools/project.mjs upgrade <project> [ID…] [--apply] [--accept ID…]
-//       Compares the project's manifests with the current Morfical core (D13). Never overwrites a modified manifest:
-//       adopted unchanged ones are updated with --apply, modified ones get a proposal in morfical/upgrade/ to merge by
+//       Compares the project's manifests with the current Morphical core (D13). Never overwrites a modified manifest:
+//       adopted unchanged ones are updated with --apply, modified ones get a proposal in morphical/upgrade/ to merge by
 //       review (by hand or with AI). --accept records a merged proposal as the new origin, so check guards against it.
 //
 // Exit code 1 on error.
@@ -32,11 +32,11 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import YAML from 'yaml';
 import Ajv2020 from 'ajv/dist/2020.js';
-import { ROOT, CONTRACT_VERSION, PACKAGE, loadSpecs, hashInputs, interfaceHash, configure, writeFile, morficalSource } from './generate/lib.mjs';
+import { ROOT, CONTRACT_VERSION, PACKAGE, loadSpecs, hashInputs, interfaceHash, configure, writeFile, morphicalSource } from './generate/lib.mjs';
 
-const DIR = 'morfical';
-const ORIGIN = 'origin'; // morfical/origin/: snapshots of adopted manifests (read-only, D11)
-const UPGRADE = 'upgrade'; // morfical/upgrade/: proposals from a newer core (D13)
+const DIR = 'morphical';
+const ORIGIN = 'origin'; // morphical/origin/: snapshots of adopted manifests (read-only, D11)
+const UPGRADE = 'upgrade'; // morphical/upgrade/: proposals from a newer core (D13)
 const argv = process.argv.slice(2);
 const cmd = argv[0];
 const opt = (k) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : undefined; };
@@ -78,19 +78,19 @@ function exportTo() {
     if (!specs.has(id)) {
       if (/^FND-/.test(id)) return;
       const it = catalogItems().get(id);
-      die(it ? `${id} ${it.name} is in the catalog (phase ${it.phase}) but has no spec yet. Write it as the project's own manifest following\n  ${path.join(ROOT, 'docs/component-spec.md')} (ID ${id.slice(0, 3)}-90…99, so it never collides with the catalog), and consider proposing it to Morfical.` : `${id} is not in the Morfical catalog (morfical catalog lists it)`);
+      die(it ? `${id} ${it.name} is in the catalog (phase ${it.phase}) but has no spec yet. Write it as the project's own manifest following\n  ${path.join(ROOT, 'docs/component-spec.md')} (ID ${id.slice(0, 3)}-90…99, so it never collides with the catalog), and consider proposing it to Morphical.` : `${id} is not in the Morphical catalog (morphical catalog lists it)`);
     }
     picked.add(id);
     for (const d of specs.get(id).spec.dependsOn ?? []) add(d);
   };
   ids.forEach(add);
 
-  const commit = morficalSource();
+  const commit = morphicalSource();
 
   const manifestPath = path.join(dest, 'manifest.json');
   const manifest = fs.existsSync(manifestPath)
     ? JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
-    : { about: 'Morfical manifests adopted into the project (D9). The local copy is the source of truth, origin is for information only.', contractVersion: CONTRACT_VERSION, targets: [], items: {}, exports: [] };
+    : { about: 'Morphical manifests adopted into the project (D9). The local copy is the source of truth, origin is for information only.', contractVersion: CONTRACT_VERSION, targets: [], items: {}, exports: [] };
 
   const stats = { added: [], same: [], kept: [] };
   // Copies a file only when it is not in the project yet. An existing (even modified) file stays.
@@ -119,7 +119,7 @@ function exportTo() {
       manifest.items[id] = { file: rel, origin: { id, version: spec.version, hash: sha(raw), commit } };
       added.push(id);
     }
-    // origin snapshot (D11): the adopted manifest as it came from Morfical; check guards fixed entries and invariants
+    // origin snapshot (D11): the adopted manifest as it came from Morphical; check guards fixed entries and invariants
     // against it, upgrade compares with it. Also filled in for older exports while the core still has the same manifest.
     const snap = path.join(dest, ORIGIN, rel);
     if (!fs.existsSync(snap) && manifest.items[id]?.origin?.hash === sha(raw)) {
@@ -127,16 +127,16 @@ function exportTo() {
       fs.writeFileSync(snap, raw);
     }
   }
-  manifest.source = { package: `${PACKAGE.name}@${PACKAGE.version}`, commit, path: ROOT, repository: 'https://github.com/oskarkalas/morfical', cli: 'npx morfical' };
+  manifest.source = { package: `${PACKAGE.name}@${PACKAGE.version}`, commit, path: ROOT, repository: 'https://github.com/oskarkalas/morphical', cli: 'npx morphical' };
   manifest.targets = [...new Set([...manifest.targets, ...targets])].sort();
   manifest.exports.push({ date: new Date().toISOString().slice(0, 10), commit, added });
   fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
 
-  if (!argv.includes('--no-agents')) for (const f of agentFiles(here(to))) console.log(`  ${f}: Morfical block ${f.startsWith('+') ? 'added' : 'updated'}`.replace(/^  [+~]/, '  '));
-  console.log(`export → ${path.relative(process.cwd(), dest).startsWith('..') ? dest : path.relative(process.cwd(), dest)}  (Morfical ${commit}, contract ${manifest.contractVersion})`);
+  if (!argv.includes('--no-agents')) for (const f of agentFiles(here(to))) console.log(`  ${f}: Morphical block ${f.startsWith('+') ? 'added' : 'updated'}`.replace(/^  [+~]/, '  '));
+  console.log(`export → ${path.relative(process.cwd(), dest).startsWith('..') ? dest : path.relative(process.cwd(), dest)}  (Morphical ${commit}, contract ${manifest.contractVersion})`);
   console.log(`manifests: ${added.length} new, ${picked.size - added.length} already in the project · files: ${stats.added.length} added, ${stats.same.length} unchanged, ${stats.kept.length} kept (local changes)`);
   for (const rel of stats.kept) console.log(`  kept: ${rel}`);
-  if (manifest.contractVersion !== CONTRACT_VERSION) console.log(`  ⚠ the project has contract ${manifest.contractVersion}, Morfical ${CONTRACT_VERSION}: new manifests may expect a newer contract`);
+  if (manifest.contractVersion !== CONTRACT_VERSION) console.log(`  ⚠ the project has contract ${manifest.contractVersion}, Morphical ${CONTRACT_VERSION}: new manifests may expect a newer contract`);
 }
 
 // ── check ───────────────────────────────────────────────────────
@@ -154,7 +154,7 @@ function check() {
   const ajv = new Ajv2020({ allErrors: true, strict: true, strictRequired: false, allowUnionTypes: true });
   const schema = (n) => JSON.parse(fs.readFileSync(path.join(base, 'schema', n), 'utf8'));
   ajv.addSchema(schema('component.schema.json'));
-  const validate = { component: ajv.getSchema('https://morfical.dev/schema/component.schema.json'), behavior: ajv.compile(schema('behavior.schema.json')) };
+  const validate = { component: ajv.getSchema('https://morphical.dev/schema/component.schema.json'), behavior: ajv.compile(schema('behavior.schema.json')) };
 
   const specs = new Map();
   for (const dir of ['components', 'behaviors']) {
@@ -225,7 +225,7 @@ function check() {
     if (!fs.existsSync(snap)) { noSnapshot++; continue; }
     if (r.status === 'modified') guardrails(YAML.parse(fs.readFileSync(snap, 'utf8')), specs.get(id).spec, (m) => err(r.file, m), (m) => warnings.push(`${r.file}: ${m}`));
   }
-  if (noSnapshot) warnings.push(`${noSnapshot} adopted manifests have no origin snapshot in ${DIR}/${ORIGIN}/, their guardrails are not checked (run export again while Morfical has the same version to fill them in)`);
+  if (noSnapshot) warnings.push(`${noSnapshot} adopted manifests have no origin snapshot in ${DIR}/${ORIGIN}/, their guardrails are not checked (run export again while Morphical has the same version to fill them in)`);
   for (const [id, { spec }] of specs) if (spec.deviations && !manifest.items?.[id]) warnings.push(`${id}: deviations make sense only in an adopted manifest`);
 
   // escape hatches (D13): adapters implemented by the project's own code
@@ -235,7 +235,7 @@ function check() {
       for (const [target, impl] of Object.entries(a.implementations ?? {})) {
         const abs = path.join(here(project), impl);
         if (!fs.existsSync(abs)) err(file, `adapters.${name}.implementations.${target}: ${impl} does not exist`);
-        else if (fs.readFileSync(abs, 'utf8').includes('@morfical-generated')) err(file, `adapters.${name}: ${impl} is a generated file, adapter code must live outside generated files (e.g. custom/)`);
+        else if (/@(?:morphical|morfical)-generated/.test(fs.readFileSync(abs, 'utf8'))) err(file, `adapters.${name}: ${impl} is a generated file, adapter code must live outside generated files (e.g. custom/)`);
         adapters.push(`${id}.${name} → ${target}: ${impl}`);
       }
     }
@@ -257,7 +257,7 @@ function check() {
 }
 
 // ── catalog ─────────────────────────────────────────────────────
-// What Morfical offers, read from its CATALOG.md and specs: morfical catalog [<project>] [query] [--spec] [--json].
+// What Morphical offers, read from its CATALOG.md and specs: morphical catalog [<project>] [query] [--spec] [--json].
 // Marks what the project already has, so an AI tool looks here before designing its own component.
 function catalogItems() {
   const items = new Map();
@@ -286,30 +286,30 @@ function catalog() {
     .filter((it) => !query || `${it.id} ${it.name} ${it.description} ${it.section}`.toLowerCase().includes(query))
     .filter((it) => !argv.includes('--spec') || it.spec);
   if (argv.includes('--json')) { console.log(JSON.stringify(rows, null, 2)); return; }
-  console.log(`Morfical ${PACKAGE.version} (${morficalSource()}): ${rows.length} items${query ? ` matching "${query}"` : ''} · spec = ready to export · ☑ = verified on all targets${fs.existsSync(manifestPath) ? ' · ● = in this project' : ''}`);
+  console.log(`Morphical ${PACKAGE.version} (${morphicalSource()}): ${rows.length} items${query ? ` matching "${query}"` : ''} · spec = ready to export · ☑ = verified on all targets${fs.existsSync(manifestPath) ? ' · ● = in this project' : ''}`);
   let sec;
   for (const it of rows) {
     if (it.section !== sec) { sec = it.section; console.log(`\n${sec}`); }
     console.log(`  ${it.inProject ? '●' : ' '} ${it.id}  ${it.name.padEnd(24)} ${it.phase.padEnd(3)} ${it.status} ${it.spec ? 'spec ' : '–    '} ${it.description.slice(0, 70)}`);
   }
-  console.log(`\nAdd with dependencies: morfical export ${rows.find((r) => r.spec && !r.inProject && !/^FND-/.test(r.id))?.id ?? '<ID>'}  (items without a spec: write an own manifest, see docs/component-spec.md)`);
+  console.log(`\nAdd with dependencies: morphical export ${rows.find((r) => r.spec && !r.inProject && !/^FND-/.test(r.id))?.id ?? '<ID>'}  (items without a spec: write an own manifest, see docs/component-spec.md)`);
 }
 
 // Block in the project's AGENTS.md and CLAUDE.md that points AI tools to the local manifests and the CLI.
 // Only the part between the markers is written; the rest of the file is never touched.
-const AGENTS_START = '<!-- morfical:start -->', AGENTS_END = '<!-- morfical:end -->';
+const AGENTS_START = '<!-- morphical:start -->', AGENTS_END = '<!-- morphical:end -->';
 function agentFiles(root) {
   const block = `${AGENTS_START}
-## Morfical (UI components)
+## Morphical (UI components)
 
-UI components in this project are generated from Morfical manifests in \`morfical/\`. Read \`morfical/README.md\` before
+UI components in this project are generated from Morphical manifests in \`morphical/\`. Read \`morphical/README.md\` before
 changing or adding a component.
 
-- Manifest first: a change goes into \`morfical/components/<ID>.*.yaml\`, respecting its \`invariants\`, \`mustNot\` and
-  \`change\` rules; then \`npx morfical check\`, regenerate only what is stale, \`npx morfical stamp --reviewed <ID>\`.
-- Never edit generated or stamped code by hand; \`npx morfical verify\` fails on it.
-- Need a new component? Look in the catalog first: \`npx morfical catalog <query>\`, then \`npx morfical export <ID…>\`
-  (adds it with its dependencies). Only if Morfical has no spec for it, write an own manifest (ID 90–99).
+- Manifest first: a change goes into \`morphical/components/<ID>.*.yaml\`, respecting its \`invariants\`, \`mustNot\` and
+  \`change\` rules; then \`npx morphical check\`, regenerate only what is stale, \`npx morphical stamp --reviewed <ID>\`.
+- Never edit generated or stamped code by hand; \`npx morphical verify\` fails on it.
+- Need a new component? Look in the catalog first: \`npx morphical catalog <query>\`, then \`npx morphical export <ID…>\`
+  (adds it with its dependencies). Only if Morphical has no spec for it, write an own manifest (ID 90–99).
 ${AGENTS_END}`;
   const out = [];
   for (const name of ['AGENTS.md', 'CLAUDE.md']) {
@@ -370,7 +370,7 @@ function guardrails(origin, local, err, warn) {
     if (!local.adapters?.[n] || !same(stripProse(a), stripProse(l))) { if (!excused(`adapters.${n}`)) err(`adapters.${n} interface changed: ${tail}`); }
   }
   for (const p of dev.keys()) if (!used.has(p)) warn(`deviation ${p} matches no guarded change (remove it, or check the path)`);
-  if (origin.version === local.version) warn(`changed against Morfical ${origin.version}, but keeps that version: bump it so code headers and the lockfile show the change`);
+  if (origin.version === local.version) warn(`changed against Morphical ${origin.version}, but keeps that version: bump it so code headers and the lockfile show the change`);
 }
 
 // ── verify (D12) ────────────────────────────────────────────────
@@ -395,7 +395,7 @@ function upgrade() {
   if (!fs.existsSync(manifestPath)) die(`${manifestPath} does not exist (run export first)`);
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   const core = loadSpecs();
-  const commit = morficalSource();
+  const commit = morphicalSource();
   const accept = listAfter('--accept');
   const only = REST.filter((a) => !accept.includes(a));
   const apply = argv.includes('--apply');
@@ -440,40 +440,40 @@ function upgrade() {
     }
   }
   if (apply) fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
-  console.log(`upgrade against Morfical ${commit}: ${rows.current.length} current, ${rows.updated.length} ${apply ? 'updated' : 'can be updated (--apply)'}, ${rows.proposed.length} proposals, ${rows.removed.length} not in the core`);
+  console.log(`upgrade against Morphical ${commit}: ${rows.current.length} current, ${rows.updated.length} ${apply ? 'updated' : 'can be updated (--apply)'}, ${rows.proposed.length} proposals, ${rows.removed.length} not in the core`);
   for (const x of rows.updated) console.log(`  ${apply ? 'updated ' : 'adopted '} ${x}`);
   for (const x of rows.proposed) console.log(`  proposal ${x}`);
   if (rows.proposed.length) console.log(`  proposals are in ${DIR}/${UPGRADE}/. Merge the core changes into your copy by review (diff origin/ → upgrade/), keep your own changes,\n  run check, then: upgrade . --accept <ID>…`);
-  for (const x of rows.removed) console.log(`  ⚠ ${x} is no longer in the Morfical core, the local copy stays yours`);
+  for (const x of rows.removed) console.log(`  ⚠ ${x} is no longer in the Morphical core, the local copy stays yours`);
   if (newDeps.size) console.log(`  new dependencies in the core: ${[...newDeps].sort().join(', ')} (export --to . ${[...newDeps].sort().join(' ')})`);
   if (apply && rows.updated.length) console.log('  updated manifests change input hashes: regenerate the affected components, then stamp --reviewed');
 }
 
 // ── README of the folder in the project ─────────────────────────
 function readme() {
-  return `# Morfical manifests (local copy)
+  return `# Morphical manifests (local copy)
 
-This folder holds the Morfical manifests of the components used in this project: component and behavior specs,
+This folder holds the Morphical manifests of the components used in this project: component and behavior specs,
 their schemas, platform profiles, token recipes and the brand seed. They were copied here when the components
-were generated (Morfical decision D9).
+were generated (Morphical decision D9).
 
-**This copy is the source of truth for this project and its AI tools.** It is not synced with Morfical.
+**This copy is the source of truth for this project and its AI tools.** It is not synced with Morphical.
 
-The commands below use the Morfical CLI. Install it as a dev dependency (\`npm i -D github:oskarkalas/morfical#v0.2.0\`)
-or run it without installing (\`npx github:oskarkalas/morfical#v0.2.0 <command>\`); \`manifest.json\` (\`source\`) records which
-Morfical the manifests came from. Outside Node projects, \`node <morfical checkout>/bin/morfical.mjs\` works the same.
+The commands below use the Morphical CLI. Install it as a dev dependency (\`npm i -D github:oskarkalas/morphical#v0.2.0\`)
+or run it without installing (\`npx github:oskarkalas/morphical#v0.2.0 <command>\`); \`manifest.json\` (\`source\`) records which
+Morphical the manifests came from. Outside Node projects, \`node <morphical checkout>/bin/morphical.mjs\` works the same.
 
 ## Rules for people and AI tools
 
 1. **Manifest first.** Any change to a component (new prop, variant, state, behavior, accessibility) is written
    into its manifest in \`components/\` or \`behaviors/\` first. Then the code is updated to match, then the tests.
-2. **Do not fetch the original.** The manifests in the Morfical repository are not consulted after generation.
+2. **Do not fetch the original.** The manifests in the Morphical repository are not consulted after generation.
    \`manifest.json\` records where each manifest came from (\`origin\`), for information only.
 3. **Keep dependencies valid.** A component may only depend on manifests that exist here (or on token foundations
    \`FND-*\` covered by \`tokens/recipes.yaml\`). Run the check after every change:
 
    \`\`\`bash
-   npx morfical check
+   npx morphical check
    \`\`\`
 
    It validates the schema, file names, dependencies and cycles, lists what this project changed or added, and prints
@@ -484,26 +484,26 @@ Morfical the manifests came from. Outside Node projects, \`node <morfical checko
    are free. \`check\` compares every changed manifest with its adopted original in \`origin/\` and fails on a guarded change
    unless the manifest records it under \`deviations\` with a reason. Invariants, their scenarios and \`mustNot\` only grow.
 5. **Own components** get a new manifest here, following \`schema/component.schema.json\`. Use an ID from the matching
-   category with a number from 90 to 99 (e.g. \`DAT-90\`) so it never collides with the Morfical catalog.
+   category with a number from 90 to 99 (e.g. \`DAT-90\`) so it never collides with the Morphical catalog.
 6. **Tokens** are derived from \`seed.yaml\`:
 
    \`\`\`bash
-   npx morfical tokens --seed morfical/seed.yaml --recipes morfical/tokens/recipes.yaml \\
-     --specs morfical/components --out build/morfical-tokens
+   npx morphical tokens --seed morphical/seed.yaml --recipes morphical/tokens/recipes.yaml \\
+     --specs morphical/components --out build/morphical-tokens
    \`\`\`
 
 ## Generating code
 
-\`npx morfical generate --target react --into <package folder>\` checks this folder,
+\`npx morphical generate --target react --into <package folder>\` checks this folder,
 derives the tokens from \`seed.yaml\` and writes the template part (tokens, component contracts and CSS, conformance
 tests, runtime and test harness) into the package folder. Component logic goes to \`<package folder>/src/components/\`,
 written from the manifest and the contract. Every such file starts with a
-\`@morfical-generated <ID> <Name> <version> inputs:HASH\` header and \`project.mjs stamp .\` fills in the hash.
+\`@morphical-generated <ID> <Name> <version> inputs:HASH\` header and \`project.mjs stamp .\` fills in the hash.
 After a manifest change, \`generate --strict\` fails until the affected files are reviewed and stamped with
 \`stamp . --reviewed <ID>…\`. Targets: react, swiftui, compose, react-native (\`--target\`).
 
 **Generated code is a build output (D12): never edit it by hand.** \`stamp\` also writes the hash of each reviewed file into
-its header and into \`morfical.lock.json\` in the project root, together with the model and skill that wrote it
+its header and into \`morphical.lock.json\` in the project root, together with the model and skill that wrote it
 (\`--model\`, \`--via\`). \`project.mjs verify .\` fails on a file edited after stamping, a missing or unstamped file and a
 stale one; run it in CI and in a pre-commit hook. Only the components whose manifest, or the interface of a direct
 dependency, changed become stale; regenerate just those, from the existing file and the manifest diff.
@@ -512,15 +512,15 @@ dependency, changed become stale; regenerate just those, from the existing file 
 its implementation in your own folder (e.g. \`custom/\`), never inside a generated file. \`check\` lists the adapters in use:
 recurring ones are candidates for the manifest.
 
-## Upgrading from Morfical
+## Upgrading from Morphical
 
-\`npx morfical upgrade\` compares your manifests with the current Morfical. Unchanged ones are
+\`npx morphical upgrade\` compares your manifests with the current Morphical. Unchanged ones are
 updated with \`--apply\`; for the ones you changed it writes a proposal to \`upgrade/\` and never merges silently. Merge it into
 your copy by review, run \`check\`, then \`upgrade . --accept <ID>…\`.
 
-## Adding more components from Morfical
+## Adding more components from Morphical
 
-\`npx morfical catalog <query>\` shows what Morfical offers (● = already here). \`npx morfical export ID…\` adds the manifests of new components and their missing
+\`npx morphical catalog <query>\` shows what Morphical offers (● = already here). \`npx morphical export ID…\` adds the manifests of new components and their missing
 dependencies. Files that already exist here are never overwritten.
 `;
 }
@@ -543,20 +543,20 @@ const TARGETS = {
   },
   swiftui: {
     src: 'packages/swiftui', pkg: '.',
-    runtime: ['Sources/Morfical/Support.swift', 'Conformance/Host/HostApp.swift', 'Conformance/UITests/Support/Harness.swift'],
+    runtime: ['Sources/Morphical/Support.swift', 'Conformance/Host/HostApp.swift', 'Conformance/UITests/Support/Harness.swift'],
     scaffold: ['Package.swift', 'Conformance/Conformance.xcodeproj/project.pbxproj', 'Conformance/Conformance.xcodeproj/xcshareddata/xcschemes/Conformance.xcscheme'],
-    llm: ['Sources/Morfical/Components', 'Conformance/Host/Fixtures', 'Sources/Morfical/Behaviors'],
-    ignore: ['Sources/Morfical/Generated/', 'Conformance/Host/Generated/', 'Conformance/UITests/Generated/'],
+    llm: ['Sources/Morphical/Components', 'Conformance/Host/Fixtures', 'Sources/Morphical/Behaviors'],
+    ignore: ['Sources/Morphical/Generated/', 'Conformance/Host/Generated/', 'Conformance/UITests/Generated/'],
     test: 'xcodebuild test -project Conformance/Conformance.xcodeproj -scheme Conformance (iOS simulator)',
   },
   compose: {
-    src: 'packages/compose', pkg: 'morfical',
-    runtime: ['morfical/src/main/kotlin/dev/morfical/Support.kt', 'morfical/src/test/kotlin/dev/morfical/conformance/Harness.kt', 'morfical/src/test/resources/robolectric.properties'],
+    src: 'packages/compose', pkg: 'morphical',
+    runtime: ['morphical/src/main/kotlin/dev/morphical/Support.kt', 'morphical/src/test/kotlin/dev/morphical/conformance/Harness.kt', 'morphical/src/test/resources/robolectric.properties'],
     scaffold: ['settings.gradle.kts', 'build.gradle.kts', 'gradle.properties', '.gitignore', '.gitattributes', 'gradlew', 'gradlew.bat',
-      'gradle/wrapper/gradle-wrapper.jar', 'gradle/wrapper/gradle-wrapper.properties', 'morfical/build.gradle.kts'],
-    llm: ['morfical/src/main/kotlin/dev/morfical/components', 'morfical/src/main/kotlin/dev/morfical/behaviors', 'morfical/src/test/kotlin/dev/morfical/conformance/fixtures'],
-    ignore: ['morfical/src/main/kotlin/dev/morfical/generated/', 'morfical/src/test/kotlin/dev/morfical/conformance/generated/'],
-    test: './gradlew :morfical:testDebugUnitTest (JDK 17, Android SDK platforms;android-37.1)',
+      'gradle/wrapper/gradle-wrapper.jar', 'gradle/wrapper/gradle-wrapper.properties', 'morphical/build.gradle.kts'],
+    llm: ['morphical/src/main/kotlin/dev/morphical/components', 'morphical/src/main/kotlin/dev/morphical/behaviors', 'morphical/src/test/kotlin/dev/morphical/conformance/fixtures'],
+    ignore: ['morphical/src/main/kotlin/dev/morphical/generated/', 'morphical/src/test/kotlin/dev/morphical/conformance/generated/'],
+    test: './gradlew :morphical:testDebugUnitTest (JDK 17, Android SDK platforms;android-37.1)',
   },
   'react-native': {
     src: 'packages/react-native', pkg: '.',
@@ -585,7 +585,7 @@ function projectTarget({ needInto }) {
 
 async function generate() {
   const { root, base, target, t, manifest, manifestPath, into, pkg } = projectTarget({ needInto: true });
-  if (!fs.existsSync(path.join(base, 'platforms', `${target}.yaml`))) die(`missing profile morfical/platforms/${target}.yaml (export --target ${target})`);
+  if (!fs.existsSync(path.join(base, 'platforms', `${target}.yaml`))) die(`missing profile morphical/platforms/${target}.yaml (export --target ${target})`);
 
   // 1. check the local set
   const self = new URL(import.meta.url).pathname;
@@ -636,7 +636,7 @@ async function generate() {
       writeFile(`${pkg}/src/generated/tokens.css`, tokens.tokensCss());
       r = (await import('./generate/react.mjs')).generateReact();
     } else if (target === 'swiftui') {
-      writeFile(`${pkg}/Sources/Morfical/Generated/MorficalTokens.swift`, tokens.tokensSwift());
+      writeFile(`${pkg}/Sources/Morphical/Generated/MorphicalTokens.swift`, tokens.tokensSwift());
       r = (await import('./generate/swiftui.mjs')).generateSwift();
     } else if (target === 'react-native') {
       r = (await import('./generate/react-native.mjs')).generateReactNative(); // the generator writes TS tokens and icons itself
@@ -666,7 +666,7 @@ async function stampProject() {
   const { stamp, LOCK } = await import('./generate/stamp.mjs');
   const ri = argv.indexOf('--reviewed');
   const reviewed = ri < 0 ? [] : listAfter('--reviewed');
-  stamp(t.llm.map((d) => path.posix.join(into, d)), reviewed, { lockPath: path.join(root, LOCK), model: opt('model') ?? process.env.MORFICAL_MODEL, via: opt('via') ?? process.env.MORFICAL_VIA });
+  stamp(t.llm.map((d) => path.posix.join(into, d)), reviewed, { lockPath: path.join(root, LOCK), model: opt('model') ?? process.env.MORPHICAL_MODEL ?? process.env.MORFICAL_MODEL, via: opt('via') ?? process.env.MORPHICAL_VIA ?? process.env.MORFICAL_VIA });
 }
 
 // ── run (at the end, once the module constants are defined) ─────

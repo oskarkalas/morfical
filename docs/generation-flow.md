@@ -3,9 +3,9 @@
 How a platform-agnostic description of components becomes a user interface on any platform.
 This document is the basis for the design of `core/schema/component.schema.json` and the other schemas (see [CATALOG.md](../CATALOG.md)).
 
-## What Morfical is (D6)
+## What Morphical is (D6)
 
-Morfical is a **context maintainer**, not a component library for distribution. It supplies what a project relies on
+Morphical is a **context maintainer**, not a component library for distribution. It supplies what a project relies on
 when it generates components itself (with its own LLM, in its own stack):
 
 - **manifests:** component and behavior specs (anatomy, props, states, a11y, dependencies, scenarios), schemas;
@@ -23,7 +23,7 @@ Platform independence is verified on three independent code platforms (web, iOS,
 ```
 UI sample (image) ─▶ brand seed + tokens ─┬─▶ [optional] Figma library ─▶ layouts, screens
                                           │          │ appearance             ▲ changes back (review diff)
-Morfical manifests ───────────────────────┴─▶ components in project code (web, iOS, Android, …)
+Morphical manifests ───────────────────────┴─▶ components in project code (web, iOS, Android, …)
                                               function, props, states, a11y from manifests
 ```
 
@@ -43,15 +43,15 @@ everything it depends on (behaviors, primitives, platform profile, seed and toke
 thus gets **its own local copy of the context**, which lives on with it:
 
 ```
-Morfical (core)                        project
-core/components/ACT-01.button.yaml ──▶ <project>/morfical/components/ACT-01.button.yaml ──▶ Button (code)
+Morphical (core)                        project
+core/components/ACT-01.button.yaml ──▶ <project>/morphical/components/ACT-01.button.yaml ──▶ Button (code)
                     once, at generation                   │ source of truth for the project's AI tools
                                                           ▼
                                        manifest change ──▶ code change ──▶ tests from the local manifest
 ```
 
 - **One-time adoption.** At generation, the local manifest is detached from the core. Further generation, changes
-  and tests in the project read only the local copy. The original manifest in Morfical is never touched afterwards.
+  and tests in the project read only the local copy. The original manifest in Morphical is never touched afterwards.
 - **Source of truth for the project.** Local manifests guide AI tools (and people) in further development:
   what the component is, its props, states, accessibility, dependencies and how it is verified.
 - **Individual development through the manifest.** A specific component change (new variant, prop, state, different
@@ -60,19 +60,19 @@ core/components/ACT-01.button.yaml ──▶ <project>/morfical/components/ACT-0
 - **Dependencies remain.** The local manifest set holds the dependency graph between the project's components. The
   validator (schema, references, cycles) and the input hash work over the local set the same way as in the core, so a
   manifest change shows which dependent components need to be reviewed.
-- **The project's own components** are written the same way: a new manifest in the local set (following the Morfical
+- **The project's own components** are written the same way: a new manifest in the local set (following the Morphical
   schema), then code and tests.
 - **Origin is recorded.** Each adopted manifest records where it came from and in which version (ID, version, hash in
-  the core), and a read-only snapshot of the adopted file stays in `morfical/origin/`. Nothing is pulled automatically;
+  the core), and a read-only snapshot of the adopted file stays in `morphical/origin/`. Nothing is pulled automatically;
   the snapshot is what the guardrails (D11) and upgrade proposals (D13) compare against.
 
-The Morfical core thus remains the default catalog and the source of new components. The project takes from it, but
+The Morphical core thus remains the default catalog and the source of new components. The project takes from it, but
 manages its own context. Transfer and checking of the local set is done by `tools/project.mjs` (`export`, `check`), procedure in [targets.md](targets.md).
 
 ### Manifest as source, AI as compiler (D11–D13)
 
 The manifest is the source code, the model is the compiler, and the hashes with the conformance tests are the proof
-that the translation holds. Morfical started as guardrails for AI development in an Angular library: when a model is asked
+that the translation holds. Morphical started as guardrails for AI development in an Angular library: when a model is asked
 for a small change, it must not "improve" what it was not asked to touch. Three decisions make that enforceable.
 
 **D11, guardrails in the manifest.** A manifest says not only what a component is, but what must never change:
@@ -86,7 +86,7 @@ for a small change, it must not "improve" what it was not asked to touch. Three 
 - `change: fixed | extendable | overridable` on props, events, states and parts: what a project may do with the
   entry in its copy. `extendable` is the default: the existing definition stays, additions are allowed.
 
-In a project, `check` compares every changed manifest with its snapshot in `morfical/origin/`. A change to a fixed entry,
+In a project, `check` compares every changed manifest with its snapshot in `morphical/origin/`. A change to a fixed entry,
 a removed or reworded invariant, a changed scenario that verifies an invariant, a removed `mustNot` entry or a narrowed
 accessibility contract fails, unless the manifest records it under `deviations` with a reason. Behaviors use their
 `rules` the same way. Syntax in [component-spec.md](component-spec.md#guardrails-d11).
@@ -94,7 +94,7 @@ accessibility contract fails, unless the manifest records it under `deviations` 
 **D12, generated code is a build output.** Code is not edited by hand, and that is enforced, not recommended:
 
 - Each LLM file carries the hash of its inputs and of itself (`inputs:… output:…`). `stamp` writes both after review and
-  records them in `morfical.lock.json` with the model and skill or prompt that wrote the file. `verify` (CI, pre-commit)
+  records them in `morphical.lock.json` with the model and skill or prompt that wrote the file. `verify` (CI, pre-commit)
   fails on a file edited after stamping, an unstamped or missing file, and a stale one.
 - The input hash covers the component's own manifest and only the **interface** of its direct dependencies (props,
   events, parts, states, role, adapters, invariants). A change inside a dependency (look, scenarios, descriptions) makes
@@ -110,25 +110,25 @@ manifest state. Procedure in [targets.md](targets.md#input-and-output-hash-d12).
 points with a typed interface in the manifest, implemented in the project's own folder (e.g. `custom/`), never inside a
 generated file. Conformance runs on the composed component, and `check` lists the adapters in use: recurring ones show
 what the manifest or the core is missing. Core upgrades keep D9: `upgrade` updates manifests the project did not change
-and, for changed ones, writes a proposal to `morfical/upgrade/` to merge by review. It never merges silently.
+and, for changed ones, writes a proposal to `morphical/upgrade/` to merge by review. It never merges silently.
 `upgrade --accept` makes the merged core version the new origin the guardrails check against.
 
 ## Decisions
 
 | # | Topic | Decision |
 |---|---|---|
-| D1 | What generates | **Hybrid, on the project side.** Morfical templates (deterministically) produce tokens for platforms, contracts, skeletons and the conformance kit. Component logic is written by the project's LLM, with the spec as the contract and conformance tests as the safeguard. In this repo, reference targets verify the same procedure. |
+| D1 | What generates | **Hybrid, on the project side.** Morphical templates (deterministically) produce tokens for platforms, contracts, skeletons and the conformance kit. Component logic is written by the project's LLM, with the spec as the contract and conformance tests as the safeguard. In this repo, reference targets verify the same procedure. |
 | D2 | Headless behaviors | **Mapping to existing libraries.** React → React Aria / Radix, SwiftUI → native elements. The BHV spec says *what* should happen, platform hints say *with what*. |
 | D3 | Manual edits of output | **Forbidden.** Generated code is not edited. Changes go exclusively through the spec or seed/tokens; in a project, through its local manifest (D9). Enforced by output hashes and `verify` (D12). |
 | D4 | Brands | **Brand = the project's seed and tokens.** The project's components are generated once, tokens for each brand, theming at runtime. The seed can be derived from a UI sample (image) or from Figma. For a specific brand, only components overridden in extensions are generated. |
 | D5 | Figma | **Bidirectional:** input for appearance, output as a component library, reverse source of visual changes (through review diff). |
-| D6 | What Morfical is | **Context maintainer.** The product is manifests, tokens, contracts, the conformance kit and the generation guide. The project generates components itself; targets in the repo are reference targets. The output can be any platform with an interface of this kind. |
+| D6 | What Morphical is | **Context maintainer.** The product is manifests, tokens, contracts, the conformance kit and the generation guide. The project generates components itself; targets in the repo are reference targets. The output can be any platform with an interface of this kind. |
 | D7 | Figma optional | **Figma is one of the targets, not a requirement.** The flow also works without it (tokens and `visual` as the source of appearance). |
 | D8 | Platform differences | **Platform profile** (`core/platforms/<id>.yaml`): capabilities, test tool limits and translation of abstract accessibility semantics. A scenario that does not apply on the platform (N/A) or that the tool cannot verify (untestable) counts as passed. An untranslated scenario or expectation is debt and blocks ☑. Procedure in [targets.md](targets.md). |
 | D9 | Manifests in the project | **A local copy that evolves with the project.** At generation, the manifests of components and their dependencies are transferred into the project. From then on they are the source of truth for the project and its AI tools: changes go to the local manifest first, then to code and tests. The original manifest in the core is never touched afterwards. See [Manifests in the project](#manifests-in-the-project-d9). |
-| D10 | Guide, not dependency | **A skill or plugin for AI is an optional add-on.** The procedure (input from an image, Figma, conversation or catalog → seed and local manifests → check → generation → tests) is described in [guide.md](guide.md) and its logic lives in the tools. A skill only walks through it: it asks where the user starts, calls the listed commands and waits at confirmation points. All paths end in the same context, nothing in Morfical depends on a skill. |
+| D10 | Guide, not dependency | **A skill or plugin for AI is an optional add-on.** The procedure (input from an image, Figma, conversation or catalog → seed and local manifests → check → generation → tests) is described in [guide.md](guide.md) and its logic lives in the tools. A skill only walks through it: it asks where the user starts, calls the listed commands and waits at confirmation points. All paths end in the same context, nothing in Morphical depends on a skill. |
 | D11 | Guardrails | **The manifest says what must never change.** `invariants` verified by scenarios, `mustNot`, `rationale` and change rules (`fixed`, `extendable`, `overridable`). In a project, `check` compares a changed manifest with its adopted original and accepts a guarded change only as a recorded deviation with a reason. See [D11–D13](#manifest-as-source-ai-as-compiler-d11d13). |
-| D12 | Generated code as build output | **Hashes and a lockfile prove the translation.** Output hash in every LLM file, `morfical.lock.json` with inputs, output, model and skill, `verify` in CI. Input hash over the component's manifest and the interfaces of its direct dependencies, so only the impact set is regenerated, as a patch. |
+| D12 | Generated code as build output | **Hashes and a lockfile prove the translation.** Output hash in every LLM file, `morphical.lock.json` with inputs, output, model and skill, `verify` in CI. Input hash over the component's manifest and the interfaces of its direct dependencies, so only the impact set is regenerated, as a patch. |
 | D13 | Escape hatch and upgrades | **Adapters for what a manifest cannot express**, implemented outside generated files and listed by `check`. Core upgrades as proposals for review (`upgrade`), never a silent merge into the project's copy. |
 
 ## Two processes
@@ -188,7 +188,7 @@ What this looks like concretely (files, component contract, style mapping, scena
 1. **Spec:** anatomy (root, leadingIcon, label, trailingIcon, spinner), props (`intent`, `emphasis`, `size`, `loading`, `disabled`), states (hover, pressed, focus-visible, disabled, loading), a11y (role `button`, with `loading` set `aria-busy` and keep the label), dependencies (PRI-12, PRI-15, FBK-08).
 2. **Tokens:** e.g. `color.intent.primary.bg`, `size.control.md`, `radius.control`.
 3. **React:** spec + tokens + generated Pressable/Icon/Spinner → `Button.tsx`.
-4. **SwiftUI:** the same inputs → `MorficalButton` + `ButtonStyle`.
+4. **SwiftUI:** the same inputs → `MorphicalButton` + `ButtonStyle`.
 5. **Figma:** a component set with variants `intent × emphasis × size × state`, bound to Figma variables.
 6. **Conformance:** a platform-independent scenario, e.g. "While `loading`, the action cannot be triggered and the screen reader announces the busy state." On React it is translated into a test in Vitest browser mode (Chromium via Playwright), on SwiftUI into an XCUITest. In Figma, variant completeness is checked.
 
@@ -219,7 +219,7 @@ What this looks like concretely (files, component contract, style mapping, scena
 - ~~Recipes for deriving tokens from the seed~~ → v0.1, see [tokens.md](tokens.md) (open points there).
 - Depth of platform hints: only mapping to elements, or implementation details too. With D6, hints are recommendations
   for the project's LLM, not a commitment; their form remains to be decided.
-- Distribution of the context to projects: the CLI package (`morfical`, installable from GitHub, `bin/morfical.mjs`)
+- Distribution of the context to projects: the CLI package (`morphical`, installable from GitHub, `bin/morphical.mjs`)
   is done; an MCP server for tools without a shell remains open. Before: (CLI package, MCP server, skill as a guide per D10) and deriving the seed from
   an image (today an LLM following the table in [guide.md](guide.md)). Manifest transfer (D9)
   and the local set check are done (`tools/project.mjs`, see [targets.md](targets.md)), generation from the local set

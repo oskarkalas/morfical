@@ -16,7 +16,7 @@ import { ICONS, lucideNodes } from './icons.mjs';
 export const TARGET = 'react-native';
 const PKG = CTX.pkg[TARGET];
 const TOKENS = tokenIndex('light');
-const HEADER_RE = /@morfical-generated\s+(\S+)\s+(\S+)\s+(\S+)\s+inputs:([0-9a-f]+)/;
+const HEADER_RE = /@(?:morphical|morfical)-generated\s+(\S+)\s+(\S+)\s+(\S+)\s+inputs:([0-9a-f]+)/;
 const PLATFORM = () => getPlatform(TARGET);
 const J = (v) => JSON.stringify(v);
 
@@ -49,10 +49,10 @@ export function tokensTs() {
   const byMode = Object.fromEntries(MODES.map((m) => [m, flattenTokens(loadTokens(m))]));
   let s = `// ${GENERATED_HEADER('build/tokens')}\n`;
   s += `import type { FocusRing, Shadow, TransitionToken, Typography } from '../runtime';\n\n`;
-  s += `export type MorficalMode = ${MODES.map(J).join(' | ')};\n\n`;
-  s += `/** Tokens by path (color.fg.default). Dimensions in points, durations in ms. */\nexport interface MorficalTokens {\n`;
+  s += `export type MorphicalMode = ${MODES.map(J).join(' | ')};\n\n`;
+  s += `/** Tokens by path (color.fg.default). Dimensions in points, durations in ms. */\nexport interface MorphicalTokens {\n`;
   for (const t of byMode.light) s += `  ${J(t.path.join('.'))}: ${TS_TYPES[t.type]};\n`;
-  s += `}\n\nexport const MORFICAL_TOKENS: Record<MorficalMode, MorficalTokens> = {\n`;
+  s += `}\n\nexport const MORPHICAL_TOKENS: Record<MorphicalMode, MorphicalTokens> = {\n`;
   for (const m of MODES) {
     s += `  ${J(m)}: {\n`;
     for (const t of byMode[m]) s += `    ${J(t.path.join('.'))}: ${J(tokenValue(t))},\n`;
@@ -65,7 +65,7 @@ export function iconsTs() {
   let s = `// ${GENERATED_HEADER('the lucide set (tools/generate/icons.mjs)')}\n`;
   s += `/** Icon elements by abstract name (Icon.name): [tag, attributes], viewBox 24 × 24. Stroke width comes from the icon.strokeWidth token. */\n`;
   s += `export type IconNode = [tag: 'path' | 'circle' | 'line' | 'rect' | 'polyline' | 'polygon' | 'ellipse', attributes: Record<string, string>];\n\n`;
-  s += `export const MORFICAL_ICONS: Record<string, IconNode[]> = {\n`;
+  s += `export const MORPHICAL_ICONS: Record<string, IconNode[]> = {\n`;
   for (const [k, file] of Object.entries(ICONS)) {
     const nodes = lucideNodes(file).map(([tag, a]) => [tag, Object.fromEntries(Object.entries(a).filter(([n]) => n !== 'key').map(([n, v]) => [n, String(v)]))]);
     s += `  ${J(k)}: ${J(nodes)},\n`;
@@ -157,7 +157,7 @@ export function componentContract(spec) {
 
   let s = `// ${GENERATED_HEADER(`${spec.id} ${spec.name} ${spec.version}`)}\n`;
   s += `import type { ReactNode } from 'react';\n`;
-  s += `import { resolveContract, ${repeated.length ? 'resolveItemState, ' : ''}inspect, PartStyle, type InspectProps, type MorficalTokens, type StateDef, type PointerType, type IconName } from '../runtime';\n\n`;
+  s += `import { resolveContract, ${repeated.length ? 'resolveItemState, ' : ''}inspect, PartStyle, type InspectProps, type MorphicalTokens, type StateDef, type PointerType, type IconName } from '../runtime';\n\n`;
   s += `export const ${lc}Meta = {\n  id: ${J(spec.id)},\n  name: ${J(N)},\n  version: ${J(spec.version)},\n  inputHash: ${J(inputHash(spec.id))},\n} as const;\n\n`;
 
   s += `export interface ${N}Props {\n`;
@@ -189,7 +189,7 @@ export function componentContract(spec) {
   }
 
   s += `/** Style of every part from the spec's visual section for the given props and active states (states of an item for a repeated part). */\n`;
-  s += `export function ${lc}Style(props: ${N}Props, states: readonly string[], t: MorficalTokens): Record<${N}Part, PartStyle> {\n`;
+  s += `export function ${lc}Style(props: ${N}Props, states: readonly string[], t: MorphicalTokens): Record<${N}Part, PartStyle> {\n`;
   s += `  const p = { ...${lc}Defaults, ...Object.fromEntries(Object.entries(props).filter(([, v]) => v !== undefined)) } as ${N}Props & Record<string, unknown>;\n`;
   s += `  const has = (x: string) => states.includes(x);\n`;
   s += `  void p; void has;\n`;
@@ -307,7 +307,7 @@ export function llmFiles() {
     if (!fs.existsSync(dir)) continue;
     for (const f of fs.readdirSync(dir).filter((x) => re.test(x))) {
       const m = fs.readFileSync(path.join(dir, f), 'utf8').match(HEADER_RE);
-      if (!m) throw new Error(`${PKG}/${d}/${f}: missing @morfical-generated header.`);
+      if (!m) throw new Error(`${PKG}/${d}/${f}: missing @morphical-generated header.`);
       out.push({ dir: d, file: `${d}/${f}`, id: m[1], name: m[2], hash: m[4] });
     }
   }

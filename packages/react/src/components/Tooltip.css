@@ -1,4 +1,4 @@
-/* @morfical-generated OVL-02 Tooltip 0.2.0 inputs:255d4984108f9c10 output:e584fb7dad3f51de */
+/* @morphical-generated OVL-02 Tooltip 0.2.0 inputs:255d4984108f9c10 output:f4b7fdc4bb2cd2af */
 /* The arrow is a triangle (size.arrow.sm, dimensions from the generated CSS) on the edge facing the trigger (data-side from BHV-04).
    On a side it rotates by 90°, a shift by half the difference of width and height compensates for rotating around the center. Fade per BHV-10. */
 @layer mf-base {

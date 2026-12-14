@@ -30,12 +30,12 @@ function iosOf(name) {
 
 const MODE_NAMES = { light: 'Light', dark: 'Dark', highContrast: 'High contrast' };
 
-// Token tree including the alias ($extensions.dev.morfical.alias), which flattenTokens drops.
+// Token tree including the alias ($extensions.dev.morphical.alias), which flattenTokens drops.
 function walkTokens(tree) {
   const out = [];
   const walk = (node, p) => {
     if (node && typeof node === 'object' && '$value' in node) {
-      const alias = node.$extensions?.['dev.morfical']?.alias;
+      const alias = node.$extensions?.['dev.morphical']?.alias;
       out.push({ path: p, type: node.$type, value: node.$value, alias: alias ? alias.slice(1, -1).split('.') : null });
       return;
     }
@@ -271,7 +271,7 @@ export async function generateFigma() {
 
 
 const FIGMA_PKG = 'packages/figma';
-const HEADER_RE = /@morfical-generated\s+(\S+)\s+(\S+)\s+(\S+)\s+inputs:(\S+)/;
+const HEADER_RE = /@(?:morphical|morfical)-generated\s+(\S+)\s+(\S+)\s+(\S+)\s+inputs:(\S+)/;
 const PAGE = 'Components';
 
 // Scripts in dependency order (instances reference sets built earlier). One script = one page section.
@@ -314,7 +314,7 @@ export function figmaLlmFiles() {
   return fs.readdirSync(dir).filter((f) => f.endsWith('.js')).map((f) => {
     const src = fs.readFileSync(path.join(dir, f), 'utf8');
     const m = src.match(HEADER_RE);
-    if (!m) throw new Error(`${FIGMA_PKG}/components/${f}: missing @morfical-generated header.`);
+    if (!m) throw new Error(`${FIGMA_PKG}/components/${f}: missing @morphical-generated header.`);
     return { file: f, id: m[1], name: m[2], hash: m[4], src };
   });
 }

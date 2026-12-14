@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://morfical.dev/schema/platform.schema.json",
+  "$id": "https://morphical.dev/schema/platform.schema.json",
   "title": "Profil platformy (target)",
   "description": "What a target supports and how the abstract semantics of a spec translate to it (D8). From the profile, the generator and the project learn which scenarios do not apply on the target (N/A), what cannot be tested, and what is translation debt.",
   "type": "object",

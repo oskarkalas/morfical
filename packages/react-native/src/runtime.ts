@@ -2,9 +2,9 @@
 // Part of the generator, not its output: changed by hand together with tools/generate/react-native.mjs.
 import { createContext, useContext, type ReactNode } from 'react';
 import { Platform, type TextStyle, type ViewStyle } from 'react-native';
-import { MORFICAL_TOKENS, type MorficalMode, type MorficalTokens } from './generated/tokens';
+import { MORPHICAL_TOKENS, type MorphicalMode, type MorphicalTokens } from './generated/tokens';
 
-export type { MorficalMode, MorficalTokens };
+export type { MorphicalMode, MorphicalTokens };
 export type PointerType = 'mouse' | 'touch' | 'pen' | 'keyboard' | 'virtual';
 /** Abstract icon name (check, chevronDown). Icon holds the map to the icon set. */
 export type IconName = string;
@@ -49,12 +49,12 @@ export function textStyle(t: Typography): TextStyle {
 
 // --- theme --------------------------------------------------------------------
 
-export interface MorficalTheme { mode: MorficalMode; tokens: MorficalTokens }
-export const MorficalThemeContext = createContext<MorficalTheme>({ mode: 'light', tokens: MORFICAL_TOKENS.light });
+export interface MorphicalTheme { mode: MorphicalMode; tokens: MorphicalTokens }
+export const MorphicalThemeContext = createContext<MorphicalTheme>({ mode: 'light', tokens: MORPHICAL_TOKENS.light });
 /** Tokens of the nearest theme (ThemeProvider), light without one. */
-export const useMorficalTokens = () => useContext(MorficalThemeContext).tokens;
-export const useMorficalTheme = () => useContext(MorficalThemeContext);
-export { MORFICAL_TOKENS };
+export const useMorphicalTokens = () => useContext(MorphicalThemeContext).tokens;
+export const useMorphicalTheme = () => useContext(MorphicalThemeContext);
+export { MORPHICAL_TOKENS };
 
 /** Content color of the nearest component with a foreground (the counterpart of CSS currentColor): Icon and Spinner without a tone take it. */
 export const ForegroundContext = createContext<string | undefined>(undefined);

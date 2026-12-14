@@ -6,7 +6,7 @@ build/
 packages/react/src/generated/
 packages/react/src/index.ts
 packages/react/test/conformance/
-packages/swiftui/Sources/Morfical/Generated/
+packages/swiftui/Sources/Morphical/Generated/
 packages/swiftui/.build/
 packages/swiftui/Conformance/Host/Generated/
 packages/swiftui/Conformance/UITests/Generated/

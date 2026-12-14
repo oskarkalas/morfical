@@ -1,9 +1,9 @@
 {
-  "name": "@morfical/react-native",
+  "name": "@morphical/react-native",
   "version": "0.0.0",
   "private": true,
   "license": "Apache-2.0",
-  "description": "Morfical components for React Native, generated from the specs (core/).",
+  "description": "Morphical components for React Native, generated from the specs (core/).",
   "main": "src/index.ts",
   "scripts": {
     "test": "jest",

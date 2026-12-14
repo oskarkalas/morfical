@@ -1,16 +1,19 @@
-# Morfical
+# Morphical
 
 > 🇬🇧 Repozitář (spec, dokumentace, changelog) je v angličtině. Tento soubor je český překlad
 > [`README.md`](README.md).
 
 **Zdroj pravdy pro AI agenty, kteří staví komponenty uživatelského rozhraní.** Připojíš svého agenta (Claude Code
-nebo jakýkoli nástroj, který umí spouštět příkazy) k Morficalu a on postaví knihovnu komponent podle popisu nezávislého
+nebo jakýkoli nástroj, který umí spouštět příkazy) k Morphicalu a on postaví knihovnu komponent podle popisu nezávislého
 na platformě, místo aby hádal: co každá komponenta je, jaké má props, stavy a přístupnost, jak vypadá v tokenech, jak se
 musí chovat a co se nesmí změnit. Agent komponenty vygeneruje ve tvém stacku (web, iOS, Android, Figma nebo cokoli
 jiného) a sada conformance testů ověří, že odpovídají.
 
-Morfical je open source **AI UI specification** (specifikace UI pro AI), ne knihovna komponent
-([co to znamená](https://morfical.com/docs/concepts/ai-ui-specification/), anglicky). Dodává **kontext**, kterého se
+Do prosince 2026 se Morphical jmenoval **Morfical**; web se přestěhoval z morfical.com na
+[morphical.io](https://morphical.io).
+
+Morphical je open source **AI UI specification** (specifikace UI pro AI), ne knihovna komponent
+([co to znamená](https://morphical.io/docs/concepts/ai-ui-specification/), anglicky). Dodává **kontext**, kterého se
 agent drží, a CLI, které ho přenese do projektu ([instalace](docs/cli.md)):
 
 - **manifesty:** YAML spec komponent a chování (anatomie, props, stavy, a11y, závislosti, testovací scénáře);
@@ -20,23 +23,23 @@ agent drží, a CLI, které ho přenese do projektu ([instalace](docs/cli.md)):
 - **profily platforem:** co platforma umí (klávesnice, ukazatel, čtečka) a jak se na ni překládají role a stavy.
 
 Manifesty putují s vygenerovanými komponentami. Každý projekt má vlastní kopii, vyvíjí ji spolu se svými komponentami
-a je pro jeho AI nástroje zdrojem pravdy. Morfical je výchozí katalog, ne závislost.
+a je pro jeho AI nástroje zdrojem pravdy. Morphical je výchozí katalog, ne závislost.
 
-Web a dokumentace (anglicky): [morfical.com](https://morfical.com) (stránka pro každou komponentu a chování,
-[přehled knihovny](https://morfical.com/docs/library/) a [slovník pojmů](https://morfical.com/docs/glossary/)).
+Web a dokumentace (anglicky): [morphical.io](https://morphical.io) (stránka pro každou komponentu a chování,
+[přehled knihovny](https://morphical.io/docs/library/) a [slovník pojmů](https://morphical.io/docs/glossary/)).
 
 ## Jak to funguje
 
 ```
 ukázka UI (obrázek) ─▶ seed + tokeny značky ─┬─▶ [volitelně] knihovna ve Figmě ─▶ layouty, obrazovky
                                              │          │ vzhled                  ▲ úpravy zpět (review diff)
-manifesty Morficalu ─────────────────────────┴─▶ komponenty v kódu projektu (web, iOS, Android, …)
+manifesty Morphicalu ─────────────────────────┴─▶ komponenty v kódu projektu (web, iOS, Android, …)
                                                  funkce, props, stavy, a11y z manifestů
 ```
 
 1. **Značka:** z ukázky UI nebo z existující značky vznikne `seed.yaml` (barvy, písmo, tvar, hustota, pohyb).
    Z něj se odvodí tokeny pro všechny režimy.
-2. **Generování:** šablony Morficalu deterministicky vyrobí tokeny, kontrakty a testy pro cílovou platformu.
+2. **Generování:** šablony Morphicalu deterministicky vyrobí tokeny, kontrakty a testy pro cílovou platformu.
    Logiku komponent napíše LLM projektu podle spec a kontraktu.
 3. **Ověření:** conformance testy ze scénářů ve spec ověří chování, přístupnost i navázání na tokeny.
    Komponenta je hotová, když projde.
@@ -121,14 +124,14 @@ npm run check          # validace spec, odvození tokenů, generování targetů
 | `npm run validate` | validace spec: schéma, reference, závislosti, cykly |
 | `npm run tokens` | odvození tokenů ze seedu a kontrola kontrastu WCAG |
 | `npm run generate` | tokeny, kontrakty a testy pro targety; hlásí zastaralé implementace |
-| `npm run stamp` / `npm run verify` | zapíše otisk vstupů a výstupu do hlaviček souborů od LLM a do `morfical.lock.json` / selže při ruční úpravě, chybějícím razítku nebo zastaralém kódu |
+| `npm run stamp` / `npm run verify` | zapíše otisk vstupů a výstupu do hlaviček souborů od LLM a do `morphical.lock.json` / selže při ruční úpravě, chybějícím razítku nebo zastaralém kódu |
 | `npm run test:react` | conformance testy webu v Chromiu |
 | `npm run test:swift` | conformance testy iOS (XCUITest) |
 | `npm run check:swift` | jen typová kontrola Swift výstupu |
 | `npm run test:compose` | conformance testy Androidu (Robolectric) |
 | `npm run test:react-native` | conformance testy React Native (Jest, React Native Testing Library) |
 | `npm run figma:import` | review diff vizuálních úprav z Figmy (`--apply` je zapíše do seedu) |
-| `npm run project -- export --to <složka> [ID…]` | zkopíruje manifesty (i se závislostmi), schémata, profily a seed do `<složka>/morfical/`, nic nepřepíše |
+| `npm run project -- export --to <složka> [ID…]` | zkopíruje manifesty (i se závislostmi), schémata, profily a seed do `<složka>/morphical/`, nic nepřepíše |
 | `npm run project -- check <složka>` | kontrola lokálních manifestů projektu: schéma, závislosti, cykly, co projekt změnil |
 | `npm run project -- generate <složka> --into <balíček>` | tokeny, kontrakty a testy z lokálních manifestů projektu (`--target react`, `swiftui`, `compose`) |
 | `npm run project -- stamp <složka>` | doplní otisk vstupů a výstupu do hlaviček komponent projektu a do jeho lockfilu (`--model`, `--via`) |
@@ -143,20 +146,20 @@ Výstup generování jde do `build/`, výsledky conformance po targetech do `bui
 ### Instalace CLI do projektu
 
 ```bash
-npm i -D github:oskarkalas/morfical#v0.2.0          # nebo bez instalace: npx github:oskarkalas/morfical#v0.2.0 <příkaz>
-npx morfical catalog button                  # co Morfical nabízí, ● = už je v projektu
-npx morfical export --target react ACT-01    # manifesty se závislostmi do morfical/, odkaz v AGENTS.md a CLAUDE.md
-npx morfical check                           # lokální manifesty a jejich mantinely
-npx morfical generate --target react --into ui
-npx morfical verify                          # v CI: žádný ručně upravený ani zastaralý vygenerovaný kód
+npm i -D github:oskarkalas/morphical#v0.2.0          # nebo bez instalace: npx github:oskarkalas/morphical#v0.2.0 <příkaz>
+npx morphical catalog button                  # co Morphical nabízí, ● = už je v projektu
+npx morphical export --target react ACT-01    # manifesty se závislostmi do morphical/, odkaz v AGENTS.md a CLAUDE.md
+npx morphical check                           # lokální manifesty a jejich mantinely
+npx morphical generate --target react --into ui
+npx morphical verify                          # v CI: žádný ručně upravený ani zastaralý vygenerovaný kód
 ```
 
 Balíček nese manifesty, schémata, profily platforem, recepty tokenů, katalog, průvodce i skilly, takže AI nástroj
-v projektu najde nové specifikace v `node_modules/morfical` a v CLI. Projekty bez Node spustí stejně
-`node <checkout>/bin/morfical.mjs`. Instalaci, všechny příkazy a běžné úlohy popisuje [docs/cli.md](docs/cli.md)
-(anglicky, také na [morfical.com/docs/cli](https://morfical.com/docs/cli/)).
+v projektu najde nové specifikace v `node_modules/morphical` a v CLI. Projekty bez Node spustí stejně
+`node <checkout>/bin/morphical.mjs`. Instalaci, všechny příkazy a běžné úlohy popisuje [docs/cli.md](docs/cli.md)
+(anglicky, také na [morphical.io/docs/cli](https://morphical.io/docs/cli/)).
 
-### Použít Morfical ve vlastním projektu
+### Použít Morphical ve vlastním projektu
 
 0. Postupuj podle [průvodce](docs/guide.md). Skill nebo plugin pro AI tě jím může provést, ale není podmínkou.
 1. Uprav `brand/seed.yaml` podle své značky (nebo ho odvoď z ukázky UI) a spusť `npm run tokens`.
@@ -168,7 +171,7 @@ v projektu najde nové specifikace v `node_modules/morfical` a v CLI. Projekty b
    do vygenerovaného kódu.
 5. Manifesty si nech. Generování zkopíruje manifest každé komponenty (i manifesty jejích závislostí) do projektu.
    Od té chvíle je lokální kopie zdrojem pravdy pro projekt a jeho AI nástroje: specifická úprava jde nejdřív
-   do lokálního manifestu, pak do kódu a testů. K původnímu manifestu v Morficalu se už nesahá, takže se kontext
+   do lokálního manifestu, pak do kódu a testů. K původnímu manifestu v Morphicalu se už nesahá, takže se kontext
    vyvíjí s projektem a drží závislosti mezi komponentami ([rozhodnutí D9](docs/generation-flow.md#manifests-in-the-project-d9)).
    `check` hlídá, co manifest označuje jako pevné, i jeho invarianty ([D11–D13](docs/generation-flow.md#manifest-as-source-ai-as-compiler-d11d13)).
 
@@ -204,14 +207,14 @@ Projekt je zatím ve vývoji (verze `0.0.0`, spec ve stavu `draft`).
 ## Průvodce pro AI (volitelně)
 
 Postup funguje s libovolným AI nástrojem i bez něj: je v [`docs/guide.md`](docs/guide.md) a v nástrojích. Složka
-`skills/` přidává skilly průvodce (formát `SKILL.md`): `morfical` provede od obrázku, Figmy nebo rozhovoru
-k ověřeným komponentám, `morfical-react`, `morfical-swiftui`, `morfical-compose` a `morfical-react-native` píšou kód pro jednu platformu,
-`morfical-new-target` přidá platformu. V Claude Code je repozitář zároveň plugin s těmito skilly a hookem, který po
+`skills/` přidává skilly průvodce (formát `SKILL.md`): `morphical` provede od obrázku, Figmy nebo rozhovoru
+k ověřeným komponentám, `morphical-react`, `morphical-swiftui`, `morphical-compose` a `morphical-react-native` píšou kód pro jednu platformu,
+`morphical-new-target` přidá platformu. V Claude Code je repozitář zároveň plugin s těmito skilly a hookem, který po
 každé úpravě zkontroluje manifesty projektu:
 
 ```
-/plugin marketplace add oskarkalas/morfical
-/plugin install morfical@morfical
+/plugin marketplace add oskarkalas/morphical
+/plugin install morphical@morphical
 ```
 
 ## Příspěvky
@@ -221,11 +224,11 @@ Příspěvky jsou vítané. Nejdřív si přečti [`CONTRIBUTING.md`](CONTRIBUTI
 
 ## Podpora
 
-Morfical je zdarma a open source. Pokud ti šetří čas, můžeš jeho vývoj podpořit:
+Morphical je zdarma a open source. Pokud ti šetří čas, můžeš jeho vývoj podpořit:
 
 [![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/oskarkalas)
 
 ## Licence
 
-Kód, spec, tokeny i dokumentace jsou pod licencí [Apache 2.0](LICENSE). Jméno „Morfical“ a logo licence
+Kód, spec, tokeny i dokumentace jsou pod licencí [Apache 2.0](LICENSE). Jméno „Morphical“ a logo licence
 nepokrývá, viz [`NOTICE`](NOTICE).

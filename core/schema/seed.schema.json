@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://morfical.dev/schema/seed.schema.json",
-  "title": "Morfical brand seed",
+  "$id": "https://morphical.dev/schema/seed.schema.json",
+  "title": "Morphical brand seed",
   "description": "A small set of brand decisions. From it, recipes (core/tokens/recipes.yaml) deterministically derive the full token set for all modes. The seed says WHAT the brand wants, recipes say HOW that becomes tokens.",
   "type": "object",
   "required": ["specVersion", "brand", "color"],

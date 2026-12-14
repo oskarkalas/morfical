@@ -1,6 +1,6 @@
-# Contributing to Morfical
+# Contributing to Morphical
 
-Thanks for your interest. Morfical is an early-stage project, so please read this page before opening
+Thanks for your interest. Morphical is an early-stage project, so please read this page before opening
 a pull request.
 
 ## Project status
@@ -45,7 +45,7 @@ and its order are in [`CATALOG.md`](CATALOG.md): a spec can only be written once
 
 ## Versioning and releases
 
-Morfical has several version numbers, each for its own purpose:
+Morphical has several version numbers, each for its own purpose:
 
 | What | Where | Changes when |
 |---|---|---|
@@ -54,7 +54,7 @@ Morfical has several version numbers, each for its own purpose:
 | Generator contract | `CONTRACT_VERSION` in `tools/generate/lib.mjs` | the contract between generator and components changes |
 | Each spec | `version` in its YAML | that component or behavior changes (major: API, minor: new prop or variant, patch: fix or text) |
 
-Package version rules (while Morfical is `0.x`, a minor version may break compatibility):
+Package version rules (while Morphical is `0.x`, a minor version may break compatibility):
 
 - **major** (`1.0.0` onward): a breaking change for projects, e.g. a schema or contract change that needs projects to
   migrate their manifests or regenerate their code.
@@ -64,8 +64,8 @@ Package version rules (while Morfical is `0.x`, a minor version may break compat
 A schema (`specVersion`) or contract (`CONTRACT_VERSION`) change always bumps at least the minor version and is called
 out at the top of the release notes, because it makes generated code in projects stale.
 
-Projects pin a release: `npm i -D github:oskarkalas/morfical#v0.2.0`. Upgrading = moving the tag, then
-`npx morfical upgrade`.
+Projects pin a release: `npm i -D github:oskarkalas/morphical#v0.2.0`. Upgrading = moving the tag, then
+`npx morphical upgrade`.
 
 ### Release checklist (maintainers)
 
@@ -75,13 +75,13 @@ Projects pin a release: `npm i -D github:oskarkalas/morfical#v0.2.0`. Upgrading 
    compare links at the bottom.
 4. Update the pinned version in `docs/cli.md`, both READMEs, `docs/guide.md`, `CONTRIBUTING.md` and the generated
    project README text in `tools/project.mjs` (`#vX.Y.Z`), and the version in `.claude-plugin/plugin.json`.
-5. Commit (`Release X.Y.Z`), tag `git tag -a vX.Y.Z -m "Morfical X.Y.Z"`, push with tags.
+5. Commit (`Release X.Y.Z`), tag `git tag -a vX.Y.Z -m "Morphical X.Y.Z"`, push with tags.
 6. `gh release create vX.Y.Z` with the changelog section as notes. CI must be green on the tag.
-7. Update the pinned version in the install snippet on morfical.com (`../morfical_web/site/index.html`) and the numbers there if they changed (scenarios, components); rebuild and deploy the docs.
+7. Update the pinned version in the install snippet on morphical.io (`../morphical_web/site/index.html`) and the numbers there if they changed (scenarios, components); rebuild and deploy the docs.
 
 ## Developer Certificate of Origin (DCO)
 
-Morfical uses the [Developer Certificate of Origin](https://developercertificate.org/) instead of a CLA.
+Morphical uses the [Developer Certificate of Origin](https://developercertificate.org/) instead of a CLA.
 By signing off a commit you certify that you wrote the change or otherwise have the right to submit it
 under the project's license (Apache 2.0).
 
@@ -108,4 +108,4 @@ Pull requests with unsigned commits cannot be merged.
 ## License
 
 By contributing you agree that your contributions are licensed under the [Apache License 2.0](LICENSE).
-The Morfical name and logo are not part of that license, see [`NOTICE`](NOTICE).
+The Morphical name and logo are not part of that license, see [`NOTICE`](NOTICE).

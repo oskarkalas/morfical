@@ -176,7 +176,7 @@ viewport and page scroll are restored.
 
 ## In the project (D9)
 
-`node <morfical>/tools/project.mjs generate <project> --target react --into <folder>` generates the template part
+`node <morphical>/tools/project.mjs generate <project> --target react --into <folder>` generates the template part
 from the project's local manifests. The package folder has the same layout as `packages/react`:
 
 | Path in `<folder>` | Who | Commit |

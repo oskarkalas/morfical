@@ -432,7 +432,7 @@ export function componentTests(spec, hasFixture, stats = emptyStats(), results =
 
 // --- implementations (LLM) and hashes ----------------------------------------
 
-const HEADER_RE = /@morfical-generated\s+(\S+)\s+(\S+)\s+(\S+)\s+inputs:([0-9a-f]+)/;
+const HEADER_RE = /@(?:morphical|morfical)-generated\s+(\S+)\s+(\S+)\s+(\S+)\s+inputs:([0-9a-f]+)/;
 
 export function implementations() {
   const dir = path.join(CTX.outRoot, PKG, 'src/components');
@@ -440,7 +440,7 @@ export function implementations() {
   if (!fs.existsSync(dir)) return out;
   for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.tsx'))) {
     const m = fs.readFileSync(path.join(dir, f), 'utf8').match(HEADER_RE);
-    if (!m) throw new Error(`${PKG}/src/components/${f}: missing @morfical-generated header.`);
+    if (!m) throw new Error(`${PKG}/src/components/${f}: missing @morphical-generated header.`);
     out.set(m[1], { file: f, name: m[2], version: m[3], hash: m[4] });
   }
   return out;
@@ -455,7 +455,7 @@ export function llmFiles() {
     if (!fs.existsSync(dir)) continue;
     for (const f of fs.readdirSync(dir).filter((f) => re.test(f))) {
       const m = fs.readFileSync(path.join(dir, f), 'utf8').match(HEADER_RE);
-      if (!m) throw new Error(`${PKG}/${d}/${f}: missing @morfical-generated header.`);
+      if (!m) throw new Error(`${PKG}/${d}/${f}: missing @morphical-generated header.`);
       out.push({ file: `${d}/${f}`, id: m[1], hash: m[4] });
     }
   }

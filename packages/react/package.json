@@ -1,10 +1,10 @@
 {
-  "name": "@morfical/react",
+  "name": "@morphical/react",
   "version": "0.0.0",
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
-  "description": "Morfical components for React, generated from the specs (core/).",
+  "description": "Morphical components for React, generated from the specs (core/).",
   "main": "src/index.ts",
   "scripts": {
     "test": "vitest run",

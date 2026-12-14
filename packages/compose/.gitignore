@@ -3,5 +3,5 @@ build/
 local.properties
 .kotlin/
 # generator output (tools/generate/compose.mjs)
-morfical/src/main/kotlin/dev/morfical/generated/
-morfical/src/test/kotlin/dev/morfical/conformance/generated/
+morphical/src/main/kotlin/dev/morphical/generated/
+morphical/src/test/kotlin/dev/morphical/conformance/generated/

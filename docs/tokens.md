@@ -120,7 +120,7 @@ Overview of groups (seed `default`, 379 tokens in each mode):
 | `typography.label / body / code / prose.<size>`, `typography.heading.<level>` | text styles sm–lg, headings xs–xxl (typeface `family.display`, scale steps md–4xl, semibold, tight line height); `prose` = body with the relaxed line height for paragraphs |
 | `opacity.*`, `typography.*`, `motion.*`, `shadow.*`, `icon.*` | other foundations |
 
-**The output format** has the W3C DTCG structure (`$type`, `$value`). Dimensions are in the form `{ value, unit: "px" }`, durations `{ value, unit: "ms" }` and colors as hex. When a token comes from an alias, it carries it in `$extensions["dev.morfical"].alias`. The Figma generator uses it for aliased variables (semantic token → palette). Opacity (`opacity.*`) is written to Figma in percent (0.4 → 40), because that is how Figma reads a variable bound to layer opacity.
+**The output format** has the W3C DTCG structure (`$type`, `$value`). Dimensions are in the form `{ value, unit: "px" }`, durations `{ value, unit: "ms" }` and colors as hex. When a token comes from an alias, it carries it in `$extensions["dev.morphical"].alias`. The Figma generator uses it for aliased variables (semantic token → palette). Opacity (`opacity.*`) is written to Figma in percent (0.4 → 40), because that is how Figma reads a variable bound to layer opacity.
 
 ## Open questions
 

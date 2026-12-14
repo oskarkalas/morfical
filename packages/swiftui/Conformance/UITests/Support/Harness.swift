@@ -11,7 +11,7 @@ enum Target {
 
 final class Harness {
     // The simulator shares the file system with the host: the app and the runner see the same directory in /tmp.
-    private static let dir = URL(fileURLWithPath: "/tmp/morfical-conformance/\(UUID().uuidString)")
+    private static let dir = URL(fileURLWithPath: "/tmp/morphical-conformance/\(UUID().uuidString)")
     private static let shared = XCUIApplication()
 
     var app: XCUIApplication { Self.shared }

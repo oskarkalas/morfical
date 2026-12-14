@@ -10,11 +10,11 @@ export const ICONS = {
 };
 
 // Icon elements: [[tag, attributes]], tags path, circle, line (viewBox 24×24, stroke 2, round caps). Read from the vendored
-// core/icons/lucide.json (an installed Morfical has no lucide-react); npm run icons:vendor refreshes it from lucide-react.
+// core/icons/lucide.json (an installed Morphical has no lucide-react); npm run icons:vendor refreshes it from lucide-react.
 const VENDORED = path.join(ROOT, 'core/icons/lucide.json');
 let vendored;
 export function lucideNodes(file) {
-  if (!process.env.MORFICAL_ICONS_FROM_PACKAGE && fs.existsSync(VENDORED)) {
+  if (!process.env.MORPHICAL_ICONS_FROM_PACKAGE && fs.existsSync(VENDORED)) {
     vendored ??= JSON.parse(fs.readFileSync(VENDORED, 'utf8')).icons;
     if (vendored[file]) return vendored[file];
     throw new Error(`Icon ${file} is not in core/icons/lucide.json (npm run icons:vendor).`);

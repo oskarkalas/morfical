@@ -176,7 +176,7 @@ conformance:
   existing definition stays, additions are allowed (enum values, keys); `overridable` = free. Mark as `fixed` what an
   invariant or the accessibility contract depends on.
 
-In a project, `project.mjs check` compares a modified manifest with its adopted original (`morfical/origin/`). Invariants,
+In a project, `project.mjs check` compares a modified manifest with its adopted original (`morphical/origin/`). Invariants,
 the scenarios that cover them, `mustNot` and `a11y` can only grow. A guarded change is accepted only as a deviation:
 
 ```yaml

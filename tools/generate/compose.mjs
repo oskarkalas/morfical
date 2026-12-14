@@ -1,7 +1,7 @@
 // Spec and tokens → deterministic parts of the Compose target (Android, D1):
-//   - generated/MorficalTokens.kt         tokens: an interface and an object for each mode
-//   - generated/MorficalIcons.kt          lucide icons as ImageVector (the same set as web and Figma)
-//   - generated/Morfical<Name>Contract.kt props, states, style from visual, slots, events, inspector
+//   - generated/MorphicalTokens.kt         tokens: an interface and an object for each mode
+//   - generated/MorphicalIcons.kt          lucide icons as ImageVector (the same set as web and Figma)
+//   - generated/Morphical<Name>Contract.kt props, states, style from visual, slots, events, inspector
 //   - conformance/generated/<ID>_<Name>Test.kt  conformance scenarios as Compose UI tests (Robolectric)
 // The component (components/<Name>.kt) and fixture (conformance/fixtures/<Name>Fixture.kt) are written by an LLM from the spec
 // and the contract. This script checks their input hash.
@@ -13,12 +13,12 @@ import {
 } from './lib.mjs';
 import { ICONS, lucideNodes, nodePath } from './icons.mjs';
 
-// Gradle module (default packages/compose/morfical, in a project <into>/morfical). In a project it is imported only after configure().
+// Gradle module (default packages/compose/morphical, in a project <into>/morphical). In a project it is imported only after configure().
 const PKG = CTX.pkg.compose;
-const MAIN = `${PKG}/src/main/kotlin/dev/morfical`;
-const TEST = `${PKG}/src/test/kotlin/dev/morfical/conformance`;
+const MAIN = `${PKG}/src/main/kotlin/dev/morphical`;
+const TEST = `${PKG}/src/test/kotlin/dev/morphical/conformance`;
 const TOKENS = tokenIndex('light');
-const HEADER_RE = /@morfical-generated\s+(\S+)\s+(\S+)\s+(\S+)\s+inputs:([0-9a-f]+)/;
+const HEADER_RE = /@(?:morphical|morfical)-generated\s+(\S+)\s+(\S+)\s+(\S+)\s+inputs:([0-9a-f]+)/;
 const PLATFORM = () => getPlatform('compose');
 
 const KOTLIN_KEYWORDS = new Set([
@@ -34,21 +34,21 @@ const ident = (s) => {
 const enumCase = (s) => (/^[A-Za-z_][A-Za-z0-9_]*$/.test(s) && !KOTLIN_KEYWORDS.has(s) ? s : `\`${s}\``);
 const typeName = (s) => pascal(camel([String(s)]));
 const str = (s) => JSON.stringify(String(s)).replace(/\$/g, '\\$');
-export const contractName = (spec) => `Morfical${spec.name}Contract`;
-export const componentName = (spec) => `Morfical${spec.name}`;
+export const contractName = (spec) => `Morphical${spec.name}Contract`;
+export const componentName = (spec) => `Morphical${spec.name}`;
 
 // --- tokens -----------------------------------------------------------------
 
 const KOTLIN_TYPES = {
   color: 'Color', dimension: 'Dp', duration: 'Int', number: 'Float', fontWeight: 'FontWeight', string: 'String',
-  fontFamily: 'List<String>', cubicBezier: 'MorficalBezier', typography: 'MorficalTypography', focusRing: 'MorficalFocusRing',
-  shadow: 'MorficalShadow', transition: 'MorficalTransitionToken',
+  fontFamily: 'List<String>', cubicBezier: 'MorphicalBezier', typography: 'MorphicalTypography', focusRing: 'MorphicalFocusRing',
+  shadow: 'MorphicalShadow', transition: 'MorphicalTransitionToken',
 };
 const f = (n) => `${Number.isInteger(n) ? n : n}f`;
 const dp = (d) => `${d.value}.dp`;
 const ms = (d) => String(Math.round(d.unit === 's' ? d.value * 1000 : d.value));
 const color = (hex) => `Color(0x${(hex.length === 9 ? hex.slice(7, 9) : 'FF')}${hex.slice(1, 7)})`.toUpperCase().replace('COLOR(0X', 'Color(0x');
-const bezier = (b) => `MorficalBezier(${b.map(f).join(', ')})`;
+const bezier = (b) => `MorphicalBezier(${b.map(f).join(', ')})`;
 const list = (l) => `listOf(${l.map((x) => str(x)).join(', ')})`;
 
 function kotlinValue(t) {
@@ -63,10 +63,10 @@ function kotlinValue(t) {
     case 'fontFamily': return list(v);
     case 'cubicBezier': return bezier(v);
     case 'typography':
-      return `MorficalTypography(${list(v.fontFamily)}, ${f(v.fontSize.value)}, FontWeight(${v.fontWeight}), ${f(v.lineHeight)}, ${f(v.letterSpacing.value)})`;
-    case 'focusRing': return `MorficalFocusRing(${color(v.color)}, ${dp(v.width)}, ${dp(v.offset)})`;
-    case 'shadow': return `MorficalShadow(${color(v.color)}, ${dp(v.offsetX)}, ${dp(v.offsetY)}, ${dp(v.blur)}, ${dp(v.spread)})`;
-    case 'transition': return `MorficalTransitionToken(${ms(v.duration)}, ${ms(v.delay)}, ${bezier(v.timingFunction)})`;
+      return `MorphicalTypography(${list(v.fontFamily)}, ${f(v.fontSize.value)}, FontWeight(${v.fontWeight}), ${f(v.lineHeight)}, ${f(v.letterSpacing.value)})`;
+    case 'focusRing': return `MorphicalFocusRing(${color(v.color)}, ${dp(v.width)}, ${dp(v.offset)})`;
+    case 'shadow': return `MorphicalShadow(${color(v.color)}, ${dp(v.offsetX)}, ${dp(v.offsetY)}, ${dp(v.blur)}, ${dp(v.spread)})`;
+    case 'transition': return `MorphicalTransitionToken(${ms(v.duration)}, ${ms(v.delay)}, ${bezier(v.timingFunction)})`;
     default: throw new Error(`Unknown token type ${t.type}.`);
   }
 }
@@ -81,15 +81,15 @@ export function tokensKotlin() {
   const names = light.map((t) => kotlinName(t.path));
   if (new Set(names).size !== names.length) throw new Error('Token name collision in Kotlin.');
   // Interface + object per mode: a data class with 300+ parameters would hit the JVM limit (255 method parameters).
-  let s = `// ${GENERATED_HEADER('build/tokens')}\npackage dev.morfical\n\n`;
+  let s = `// ${GENERATED_HEADER('build/tokens')}\npackage dev.morphical\n\n`;
   s += `import androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.text.font.FontWeight\nimport androidx.compose.ui.unit.Dp\nimport androidx.compose.ui.unit.dp\n\n`;
-  s += `enum class MorficalMode { ${MODES.join(', ')};\n    val tokens: MorficalTokens get() = when (this) {\n`;
-  for (const m of MODES) s += `        ${m} -> MorficalTokens${pascal(m)}\n`;
-  s += `    }\n}\n\ninterface MorficalTokens {\n`;
+  s += `enum class MorphicalMode { ${MODES.join(', ')};\n    val tokens: MorphicalTokens get() = when (this) {\n`;
+  for (const m of MODES) s += `        ${m} -> MorphicalTokens${pascal(m)}\n`;
+  s += `    }\n}\n\ninterface MorphicalTokens {\n`;
   for (const [i, t] of light.entries()) s += `    val ${names[i]}: ${KOTLIN_TYPES[t.type]}\n`;
   s += `}\n`;
   for (const m of MODES) {
-    s += `\nobject MorficalTokens${pascal(m)} : MorficalTokens {\n`;
+    s += `\nobject MorphicalTokens${pascal(m)} : MorphicalTokens {\n`;
     s += byMode[m].map((t, i) => `    override val ${names[i]}: ${KOTLIN_TYPES[t.type]} = ${kotlinValue(t)}`).join('\n');
     s += `\n}\n`;
   }
@@ -99,10 +99,10 @@ export function tokensKotlin() {
 // Icons: lucide paths (viewBox 24, stroke from the icon.strokeWidth token) as ImageVector.
 export function iconsKotlin() {
   const stroke = TOKENS.get('icon.strokeWidth')?.value ?? 2;
-  let s = `// ${GENERATED_HEADER('the lucide set (tools/generate/icons.mjs)')}\npackage dev.morfical\n\n`;
+  let s = `// ${GENERATED_HEADER('the lucide set (tools/generate/icons.mjs)')}\npackage dev.morphical\n\n`;
   s += `import androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.graphics.SolidColor\nimport androidx.compose.ui.graphics.StrokeCap\n`;
   s += `import androidx.compose.ui.graphics.StrokeJoin\nimport androidx.compose.ui.graphics.vector.ImageVector\nimport androidx.compose.ui.graphics.vector.PathParser\nimport androidx.compose.ui.unit.dp\n\n`;
-  s += `/** Icons by abstract name (Icon.name). Icon supplies the color (tint), the stroke comes from the icon.strokeWidth token. */\nobject MorficalIcons {\n`;
+  s += `/** Icons by abstract name (Icon.name). Icon supplies the color (tint), the stroke comes from the icon.strokeWidth token. */\nobject MorphicalIcons {\n`;
   s += `    val names: Set<String> = setOf(${Object.keys(ICONS).map((k) => str(k)).join(', ')})\n\n`;
   s += `    private val cache = mutableMapOf<String, ImageVector>()\n\n`;
   s += `    fun vector(name: String): ImageVector? = cache[name] ?: paths[name]?.let { d -> build(name, d).also { cache[name] = it } }\n\n`;
@@ -171,7 +171,7 @@ function styleAssign(spec, prop, value) {
     if (!TOKENS.has(p)) throw new Error(`${spec.id}: token ${value} does not exist.`);
     expr = `t.${kotlinName(p.split('.'))}`;
   }
-  const length = () => (value === 'fill' ? 'MorficalLength.Fill' : value === 'hug' ? 'MorficalLength.Hug' : tok ? `MorficalLength.Fixed(${expr})` : null);
+  const length = () => (value === 'fill' ? 'MorphicalLength.Fill' : value === 'hug' ? 'MorphicalLength.Hug' : tok ? `MorphicalLength.Fixed(${expr})` : null);
   let v;
   switch (prop) {
     case 'background': case 'borderColor': v = tok ? expr : value === 'none' ? 'Color.Transparent' : null; break;
@@ -184,8 +184,8 @@ function styleAssign(spec, prop, value) {
     case 'shadow': case 'focusRing': case 'transition': v = tok ? expr : 'null'; break;
     case 'typography': v = tok ? expr : null; break;
     case 'textDecoration': v = str(value); break;
-    case 'direction': v = value === 'vertical' ? 'MorficalAxis.vertical' : 'MorficalAxis.horizontal'; break;
-    case 'align': case 'justify': v = `MorficalAlign.${value}`; break;
+    case 'direction': v = value === 'vertical' ? 'MorphicalAxis.vertical' : 'MorphicalAxis.horizontal'; break;
+    case 'align': case 'justify': v = `MorphicalAlign.${value}`; break;
     case 'wrap': v = value === 'wrap' ? 'true' : 'false'; break;
     default: throw new Error(`${spec.id}: property ${prop} has no Compose mapping.`);
   }
@@ -224,7 +224,7 @@ function styleBlock(spec, partsStyle, indent) {
 
 // --- contract ---------------------------------------------------------------------
 
-const PAYLOAD_KOTLIN = { boolean: 'Boolean', string: 'String', number: 'Double', integer: 'Int', pointerType: 'MorficalPointerType', key: 'String', value: 'String' };
+const PAYLOAD_KOTLIN = { boolean: 'Boolean', string: 'String', number: 'Double', integer: 'Int', pointerType: 'MorphicalPointerType', key: 'String', value: 'String' };
 
 export function componentContract(spec) {
   const C = contractName(spec);
@@ -236,7 +236,7 @@ export function componentContract(spec) {
   const events = Object.entries(spec.events ?? {});
   const i4 = '    ';
 
-  let s = `// ${GENERATED_HEADER(`${spec.id} ${spec.name} ${spec.version}`)}\n@file:Suppress("unused", "UNUSED_PARAMETER", "EnumEntryName", "ClassName", "LocalVariableName", "RedundantSuppression")\npackage dev.morfical\n\n`;
+  let s = `// ${GENERATED_HEADER(`${spec.id} ${spec.name} ${spec.version}`)}\n@file:Suppress("unused", "UNUSED_PARAMETER", "EnumEntryName", "ClassName", "LocalVariableName", "RedundantSuppression")\npackage dev.morphical\n\n`;
   s += `import androidx.compose.runtime.Composable\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.graphics.Color\nimport androidx.compose.ui.unit.dp\n\n`;
   s += `object ${C} {\n`;
   s += `${i4}const val ID = ${str(spec.id)}\n${i4}const val NAME = ${str(spec.name)}\n${i4}const val VERSION = ${str(spec.version)}\n${i4}const val INPUT_HASH = ${str(inputHash(spec.id))}\n\n`;
@@ -284,11 +284,11 @@ export function componentContract(spec) {
   s += `${i4}}\n\n`;
 
   s += `${i4}class Style {\n`;
-  for (const p of parts) s += `${i4}${i4}val ${ident(p)} = MorficalPartStyle()\n`;
-  s += `${i4}${i4}operator fun get(part: Part): MorficalPartStyle = when (part) {\n`;
+  for (const p of parts) s += `${i4}${i4}val ${ident(p)} = MorphicalPartStyle()\n`;
+  s += `${i4}${i4}operator fun get(part: Part): MorphicalPartStyle = when (part) {\n`;
   for (const p of parts) s += `${i4}${i4}${i4}Part.${enumCase(p)} -> ${ident(p)}\n`;
   s += `${i4}${i4}}\n${i4}}\n\n`;
-  s += `${i4}fun style(p: Props, states: List<State>, t: MorficalTokens): Style {\n${i4}${i4}val s = Style()\n`;
+  s += `${i4}fun style(p: Props, states: List<State>, t: MorphicalTokens): Style {\n${i4}${i4}val s = Style()\n`;
   const body = [...styleBlock(spec, spec.visual?.base, `${i4}${i4}`)];
   for (const v of spec.visual?.variants ?? []) {
     if (Object.keys(v.when ?? {}).some((k) => unsupported(spec, k))) continue;
@@ -301,9 +301,9 @@ export function componentContract(spec) {
   s += body.join('\n') + (body.length ? '\n' : '');
   s += `${i4}${i4}return s\n${i4}}\n\n`;
   s += `${i4}/**\n${i4} * Part report for the conformance harness: test tag mf.${spec.name}[.part], states and style tokens. tag = the item's own test tag\n`;
-  s += `${i4} * (identity from the fixture), the part is then reported with the MorficalPartKey key.\n${i4} */\n`;
-  s += `${i4}fun inspect(part: Part, states: List<State>, style: MorficalPartStyle, identify: Boolean = true, tag: String? = null): Modifier =\n`;
-  s += `${i4}${i4}Modifier.morficalInspect(NAME, part.name, states.map { it.name }, style.tokens, identify, tag)\n}\n`;
+  s += `${i4} * (identity from the fixture), the part is then reported with the MorphicalPartKey key.\n${i4} */\n`;
+  s += `${i4}fun inspect(part: Part, states: List<State>, style: MorphicalPartStyle, identify: Boolean = true, tag: String? = null): Modifier =\n`;
+  s += `${i4}${i4}Modifier.morphicalInspect(NAME, part.name, states.map { it.name }, style.tokens, identify, tag)\n}\n`;
   return s;
 }
 
@@ -415,12 +415,12 @@ export function componentTests(spec, fixture, stats, results) {
   const cls = `${spec.id.replace('-', '')}${spec.name}Test`;
   const F = fixture ? `${spec.name}Fixture` : 'NoFixture';
   let s = `// ${GENERATED_HEADER(`${spec.id} ${spec.name} ${spec.version} (conformance)`)}\n`;
-  s += `@file:Suppress("RedundantSuppression", "UNUSED_VARIABLE", "ClassName")\npackage dev.morfical.conformance.generated\n\n`;
-  s += `import androidx.compose.ui.input.key.Key\nimport androidx.compose.ui.test.junit4.createComposeRule\nimport dev.morfical.*\nimport dev.morfical.conformance.*\nimport dev.morfical.conformance.Target\n`;
-  if (fixture) s += `import dev.morfical.conformance.fixtures.${F}\n`;
+  s += `@file:Suppress("RedundantSuppression", "UNUSED_VARIABLE", "ClassName")\npackage dev.morphical.conformance.generated\n\n`;
+  s += `import androidx.compose.ui.input.key.Key\nimport androidx.compose.ui.test.junit4.createComposeRule\nimport dev.morphical.*\nimport dev.morphical.conformance.*\nimport dev.morphical.conformance.Target\n`;
+  if (fixture) s += `import dev.morphical.conformance.fixtures.${F}\n`;
   s += `import org.junit.Assume.assumeTrue\nimport org.junit.Rule\nimport org.junit.Test\nimport org.junit.runner.RunWith\nimport org.robolectric.RobolectricTestRunner\n\n`;
   s += `@RunWith(RobolectricTestRunner::class)\nclass ${cls} {\n    @get:Rule val rule = createComposeRule()\n\n`;
-  s += `    private fun mount(props: ${C}.Props, slots: (MorficalFixture) -> ${C}.Slots = { ${C}.Slots(${slotProps(spec).filter(([, p]) => p.required).map(([k]) => `${ident(k)} = {}`).join(', ')}) }) =\n`;
+  s += `    private fun mount(props: ${C}.Props, slots: (MorphicalFixture) -> ${C}.Slots = { ${C}.Slots(${slotProps(spec).filter(([, p]) => p.required).map(([k]) => `${ident(k)} = {}`).join(', ')}) }) =\n`;
   s += `        Harness(rule, ${C}.NAME, props, ${F}) { p, rec -> ${componentName(spec)}(p, slots(${F}), ${eventsLiteral(spec)}) }\n\n`;
   for (const sc of spec.conformance ?? []) {
     const r = buildScenario(PLATFORM(), spec, sc, (st) => stepKotlin(spec, st));
@@ -448,7 +448,7 @@ export function componentTests(spec, fixture, stats, results) {
 
 // --- implementations (LLM) and hashes --------------------------------------------------------
 
-const LLM_DIRS = ['src/main/kotlin/dev/morfical/components', 'src/main/kotlin/dev/morfical/behaviors', 'src/test/kotlin/dev/morfical/conformance/fixtures'];
+const LLM_DIRS = ['src/main/kotlin/dev/morphical/components', 'src/main/kotlin/dev/morphical/behaviors', 'src/test/kotlin/dev/morphical/conformance/fixtures'];
 export function composeLlmFiles() {
   const out = [];
   for (const d of LLM_DIRS) {
@@ -456,7 +456,7 @@ export function composeLlmFiles() {
     if (!fs.existsSync(dir)) continue;
     for (const file of fs.readdirSync(dir).filter((x) => x.endsWith('.kt'))) {
       const m = fs.readFileSync(path.join(dir, file), 'utf8').match(HEADER_RE);
-      if (!m) throw new Error(`${PKG}/${d}/${file}: missing @morfical-generated header.`);
+      if (!m) throw new Error(`${PKG}/${d}/${file}: missing @morphical-generated header.`);
       out.push({ dir: d, file, id: m[1], name: m[2], hash: m[4] });
     }
   }
@@ -464,7 +464,7 @@ export function composeLlmFiles() {
 }
 
 export function generateCompose() {
-  const written = [writeFile(`${MAIN}/generated/MorficalTokens.kt`, tokensKotlin()), writeFile(`${MAIN}/generated/MorficalIcons.kt`, iconsKotlin())];
+  const written = [writeFile(`${MAIN}/generated/MorphicalTokens.kt`, tokensKotlin()), writeFile(`${MAIN}/generated/MorphicalIcons.kt`, iconsKotlin())];
   const files = composeLlmFiles();
   const impl = new Map(files.filter((x) => x.dir === LLM_DIRS[0]).map((x) => [x.id, x]));
   const report = { ok: [], stale: [], missing: [] };
