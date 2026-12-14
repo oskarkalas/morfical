@@ -69,7 +69,21 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
   });
   const user = userEvent.setup();
   const r = await render(ui());
+  // The Jest Image host never loads anything: the two named test sources are resolved the way a device would, by firing
+  // onLoad (test-image-ok, a small 4:3 landscape picture) or onError (test-image-missing) once per source of a host Image.
+  const driven = new WeakMap<object, string>();
+  const driveImages = async () => {
+    for (const e of r.container.queryAll((x) => x.type === 'Image')) {
+      const uri = (e.props.source as { uri?: string } | undefined)?.uri;
+      if (!uri || driven.get(e) === uri) continue;
+      if (uri === 'test-image-ok') await fireEvent(e, 'load', { nativeEvent: { source: { uri, width: 400, height: 300 } } });
+      else if (uri === 'test-image-missing') await fireEvent(e, 'error', { nativeEvent: { error: 'not found' } });
+      else continue;
+      driven.set(e, uri);
+    }
+  };
   await settle();
+  await act(driveImages);
 
   // A part is found by its testID, or by mfPart when the element carries an item's own identity (inspect tag).
   const byPart = (id: string) => r.container.queryAll((e) => e.props.mfPart === id);
@@ -150,6 +164,7 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
       props = { ...props, ...Object.fromEntries(Object.entries(next).map(([k, v]) => [k, fromFixture(v)])) };
       await r.rerender(ui());
       await settle();
+      await act(driveImages);
     },
     async unmountComponent() {
       mounted = false;
@@ -182,7 +197,9 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
         switch (key) {
           case 'disabled': return computeAriaDisabled(e);
           case 'selected': return computeAriaSelected(e);
-          case 'checked': return computeAriaChecked(e);
+          // RNTL reads checked only for checkbox, radio and switch; a toggle button (pressed → checked in the profile)
+          // carries it in aria-checked / accessibilityState.checked as a device reads it.
+          case 'checked': return computeAriaChecked(e) ?? e.props['aria-checked'] ?? e.props.accessibilityState?.checked;
           case 'expanded': return computeAriaExpanded(e);
           case 'busy': return computeAriaBusy(e);
           case 'valueNow': return computeAriaValue(e).now ?? null;

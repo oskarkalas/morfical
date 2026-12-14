@@ -352,6 +352,17 @@ Scenarios run out of those applicable on the target (counts from `build/conforma
 | FBK-05 ProgressBar | ✓ 5/5 | ✓ 5/5 | deferred (paused) | deferred (paused) | ✓ 4/5 (1 untest.) | planned (D11) |
 | FBK-09 Skeleton | ✓ 3/3 | ✓ 3/3 | deferred (paused) | deferred (paused) | ✓ 2/3 (1 untest.) | planned (D11) |
 | MED-12 Logo | ✓ 4/4 | ✓ 4/4 | deferred (paused) | deferred (paused) | ✓ 3/4 (1 untest.) | planned (D11) |
+| PRI-08 AspectRatio | ✓ 3/3 | ✓ 3/3 | deferred (paused) | deferred (paused) | ✓ 1/3 (2 untest.) | – (auto layout) |
+| PRI-16 Image | ✓ 9/9 | ✓ 9/9 | deferred (paused) | deferred (paused) | ✓ 8/9 (1 partial, 1 untest.) | planned (D11) |
+| DAT-01 Avatar | ✓ 9/9 | ✓ 9/9 | deferred (paused) | deferred (paused) | ✓ 8/9 (1 partial, 1 untest.) | planned (D11) |
+| ACT-03 ButtonGroup | ✓ 5/5 | ✓ 5/5 | deferred (paused) | deferred (paused) | ✓ 2/5 (3 untest.) | planned (D11) |
+| ACT-04 ToggleButton | ✓ 7/7 | ✓ 7/7 | deferred (paused) | deferred (paused) | ✓ 5/7 (2 untest.) | planned (D11) |
+| SEL-04 Switch | ✓ 8/8 | ✓ 8/8 | deferred (paused) | deferred (paused) | ✓ 6/8 (2 untest.) | planned (D11) |
+| SEL-11 FilterChip | ✓ 7/7 | ✓ 7/7 | deferred (paused) | deferred (paused) | ✓ 5/7 (2 untest.) | planned (D11) |
+| DAT-04 Tag | ✓ 4/4 | ✓ 4/4 | deferred (paused) | deferred (paused) | ✓ 3/4 (1 untest.) | planned (D11) |
+| FRM-05 Fieldset | ✓ 6/6 | ✓ 6/6 | deferred (paused) | deferred (paused) | ✓ 4/6 (2 untest.) | planned (D11) |
+| FRM-08 TextArea | ✓ 9/9 | ✓ 9/9 | deferred (paused) | deferred (paused) | ✓ 3/9 (6 untest.) | planned (D11) |
+| SEL-06 NativeSelect | ✓ 5/5 | ✓ 5/5 | deferred (paused) | deferred (paused) | ✓ 3/5 (1 partial, 1 untest., 1 N/A) | planned (D11) |
 
 Figma: all five groups are rebuilt from the current spec versions (2026-12-09, in the order 1 → 5). All scenarios passed
 and the part tree check (`structure`) is empty for all sets. PRI-10 `padding` is neither an axis nor a property, the scenario is skipped (see [review-mvp.md](review-mvp.md)).

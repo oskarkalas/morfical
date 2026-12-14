@@ -1,0 +1,35 @@
+/* @morphical-generated PRI-16 Image 0.1.0 inputs:4a6e3e1d577cca29 output:ad03034feb6c0d41 */
+@layer mf-base {
+  .mf-Image {
+    display: inline-block;
+    position: relative;
+    max-inline-size: 100%;
+    overflow: hidden;
+    vertical-align: top;
+  }
+  .mf-Image[data-ratio] {
+    display: block;
+    aspect-ratio: var(--mf-image-ratio, 1);
+  }
+  .mf-Image[data-ratio] .mf-Image__picture,
+  .mf-Image[data-ratio] .mf-Image__fallback {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  .mf-Image .mf-Image__picture {
+    display: block;
+    object-fit: var(--mf-image-fit, cover);
+  }
+  /* Not drawn until loaded, but kept laid out: lazy loading never starts for display: none. */
+  .mf-Image:not([data-state~="loaded"]) .mf-Image__picture {
+    position: absolute;
+    visibility: hidden;
+  }
+  .mf-Image .mf-Image__fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}

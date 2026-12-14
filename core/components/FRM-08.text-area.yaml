@@ -1,0 +1,362 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: FRM-08
+name: TextArea
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Multi-line text input in a FormField, with a visible row count, optional growth with its content and an optional character counter.
+description: >
+  For messages, comments, descriptions and notes. Enter inserts a line break, it never submits the form. The field
+  shows rows lines; with autoResize it grows with the text up to maxRows and then scrolls. With showCount a counter
+  below the text shows the number of characters (and the limit with maxLength). It shares the frame, states and
+  FormField contract of TextField (FRM-06); single-line text is a TextField, rich text an editor (phase 3).
+rationale: Long text needs room, line breaks and a visible limit, while keeping the same label, hint, error and focus contract as every other field.
+
+dependsOn:
+  - FRM-02   # FormField
+  - BHV-01   # Interactions – hover, focus
+  - BHV-02   # ControllableState
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-05   # Radius
+  - FND-06   # Border
+  - FND-08   # Opacity
+  - FND-09   # Motion
+  - FND-16   # Focus ring
+
+anatomy:
+  root:
+    role: container
+    composes: FRM-02
+    description: FormField with a label, error and helper text.
+  inputWrapper:
+    role: container
+    description: Field frame with the text and the counter, stacked.
+  input:
+    parent: inputWrapper
+    role: control
+    description: The multi-line input itself.
+  counter:
+    parent: inputWrapper
+    role: text
+    presentWhen: { showCount: true }
+    description: Character counter at the bottom end of the frame, "count/maxLength" or "count" without a limit.
+
+props:
+  label:
+    type: string
+    required: true
+    change: fixed
+    rationale: The label is the accessible name and is always visible.
+  value:
+    type: string
+    controllable: { defaultProp: defaultValue, changeEvent: onChange }
+  defaultValue:
+    type: string
+    default: ""
+  placeholder:
+    type: string
+    description: Format example or prompt. Does not replace the label.
+  rows:
+    type: integer
+    default: 3
+    description: Number of visible lines (the minimum height). The height follows the line height of the text style.
+  autoResize:
+    type: boolean
+    default: false
+    description: Grow with the content from rows up to maxRows lines, then scroll.
+  maxRows:
+    type: integer
+    description: Upper limit of autoResize in lines. Unset = grows without limit.
+  maxLength:
+    type: integer
+    description: Maximum number of characters; further input is not accepted.
+  showCount:
+    type: boolean
+    default: false
+    description: Show the character counter.
+  description:
+    type: string
+    default: null
+  errorMessage:
+    type: string
+    default: null
+  invalid:
+    type: boolean
+    default: false
+  required:
+    type: boolean
+    default: false
+  disabled:
+    type: boolean
+    default: false
+  readOnly:
+    type: boolean
+    default: false
+    description: The text can be read, selected and copied, not changed. The field stays focusable.
+    change: fixed
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+
+events:
+  onChange:
+    payload: { value: value }
+    suppressedWhen: { $state: [disabled, readOnly] }
+
+variants:
+  axes: [size]
+
+states:
+  hover:
+    from: BHV-01
+    priority: 10
+  focused:
+    from: BHV-01
+    priority: 20
+    description: isFocused from BHV-01 (mouse focus too, a field always shows focus).
+  readOnly:
+    when: { readOnly: true }
+    priority: 25
+  invalid:
+    when: { invalid: true }
+    priority: 30
+  disabled:
+    when: { disabled: true }
+    priority: 40
+    suppresses: [hover, focused]
+
+behaviors:
+  - id: BHV-02
+    description: value / defaultValue / onChange.
+
+visual:
+  base:
+    inputWrapper:
+      paddingX: "{space.control.$size.paddingX}"
+      paddingY: "{space.2}"
+      gap: "{space.1}"
+      radius: "{radius.control.$size}"
+      background: "{color.bg.default}"
+      borderColor: "{color.border.default}"
+      borderWidth: "{border.width.control}"
+      transition: "{motion.transition.fast}"
+      direction: vertical
+      align: stretch
+      width: fill
+    input:
+      typography: "{typography.body.$size}"
+      foreground: "{color.fg.default}"
+      width: fill
+    counter:
+      typography: "{typography.label.sm}"
+      foreground: "{color.fg.muted}"
+  states:
+    hover:
+      inputWrapper:
+        borderColor: "{color.border.strong}"
+    focused:
+      inputWrapper:
+        borderColor: "{color.intent.primary.solid.bg}"
+        focusRing: "{focus.ring.default}"
+    readOnly:
+      inputWrapper:
+        background: "{color.bg.subtle}"
+    invalid:
+      inputWrapper:
+        borderColor: "{color.intent.danger.solid.bg}"
+    disabled:
+      inputWrapper:
+        background: "{color.bg.muted}"
+        opacity: "{opacity.disabled}"
+
+a11y:
+  role: textField
+  accessibleName:
+    required: true
+    sources: [label]
+  focus:
+    focusable: true
+    skipWhen: { disabled: true }
+    indicator: "{focus.ring.default}"
+  keyboard:
+    - keys: [Enter]
+      action: Inserts a line break. Never submits the form.
+      when: { disabled: false, readOnly: false }
+  attributes:
+    - name: invalid
+      value: true
+      target: input
+      when: { invalid: true }
+    - name: required
+      value: true
+      target: input
+      when: { required: true }
+    - name: readOnly
+      value: true
+      target: input
+      when: { readOnly: true }
+  minTargetSize: "{size.target.min}"
+  notes: >
+    The input part carries the textField role as a multi-line field. FormField links it to the label, error and helper
+    text; the counter follows them in the field's description. The counter is not a live region (it would speak on
+    every keystroke); the limit itself is enforced by maxLength.
+
+fixture:
+  description: Text area and an element after it.
+  parts:
+    after: Focusable element after the field.
+
+invariants:
+  - id: name-from-label
+    rule: The input has the textField role and the accessible name from the label.
+  - id: enter-is-newline
+    rule: Enter inserts a line break and calls onChange; it never submits the form.
+    rationale: Multi-line text is the reason the component exists.
+  - id: change-reports-value
+    rule: Typing calls onChange with the new value. A controlled field shows only the value from outside.
+  - id: max-length
+    rule: With maxLength, input beyond the limit is not accepted and onChange is not called for it.
+  - id: counter-text
+    rule: The counter shows the number of characters, followed by "/" and maxLength when it is set.
+  - id: rows-and-growth
+    rule: The field is at least rows lines tall; with autoResize it grows with the text up to maxRows lines and then scrolls.
+    verifiedBy: review
+  - id: read-only-focusable
+    rule: A read-only field stays focusable, has the readOnly state and never calls onChange.
+  - id: disabled-skipped
+    rule: Tab skips a disabled field.
+  - id: invalid-border
+    rule: An invalid field has the danger border.
+
+mustNot:
+  - Submit the form or move focus on Enter.
+  - Use the placeholder as the label.
+  - Make the counter a live region that speaks on every keystroke.
+  - Set a fixed height in units other than lines (rows).
+  - Use TextArea for single-line input (TextField, FRM-06).
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useTextField with inputElementType textarea" }
+    element: textarea
+    notes: >
+      rows from rows; autoResize sets the height from scrollHeight on input, capped at maxRows × the line height, with
+      resize none (otherwise resize vertical). The counter id joins aria-describedby after the error and helper text.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "TextField(axis: .vertical).lineLimit(rows...maxRows) (autoResize), or TextEditor with a frame of rows lines" }
+    notes: maxLength by trimming in the binding's setter; the counter as a Text below the field, added to accessibilityHint.
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "BasicTextField(singleLine = false, minLines = rows, maxLines = maxRows or rows when not autoResize)" }
+  react-native:
+    notes: TextInput multiline with numberOfLines (Android) and a minHeight of rows line heights; autoResize through onContentSizeChange, capped at maxRows.
+  figma:
+    componentSetName: TextArea
+    stateAxis: [hover, focused, readOnly, invalid, disabled]
+    textProps: [label, placeholder, description, errorMessage]
+    booleanProps: [showCount]
+    unsupportedProps: [value, defaultValue, rows, autoResize, maxRows, maxLength]
+
+conformance:
+  - id: name-and-role
+    title: The field has the textField role and its name from the label.
+    covers: [name-from-label]
+    given: { label: Message }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, target: input, value: textField }
+      - { expect: accessibleName, target: input, value: Message }
+
+  - id: enter-newline
+    title: Enter inserts a line break.
+    covers: [enter-is-newline, change-reports-value]
+    given: { label: Message }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: input }
+      - { do: type, text: Hi }
+      - { do: keyDown, key: Enter }
+      - { expect: event, name: onChange, times: 3, with: { value: "Hi\n" } }
+      - { expect: focused, target: input }
+
+  - id: controlled
+    title: A controlled field shows only the value from outside.
+    covers: [change-reports-value]
+    given: { label: Message, value: Hello }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: input }
+      - { do: type, text: "!" }
+      - { expect: event, name: onChange, times: 1, with: { value: "Hello!" } }
+
+  - id: max-length
+    title: Input beyond maxLength is not accepted.
+    covers: [max-length]
+    given: { label: Code, maxLength: 3 }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: input }
+      - { do: type, text: abcd }
+      - { expect: event, name: onChange, times: 3, with: { value: abc } }
+
+  - id: counter
+    title: The counter shows the count and the limit and follows typing.
+    covers: [counter-text]
+    given: { label: Bio, defaultValue: Hello, maxLength: 10, showCount: true }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, target: counter, value: 5/10 }
+      - { do: focus, target: input }
+      - { do: type, text: "!" }
+      - { expect: accessibleName, target: counter, value: 6/10 }
+
+  - id: read-only
+    title: A read-only field can be focused but not changed.
+    covers: [read-only-focusable]
+    given: { label: Notes, defaultValue: Shipped on Monday, readOnly: true }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: focused, target: input }
+      - { do: type, text: x }
+      - { expect: event, name: onChange, times: 0 }
+      - { expect: attribute, target: input, name: readOnly, value: true }
+
+  - id: disabled
+    title: Tab skips a disabled field.
+    covers: [disabled-skipped]
+    given: { label: Message, disabled: true }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: focused, target: after }
+
+  - id: invalid
+    title: An invalid field has a red border (also applies to Figma).
+    covers: [invalid-border]
+    given: { label: Message, invalid: true, errorMessage: Write at least one sentence }
+    steps:
+      - { do: render }
+      - { expect: style, target: inputWrapper, property: borderColor, value: "{color.intent.danger.solid.bg}" }
+
+  - id: tokens
+    title: Frame and text follow the tokens (also applies to Figma).
+    given: { label: Message, size: md }
+    steps:
+      - { do: render }
+      - { expect: style, target: inputWrapper, property: radius, value: "{radius.control.md}" }
+      - { expect: style, target: input, property: typography, value: "{typography.body.md}" }

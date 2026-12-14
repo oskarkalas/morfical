@@ -1,0 +1,43 @@
+/* @morphical-generated DAT-01 Avatar 0.1.0 inputs:6e52437eb682a15d output:36d635bcbbcb3af2 */
+/* The picture is laid over the initials until it loads; the status dot sits at the bottom end corner inside the box. */
+@layer mf-variants {
+  .mf-Avatar {
+    position: relative;
+    flex: none;
+  }
+  .mf-Avatar .mf-Avatar__image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: inherit;
+    position: relative;
+  }
+  .mf-Avatar .mf-Avatar__picture {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .mf-Avatar .mf-Avatar__picture[hidden] {
+    display: none;
+  }
+  .mf-Avatar .mf-Avatar__status {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-end: 0;
+    box-sizing: border-box;
+    inline-size: var(--mf-size-dot-md);
+    block-size: var(--mf-size-dot-md);
+  }
+  .mf-Avatar[data-size="sm"] .mf-Avatar__status {
+    inline-size: var(--mf-size-dot-sm);
+    block-size: var(--mf-size-dot-sm);
+  }
+  .mf-Avatar .mf-Avatar__status[data-status="neutral"] { background-color: var(--mf-color-intent-neutral-solid-bg); }
+  .mf-Avatar .mf-Avatar__status[data-status="info"] { background-color: var(--mf-color-intent-info-solid-bg); }
+  .mf-Avatar .mf-Avatar__status[data-status="success"] { background-color: var(--mf-color-intent-success-solid-bg); }
+  .mf-Avatar .mf-Avatar__status[data-status="warning"] { background-color: var(--mf-color-intent-warning-solid-bg); }
+  .mf-Avatar .mf-Avatar__status[data-status="danger"] { background-color: var(--mf-color-intent-danger-solid-bg); }
+}

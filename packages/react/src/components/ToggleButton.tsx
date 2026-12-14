@@ -1,0 +1,43 @@
+// @morphical-generated ACT-04 ToggleButton 0.1.0 inputs:ce2c51a4875d158b output:bb5bf981d57e37a4
+import { useRef, type Ref } from 'react';
+import { mergeProps, useFocusRing, useHover, usePress } from 'react-aria';
+import '../generated/ToggleButton.css';
+import { toggleButtonClasses, useToggleButtonContract, type ToggleButtonProps } from '../generated/ToggleButton.contract';
+import { useControllableState } from '../behaviors/controllableState';
+import { cx } from '../runtime';
+import { Icon } from './Icon';
+
+/**
+ * Button that stays on or off (ACT-04). A native button with aria-pressed true or false at all times; the name is the
+ * label and never changes. Press, Enter and Space toggle; a controlled button only reports onSelectedChange.
+ */
+export function ToggleButton(props: ToggleButtonProps & { ref?: Ref<HTMLButtonElement> }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const disabled = props.disabled ?? false;
+  const [selected, setSelected] = useControllableState(props.selected, props.defaultSelected ?? false, (v) => {
+    if (!disabled) props.onSelectedChange?.({ selected: v });
+  });
+  const { pressProps, isPressed } = usePress({ isDisabled: disabled, ref, onPress: () => setSelected(!selected) });
+  const { hoverProps, isHovered } = useHover({ isDisabled: disabled });
+  const { focusProps, isFocusVisible } = useFocusRing();
+  const c = useToggleButtonContract(props, { hover: isHovered, pressed: isPressed, focusVisible: isFocusVisible, selected });
+  const p = c.props;
+  return (
+    <button
+      {...mergeProps(pressProps, hoverProps, focusProps)}
+      ref={(el) => {
+        ref.current = el;
+        if (typeof props.ref === 'function') props.ref(el);
+        else if (props.ref) props.ref.current = el;
+      }}
+      type="button"
+      disabled={disabled}
+      aria-pressed={selected}
+      className={cx(toggleButtonClasses.root, props.className)}
+      {...c.dataAttributes}
+    >
+      {p.leadingIcon ? <Icon name={p.leadingIcon} size={p.size} className={toggleButtonClasses.leadingIcon} /> : null}
+      <span className={toggleButtonClasses.label}>{p.label}</span>
+    </button>
+  );
+}

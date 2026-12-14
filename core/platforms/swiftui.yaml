@@ -17,6 +17,7 @@ semantics:
     image: image
     progressBar: [progressIndicator, activityIndicator]
     checkbox: [checkBox, switch, toggle]
+    switch: [switch, toggle]
     textField: textField
     heading: staticText
     tab: [tab, button]
@@ -37,6 +38,7 @@ semantics:
     disabled: isEnabled
     selected: isSelected
     checked: value
+    pressed: isSelected   # iOS marks an on toggle button with the selected trait
     valueNow: value
     busy: { na: "iOS has no busy state, it is carried by the accessibility value or name." }
     expanded: { untestable: "SwiftUI expresses the expanded state through a value or hint, XCUITest does not read it as a state." }

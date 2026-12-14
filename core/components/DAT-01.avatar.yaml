@@ -1,0 +1,285 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: DAT-01
+name: Avatar
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: A person's or an entity's picture in a circle or rounded square, with initials while the picture is missing or loading, and an optional status dot.
+description: >
+  For people and organizations in lists, comments, headers and menus. The picture is an Image (PRI-16) and the
+  initials of name are its fallback, so the avatar always shows something. The avatar is one image named by name (and
+  the status, when set). Next to a visible name it is decorative, so the name is not read twice. A clickable avatar is
+  wrapped in a Button or Link by the parent. An icon fallback for anonymous users (needs a person icon in the set,
+  FND-13), larger sizes and a grouped stack (AvatarGroup, DAT-02) follow later.
+rationale: People are recognized by faces in a glance and by names for everyone else, so the avatar fixes the fallback, the shape and the name, and never shows an empty or broken circle.
+
+dependsOn:
+  - PRI-16   # Image – picture with fallback
+  - FBK-14   # StatusIndicator – status dot
+  - FND-01   # Color
+  - FND-02   # Typography – initials
+  - FND-04   # Sizing – size.control.*.height
+  - FND-05   # Radius
+  - FND-06   # Border – ring around the status dot
+
+anatomy:
+  root:
+    role: container
+    description: The avatar box. Carries the role and the name; clips the picture to its shape.
+  image:
+    role: slot
+    composes: PRI-16
+    a11yHidden: true
+    description: >
+      The picture, filling the box (ratio 1, fit cover, alt empty). Always rendered, also without src: the Image then
+      goes straight to its failed state and shows the initials as its fallback.
+  initials:
+    parent: image
+    role: text
+    a11yHidden: true
+    presentWhen: { $state: [imageLoading, imageFailed] }
+    description: Up to two letters from name, in the Image's fallback; shown while the picture loads and when it is missing or failed.
+  status:
+    role: indicator
+    composes: FBK-14
+    a11yHidden: true
+    presentWhen: { status: { not: null } }
+    description: >
+      Status dot (StatusIndicator, size sm, label visually hidden) at the bottom end corner, inside the avatar box, with a
+      ring in the page background. Hidden here because the root's name already includes the status.
+
+props:
+  name:
+    type: string
+    required: true
+    change: fixed
+    rationale: The name is both the accessible name and the source of the initials, so the avatar is never anonymous by accident.
+    description: The person's or the entity's full name ("Eva Nováková", "Acme Inc.").
+  src:
+    type: string
+    default: null
+    description: The picture source. Without it, or when it fails, the initials are shown.
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+    description: Diameter from size.control.<size>.height, so the avatar lines up with controls in a row.
+  shape:
+    type: enum
+    values: [circle, square]
+    default: circle
+    description: circle for people, square (rounded) for organizations, teams and bots.
+  status:
+    type: enum
+    values: [neutral, info, success, warning, danger]
+    description: Status dot color (StatusIndicator). Unset = no dot. Requires statusLabel.
+  statusLabel:
+    type: string
+    description: The status in words ("Online", "Away"). Added to the accessible name.
+  decorative:
+    type: boolean
+    default: false
+    description: true when the name is shown right next to the avatar; the avatar is then hidden from assistive technologies.
+
+variants:
+  axes: [size, shape]
+
+states:
+  imageLoading:
+    from: PRI-16
+    priority: 10
+    description: The Image's loading state.
+  imageLoaded:
+    from: PRI-16
+    priority: 20
+    description: The Image's loaded state; the initials are gone.
+  imageFailed:
+    from: PRI-16
+    priority: 30
+    description: The Image's failed state (no src or the source failed).
+
+visual:
+  base:
+    root:
+      width: "{size.control.$size.height}"
+      height: "{size.control.$size.height}"
+      radius: "{radius.full}"
+      background: "{color.intent.neutral.soft.bg}"
+      foreground: "{color.intent.neutral.soft.fg}"
+      justify: center
+      align: center
+    image:
+      width: fill
+      height: fill
+      background: none
+    initials:
+      typography: "{typography.label.$size}"
+    status:
+      borderColor: "{color.bg.default}"
+      borderWidth: "{border.width.thick}"
+      radius: "{radius.full}"
+  variants:
+    - when: { shape: square }
+      parts:
+        root:
+          radius: "{radius.control.$size}"
+
+a11y:
+  role: image
+  accessibleName:
+    required: true
+    sources: [name, statusLabel]
+  focus:
+    focusable: false
+  attributes:
+    - name: hidden
+      value: true
+      when: { decorative: true }
+  notes: >
+    One image whose name is name, or "name, statusLabel" with a status (a comma and a space between them). The picture,
+    the initials and the status dot are hidden inside it. With decorative the whole avatar is hidden, because the
+    visible name next to it already names the person.
+
+invariants:
+  - id: one-image
+    rule: The avatar is one image named by name, followed by ", " and statusLabel when a status is set; its parts are hidden.
+  - id: never-empty
+    rule: Without src, while the picture loads and after it fails the initials are shown; once it loads they are gone.
+    rationale: An empty or broken circle tells nobody who it is.
+  - id: initials-rule
+    rule: The initials are the first letter of the first word and of the last word of name, upper-cased (one letter for a one-word name).
+    verifiedBy: review
+  - id: decorative-hidden
+    rule: A decorative avatar is hidden from assistive technologies.
+  - id: shape-and-size-tokens
+    rule: The diameter is size.control.<size>.height; a circle is fully rounded, a square uses radius.control.<size>.
+  - id: status-inside
+    rule: The status dot sits inside the avatar box at the bottom end corner, with a ring in color.bg.default.
+  - id: not-focusable
+    rule: The avatar is never a focus stop.
+
+mustNot:
+  - Show a broken-image icon or an empty circle when the picture is missing.
+  - Give the avatar its own action or focus; a clickable avatar is wrapped by a Button or Link.
+  - Show the status by color alone; the status always has statusLabel in the name.
+  - Generate random background colors per person outside the tokens.
+
+platforms:
+  react:
+    element: span
+    notes: >
+      role img with aria-label on the root (aria-hidden when decorative); the Image, the initials and the StatusIndicator
+      inside have aria-hidden. The status is absolutely positioned to the bottom end corner (inset-inline-end, bottom 0).
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "ZStack(alignment: .bottomTrailing) of the clipped Image (initials as fallback) and the StatusIndicator; .accessibilityElement(children: .ignore) + .accessibilityLabel + .accessibilityAddTraits(.isImage)" }
+  compose:
+    notes: Box with clip(CircleShape or RoundedCornerShape); the status aligned BottomEnd; semantics contentDescription and Role.Image on the root, children cleared (clearAndSetSemantics).
+  react-native:
+    notes: View with role image and accessibilityLabel, children hidden (importantForAccessibility no-hide-descendants); the status absolutely positioned bottom/end.
+  figma:
+    componentSetName: Avatar
+    textProps: [name]
+    unsupportedProps: [src, decorative]
+    notes: The initials are a text layer; the picture an image fill swapped in by the designer.
+
+fixture:
+  description: >
+    The image test sources of PRI-16: test-image-ok loads, test-image-missing fails; wait 1000 ms is longer than either
+    takes.
+  parts:
+    area: The area around the avatar.
+
+conformance:
+  - id: role-and-name
+    title: The avatar is one image named by name.
+    covers: [one-image]
+    given: { name: Eva Nováková }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, value: image }
+      - { expect: accessibleName, value: Eva Nováková }
+      - { expect: attribute, target: initials, name: hidden, value: true }
+
+  - id: status-in-name
+    title: A status adds its label to the name and the dot sits inside the avatar.
+    covers: [one-image, status-inside]
+    given: { name: Eva Nováková, status: success, statusLabel: Online }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, value: "Eva Nováková, Online" }
+      - { expect: present, target: status, value: true }
+      - { expect: geometry, target: status, relation: inside, of: root }
+
+  - id: initials-without-src
+    title: Without src the initials are shown.
+    covers: [never-empty]
+    given: { name: Eva Nováková }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: present, target: initials, value: true }
+
+  - id: initials-on-failure
+    title: A failing picture falls back to the initials and keeps the name.
+    covers: [never-empty, one-image]
+    given: { name: Eva Nováková, src: test-image-missing }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: wait, ms: 1000 }
+      - { expect: present, target: initials, value: true }
+      - { expect: accessibleName, value: Eva Nováková }
+
+  - id: picture-replaces-initials
+    title: A loaded picture replaces the initials.
+    covers: [never-empty]
+    given: { name: Eva Nováková, src: test-image-ok }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: wait, ms: 1000 }
+      - { expect: state, name: imageLoaded, active: true }
+      - { expect: present, target: initials, value: false }
+
+  - id: decorative
+    title: A decorative avatar is hidden.
+    covers: [decorative-hidden]
+    given: { name: Eva Nováková, decorative: true }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: attribute, name: hidden, value: true }
+
+  - id: circle-tokens
+    title: A circle avatar has the control height and a full radius (also applies to Figma).
+    covers: [shape-and-size-tokens]
+    given: { name: Eva Nováková, size: lg }
+    steps:
+      - { do: render }
+      - { expect: style, property: width, value: "{size.control.lg.height}" }
+      - { expect: style, property: height, value: "{size.control.lg.height}" }
+      - { expect: style, property: radius, value: "{radius.full}" }
+
+  - id: square-tokens
+    title: A square avatar uses the control radius (also applies to Figma).
+    covers: [shape-and-size-tokens]
+    given: { name: Acme Inc., shape: square, size: sm }
+    steps:
+      - { do: render }
+      - { expect: style, property: radius, value: "{radius.control.sm}" }
+      - { expect: style, target: initials, property: typography, value: "{typography.label.sm}" }
+
+  - id: not-focusable
+    title: The avatar is not a focus stop.
+    covers: [not-focusable]
+    given: { name: Eva Nováková }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: focused, value: false }

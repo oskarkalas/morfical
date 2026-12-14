@@ -1,0 +1,291 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: PRI-16
+name: Image
+kind: primitive
+version: 0.1.0
+phase: "1"
+status: draft
+summary: An image from a source with a required text alternative, an optional reserved ratio, cover or contain fit, lazy loading and a fallback when it fails.
+description: >
+  For content images, card media, thumbnails and avatars. alt is required: the text alternative, or an empty string
+  for a purely decorative image. With ratio the image reserves its box (AspectRatio, PRI-08) before it loads, so the
+  layout does not jump; without ratio it takes its own size, up to the width of its parent. While loading and after a
+  failure the box shows a muted placeholder, and after a failure the fallback content when it is given. Responsive
+  sources (several resolutions), blur-up placeholders and a caption (Figure, MED-10) follow as minor versions or
+  separate components.
+rationale: An image is external content that may be slow, missing or meaningless to someone who cannot see it, so the system fixes the text alternative, the reserved space and the failure path, and leaves the pixels to the source.
+
+dependsOn:
+  - PRI-08   # AspectRatio – reserved box
+  - FND-01   # Color – placeholder
+  - FND-05   # Radius
+
+anatomy:
+  root:
+    role: container
+    composes: PRI-08
+    description: >
+      The image box. With ratio it is an AspectRatio; without ratio it is a plain box that takes the image's own size once
+      loaded. It carries the role and the name and clips the picture to its radius.
+  picture:
+    role: slot
+    a11yHidden: true
+    presentWhen: { src: { not: null } }
+    description: The loaded picture, scaled by fit. Not drawn until it has loaded. The root carries the name.
+  fallback:
+    role: slot
+    presentWhen: { $state: failed }
+    description: The fallback content after a failure (or without src). Empty = only the muted placeholder.
+
+props:
+  src:
+    type: string
+    default: null
+    description: The image source (URL or a platform asset name). Without src the image goes straight to the failed state, without onError.
+  alt:
+    type: string
+    required: true
+    change: fixed
+    rationale: Every image needs a decision about its text alternative; an empty string is that decision for decoration.
+    description: >
+      The text alternative and accessible name: what the image shows or does in this place. An empty string marks the
+      image as decorative and hides it from assistive technologies.
+  ratio:
+    type: number
+    description: Width divided by height of the reserved box (AspectRatio, PRI-08). Unset = the image's own ratio, known only after it loads.
+  fit:
+    type: enum
+    values: [cover, contain]
+    default: cover
+    description: cover = fills the box and crops the overflow; contain = the whole picture is visible, letterboxed. Matters only with ratio.
+  radius:
+    type: enum
+    values: [none, sm, md, lg, xl, full]
+    description: Corner radius of the box (radius.*). Unset = no rounding.
+  lazy:
+    type: boolean
+    default: true
+    description: Load the image only when it comes near the viewport. false for an image visible at once (a hero, a logo above the fold).
+  fallback:
+    type: node
+    description: Content shown after a failure (an icon, initials, a message). Avatar (DAT-01) passes its initials here.
+
+events:
+  onLoad:
+    description: The picture has loaded and is shown.
+  onError:
+    description: The source failed to load. Not fired when there is no src.
+
+states:
+  loading:
+    from: PRI-16
+    priority: 10
+    description: A src is set and the picture has not loaded yet. Measured at runtime.
+  loaded:
+    from: PRI-16
+    priority: 20
+    description: The picture has loaded. Measured at runtime.
+  failed:
+    from: PRI-16
+    priority: 30
+    description: The source failed to load, or no src is set. Measured at runtime.
+
+visual:
+  base:
+    root:
+      radius: "{radius.$radius}"
+      width: hug
+      maxWidth: fill
+    picture:
+      width: fill
+      height: fill
+  variants:
+    - when: { ratio: { not: null } }
+      parts:
+        root:
+          width: fill
+  states:
+    loading:
+      root:
+        background: "{color.bg.muted}"
+    failed:
+      root:
+        background: "{color.bg.muted}"
+
+adapters:
+  imageSource:
+    description: >
+      Turns src into the address the platform actually loads: a CDN with resizing, signed URLs, an asset catalog. The
+      loading itself stays the platform's.
+    params:
+      src: { type: string }
+    returns: string
+    fallback: src unchanged.
+
+a11y:
+  role: image
+  accessibleName:
+    required: false
+    sources: [alt]
+  focus:
+    focusable: false
+  attributes:
+    - name: hidden
+      value: true
+      when: { alt: "" }
+  notes: >
+    The root is one image named by alt, in every state, including loading and failure: the text alternative does not
+    depend on the pixels. With an empty alt the whole image is hidden. A clickable image is wrapped in a Link or a
+    Pressable by the parent, which then takes its name from alt.
+
+fixture:
+  description: >
+    A positioned area of a definite width (a card-sized box) the image sits in. The harness resolves two test sources:
+    test-image-ok loads a small landscape picture (4:3) quickly, test-image-missing fails. wait 1000 ms is longer than
+    either takes.
+  parts:
+    area: The area around the image.
+
+invariants:
+  - id: alt-is-name
+    rule: The image has the image role and its accessible name is alt, whether it is loading, loaded or failed.
+    rationale: The text alternative describes the content, not whether the pixels arrived.
+  - id: decorative-hidden
+    rule: With an empty alt the image is hidden from assistive technologies.
+  - id: load-reported
+    rule: A loaded image is in the loaded state and fires onLoad once; a failed one is in the failed state, fires onError once and shows the fallback.
+  - id: no-src-is-failed
+    rule: Without src the image is in the failed state at once, shows the fallback and fires no onError.
+  - id: placeholder-from-tokens
+    rule: While loading and after a failure the box has the color.bg.muted background; the radius comes from radius.<radius>.
+  - id: reserved-box
+    rule: With ratio the box fills the width of its parent before the picture loads, so the layout does not move.
+  - id: not-focusable
+    rule: The image itself is never a focus stop.
+
+mustNot:
+  - Default alt to the file name, the src or a generic word such as "image".
+  - Show a broken-image icon of the platform after a failure.
+  - Load the source through anything but src and the imageSource adapter (no hard-coded hosts).
+  - Stretch the picture out of its proportions; fit is cover or contain.
+
+platforms:
+  react:
+    element: span
+    notes: >
+      A span with role img and aria-label from alt (aria-hidden with an empty alt); inside an img with alt "" and
+      loading lazy or eager, object-fit from fit, display none until load. The ratio through AspectRatio (CSS
+      aspect-ratio). States from the img load and error events.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "AsyncImage(url:) { phase in … } in an aspectRatio frame; .accessibilityElement(children: .ignore) + .accessibilityLabel(alt) + .accessibilityAddTraits(.isImage)" }
+    unsupportedProps: [lazy]
+    notes: AsyncImage loads when the view appears, which is already lazy inside lazy stacks. An empty alt → accessibilityHidden(true). fit cover = .scaledToFill + clipped, contain = .scaledToFit.
+  compose:
+    notes: >
+      Compose Foundation cannot load a URL. The reference implementation loads with the platform HTTP stack into an
+      ImageBitmap (or a project image library behind the imageSource adapter); semantics contentDescription = alt and
+      Role.Image, invisibleToUser with an empty alt. ContentScale.Crop for cover, Fit for contain.
+  react-native:
+    notes: Image with onLoad / onError inside a View with role image and accessibilityLabel; resizeMode cover or contain. lazy has no effect outside a virtualized list.
+  figma:
+    componentSetName: Image
+    stateAxis: [loading, failed]
+    notes: An image fill in a frame (Fill = cover, Fit = contain); the loading and failed states are a muted rectangle.
+    unsupportedProps: [src, lazy, fallback]
+
+conformance:
+  - id: role-and-name
+    title: The image is named by alt.
+    covers: [alt-is-name]
+    given: { src: test-image-ok, alt: A red bicycle against a white wall }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, value: image }
+      - { expect: accessibleName, value: A red bicycle against a white wall }
+
+  - id: decorative
+    title: An image with an empty alt is hidden.
+    covers: [decorative-hidden]
+    given: { src: test-image-ok, alt: "" }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: attribute, name: hidden, value: true }
+
+  - id: loads
+    title: A source that loads puts the image in the loaded state and fires onLoad once.
+    covers: [load-reported]
+    given: { src: test-image-ok, alt: A red bicycle }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: wait, ms: 1000 }
+      - { expect: event, name: onLoad, times: 1 }
+      - { expect: state, name: loaded, active: true }
+      - { expect: present, target: picture, value: true }
+      - { expect: present, target: fallback, value: false }
+
+  - id: fails
+    title: A failing source fires onError once, shows the fallback and keeps the name.
+    covers: [load-reported, alt-is-name]
+    given: { src: test-image-missing, alt: A red bicycle }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: wait, ms: 1000 }
+      - { expect: event, name: onError, times: 1 }
+      - { expect: state, name: failed, active: true }
+      - { expect: present, target: fallback, value: true }
+      - { expect: accessibleName, value: A red bicycle }
+
+  - id: no-src
+    title: Without src the image is failed at once, without onError.
+    covers: [no-src-is-failed]
+    given: { alt: Profile photo }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: state, name: failed, active: true }
+      - { expect: present, target: fallback, value: true }
+      - { expect: event, name: onError, times: 0 }
+
+  - id: placeholder-tokens
+    title: The failed box has the muted placeholder and the radius token.
+    covers: [placeholder-from-tokens]
+    given: { alt: Profile photo, radius: md }
+    platforms: { exclude: [figma], reason: The failed state is measured at runtime. }
+    steps:
+      - { do: render }
+      - { expect: style, property: background, value: "{color.bg.muted}" }
+      - { expect: style, property: radius, value: "{radius.md}" }
+
+  - id: radius-token
+    title: The radius comes from the token (also applies to Figma).
+    covers: [placeholder-from-tokens]
+    given: { src: test-image-ok, alt: A red bicycle, radius: lg }
+    steps:
+      - { do: render }
+      - { expect: style, property: radius, value: "{radius.lg}" }
+
+  - id: reserved-box
+    title: With ratio the box fills its parent before the picture loads.
+    covers: [reserved-box]
+    given: { src: test-image-ok, alt: A red bicycle, ratio: 1.7778 }
+    platforms: { exclude: [figma], reason: Runtime layout. }
+    steps:
+      - { do: render }
+      - { expect: style, property: width, value: fill }
+      - { expect: geometry, relation: sameWidth, of: area }
+
+  - id: not-focusable
+    title: The image is not a focus stop.
+    covers: [not-focusable]
+    given: { src: test-image-ok, alt: A red bicycle }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: focused, value: false }

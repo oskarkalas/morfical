@@ -1,0 +1,20 @@
+/* @morphical-generated SEL-04 Switch 0.1.0 inputs:23d63710f995a803 output:f4ab4f10d4710146 */
+@layer mf-base {
+  .mf-Switch {
+    cursor: pointer;
+    user-select: none;
+    outline: none;
+  }
+  .mf-Switch[aria-disabled="true"] {
+    cursor: default;
+  }
+  .mf-Switch .mf-Switch__track {
+    flex-shrink: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mf-Switch .mf-Switch__track,
+  .mf-Switch .mf-Switch__thumb {
+    transition-duration: 0s;
+  }
+}

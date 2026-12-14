@@ -1,0 +1,296 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: ACT-04
+name: ToggleButton
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: A button that stays on or off (bold, mute, pin, follow), controlled or uncontrolled, announced as a pressed button.
+description: >
+  For a single on/off option that applies at once and is shown as a button, usually in a toolbar or next to content
+  (Bold, Mute, Follow). It looks like an outline Button (ACT-01) when off and a soft primary button with a primary
+  border when on. A setting in a form or a list is a Switch (SEL-04); a filter among several is a FilterChip (SEL-11); a
+  set of toggle buttons with single or multiple selection is a ToggleGroup (ACT-05). In this version the button
+  has visible text; an icon-only toggle with a tooltip follows as a minor version.
+rationale: An on/off button must say its state to everyone, so the state is a pressed button state, the name never changes with it, and the on look changes fill, border and text together.
+
+dependsOn:
+  - ACT-01   # Button – look, sizes, press handling
+  - BHV-02   # ControllableState – selected
+  - PRI-15   # Icon – optional leading icon
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-04   # Sizing
+  - FND-05   # Radius
+  - FND-06   # Border
+  - FND-08   # Opacity
+  - FND-09   # Motion
+  - FND-16   # Focus ring
+
+anatomy:
+  root:
+    role: control
+    composes: ACT-01
+    description: The button (Button with emphasis outline, intent neutral, its own on style).
+  leadingIcon:
+    role: icon
+    composes: PRI-15
+    a11yHidden: true
+    presentWhen: { leadingIcon: { not: null } }
+  label:
+    role: text
+    description: The text; it is the accessible name and does not change with the state.
+
+props:
+  label:
+    type: string
+    required: true
+    change: fixed
+    rationale: The name says what is toggled; the state is announced separately, so the label never flips between on and off words.
+    description: Button text and accessible name ("Bold", "Mute").
+  selected:
+    type: boolean
+    description: Controlled on state.
+    controllable: { defaultProp: defaultSelected, changeEvent: onSelectedChange }
+  defaultSelected:
+    type: boolean
+    default: false
+  leadingIcon:
+    type: icon
+    default: null
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+  disabled:
+    type: boolean
+    default: false
+
+events:
+  onSelectedChange:
+    payload: { selected: boolean }
+    change: fixed
+    suppressedWhen: { disabled: true }
+
+variants:
+  axes: [size]
+
+states:
+  hover:
+    from: PRI-12
+    priority: 10
+  focusVisible:
+    from: PRI-12
+    priority: 15
+  pressed:
+    from: PRI-12
+    priority: 20
+    description: The pointer is down (the interaction state), not the on state.
+  selected:
+    from: BHV-02
+    priority: 30
+    change: fixed
+    description: The value (BHV-02) is true; announced as the pressed state.
+  disabled:
+    when: { disabled: true }
+    priority: 40
+    suppresses: [hover, pressed, focusVisible]
+    change: fixed
+
+behaviors:
+  - id: BHV-02
+    description: selected / defaultSelected / onSelectedChange.
+  - id: BHV-01
+    description: Press, hover and focus through Button (Pressable).
+
+visual:
+  base:
+    root:
+      background: "{color.intent.neutral.outline.bg}"
+      foreground: "{color.intent.neutral.outline.fg}"
+      borderColor: "{color.intent.neutral.outline.border}"
+      borderWidth: "{border.width.control}"
+      radius: "{radius.control.$size}"
+      height: "{size.control.$size.height}"
+      paddingX: "{space.control.$size.paddingX}"
+      gap: "{space.control.$size.gap}"
+      typography: "{typography.label.$size}"
+      transition: "{motion.transition.fast}"
+      direction: horizontal
+      align: center
+      width: hug
+    leadingIcon:
+      iconSize: "{size.icon.$size}"
+  states:
+    hover:
+      root:
+        background: "{color.intent.neutral.outline.bgHover}"
+    pressed:
+      root:
+        background: "{color.intent.neutral.outline.bgPressed}"
+    focusVisible:
+      root:
+        focusRing: "{focus.ring.default}"
+    selected:
+      root:
+        background: "{color.intent.primary.soft.bg}"
+        foreground: "{color.intent.primary.soft.fg}"
+        borderColor: "{color.intent.primary.solid.bg}"
+    disabled:
+      root:
+        opacity: "{opacity.disabled}"
+
+a11y:
+  role: button
+  accessibleName:
+    required: true
+    sources: [label]
+  focus:
+    focusable: true
+    skipWhen: { disabled: true }
+    indicator: "{focus.ring.default}"
+  keyboard:
+    - keys: [Enter, Space]
+      action: Toggles the state.
+      when: { disabled: false }
+  attributes:
+    - name: pressed
+      value: true
+      when: { $state: selected }
+  minTargetSize: "{size.target.min}"
+  notes: >
+    The button carries the pressed state at all times (true when on, false when off), so assistive technologies announce it as a
+    toggle. The name stays the label in both states; "Bold, pressed" is announced, never a label that flips to "Not bold".
+
+invariants:
+  - id: button-with-pressed
+    rule: The role is button, the accessible name is the label and the pressed state matches the on state.
+  - id: press-toggles
+    rule: A press, Enter or Space toggles the state and calls onSelectedChange once with the new value.
+  - id: controlled-from-outside
+    rule: A controlled toggle button only reports onSelectedChange and changes only when selected changes from outside.
+  - id: name-stable
+    rule: The accessible name never changes with the state.
+  - id: disabled-inert
+    rule: A disabled toggle button cannot be toggled and is skipped in the focus order.
+  - id: on-clearly-drawn
+    rule: The on state is drawn with the primary soft fill, the primary soft text color and a primary solid border, so it differs from off in fill, border and text at once.
+    rationale: A subtle tint alone is easy to miss; the strong border keeps the on state visible in every theme.
+
+mustNot:
+  - Change the label with the state ("Mute" / "Unmute"); the pressed state says it.
+  - Use a ToggleButton for a setting in a form or a list row; that is a Switch (SEL-04).
+  - Use a checked or selected state instead of pressed on the web.
+  - Group toggle buttons with arrow keys on your own; that is ToggleGroup (ACT-05).
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useToggleButton (react-stately useToggleState)" }
+    element: button
+    notes: aria-pressed true or false.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Toggle(isOn:) with a custom ToggleStyle drawn as the button, or Button + .accessibilityAddTraits(.isSelected) when on" }
+    notes: The on state is the selected trait (isSelected in XCUITest); iOS 17+ may add the isToggle trait.
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "Modifier.toggleable(value, role = Role.Button, onValueChange) on the button Row" }
+    notes: The on state is ToggleableState On/Off.
+  react-native:
+    notes: Pressable with role button and accessibilityState { checked } (React Native has no pressed state).
+  figma:
+    componentSetName: ToggleButton
+    stateAxis: [hover, pressed, focusVisible, selected, disabled]
+    textProps: [label]
+    instanceSwapProps: [leadingIcon]
+    unsupportedProps: [defaultSelected]
+
+fixture:
+  description: A toggle button and a focusable element after it.
+  parts:
+    after: Focusable element after the toggle button.
+
+conformance:
+  - id: role-name-pressed
+    title: The toggle button is a button named by its label, not pressed by default.
+    covers: [button-with-pressed]
+    given: { label: Bold }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, value: button }
+      - { expect: accessibleName, value: Bold }
+      - { expect: attribute, name: pressed, value: false }
+
+  - id: press-toggles
+    title: A press turns it on, a second press off, and the name stays.
+    covers: [press-toggles, button-with-pressed, name-stable]
+    given: { label: Bold }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press }
+      - { expect: event, name: onSelectedChange, times: 1, with: { selected: true } }
+      - { expect: attribute, name: pressed, value: true }
+      - { expect: accessibleName, value: Bold }
+      - { do: press }
+      - { expect: event, name: onSelectedChange, times: 2, with: { selected: false } }
+      - { expect: attribute, name: pressed, value: false }
+
+  - id: keyboard
+    title: Enter and Space toggle it.
+    covers: [press-toggles]
+    given: { label: Bold }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus }
+      - { do: keyDown, key: Enter }
+      - { expect: event, name: onSelectedChange, times: 1, with: { selected: true } }
+      - { do: keyDown, key: Space }
+      - { expect: event, name: onSelectedChange, times: 2, with: { selected: false } }
+
+  - id: controlled
+    title: A controlled toggle button changes only from outside.
+    covers: [controlled-from-outside]
+    given: { label: Bold, selected: false }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press }
+      - { expect: event, name: onSelectedChange, times: 1, with: { selected: true } }
+      - { expect: attribute, name: pressed, value: false }
+      - { do: setProps, props: { selected: true } }
+      - { expect: attribute, name: pressed, value: true }
+
+  - id: disabled
+    title: A disabled toggle button cannot be toggled and Tab skips it.
+    covers: [disabled-inert]
+    given: { label: Bold, disabled: true }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press }
+      - { expect: event, name: onSelectedChange, times: 0 }
+      - { do: tab }
+      - { expect: focused, target: after }
+
+  - id: on-tokens
+    title: The on state has the primary soft fill and a primary border (also applies to Figma).
+    covers: [on-clearly-drawn]
+    given: { label: Bold, selected: true }
+    steps:
+      - { do: render }
+      - { expect: style, property: background, value: "{color.intent.primary.soft.bg}" }
+      - { expect: style, property: borderColor, value: "{color.intent.primary.solid.bg}" }
+
+  - id: off-tokens
+    title: The off state looks like an outline neutral button (also applies to Figma).
+    given: { label: Bold, size: sm }
+    steps:
+      - { do: render }
+      - { expect: style, property: background, value: "{color.intent.neutral.outline.bg}" }
+      - { expect: style, property: height, value: "{size.control.sm.height}" }

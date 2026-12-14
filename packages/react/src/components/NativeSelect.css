@@ -1,0 +1,36 @@
+/* @morphical-generated SEL-06 NativeSelect 0.1.0 inputs:79bc21ab80e976bc output:1056be80b20087ed */
+/* The platform's select sits in the field frame with its own appearance removed; the chevron is laid over its end. */
+@layer mf-reset {
+  .mf-NativeSelect .mf-NativeSelect__select {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    outline: none;
+    font: inherit;
+    min-inline-size: 0;
+    flex: 1 1 auto;
+    cursor: pointer;
+    text-overflow: ellipsis;
+  }
+}
+@layer mf-base {
+  .mf-NativeSelect .mf-NativeSelect__field {
+    position: relative;
+  }
+  .mf-NativeSelect .mf-NativeSelect__select {
+    /* the select fills the frame, room at the end for the chevron */
+    align-self: stretch;
+    padding-inline-end: calc(var(--mf-size-icon-lg) + var(--mf-space-control-md-gap));
+    font-family: inherit;
+  }
+  .mf-NativeSelect .mf-NativeSelect__chevron {
+    position: absolute;
+    inset-inline-end: var(--mf-space-control-md-padding-x);
+    pointer-events: none;
+  }
+  .mf-NativeSelect[data-state~="disabled"] .mf-NativeSelect__select {
+    cursor: default;
+  }
+}

@@ -1,0 +1,15 @@
+/* @morphical-generated SEL-04 Switch 0.1.0 inputs:23d63710f995a803 output:fd47b1f682a900de */
+/* The root is the control (cursor, no text selection); the thumb position follows the checked state in the generated CSS. */
+@layer mf-base {
+  .mf-Switch {
+    cursor: pointer;
+    user-select: none;
+    outline: none;
+  }
+  .mf-Switch[aria-disabled="true"] {
+    cursor: default;
+  }
+  .mf-Switch .mf-Switch__track {
+    flex-shrink: 0;
+  }
+}

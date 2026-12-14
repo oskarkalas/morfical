@@ -15,6 +15,7 @@ semantics:
     image: Role.Image
     progressBar: ProgressBarRangeInfo
     checkbox: [Role.Checkbox, Role.Switch]
+    switch: Role.Switch
     textField: SetText
     heading: Heading
     tab: Role.Tab
@@ -35,6 +36,7 @@ semantics:
     disabled: Disabled
     selected: Selected
     checked: ToggleableState
+    pressed: ToggleableState   # a toggleable button (Modifier.toggleable with Role.Button)
     expanded: Expanded
     hidden: HideFromAccessibility
     invalid: Error

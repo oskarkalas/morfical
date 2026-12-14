@@ -263,6 +263,29 @@ rules:
         fn: grid
         units: { fn: choose, by: $size, values: { sm: 4, md: 5 } }
 
+  # Tag height (Tag, DAT-04; md also the small FilterChip, SEL-11): one step taller than a badge, so a leading icon fits. Independent of density.
+  - type: dimension
+    each: { size: [sm, md] }
+    set:
+      size.tag.$size:
+        fn: grid
+        units: { fn: choose, by: $size, values: { sm: 5, md: 6 } }
+
+  # Switch (SEL-04): track width and height and the thumb diameter. The thumb is the track height minus a thick border on
+  # each side (border.width.thick), so it sits inside the track with an even inset. Independent of density.
+  - type: dimension
+    each: { size: [sm, md, lg] }
+    set:
+      size.switch.$size.width:
+        fn: grid
+        units: { fn: choose, by: $size, values: { sm: 7, md: 9, lg: 11 } }
+      size.switch.$size.height:
+        fn: grid
+        units: { fn: choose, by: $size, values: { sm: 4, md: 5, lg: 6 } }
+      size.switch.$size.thumb:
+        fn: grid
+        units: { fn: choose, by: $size, values: { sm: 3, md: 4, lg: 5 } }
+
   # ── Radius ─────────────────────────────────────────────────────
   - type: dimension
     each: { r: [sm, md, lg, xl] }
@@ -459,6 +482,10 @@ checks:
       bg: ["{color.bg.inverse}"]
     - level: nonText
       fg: "{color.border.strong}"
+      bg: ["{color.bg.default}"]
+    # The on track of a Switch (SEL-04) and the border of an on ToggleButton (ACT-04) and FilterChip (SEL-11) against the page.
+    - level: nonText
+      fg: "{color.intent.primary.solid.bg}"
       bg: ["{color.bg.default}"]
     - level: nonText
       fg: "{focus.ring.default.color}"

@@ -1,0 +1,14 @@
+/* @morphical-generated PRI-08 AspectRatio 0.1.0 inputs:ecc21ebba1640765 output:ca1f370ac0019a80 */
+/* The height comes from the ratio (native aspect-ratio); the content is stretched over the box and cannot change its height. */
+@layer mf-variants {
+  .mf-AspectRatio {
+    position: relative;
+    aspect-ratio: var(--mf-aspect-ratio, 1);
+  }
+  .mf-AspectRatio > * {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+}

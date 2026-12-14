@@ -1,0 +1,208 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: FRM-05
+name: Fieldset
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: A named group of related fields with a visible legend, an optional helper text and a group error.
+description: >
+  For fields that answer one question together (a shipping address, a date of birth in three fields) and the basis of
+  CheckboxGroup (SEL-02) and RadioGroup (SEL-03). The legend names the group, so a field inside is announced with the
+  group's name on entering it. Each field keeps its own FormField label and error; the group error is for a rule over
+  the whole group ("Choose at least one"). Order as in FormField: legend, fields, error, helper text. Disabling the
+  whole group follows as a minor version, together with a group context the fields read.
+rationale: Fields that belong together need one visible and announced name, otherwise each field is heard without its question; one wrapper links the legend, the hint and the group error the same way on every platform.
+
+dependsOn:
+  - TYP-04   # Label – legend
+  - FRM-03   # HelperText
+  - FRM-04   # ErrorMessage
+  - FND-03   # Spacing
+
+anatomy:
+  root:
+    role: container
+    description: The group, stacking the parts vertically.
+  legend:
+    role: text
+    composes: TYP-04
+    description: The visible name of the group, with the required indicator when required.
+    change: fixed
+    rationale: The legend is the group's accessible name.
+  content:
+    role: container
+    description: The fields (children), stacked.
+  error:
+    role: text
+    composes: FRM-04
+    presentWhen: { invalid: true, errorMessage: { not: null } }
+    description: The group error.
+  description:
+    role: text
+    composes: FRM-03
+    presentWhen: { description: { not: null } }
+    description: Helper text for the whole group.
+
+props:
+  legend:
+    type: string
+    required: true
+    change: fixed
+    rationale: A group without a visible name is not a group to anyone who cannot see the layout.
+    description: The visible name of the group ("Shipping address").
+  children:
+    type: node
+    required: true
+    description: The fields, each in its own FormField or as a Checkbox or Radio.
+  description:
+    type: string
+    default: null
+    description: Helper text for the group.
+  errorMessage:
+    type: string
+    default: null
+    description: Group error text. Shown only with invalid.
+  invalid:
+    type: boolean
+    default: false
+  required:
+    type: boolean
+    default: false
+    description: Shows the required indicator at the legend. Each required field still has its own required state.
+
+states:
+  invalid:
+    when: { invalid: true }
+    priority: 30
+
+visual:
+  base:
+    root:
+      direction: vertical
+      gap: "{space.2}"
+      align: stretch
+      width: fill
+    content:
+      direction: vertical
+      gap: "{space.stack.md}"
+      align: stretch
+      width: fill
+
+a11y:
+  role: group
+  accessibleName:
+    required: true
+    sources: [legend]
+  focus:
+    focusable: false
+  notes: >
+    The group's name is the legend; its description is the group error and then the helper text (in this order). The
+    group carries no invalid or required state of its own (the group role has none); the fields carry theirs, and the
+    legend shows the required indicator.
+
+fixture:
+  description: Two text fields inside the fieldset and a focusable element before it.
+  parts:
+    fields: Text fields "Street" and "City", each in a FormField.
+    fieldA: The "Street" text field.
+    fieldB: The "City" text field.
+    before: Focusable element before the fieldset.
+
+invariants:
+  - id: legend-names-group
+    rule: The fieldset has the group role and its accessible name is the legend.
+  - id: error-only-when-invalid
+    rule: The group error is shown only with invalid and a set errorMessage.
+  - id: part-order
+    rule: The visual order is legend, fields, error, helper text.
+  - id: description-order
+    rule: The group's accessible description is the error and then the helper text.
+    verifiedBy: review
+  - id: not-a-stop
+    rule: The fieldset itself is never a focus stop; Tab goes straight to its first field.
+
+mustNot:
+  - Replace the legend with a heading or a placeholder outside the group's name.
+  - Put the invalid or required state on the group instead of the fields.
+  - Nest a fieldset only for spacing; use a Stack.
+  - Draw a border around the group by default; grouping is shown by the legend and spacing.
+
+platforms:
+  react:
+    element: fieldset
+    notes: Native fieldset and legend (border and padding reset); aria-describedby to the error and helper text ids.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "VStack(alignment: .leading) { legend; content; error; description } + .accessibilityElement(children: .contain) + .accessibilityLabel(legend)" }
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "Column with semantics { isTraversalGroup = true; paneTitle or contentDescription = legend }" }
+  react-native:
+    notes: View with role group and accessibilityLabel from the legend; the legend Text is hidden to avoid reading it twice.
+  figma:
+    componentSetName: Fieldset
+    stateAxis: [invalid]
+    textProps: [legend, description, errorMessage]
+    booleanProps: [required]
+
+conformance:
+  - id: group-and-name
+    title: The fieldset is a group named by the legend.
+    covers: [legend-names-group]
+    given: { legend: Shipping address, children: fields }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, value: group }
+      - { expect: accessibleName, value: Shipping address }
+
+  - id: invalid-shows-error
+    title: With invalid and a message, the group error is shown.
+    covers: [error-only-when-invalid]
+    given: { legend: Shipping address, children: fields, invalid: true, errorMessage: Fill in the whole address }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: present, target: error, value: true }
+
+  - id: no-error-when-valid
+    title: Without invalid the error is not shown even when it is set.
+    covers: [error-only-when-invalid]
+    given: { legend: Shipping address, children: fields, errorMessage: Fill in the whole address }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: present, target: error, value: false }
+
+  - id: part-order
+    title: Legend above the fields, the error below them and the helper text below the error.
+    covers: [part-order]
+    given: { legend: Shipping address, children: fields, invalid: true, errorMessage: Fill in the whole address, description: We only ship within the EU }
+    platforms: { exclude: [figma], reason: Runtime layout. }
+    steps:
+      - { do: render }
+      - { expect: geometry, target: legend, relation: above, of: fieldA }
+      - { expect: geometry, target: fieldB, relation: below, of: fieldA }
+      - { expect: geometry, target: error, relation: below, of: fieldB }
+      - { expect: geometry, target: description, relation: below, of: error }
+
+  - id: tab-to-first-field
+    title: Tab skips the group and lands on the first field.
+    covers: [not-a-stop]
+    given: { legend: Shipping address, children: fields }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: before }
+      - { do: tab }
+      - { expect: focused, target: fieldA }
+
+  - id: tokens
+    title: The parts and the fields are stacked with token gaps (also applies to Figma).
+    given: { legend: Shipping address, children: fields }
+    steps:
+      - { do: render }
+      - { expect: style, property: gap, value: "{space.2}" }
+      - { expect: style, target: content, property: gap, value: "{space.stack.md}" }

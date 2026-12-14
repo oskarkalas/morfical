@@ -1,0 +1,26 @@
+/* @morphical-generated DAT-01 Avatar 0.1.0 inputs:6e52437eb682a15d output:893dd3c0cddca970 */
+/* Unlayered, so the picture box stays transparent over the Image's own placeholder background (mf-states layer). */
+.mf-Avatar {
+  position: relative;
+  flex: none;
+  vertical-align: middle;
+}
+.mf-Avatar[data-shape] { display: inline-flex; }
+.mf-Avatar .mf-Avatar__image {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: transparent;
+}
+.mf-Avatar .mf-Avatar__initials {
+  position: relative;
+  text-transform: uppercase;
+  user-select: none;
+}
+.mf-Avatar .mf-Avatar__status {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: 0;
+  display: flex;
+  box-sizing: content-box;
+}

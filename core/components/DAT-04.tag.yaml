@@ -1,0 +1,170 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: DAT-04
+name: Tag
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: A non-interactive label for a category or a status (Design, Urgent, Archived), colored by intent, with an optional leading icon.
+description: >
+  For categories, topics and statuses on cards, rows and detail pages. It is read as its text, has no action and is
+  never a focus stop. A count or a one-word marker in a pill is a Badge (DAT-03); a removable tag is Chip (removable,
+  DAT-05), which builds on this one; a filter that toggles is a FilterChip (SEL-11); a status dot is StatusIndicator (FBK-14).
+rationale: Categories must be legible at a glance and keep their meaning without color, so the tag is always words, optionally with an icon, and its color comes only from the intent tokens.
+
+dependsOn:
+  - TYP-01   # Text
+  - PRI-15   # Icon
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-04   # Sizing – size.tag.*
+  - FND-05   # Radius
+  - FND-06   # Border
+
+anatomy:
+  root:
+    role: container
+    description: The tag shape with the icon and the text in a row.
+  icon:
+    role: icon
+    composes: PRI-15
+    a11yHidden: true
+    presentWhen: { icon: { not: null } }
+    description: Leading icon. Decoration, the text carries the meaning.
+  label:
+    role: text
+    composes: TYP-01
+    description: The text, on one line.
+
+props:
+  label:
+    type: string
+    required: true
+    change: fixed
+    rationale: The words carry the meaning; color and icon only repeat it.
+    description: Short text, one to three words.
+  intent:
+    type: enum
+    values: [neutral, primary, info, success, warning, danger]
+    default: neutral
+    description: Meaning or category color. The text must carry the meaning too, color alone does not.
+  emphasis:
+    type: enum
+    values: [soft, solid, outline]
+    default: soft
+  size:
+    type: enum
+    values: [sm, md]
+    default: md
+  icon:
+    type: icon
+    default: null
+
+variants:
+  axes: [intent, emphasis, size]
+
+visual:
+  base:
+    root:
+      background: "{color.intent.$intent.$emphasis.bg}"
+      foreground: "{color.intent.$intent.$emphasis.fg}"
+      borderColor: "{color.intent.$intent.$emphasis.border}"
+      borderWidth: "{border.width.control}"
+      radius: "{radius.sm}"
+      height: "{size.tag.$size}"
+      paddingX: "{space.2}"
+      gap: "{space.1}"
+      direction: horizontal
+      align: center
+      width: hug
+    icon:
+      iconSize: "{size.icon.sm}"
+    label:
+      typography: "{typography.label.sm}"
+  variants:
+    - when: { size: sm }
+      parts:
+        root:
+          paddingX: "{space.1}"
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: The tag is read as its text, as part of the surrounding content. The icon is hidden.
+
+invariants:
+  - id: text-is-content
+    rule: The tag is read as its label text; the icon is hidden from assistive technologies.
+  - id: tokens
+    rule: Colors come from color.intent.<intent>.<emphasis>, the height from size.tag.<size> and the radius from radius.sm.
+  - id: not-interactive
+    rule: The tag is never a focus stop and has no action.
+
+mustNot:
+  - Make the tag interactive. A removable tag is DAT-05, a toggling filter SEL-11.
+  - Rely on color or the icon alone for the meaning.
+  - Pick colors outside the intent tokens (a per-category hex color).
+  - Wrap the text onto a second line.
+
+platforms:
+  react:
+    element: span
+    notes: inline-flex, white-space nowrap; the icon with aria-hidden.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "HStack of Image (accessibilityHidden) and Text in a RoundedRectangle background, .lineLimit(1)" }
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "Row with a RoundedCornerShape background and border; the icon without semantics, BasicText(maxLines = 1)" }
+  react-native:
+    notes: View with the tag style, the icon hidden (importantForAccessibility no), Text numberOfLines 1.
+  figma:
+    componentSetName: Tag
+    textProps: [label]
+    instanceSwapProps: [icon]
+
+conformance:
+  - id: text
+    title: The tag reads its text and hides the icon.
+    covers: [text-is-content]
+    given: { label: Design, icon: info }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, value: Design }
+      - { expect: attribute, target: icon, name: hidden, value: true }
+
+  - id: tokens
+    title: A danger soft tag is bound to the intent and size tokens (also applies to Figma).
+    covers: [tokens]
+    given: { label: Urgent, intent: danger, emphasis: soft, size: md }
+    steps:
+      - { do: render }
+      - { expect: style, property: background, value: "{color.intent.danger.soft.bg}" }
+      - { expect: style, property: foreground, value: "{color.intent.danger.soft.fg}" }
+      - { expect: style, property: height, value: "{size.tag.md}" }
+      - { expect: style, property: radius, value: "{radius.sm}" }
+
+  - id: small
+    title: The small tag has the small height and padding (also applies to Figma).
+    covers: [tokens]
+    given: { label: Archived, size: sm }
+    steps:
+      - { do: render }
+      - { expect: style, property: height, value: "{size.tag.sm}" }
+      - { expect: style, property: paddingX, value: "{space.1}" }
+
+  - id: not-focusable
+    title: The tag is not a focus stop.
+    covers: [not-interactive]
+    given: { label: Design }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: focused, value: false }

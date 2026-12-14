@@ -1,0 +1,87 @@
+// @morphical-generated FRM-08 TextArea 0.1.0 inputs:4537eff6fb4290c2 output:ec136fe92855a1a6
+import { useId, useLayoutEffect, useRef, useState, type ChangeEvent } from 'react';
+import { mergeProps, useHover } from 'react-aria';
+import '../generated/TextArea.css';
+import './TextArea.css';
+import { textAreaClasses, useTextAreaContract, type TextAreaProps } from '../generated/TextArea.contract';
+import { useControllableState } from '../behaviors/controllableState';
+import { cx } from '../runtime';
+import { FormField } from './FormField';
+
+/**
+ * Multi-line text field (FRM-08) in a FormField, same frame, states and field contract as TextField. Enter inserts a line
+ * break (a textarea never submits). autoResize sets the height from the content, capped at maxRows lines. The counter joins
+ * aria-describedby after the error and helper text and is not a live region.
+ */
+export function TextArea(props: TextAreaProps) {
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const [focused, setFocused] = useState(false);
+  const { hoverProps, isHovered } = useHover({ isDisabled: props.disabled });
+  const c = useTextAreaContract(props, { hover: isHovered, focused });
+  const p = c.props;
+  const counterId = `${useId()}-counter`;
+  const [value, setValue] = useControllableState(props.value, p.defaultValue, (v) => {
+    if (!p.disabled && !p.readOnly) props.onChange?.({ value: v });
+  });
+
+  // Grows with the content from rows up to maxRows lines (heights measured from the line height, no literal sizes).
+  useLayoutEffect(() => {
+    const el = inputRef.current;
+    if (!el || !p.autoResize) return;
+    el.style.height = 'auto';
+    let height = el.scrollHeight;
+    if (p.maxRows) {
+      const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
+      if (lineHeight > 0) height = Math.min(height, lineHeight * p.maxRows);
+    }
+    el.style.height = `${height}px`;
+  }, [value, p.autoResize, p.maxRows, p.rows, p.size]);
+
+  return (
+    <FormField
+      label={p.label}
+      description={p.description}
+      errorMessage={p.errorMessage}
+      invalid={p.invalid}
+      required={p.required}
+      disabled={p.disabled}
+      rootProps={{ className: cx(textAreaClasses.root, props.className), ...c.dataAttributes }}
+      renderControl={(field) => (
+        <div
+          {...hoverProps}
+          className={textAreaClasses.inputWrapper}
+          // A press on the frame (outside the textarea) moves focus into it.
+          onMouseDown={(e) => {
+            if (e.target !== inputRef.current && !p.disabled) {
+              e.preventDefault();
+              inputRef.current?.focus();
+            }
+          }}
+        >
+          <textarea
+            {...mergeProps(field, {
+              onFocus: () => setFocused(true),
+              onBlur: () => setFocused(false),
+            })}
+            aria-describedby={[field['aria-describedby'], p.showCount && counterId].filter(Boolean).join(' ') || undefined}
+            ref={inputRef}
+            className={textAreaClasses.input}
+            data-autoresize={p.autoResize ? '' : undefined}
+            rows={p.rows}
+            value={value}
+            onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setValue(e.target.value)}
+            placeholder={props.placeholder}
+            maxLength={props.maxLength}
+            readOnly={p.readOnly}
+            aria-readonly={p.readOnly || undefined}
+          />
+          {p.showCount ? (
+            <span id={counterId} className={textAreaClasses.counter}>
+              {props.maxLength != null ? `${value.length}/${props.maxLength}` : `${value.length}`}
+            </span>
+          ) : null}
+        </div>
+      )}
+    />
+  );
+}

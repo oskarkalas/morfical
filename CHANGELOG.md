@@ -27,6 +27,14 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
   nothing to build in Figma), the other nine ◐ until their Figma builders (D11). React Native exports
   `StickyScrollView` (a view cannot pin itself) and the item components `ListItem` and `DescriptionItem`. SYS-07
   IconProvider is postponed: its API (a map of icons or an adapter) needs a decision first.
+- Session D3 (phase 1, specs and components on React, React Native and Angular, all scenarios pass, no debt):
+  PRI-08 AspectRatio (☑, layout), PRI-16 Image (states loading/loaded/failed, adapter `imageSource`), DAT-01 Avatar
+  (initials fallback, status dot), ACT-03 ButtonGroup (attached look deferred, it needs a group context in Button),
+  ACT-04 ToggleButton, SEL-04 Switch, SEL-11 FilterChip (catalog name "FilterChip / Chip (filter/choice)"),
+  DAT-04 Tag, FRM-05 Fieldset, FRM-08 TextArea and SEL-06 NativeSelect; all but AspectRatio ◐ until their Figma
+  builders. New role `switch` and state `pressed` (schema and every profile), tokens `size.tag.*` and
+  `size.switch.*`, a 3:1 contrast check of the primary solid background against the default background, named test
+  image sources in scenarios (`test-image-ok`, `test-image-missing`, docs/component-spec.md).
 - Abstract roles `list` and `listItem` (schema `a11yRole`, all platform profiles; SwiftUI has no list role, `na`).
 - Tokens `size.dot.sm–lg` (status dot), `size.track.sm–lg` (progress track) and `size.badge.sm–md` (badge height and
   minimum width), documented in `docs/tokens.md`.
@@ -40,6 +48,10 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
   viewport) horizontally instead of vertically. FBK-09 Skeleton has a fixture (a positioned area), so the `fill` probe
   measures the same box. Documented in `docs/targets/react.md` and `docs/targets/angular.md`.
 - `docs/tokens.md` no longer says that breakpoints, z-index and the layout grid have no recipe.
+- Harnesses: React and Angular resolve the named test image sources to local data URLs, and `type` continues at the
+  end of a text field's text (programmatic focus left a textarea's caret at the start). React Native fires the image
+  load or error for the test sources and reads `checked` of a toggle button from `aria-checked` /
+  `accessibilityState` (RNTL reads it only for checkbox, radio and switch). Documented in `docs/targets/*.md`.
 
 ### Changed
 

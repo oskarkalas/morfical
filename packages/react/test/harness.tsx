@@ -41,9 +41,17 @@ function nameOf(e: Element) {
 
 const settle = () => new Promise((r) => setTimeout(r, 30));
 
+// Named test sources (docs/component-spec.md, External resources): resolved locally, never from the network.
+// test-image-ok is a 4 × 3 PNG that loads at once, test-image-missing a data URL that fails to decode.
+const TEST_SOURCES: Record<string, string> = {
+  'test-image-ok': 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAIAAAA7ljmRAAAAEElEQVR4nGPwd3sKRww4OQBSshG5ipod/gAAAABJRU5ErkJggg==',
+  'test-image-missing': 'data:image/png;base64,AAAA',
+};
+const testSource = (v: unknown) => (typeof v === 'string' && v in TEST_SOURCES ? TEST_SOURCES[v] : v);
+
 export async function mount(c: ComponentUnderTest, given: Record<string, unknown>) {
   const events = Object.fromEntries(c.events.map((e) => [e, vi.fn()]));
-  const fromFixture = (v: unknown) => (typeof v === 'string' && c.fixture?.parts && v in c.fixture.parts ? c.fixture.parts[v] : v);
+  const fromFixture = (v: unknown) => (typeof v === 'string' && c.fixture?.parts && v in c.fixture.parts ? c.fixture.parts[v] : testSource(v));
   let props: Record<string, unknown> = Object.fromEntries(Object.entries(given).map(([k, v]) => [k, fromFixture(v)]));
   const Scene = c.fixture?.Scene ?? (({ children }: { children: ReactNode }) => <>{children}</>);
   const ui = () => (
@@ -157,6 +165,9 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
       await settle();
     },
     async type(text: string) {
+      // A person continues typing at the end of the text; programmatic focus leaves the caret of a textarea at the start.
+      const a = document.activeElement;
+      if (a instanceof HTMLTextAreaElement || (a instanceof HTMLInputElement && a.selectionStart !== null)) a.setSelectionRange(a.value.length, a.value.length);
       await userEvent.keyboard(text);
       await settle();
     },

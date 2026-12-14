@@ -1,0 +1,30 @@
+/* @morphical-generated FRM-08 TextArea 0.1.0 inputs:4537eff6fb4290c2 output:8bdb96f4e4a94208 */
+/* The textarea sits inside the frame (inputWrapper), the native appearance is reset. */
+@layer mf-reset {
+  .mf-TextArea .mf-TextArea__input {
+    appearance: none;
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    outline: none;
+    min-inline-size: 0;
+    font: inherit;
+    resize: vertical;
+  }
+}
+@layer mf-base {
+  .mf-TextArea .mf-TextArea__inputWrapper {
+    cursor: text;
+  }
+  .mf-TextArea[data-state~="disabled"] .mf-TextArea__inputWrapper {
+    cursor: default;
+  }
+  .mf-TextArea .mf-TextArea__input[data-autoresize] {
+    resize: none;
+  }
+  .mf-TextArea .mf-TextArea__counter {
+    align-self: flex-end;
+  }
+}

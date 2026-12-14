@@ -1,0 +1,48 @@
+/* @morphical-generated SEL-06 NativeSelect 0.1.0 inputs:79bc21ab80e976bc output:a11f53b9d3153c6f */
+/* The native select keeps the platform's list; its own appearance is reset inside the frame and the chevron lies over its end. */
+@layer mf-reset {
+  .mf-NativeSelect .mf-NativeSelect__select {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    padding-inline-end: calc(var(--mf-size-icon-md) + var(--mf-space-control-md-gap));
+    border: 0;
+    background: transparent;
+    outline: none;
+    min-inline-size: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    cursor: pointer;
+    text-overflow: ellipsis;
+  }
+}
+@layer mf-base {
+  .mf-NativeSelect .mf-NativeSelect__field {
+    position: relative;
+  }
+  .mf-NativeSelect .mf-NativeSelect__chevron {
+    position: absolute;
+    inset-inline-end: var(--mf-space-control-md-padding-x);
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+    flex: none;
+    pointer-events: none;
+  }
+  .mf-NativeSelect[data-size="sm"] .mf-NativeSelect__chevron {
+    inset-inline-end: var(--mf-space-control-sm-padding-x);
+  }
+  .mf-NativeSelect[data-size="lg"] .mf-NativeSelect__chevron {
+    inset-inline-end: var(--mf-space-control-lg-padding-x);
+  }
+  .mf-NativeSelect[data-state~="disabled"] .mf-NativeSelect__select {
+    cursor: default;
+  }
+}
+@layer mf-variants {
+  .mf-NativeSelect:not([data-selected-key]) .mf-NativeSelect__select {
+    color: var(--mf-color-fg-subtle);
+  }
+  .mf-NativeSelect .mf-NativeSelect__select option {
+    color: var(--mf-color-fg-default);
+  }
+}

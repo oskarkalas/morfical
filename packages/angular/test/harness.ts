@@ -75,6 +75,14 @@ function nameOf(e: Element) {
 
 const settle = () => new Promise((r) => setTimeout(r, 30));
 
+// Named test sources (docs/component-spec.md, External resources): resolved locally, never from the network.
+// test-image-ok is a 4 × 3 PNG that loads at once, test-image-missing a data URL that fails to decode.
+const TEST_SOURCES: Record<string, string> = {
+  'test-image-ok': 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAIAAAA7ljmRAAAAEElEQVR4nGPwd3sKRww4OQBSshG5ipod/gAAAABJRU5ErkJggg==',
+  'test-image-missing': 'data:image/png;base64,AAAA',
+};
+const testSource = (v: unknown) => (typeof v === 'string' && v in TEST_SOURCES ? TEST_SOURCES[v] : v);
+
 export async function mount(c: ComponentUnderTest, given: Record<string, unknown>) {
   // Test isolation: the pointer from the previous test must not stay over the new scene.
   await userEvent.hover(document.body, { position: { x: 1, y: 1 }, force: true });
@@ -110,7 +118,7 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
     fixtureRef.changeDetectorRef.detectChanges();
   } else scene.appendChild(anchor);
 
-  const fromFixture = (v: unknown) => (typeof v === 'string' && parts.has(v) ? parts.get(v) : v);
+  const fromFixture = (v: unknown) => (typeof v === 'string' && parts.has(v) ? parts.get(v) : testSource(v));
   // Projected content: a fixture template rendered on its own, otherwise text.
   const content = (v: unknown): Node[] => {
     const part = fromFixture(v);
@@ -262,6 +270,9 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
       await stable();
     },
     async type(text: string) {
+      // A person continues typing at the end of the text; programmatic focus leaves the caret of a textarea at the start.
+      const a = document.activeElement;
+      if (a instanceof HTMLTextAreaElement || (a instanceof HTMLInputElement && a.selectionStart !== null)) a.setSelectionRange(a.value.length, a.value.length);
       await userEvent.keyboard(text);
       await stable();
     },

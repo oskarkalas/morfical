@@ -1,0 +1,299 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: SEL-11
+name: FilterChip
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: A compact pill for a filter or a choice that is on or off, with a check mark when selected, announced as a pressed button.
+description: >
+  For filters above a list ("Open", "Assigned to me"), quick choices and suggestion sets. Each chip is an independent
+  on/off toggle; a check mark appears when it is selected, so the state does not depend on color. A set of chips with
+  single choice, arrow-key navigation and a group name follows with a chip group (as ToggleGroup, ACT-05, does for
+  buttons); a removable label is Chip (removable, DAT-05); a non-interactive label is a Tag (DAT-04). A leading icon
+  follows as a minor version.
+rationale: Filter chips are toggles in a compact shape, so they share the pressed button contract of ToggleButton and add a check mark, which keeps the selected state visible without color.
+
+dependsOn:
+  - PRI-12   # Pressable
+  - BHV-02   # ControllableState – selected
+  - PRI-15   # Icon – check mark
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-04   # Sizing
+  - FND-05   # Radius
+  - FND-06   # Border
+  - FND-08   # Opacity
+  - FND-09   # Motion
+  - FND-16   # Focus ring
+
+anatomy:
+  root:
+    role: control
+    composes: PRI-12
+    description: The pill.
+  check:
+    role: icon
+    composes: PRI-15
+    a11yHidden: true
+    presentWhen: { $state: selected }
+    description: check icon before the label while selected.
+    change: fixed
+    rationale: The check mark carries the selected state for people who do not see the color change.
+  label:
+    role: text
+    description: The text; the accessible name. Does not change with the state.
+
+props:
+  label:
+    type: string
+    required: true
+    change: fixed
+    rationale: The label is the accessible name and does not change with the state.
+    description: Short text ("Open", "Has attachments").
+  selected:
+    type: boolean
+    description: Controlled selected state.
+    controllable: { defaultProp: defaultSelected, changeEvent: onSelectedChange }
+  defaultSelected:
+    type: boolean
+    default: false
+  size:
+    type: enum
+    values: [sm, md]
+    default: md
+  disabled:
+    type: boolean
+    default: false
+
+events:
+  onSelectedChange:
+    payload: { selected: boolean }
+    change: fixed
+    suppressedWhen: { disabled: true }
+
+variants:
+  axes: [size]
+
+states:
+  hover:
+    from: PRI-12
+    priority: 10
+  focusVisible:
+    from: PRI-12
+    priority: 15
+  pressed:
+    from: PRI-12
+    priority: 20
+    description: The pointer is down (the interaction state), not the selected state.
+  selected:
+    from: BHV-02
+    priority: 30
+    change: fixed
+    description: The value (BHV-02) is true; announced as the pressed state.
+  disabled:
+    when: { disabled: true }
+    priority: 40
+    suppresses: [hover, pressed, focusVisible]
+    change: fixed
+
+behaviors:
+  - id: BHV-02
+    description: selected / defaultSelected / onSelectedChange.
+
+visual:
+  base:
+    root:
+      height: "{size.control.sm.height}"
+      paddingX: "{space.control.sm.paddingX}"
+      gap: "{space.1}"
+      radius: "{radius.full}"
+      background: "{color.intent.neutral.outline.bg}"
+      foreground: "{color.intent.neutral.outline.fg}"
+      borderColor: "{color.intent.neutral.outline.border}"
+      borderWidth: "{border.width.control}"
+      typography: "{typography.label.$size}"
+      transition: "{motion.transition.fast}"
+      direction: horizontal
+      align: center
+      width: hug
+    check:
+      iconSize: "{size.icon.sm}"
+  variants:
+    - when: { size: sm }
+      parts:
+        root:
+          height: "{size.tag.md}"
+          paddingX: "{space.2}"
+  states:
+    hover:
+      root:
+        background: "{color.intent.neutral.outline.bgHover}"
+    pressed:
+      root:
+        background: "{color.intent.neutral.outline.bgPressed}"
+    focusVisible:
+      root:
+        focusRing: "{focus.ring.default}"
+    selected:
+      root:
+        background: "{color.intent.primary.soft.bg}"
+        foreground: "{color.intent.primary.soft.fg}"
+        borderColor: "{color.intent.primary.solid.bg}"
+    disabled:
+      root:
+        opacity: "{opacity.disabled}"
+
+a11y:
+  role: button
+  accessibleName:
+    required: true
+    sources: [label]
+  focus:
+    focusable: true
+    skipWhen: { disabled: true }
+    indicator: "{focus.ring.default}"
+  keyboard:
+    - keys: [Enter, Space]
+      action: Toggles the chip.
+      when: { disabled: false }
+  attributes:
+    - name: pressed
+      value: true
+      when: { $state: selected }
+  minTargetSize: "{size.target.min}"
+  notes: >
+    A chip is a toggle button: it carries the pressed state at all times (true when selected, false otherwise) and keeps
+    its label as the name. The small size is shorter than the minimum target, so its touch area is extended invisibly to
+    size.target.min.
+
+invariants:
+  - id: button-with-pressed
+    rule: The role is button, the accessible name is the label and the pressed state matches the selected state.
+  - id: press-toggles
+    rule: A press, Enter or Space toggles the chip and calls onSelectedChange once with the new value.
+  - id: controlled-from-outside
+    rule: A controlled chip only reports onSelectedChange and changes only when selected changes from outside.
+  - id: check-when-selected
+    rule: A selected chip shows the check icon; an unselected one does not.
+    rationale: The selected state stays visible without color.
+  - id: disabled-inert
+    rule: A disabled chip cannot be toggled and is skipped in the focus order.
+  - id: pill-tokens
+    rule: The chip is fully rounded; the selected chip has the primary soft fill and a primary solid border.
+
+mustNot:
+  - Change the label with the state.
+  - Show the selected state by color alone, without the check icon.
+  - Use a chip for an action (that is a Button) or for a removable value (that is Chip removable, DAT-05).
+  - Announce the chip as a checkbox or an option outside a chip group.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useToggleButton (react-stately useToggleState)" }
+    element: button
+    notes: aria-pressed true or false.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Toggle(isOn:) with a custom ToggleStyle drawn as a capsule, or Button + .accessibilityAddTraits(.isSelected) when selected" }
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "Modifier.toggleable(value, role = Role.Button, onValueChange) on a Row with a RoundedCornerShape(50%) border" }
+  react-native:
+    notes: Pressable with role button and accessibilityState { checked } (React Native has no pressed state); hitSlop up to size.target.min for sm.
+  figma:
+    componentSetName: FilterChip
+    stateAxis: [hover, pressed, focusVisible, selected, disabled]
+    textProps: [label]
+    unsupportedProps: [defaultSelected]
+
+fixture:
+  description: A chip and a focusable element after it.
+  parts:
+    after: Focusable element after the chip.
+
+conformance:
+  - id: role-name-pressed
+    title: The chip is a button named by its label, not pressed by default.
+    covers: [button-with-pressed]
+    given: { label: Open }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, value: button }
+      - { expect: accessibleName, value: Open }
+      - { expect: attribute, name: pressed, value: false }
+      - { expect: present, target: check, value: false }
+
+  - id: press-toggles
+    title: A press selects the chip, shows the check and keeps the name.
+    covers: [press-toggles, button-with-pressed, check-when-selected]
+    given: { label: Open }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press }
+      - { expect: event, name: onSelectedChange, times: 1, with: { selected: true } }
+      - { expect: attribute, name: pressed, value: true }
+      - { expect: present, target: check, value: true }
+      - { expect: accessibleName, value: Open }
+
+  - id: keyboard
+    title: Enter and Space toggle the chip.
+    covers: [press-toggles]
+    given: { label: Open }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus }
+      - { do: keyDown, key: Space }
+      - { expect: event, name: onSelectedChange, times: 1, with: { selected: true } }
+      - { do: keyDown, key: Enter }
+      - { expect: event, name: onSelectedChange, times: 2, with: { selected: false } }
+
+  - id: controlled
+    title: A controlled chip changes only from outside.
+    covers: [controlled-from-outside]
+    given: { label: Open, selected: false }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press }
+      - { expect: event, name: onSelectedChange, times: 1, with: { selected: true } }
+      - { expect: attribute, name: pressed, value: false }
+      - { do: setProps, props: { selected: true } }
+      - { expect: attribute, name: pressed, value: true }
+
+  - id: disabled
+    title: A disabled chip cannot be toggled and Tab skips it.
+    covers: [disabled-inert]
+    given: { label: Open, disabled: true }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press }
+      - { expect: event, name: onSelectedChange, times: 0 }
+      - { do: tab }
+      - { expect: focused, target: after }
+
+  - id: selected-tokens
+    title: A selected chip is a primary pill with a check (also applies to Figma).
+    covers: [pill-tokens, check-when-selected]
+    given: { label: Open, selected: true }
+    steps:
+      - { do: render }
+      - { expect: style, property: radius, value: "{radius.full}" }
+      - { expect: style, property: background, value: "{color.intent.primary.soft.bg}" }
+      - { expect: style, property: borderColor, value: "{color.intent.primary.solid.bg}" }
+      - { expect: present, target: check, value: true }
+
+  - id: size-tokens
+    title: The small chip has the tag height (also applies to Figma).
+    given: { label: Open, size: sm }
+    steps:
+      - { do: render }
+      - { expect: style, property: height, value: "{size.tag.md}" }
+      - { expect: style, property: typography, value: "{typography.label.sm}" }

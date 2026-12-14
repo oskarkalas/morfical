@@ -1,0 +1,165 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: ACT-03
+name: ButtonGroup
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: A row or column of related Buttons with a token gap, exposed as one named group.
+description: >
+  For actions that belong together (Save and Cancel in a dialog footer, Previous and Next, a set of view actions). The
+  group only lays out the buttons and names them as a group; each child is a regular Button (ACT-01) with its own
+  intent, emphasis and size. In this version the buttons are separate; the attached look (shared borders, only the
+  outer corners rounded) follows as a minor version together with a group context the Button reads, and a
+  single-or-multi selection of toggle buttons is a ToggleGroup (ACT-05).
+rationale: Related actions must read and move as one unit, in source order, so the group fixes their spacing, direction and group name and leaves each button its own contract.
+
+dependsOn:
+  - ACT-01   # Button – the children
+  - FND-03   # Spacing
+
+anatomy:
+  root:
+    role: container
+    description: The group of buttons.
+  item:
+    role: control
+    composes: ACT-01
+    repeat: true
+    description: Each Button in the group, in source order.
+
+props:
+  children:
+    type: node
+    required: true
+    description: The Buttons (ACT-01). Other content does not belong in the group.
+  label:
+    type: string
+    description: Accessible name of the group ("Text formatting", "Pagination"). Needed when the buttons alone do not explain what they belong to.
+  orientation:
+    type: enum
+    values: [horizontal, vertical]
+    default: horizontal
+    description: Row or column.
+
+visual:
+  base:
+    root:
+      direction: $orientation
+      gap: "{space.inline.md}"
+      align: center
+      width: hug
+  variants:
+    - when: { orientation: vertical }
+      parts:
+        root:
+          align: stretch
+
+a11y:
+  role: group
+  accessibleName:
+    required: false
+    sources: [label]
+  focus:
+    focusable: false
+  notes: >
+    The group is a plain group: each button stays its own tab stop, in source order (no arrow-key navigation, that is
+    ToggleGroup and toolbars). The group's name comes from label.
+
+fixture:
+  description: Three Buttons in source order and a focusable element before the group.
+  parts:
+    items: Buttons "Back", "Save draft", "Publish".
+    itemA: Button "Back".
+    itemB: Button "Save draft".
+    itemC: Button "Publish".
+    before: Focusable element before the group.
+
+invariants:
+  - id: group-named
+    rule: The group has the group role and, with label, label as its accessible name.
+  - id: source-order
+    rule: Buttons are laid out in source order, side by side in a row or one below the other in a column, and that is also the focus order.
+    rationale: The reading, focus and visual order must be the same for everyone.
+  - id: each-button-a-stop
+    rule: Every enabled button is its own tab stop; the group itself is never a focus stop.
+  - id: gap-from-tokens
+    rule: The gap between buttons is space.inline.md.
+
+mustNot:
+  - Put content other than Buttons into the group.
+  - Reorder the buttons visually (reverse rows) or by platform convention; the source order is the order.
+  - Add arrow-key navigation or a single tab stop; that is ToggleGroup (ACT-05) or a toolbar.
+  - Change the buttons' own intent, emphasis or size from the group.
+
+platforms:
+  react:
+    element: div
+    notes: role group with aria-label from label (no aria-orientation, it is not allowed on a group); display flex, flex-direction from orientation.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "HStack / VStack(spacing:) with .accessibilityElement(children: .contain) + .accessibilityLabel(label)" }
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "Row / Column with Arrangement.spacedBy; semantics { isTraversalGroup = true } and contentDescription from label" }
+  react-native:
+    notes: View with role group and accessibilityLabel; flexDirection row or column with gap.
+  figma:
+    componentSetName: ButtonGroup
+    notes: Auto layout of Button instances, direction from orientation, gap from the token.
+
+conformance:
+  - id: group-and-name
+    title: The group has the group role and its name from label.
+    covers: [group-named]
+    given: { children: items, label: Publishing }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, value: group }
+      - { expect: accessibleName, value: Publishing }
+
+  - id: horizontal-order
+    title: In a row the buttons follow each other in source order.
+    covers: [source-order]
+    given: { children: items }
+    platforms: { exclude: [figma], reason: Runtime layout. }
+    steps:
+      - { do: render }
+      - { expect: geometry, target: itemB, relation: after, of: itemA }
+      - { expect: geometry, target: itemC, relation: after, of: itemB }
+
+  - id: vertical-order
+    title: In a column the buttons are stacked in source order.
+    covers: [source-order]
+    given: { children: items, orientation: vertical }
+    platforms: { exclude: [figma], reason: Runtime layout. }
+    steps:
+      - { do: render }
+      - { expect: geometry, target: itemB, relation: below, of: itemA }
+      - { expect: geometry, target: itemC, relation: below, of: itemB }
+
+  - id: tab-order
+    title: Tab moves through every button in source order, not to the group.
+    covers: [each-button-a-stop, source-order]
+    given: { children: items }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: before }
+      - { do: tab }
+      - { expect: focused, target: itemA }
+      - { do: tab }
+      - { expect: focused, target: itemB }
+      - { do: tab }
+      - { expect: focused, target: itemC }
+
+  - id: gap-tokens
+    title: The gap and direction come from tokens and props (also applies to Figma).
+    covers: [gap-from-tokens]
+    given: { children: items }
+    steps:
+      - { do: render }
+      - { expect: style, property: gap, value: "{space.inline.md}" }
+      - { expect: style, property: direction, value: horizontal }

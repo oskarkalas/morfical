@@ -113,15 +113,24 @@ The value can also be `$prop` (e.g. `align: $align`): the value of the enum prop
 
 `target` is the name of an anatomy part (default `root`), or of a test scene part (`fixture`) when the scenario needs elements outside the component: a child for Slot or surrounding elements for VisuallyHidden. A `node` prop in `given` then refers to a scene part (`children: child`). Scenarios with `expect: style` can also be verified in Figma. Runtime scenarios exclude Figma through `platforms.exclude`.
 
+**External resources in scenarios.** A component that loads content by address (Image, PRI-16; Avatar, DAT-01) gets
+named test sources in `given` that every harness resolves locally, never a network URL: `test-image-ok` loads a small
+landscape (4:3) picture quickly, `test-image-missing` fails. The fixture description names them, and a `wait` of
+1000 ms covers either outcome.
+
 **Accessibility semantics (D8).** The spec describes accessibility with a platform-independent vocabulary (since `specVersion: "0.2"`; the current version is `"0.3"`, which adds the guardrails),
 not the web vocabulary:
 
 - **roles** (`a11y.role`, `{ expect: role }`): `a11yRole` in the schema: `button`, `link`, `image`, `progressBar`,
-  `checkbox`, `textField`, `heading`, `tab`, `tabList`, `tabPanel`, `dialog`, `tooltip`, `listBox`, `option`,
+  `checkbox`, `switch`, `textField`, `heading`, `tab`, `tabList`, `tabPanel`, `dialog`, `tooltip`, `listBox`, `option`,
   `comboBox`, `list`, `listItem`, `separator`, `group`, `article`, `none` (no role);
 - **states** (`a11y.attributes[].name`, `{ expect: attribute, name }`): `a11yState`: `busy`, `checked`, `disabled`,
-  `expanded`, `hidden`, `invalid`, `level`, `live`, `modal`, `multiSelectable`, `orientation`, `readOnly`,
+  `expanded`, `hidden`, `invalid`, `level`, `live`, `modal`, `multiSelectable`, `orientation`, `pressed`, `readOnly`,
   `required`, `selected`, `valueNow`.
+
+`switch` is an on/off control with an immediate effect (Switch, SEL-04); it carries `checked` like a checkbox but is announced
+as a switch. `pressed` is the on state of a toggle button (ToggleButton, ACT-04; FilterChip, SEL-11), which keeps the
+`button` role; platforms without a pressed state carry it as selected (iOS) or checked (Android, React Native).
 
 The platform profile translates them for the target (`core/platforms/<id>.yaml`, see [targets.md](targets.md)): web `expanded` →
 `aria-expanded`, iOS `disabled` → `isEnabled`. A new word in the vocabulary = a schema extension and a translation in all profiles

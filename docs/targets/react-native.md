@@ -73,7 +73,10 @@ Layout that needs the container size measures it with `onLayout` (Grid: cell wid
 divided by the columns; a percent width before the first layout). A view cannot pin itself, so Sticky (LAY-06) pins
 inside the exported `StickyScrollView`, which pins its Sticky children natively (`stickyHeaderIndices`) and shares the
 scroll offset through context; outside it Sticky stays in the flow and is never `stuck`. Item components that a
-collection needs in its children are exported next to it (`ListItem`, `DescriptionItem`).
+collection needs in its children are exported next to it (`ListItem`, `DescriptionItem`). The Jest Image host never
+loads: the harness fires `onLoad` (400 × 300) for the named test source `test-image-ok` and `onError` for
+`test-image-missing`, once per image and source. RNTL reads `checked` only for checkbox, radio and switch; for a
+toggle button (`pressed` → `checked` in the profile) the harness falls back to `aria-checked` / `accessibilityState`.
 
 ## Presence and collections
 

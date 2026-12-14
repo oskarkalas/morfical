@@ -1,0 +1,315 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: SEL-04
+name: Switch
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: An on/off switch with a label that takes effect immediately, controlled or uncontrolled, announced as a switch.
+description: >
+  For settings that apply the moment they change (Wi-Fi, notifications, dark mode). A choice that is submitted with a
+  form, or one that needs a confirmation, is a Checkbox (SEL-01). The thumb moves to the end of the track when on, so
+  the state does not depend on color. The label sits after the track and is part of the touch area; a label before the
+  switch (settings rows) comes with the list row components.
+rationale: A switch promises an immediate effect, so it is announced as a switch with an on/off state, its position shows the state without color, and the label stays part of the touch area.
+
+dependsOn:
+  - PRI-12   # Pressable
+  - BHV-02   # ControllableState
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-04   # Sizing – size.switch.*
+  - FND-05   # Radius
+  - FND-06   # Border
+  - FND-08   # Opacity
+  - FND-09   # Motion
+  - FND-16   # Focus ring
+
+anatomy:
+  root:
+    role: control
+    composes: PRI-12
+    description: The whole area including the label (a press anywhere toggles).
+    change: fixed
+    rationale: The label is part of the touch area, so the small track still meets the minimum target size.
+  track:
+    role: decoration
+    description: The rounded track. Its inner edge is a thick border in the track color, which insets the thumb.
+  thumb:
+    parent: track
+    role: decoration
+    a11yHidden: true
+    description: The round thumb, at the start of the track when off and at the end when on.
+  label:
+    role: text
+    description: The label after the track.
+
+props:
+  label:
+    type: string
+    required: true
+    change: fixed
+    rationale: The label is the accessible name; a switch without it cannot be announced.
+    description: Label and accessible name ("Notifications").
+  checked:
+    type: boolean
+    description: Controlled state.
+    controllable: { defaultProp: defaultChecked, changeEvent: onCheckedChange }
+  defaultChecked:
+    type: boolean
+    default: false
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+  disabled:
+    type: boolean
+    default: false
+  name:
+    type: string
+    description: Field name in a form (web only).
+  value:
+    type: string
+    description: Value submitted with a form when on (web only).
+
+events:
+  onCheckedChange:
+    payload: { checked: boolean }
+    change: fixed
+    suppressedWhen: { disabled: true }
+
+variants:
+  axes: [size]
+
+states:
+  hover:
+    from: PRI-12
+    priority: 10
+  focusVisible:
+    from: PRI-12
+    priority: 15
+  pressed:
+    from: PRI-12
+    priority: 20
+  checked:
+    from: BHV-02
+    priority: 30
+    change: fixed
+    description: The value (BHV-02) is true.
+  disabled:
+    when: { disabled: true }
+    priority: 40
+    suppresses: [hover, pressed, focusVisible]
+    change: fixed
+
+behaviors:
+  - id: BHV-02
+    description: checked / defaultChecked / onCheckedChange.
+
+visual:
+  base:
+    root:
+      direction: horizontal
+      align: center
+      gap: "{space.control.$size.gap}"
+      typography: "{typography.label.$size}"
+      foreground: "{color.fg.default}"
+      width: hug
+    track:
+      width: "{size.switch.$size.width}"
+      height: "{size.switch.$size.height}"
+      radius: "{radius.full}"
+      background: "{color.border.strong}"
+      borderColor: "{color.border.strong}"
+      borderWidth: "{border.width.thick}"
+      direction: horizontal
+      align: center
+      justify: start
+      transition: "{motion.transition.fast}"
+    thumb:
+      width: "{size.switch.$size.thumb}"
+      height: "{size.switch.$size.thumb}"
+      radius: "{radius.full}"
+      background: "{color.bg.default}"
+      transition: "{motion.transition.fast}"
+  states:
+    hover:
+      track:
+        background: "{color.fg.subtle}"
+        borderColor: "{color.fg.subtle}"
+    focusVisible:
+      track:
+        focusRing: "{focus.ring.default}"
+    checked:
+      track:
+        background: "{color.intent.primary.solid.bg}"
+        borderColor: "{color.intent.primary.solid.bg}"
+        justify: end
+      thumb:
+        background: "{color.intent.primary.solid.fg}"
+    disabled:
+      root:
+        opacity: "{opacity.disabled}"
+
+a11y:
+  role: switch
+  accessibleName:
+    required: true
+    sources: [label]
+  focus:
+    focusable: true
+    skipWhen: { disabled: true }
+    indicator: "{focus.ring.default}"
+  keyboard:
+    - keys: [Space]
+      action: Toggles the switch. Enter does not toggle it (it submits the form).
+      when: { disabled: false }
+  attributes:
+    - name: checked
+      value: true
+      when: { $state: checked }
+  minTargetSize: "{size.target.min}"
+  notes: >
+    The switch carries the checked state at all times (true when on, false when off) and is announced as a switch, not
+    a checkbox. The thumb movement respects reduced motion (the transition is instant then).
+
+invariants:
+  - id: switch-named-by-label
+    rule: The role is switch and the accessible name is always the label.
+    rationale: A checkbox role would promise a deferred choice; a switch says the change applies now.
+  - id: press-toggles
+    rule: A press anywhere on the switch or its label toggles it and calls onCheckedChange once with the new value.
+  - id: space-toggles-enter-does-not
+    rule: Space toggles the switch, Enter does not.
+  - id: controlled-from-outside
+    rule: A controlled switch only reports onCheckedChange and changes only when checked changes from outside.
+  - id: position-shows-state
+    rule: The thumb is at the start of the track when off and at the end when on, so the state does not depend on color.
+  - id: disabled-inert
+    rule: A disabled switch cannot be toggled and is skipped in the focus order.
+
+mustNot:
+  - Use the checkbox role for a switch on platforms that have a switch role.
+  - Use a switch for a choice submitted later with a form, or one that needs confirmation; that is a Checkbox (SEL-01).
+  - Show the state by color alone, or put "On" / "Off" text inside the track instead of the thumb position.
+  - Leave the label outside the pressable area.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useSwitch (react-stately useToggleState)" }
+    element: label
+    notes: A visually hidden input type=checkbox with role switch (forms and autofill); aria-checked comes from the input's checked state.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Toggle(isOn:) with a custom ToggleStyle drawn from the tokens" }
+    unsupportedProps: [name, value]
+    notes: A Toggle is a switch to VoiceOver (value 1 / 0). The custom style keeps the token look instead of the system green.
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "Modifier.toggleable(value, role = Role.Switch, onValueChange) on the Row of track and label" }
+    unsupportedProps: [name, value]
+  react-native:
+    notes: Pressable with role switch and accessibilityState { checked }; the track and thumb are Views (not the native Switch, so the look follows the tokens).
+    unsupportedProps: [name, value]
+  figma:
+    componentSetName: Switch
+    stateAxis: [hover, pressed, focusVisible, checked, disabled]
+    textProps: [label]
+    unsupportedProps: [name, value, defaultChecked]
+
+fixture:
+  description: A switch and a focusable element after it.
+  parts:
+    after: Focusable element after the switch.
+
+conformance:
+  - id: role-and-name
+    title: The switch has the switch role, its name from the label, and is off.
+    covers: [switch-named-by-label]
+    given: { label: Notifications }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, value: switch }
+      - { expect: accessibleName, value: Notifications }
+      - { expect: attribute, name: checked, value: false }
+
+  - id: press-toggles
+    title: A press turns it on and calls onCheckedChange.
+    covers: [press-toggles]
+    given: { label: Notifications }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press }
+      - { expect: event, name: onCheckedChange, times: 1, with: { checked: true } }
+      - { expect: attribute, name: checked, value: true }
+      - { expect: state, name: checked, active: true }
+
+  - id: press-label
+    title: A press on the label toggles it too.
+    covers: [press-toggles]
+    given: { label: Notifications }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: label }
+      - { expect: event, name: onCheckedChange, times: 1, with: { checked: true } }
+
+  - id: space-not-enter
+    title: Space toggles, Enter does not.
+    covers: [space-toggles-enter-does-not]
+    given: { label: Notifications }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus }
+      - { do: keyDown, key: Enter }
+      - { expect: event, name: onCheckedChange, times: 0 }
+      - { do: keyDown, key: Space }
+      - { expect: event, name: onCheckedChange, times: 1, with: { checked: true } }
+
+  - id: controlled
+    title: A controlled switch changes only from outside.
+    covers: [controlled-from-outside]
+    given: { label: Notifications, checked: false }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press }
+      - { expect: event, name: onCheckedChange, times: 1, with: { checked: true } }
+      - { expect: attribute, name: checked, value: false }
+
+  - id: disabled
+    title: A disabled switch cannot be toggled and Tab skips it.
+    covers: [disabled-inert]
+    given: { label: Notifications, disabled: true }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press }
+      - { expect: event, name: onCheckedChange, times: 0 }
+      - { do: tab }
+      - { expect: focused, target: after }
+
+  - id: on-position-and-tokens
+    title: When on, the thumb is at the end of a primary track (also applies to Figma).
+    covers: [position-shows-state]
+    given: { label: Notifications, checked: true }
+    steps:
+      - { do: render }
+      - { expect: style, target: track, property: justify, value: end }
+      - { expect: style, target: track, property: background, value: "{color.intent.primary.solid.bg}" }
+
+  - id: off-position-and-tokens
+    title: When off, the thumb is at the start and the track has the switch size (also applies to Figma).
+    covers: [position-shows-state]
+    given: { label: Notifications, size: md }
+    steps:
+      - { do: render }
+      - { expect: style, target: track, property: justify, value: start }
+      - { expect: style, target: track, property: width, value: "{size.switch.md.width}" }
+      - { expect: style, target: thumb, property: width, value: "{size.switch.md.thumb}" }

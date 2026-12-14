@@ -1,0 +1,11 @@
+/* @morphical-generated DAT-04 Tag 0.1.0 inputs:1a4352d1bf490a65 output:9d4e107faf8eb899 */
+/* One line only: the label never wraps. */
+@layer mf-variants {
+  .mf-Tag {
+    display: inline-flex;
+    white-space: nowrap;
+  }
+  .mf-Tag .mf-Tag__icon {
+    flex: none;
+  }
+}

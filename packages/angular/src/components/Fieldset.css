@@ -1,0 +1,14 @@
+/* @morphical-generated FRM-05 Fieldset 0.1.0 inputs:b419c4291799f61f output:0abd7aa8f8b431e7 */
+/* Resets the native border, padding and margin of fieldset and legend: grouping is shown by the legend and the spacing. */
+@layer mf-reset {
+  .mf-Fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+  }
+  .mf-Fieldset > legend.mf-Fieldset__legend {
+    padding: 0;
+    margin-block-end: var(--mf-space-2);
+  }
+}

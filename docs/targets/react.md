@@ -179,6 +179,9 @@ centers on the axis on which target and `of` do not overlap; a target inside `of
 compared horizontally. A spec whose `fill` width is checked has a positioned fixture area, so the style probe resolves
 `fill` against the same box (Center, Container, Skeleton). Count props (Grid `columns`, Truncate `lines`) have no visual
 property: the component passes them to its own CSS as an inline custom property (`--mf-grid-columns`).
+Named test sources in `given` (`test-image-ok`, `test-image-missing`) are resolved by the harness to a local data URL
+(a 4 × 3 PNG, and one that fails to decode). `type` first moves the caret of a focused text field to the end of its
+text, as a person continues typing (programmatic focus leaves a textarea's caret at the start).
 
 
 ## In the project (D9)

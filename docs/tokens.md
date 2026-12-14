@@ -91,7 +91,7 @@ Functions:
 - `pickContrast { bg, candidates, min = 4.5 }`: the first candidate with enough contrast against `bg`. That is why a yellow or light intent automatically gets dark text.
 - `alpha { color, amount }`: transparency.
 
-**Checks** (`checks.contrast`): foreground × background pairs, level `text` (4.5 / 7) or `nonText` (3). A transparent background is composited over `over` (the page background). It covers text on surfaces, borders, the focus ring and all combinations of intent × emphasis × state (default, hover, pressed).
+**Checks** (`checks.contrast`): foreground × background pairs, level `text` (4.5 / 7) or `nonText` (3). A transparent background is composited over `over` (the page background). It covers text on surfaces, borders, the focus ring, the primary solid color against the page (the on track of a Switch, the border of an on ToggleButton or FilterChip) and all combinations of intent × emphasis × state (default, hover, pressed).
 
 ## What is produced
 
@@ -116,6 +116,8 @@ Overview of groups (seed `default`, 387 tokens in each mode):
 | `size.dot.sm / md / lg` | status dot diameter (6, 8, 10 px), StatusIndicator, independent of density |
 | `size.track.sm / md / lg` | progress track height (4, 8, 12 px), ProgressBar |
 | `size.badge.sm / md` | badge height and minimum width (16, 20 px), so one digit is a circle, Badge |
+| `size.tag.sm / md` | tag height (20, 24 px), one step above the badge so a leading icon fits, Tag; md is also the small FilterChip height; independent of density |
+| `size.switch.sm / md / lg .width / .height / .thumb` | switch track and thumb (sm 28 × 16, md 36 × 20, lg 44 × 24 px; thumb 12, 16, 20 px = track height minus `border.width.thick` on each side), Switch, independent of density |
 | `motion.distance.sm` | slide distance in a transition (8 px) |
 | `radius.*`, `radius.control.<size>` | by `shape` (pill = fully rounded controls) |
 | `border.width.*` | thicker control borders in highContrast |

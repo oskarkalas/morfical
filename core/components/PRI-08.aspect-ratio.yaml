@@ -1,0 +1,120 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: PRI-08
+name: AspectRatio
+kind: primitive
+version: 0.1.0
+phase: "1"
+status: draft
+summary: A box that fills the available width and takes its height from a width-to-height ratio, with its content stretched to fill it.
+description: >
+  For images, video, maps and embeds whose space must be reserved before the content loads, so the layout does not
+  jump. The width comes from the parent, the height from ratio (width divided by height: 1 = square, 1.7778 = 16:9,
+  0.75 = 3:4). The content fills the box; how media is cropped inside it is decided by the media component (Image,
+  PRI-16, fit). Builds on Box (PRI-01).
+rationale: Reserving the space of media by ratio is the only way to keep a layout stable while content loads, and every platform computes it differently unless one primitive owns it.
+
+dependsOn:
+  - PRI-01   # Box
+
+anatomy:
+  root:
+    role: container
+    composes: PRI-01
+    description: The ratio box. Its content is stretched to fill it.
+
+props:
+  children:
+    type: node
+    required: true
+  ratio:
+    type: number
+    default: 1
+    change: fixed
+    rationale: The ratio is the whole contract of the primitive; a project picks values, not a different mechanism.
+    description: >
+      Width divided by height (16:9 = 1.7778, 4:3 = 1.3333, 1 = square, 3:4 = 0.75). Must be greater than zero. The
+      height is the width divided by ratio.
+
+visual:
+  base:
+    root:
+      width: fill
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: The box adds no semantics; the content keeps its own role and name.
+
+fixture:
+  description: >
+    A positioned area of a definite width (a card-sized box) with the AspectRatio in it, and one element as its content.
+  parts:
+    area: The area around the AspectRatio.
+    content: A plain block element (a colored block without its own size).
+
+invariants:
+  - id: fills-width
+    rule: The box fills the available width of its parent.
+  - id: height-from-ratio
+    rule: The height is always the width divided by ratio, whatever the size of the content.
+    verifiedBy: review
+    rationale: The scenario language has no ratio relation; review checks that the platform's ratio mechanism is used, not a measured height.
+  - id: content-fills
+    rule: The content is stretched to the whole box, it is never larger than the box.
+  - id: no-semantics
+    rule: AspectRatio adds no role, name or focus stop.
+
+mustNot:
+  - Compute the height in code from a measured width when the platform has a native ratio (CSS aspect-ratio, SwiftUI aspectRatio, Compose Modifier.aspectRatio).
+  - Let the content's own size change the box height.
+  - Crop or scale media itself; that is the media component's fit.
+
+platforms:
+  react:
+    element: div
+    notes: CSS aspect-ratio from ratio (inline custom property), width 100%; the content is absolutely positioned to inset 0 so it cannot change the height.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Color.clear.aspectRatio(ratio, contentMode: .fit).frame(maxWidth: .infinity).overlay { content }" }
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "Box(Modifier.fillMaxWidth().aspectRatio(ratio)) with the content fillMaxSize()" }
+  react-native:
+    notes: View with style aspectRatio = ratio and width 100%; the content absoluteFill.
+  figma:
+    notes: A frame with fixed proportions (constrain proportions) and the content set to fill; the ratio is not a component property.
+
+conformance:
+  - id: fills-width
+    title: The box fills the width of its parent (also applies to Figma).
+    covers: [fills-width]
+    given: { children: content, ratio: 1.7778 }
+    steps:
+      - { do: render }
+      - { expect: style, property: width, value: fill }
+
+  - id: content-fills
+    title: The content is inside the box and as wide as it.
+    covers: [content-fills, fills-width]
+    given: { children: content, ratio: 1 }
+    platforms: { exclude: [figma], reason: Runtime layout. }
+    steps:
+      - { do: render }
+      - { expect: geometry, relation: sameWidth, of: area }
+      - { expect: geometry, target: content, relation: inside, of: root }
+      - { expect: geometry, target: content, relation: sameWidth, of: root }
+
+  - id: no-semantics
+    title: AspectRatio has no role and is not a focus stop.
+    covers: [no-semantics]
+    given: { children: content }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: role, value: none }
+      - { do: tab }
+      - { expect: focused, value: false }

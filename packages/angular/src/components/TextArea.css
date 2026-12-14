@@ -1,0 +1,41 @@
+/* @morphical-generated FRM-08 TextArea 0.1.0 inputs:4537eff6fb4290c2 output:bade36a7b221a8f6 */
+/* The native textarea sits inside the frame, its own appearance is reset; the height is at least rows lines of the text style. */
+@layer mf-reset {
+  .mf-TextArea .mf-TextArea__input {
+    appearance: none;
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    outline: none;
+    min-inline-size: 0;
+    font: inherit;
+    resize: vertical;
+    box-sizing: border-box;
+  }
+}
+@layer mf-base {
+  .mf-TextArea .mf-TextArea__inputWrapper {
+    cursor: text;
+  }
+  .mf-TextArea[data-state~="disabled"] .mf-TextArea__inputWrapper {
+    cursor: default;
+  }
+  .mf-TextArea .mf-TextArea__input[data-auto-resize] {
+    resize: none;
+    overflow-y: hidden;
+  }
+  .mf-TextArea[data-size="sm"] .mf-TextArea__input {
+    min-block-size: calc(var(--mf-textarea-rows, 3) * var(--mf-typography-body-sm-line-height) * 1em);
+  }
+  .mf-TextArea[data-size="md"] .mf-TextArea__input {
+    min-block-size: calc(var(--mf-textarea-rows, 3) * var(--mf-typography-body-md-line-height) * 1em);
+  }
+  .mf-TextArea[data-size="lg"] .mf-TextArea__input {
+    min-block-size: calc(var(--mf-textarea-rows, 3) * var(--mf-typography-body-lg-line-height) * 1em);
+  }
+  .mf-TextArea .mf-TextArea__counter {
+    align-self: flex-end;
+  }
+}

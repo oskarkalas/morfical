@@ -1,0 +1,294 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: SEL-06
+name: NativeSelect
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Selection of one option with the platform's own picker (web select, iOS menu, Android dropdown), in a FormField with the field look of Select.
+description: >
+  For forms where the system picker is the better choice: long lists on mobile (the native wheel or sheet), forms that
+  must work without script, autofill (country, state). The closed field looks like Select (SEL-05) and has the same
+  API (children items, selectedKey, onSelectionChange), so the two are interchangeable; the open list is the
+  platform's and is not styled. A custom list with full styling and typeahead in the open list is Select (SEL-05),
+  filtering is Combobox (SEL-09).
+rationale: The system picker is the most familiar and the most accessible list on every device, so NativeSelect only styles the closed field and keeps the platform's list, focus handling and announcements.
+
+dependsOn:
+  - FRM-02   # FormField
+  - BHV-01   # Interactions – hover, focus
+  - BHV-02   # ControllableState – selectedKey
+  - PRI-15   # Icon – chevron
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-04   # Sizing
+  - FND-05   # Radius
+  - FND-06   # Border
+  - FND-08   # Opacity
+  - FND-09   # Motion
+  - FND-16   # Focus ring
+
+anatomy:
+  root:
+    role: container
+    composes: FRM-02
+    description: FormField with a label, error and helper text.
+  field:
+    role: container
+    description: The field frame around the native control and the chevron.
+  select:
+    parent: field
+    role: control
+    description: The platform's select control, showing the selected option's text or the placeholder.
+    change: fixed
+    rationale: The control is the platform's own; replacing it is Select (SEL-05).
+  chevron:
+    parent: field
+    role: icon
+    composes: PRI-15
+    a11yHidden: true
+    description: chevronDown at the end of the field. On platforms whose picker draws its own indicator, that indicator takes its place.
+
+props:
+  label:
+    type: string
+    required: true
+    change: fixed
+    rationale: The label is the accessible name and is always visible.
+  children:
+    type: node
+    required: true
+    description: Options, each with a key, a text and an optional disabled flag (the same item model as Select, SEL-05).
+  selectedKey:
+    type: string
+    controllable: { defaultProp: defaultSelectedKey, changeEvent: onSelectionChange }
+  defaultSelectedKey:
+    type: string
+  placeholder:
+    type: string
+    description: Text shown with no selection ("Select a country"). It is not an option and cannot be chosen again once a value is set.
+  name:
+    type: string
+    description: Field name in the form (web only).
+  autoComplete:
+    type: string
+    description: Autocomplete value (country, address-level1…). WCAG 1.3.5.
+  description:
+    type: string
+    default: null
+  errorMessage:
+    type: string
+    default: null
+  invalid:
+    type: boolean
+    default: false
+  required:
+    type: boolean
+    default: false
+  disabled:
+    type: boolean
+    default: false
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+
+events:
+  onSelectionChange:
+    payload: { key: key }
+    change: fixed
+    suppressedWhen: { disabled: true }
+
+variants:
+  axes: [size]
+
+states:
+  hover:
+    from: BHV-01
+    priority: 10
+  focusVisible:
+    from: BHV-01
+    priority: 15
+  invalid:
+    when: { invalid: true }
+    priority: 30
+  disabled:
+    when: { disabled: true }
+    priority: 40
+    suppresses: [hover, focusVisible]
+
+behaviors:
+  - id: BHV-02
+    description: selectedKey / defaultSelectedKey / onSelectionChange.
+
+visual:
+  base:
+    field:
+      height: "{size.control.$size.height}"
+      paddingX: "{space.control.$size.paddingX}"
+      gap: "{space.control.$size.gap}"
+      radius: "{radius.control.$size}"
+      background: "{color.bg.default}"
+      borderColor: "{color.border.default}"
+      borderWidth: "{border.width.control}"
+      transition: "{motion.transition.fast}"
+      direction: horizontal
+      align: center
+      justify: between
+      width: fill
+    select:
+      typography: "{typography.body.$size}"
+      foreground: "{color.fg.default}"
+      width: fill
+    chevron:
+      iconSize: "{size.icon.$size}"
+      foreground: "{color.fg.muted}"
+  variants:
+    - when: { selectedKey: null }
+      parts:
+        select:
+          foreground: "{color.fg.subtle}"
+  states:
+    hover:
+      field:
+        borderColor: "{color.border.strong}"
+    focusVisible:
+      field:
+        focusRing: "{focus.ring.default}"
+    invalid:
+      field:
+        borderColor: "{color.intent.danger.solid.bg}"
+    disabled:
+      field:
+        background: "{color.bg.muted}"
+        opacity: "{opacity.disabled}"
+
+a11y:
+  role: comboBox
+  accessibleName:
+    required: true
+    sources: [label]
+  focus:
+    focusable: true
+    skipWhen: { disabled: true }
+    indicator: "{focus.ring.default}"
+  attributes:
+    - name: invalid
+      value: true
+      target: select
+      when: { invalid: true }
+    - name: required
+      value: true
+      target: select
+      when: { required: true }
+  minTargetSize: "{size.target.min}"
+  notes: >
+    The select part is the platform's control and carries its own role (a select, shown as comboBox on the web, a pop-up
+    button on iOS), name from the label and value = the selected option's text. FormField links the error and helper
+    text. The keys that open the picker and move in it, the open list, its focus and its announcements are the platform's and
+    are not specified here (on the web, typing on the closed field also chooses an option).
+
+fixture:
+  description: Four options as in Select (apple, banana disabled, lemon, date) and an element after the field.
+  parts:
+    items: Options Apple, Banana (disabled), Lemon, Date.
+    after: Focusable element after the field.
+
+invariants:
+  - id: native-control-named
+    rule: The control has the comboBox role and its accessible name from the label.
+  - id: platform-list
+    rule: The open list is the platform's own picker; the component never draws its own list or overlay.
+    verifiedBy: review
+    rationale: The native list is the reason to choose this component over Select.
+  - id: selection-reported
+    rule: Choosing an option calls onSelectionChange once with its key; a controlled field shows only selectedKey.
+  - id: disabled-skipped
+    rule: A disabled field cannot be opened and Tab skips it.
+  - id: field-look
+    rule: The closed field has the height, border and radius of a control from the tokens, the same as Select.
+
+mustNot:
+  - Draw a custom list, popover or overlay; that is Select (SEL-05).
+  - Hide the native control and rebuild it with other elements.
+  - Use the placeholder as the label, or as an option that can be chosen to clear the value.
+  - Select multiple values.
+
+platforms:
+  react:
+    element: select
+    notes: >
+      A native select with appearance none inside the field, the chevron as an aria-hidden icon over its end (pointer
+      events none). The placeholder is a first option with an empty value, disabled and hidden. Options from the
+      children items.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Picker(selection:) { … } .pickerStyle(.menu) inside the field frame" }
+    unsupportedProps: [name, autoComplete]
+    notes: The menu picker draws its own up-down chevron, which replaces the chevron part.
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "Field Row with Role.DropdownList that opens a DropdownMenu of the options" }
+    unsupportedProps: [name, autoComplete]
+    notes: Compose has no system select; the closest native pattern is a dropdown menu anchored to the field.
+  react-native:
+    notes: React Native has no select in core; the field is a Pressable with role combobox opening the platform picker (ActionSheetIOS on iOS, a dialog list on Android) or a project picker library.
+    unsupportedProps: [name, autoComplete]
+  figma:
+    componentSetName: NativeSelect
+    stateAxis: [hover, focusVisible, invalid, disabled]
+    textProps: [label, placeholder, description, errorMessage]
+    unsupportedProps: [selectedKey, defaultSelectedKey, name, autoComplete]
+
+conformance:
+  - id: role-and-name
+    title: The control is a comboBox named by the label.
+    covers: [native-control-named]
+    given: { label: Fruit, children: items }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, target: select, value: comboBox }
+      - { expect: accessibleName, target: select, value: Fruit }
+
+  - id: typeahead-selects
+    title: Typing on the focused closed field chooses an option and reports its key.
+    covers: [selection-reported]
+    given: { label: Fruit, children: items }
+    platforms: { exclude: [figma, swiftui, compose, react-native], reason: Only the web select chooses by typing on the closed field; native pickers are driven by their own UI. }
+    steps:
+      - { do: render }
+      - { do: focus, target: select }
+      - { do: type, text: l }
+      - { expect: event, name: onSelectionChange, times: 1, with: { key: lemon } }
+
+  - id: disabled
+    title: Tab skips a disabled field.
+    covers: [disabled-skipped]
+    given: { label: Fruit, children: items, disabled: true }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: focused, target: after }
+
+  - id: invalid
+    title: An invalid field has the invalid state and a red border.
+    covers: [field-look]
+    given: { label: Fruit, children: items, invalid: true, errorMessage: Choose a fruit }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: attribute, target: select, name: invalid, value: true }
+      - { expect: style, target: field, property: borderColor, value: "{color.intent.danger.solid.bg}" }
+
+  - id: tokens
+    title: The field has the control height and border (also applies to Figma).
+    covers: [field-look]
+    given: { label: Fruit, children: items, size: md }
+    steps:
+      - { do: render }
+      - { expect: style, target: field, property: height, value: "{size.control.md.height}" }
+      - { expect: style, target: field, property: borderColor, value: "{color.border.default}" }

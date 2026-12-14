@@ -23,6 +23,7 @@ semantics:
     image: [img, image]
     progressBar: progressbar
     checkbox: [checkbox, switch]
+    switch: switch
     textField: TextInput
     heading: [heading, header]
     tab: tab
@@ -43,6 +44,7 @@ semantics:
     disabled: disabled
     selected: selected
     checked: checked
+    pressed: checked   # React Native has no pressed state; a toggle button carries checked (as with role togglebutton)
     expanded: expanded
     busy: busy
     valueNow: valueNow

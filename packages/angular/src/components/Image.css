@@ -1,0 +1,36 @@
+/* @morphical-generated PRI-16 Image 0.1.0 inputs:4a6e3e1d577cca29 output:71f3422f50f6e275 */
+/* The picture is hidden until it loads; with a ratio the box is reserved by aspect-ratio and the picture is laid over it. */
+@layer mf-variants {
+  .mf-Image {
+    display: inline-block;
+    position: relative;
+    overflow: hidden;
+    max-inline-size: 100%;
+    vertical-align: top;
+  }
+  .mf-Image[data-ratio] {
+    display: block;
+    aspect-ratio: var(--mf-image-ratio);
+  }
+  .mf-Image .mf-Image__picture {
+    display: block;
+    opacity: 0;
+    object-fit: var(--mf-image-fit, cover);
+  }
+  .mf-Image[data-state~="loaded"] .mf-Image__picture {
+    opacity: 1;
+  }
+  .mf-Image[data-ratio] .mf-Image__picture,
+  .mf-Image[data-ratio] .mf-Image__fallback,
+  .mf-Image[data-state~="loading"] .mf-Image__picture {
+    position: absolute;
+    inset: 0;
+  }
+  .mf-Image .mf-Image__fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+}

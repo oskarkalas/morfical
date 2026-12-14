@@ -16,6 +16,7 @@ semantics:
     image: img
     progressBar: progressbar
     checkbox: checkbox
+    switch: switch
     textField: textbox
     heading: heading
     tab: tab
@@ -44,6 +45,7 @@ semantics:
     modal: aria-modal
     multiSelectable: aria-multiselectable
     orientation: aria-orientation
+    pressed: aria-pressed
     readOnly: aria-readonly
     required: aria-required
     selected: aria-selected
