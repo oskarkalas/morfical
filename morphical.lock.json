@@ -19,6 +19,96 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/components/Code.css": {
+      "id": "TYP-06",
+      "version": "0.1.0",
+      "inputs": "4fa6eaa49feb6a2c",
+      "output": "b3e1304bdad50d74",
+      "model": "claude-sonnet-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Code.ts": {
+      "id": "TYP-06",
+      "version": "0.1.0",
+      "inputs": "4fa6eaa49feb6a2c",
+      "output": "cf382731609aea37",
+      "model": "claude-sonnet-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Divider.css": {
+      "id": "PRI-07",
+      "version": "0.2.0",
+      "inputs": "a90d3d83f0008e77",
+      "output": "ab9e97d6bc809e78",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Divider.ts": {
+      "id": "PRI-07",
+      "version": "0.2.0",
+      "inputs": "a90d3d83f0008e77",
+      "output": "1dfb2dae607c4a91",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/ErrorMessage.ts": {
+      "id": "FRM-04",
+      "version": "0.2.1",
+      "inputs": "a34265b77c86a0f8",
+      "output": "8c7c4e5e86c334d4",
+      "model": "claude-sonnet-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Heading.css": {
+      "id": "TYP-02",
+      "version": "0.2.1",
+      "inputs": "d313e174bcfafc0c",
+      "output": "bf00dbb098e3ddd8",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Heading.ts": {
+      "id": "TYP-02",
+      "version": "0.2.1",
+      "inputs": "d313e174bcfafc0c",
+      "output": "efa4d72f93332c3c",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/HelperText.ts": {
+      "id": "FRM-03",
+      "version": "0.2.0",
+      "inputs": "a30ab6c83a4dd03e",
+      "output": "030f12a2bfe8eb6c",
+      "model": "claude-sonnet-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Icon.css": {
+      "id": "PRI-15",
+      "version": "0.2.0",
+      "inputs": "c9b82d4308e780b6",
+      "output": "a7a3561822b2f931",
+      "model": "claude-sonnet-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Icon.ts": {
+      "id": "PRI-15",
+      "version": "0.2.0",
+      "inputs": "c9b82d4308e780b6",
+      "output": "f69c8d7f822901af",
+      "model": "claude-sonnet-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/components/Inline.ts": {
       "id": "PRI-03",
       "version": "0.2.0",
@@ -26,6 +116,42 @@
       "output": "bd23eca3a99bc31a",
       "model": null,
       "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Kbd.ts": {
+      "id": "TYP-07",
+      "version": "0.1.0",
+      "inputs": "ef1893fb9f092b43",
+      "output": "81c8647e50025d52",
+      "model": "claude-sonnet-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Label.ts": {
+      "id": "TYP-04",
+      "version": "0.2.1",
+      "inputs": "82be3c0bd62ebace",
+      "output": "83559bae274b7def",
+      "model": "claude-sonnet-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Paragraph.css": {
+      "id": "TYP-03",
+      "version": "0.1.0",
+      "inputs": "79e77106fcfc9617",
+      "output": "991d008d1c477efd",
+      "model": "claude-sonnet-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Paragraph.ts": {
+      "id": "TYP-03",
+      "version": "0.1.0",
+      "inputs": "79e77106fcfc9617",
+      "output": "757a7b138df158df",
+      "model": "claude-sonnet-5-5",
+      "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/Spacer.css": {
@@ -46,6 +172,24 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/components/Spinner.css": {
+      "id": "FBK-08",
+      "version": "0.2.0",
+      "inputs": "18813a9839c76420",
+      "output": "83893f6f696fc735",
+      "model": "claude-sonnet-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Spinner.ts": {
+      "id": "FBK-08",
+      "version": "0.2.0",
+      "inputs": "18813a9839c76420",
+      "output": "47cf0cef1f1eb3d6",
+      "model": "claude-sonnet-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/components/Stack.ts": {
       "id": "PRI-02",
       "version": "0.2.0",
@@ -53,6 +197,15 @@
       "output": "7a7f91190b5f7207",
       "model": null,
       "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Surface.ts": {
+      "id": "PRI-10",
+      "version": "0.2.1",
+      "inputs": "dedf99ddec4ee2c7",
+      "output": "82f1cbca58719074",
+      "model": "claude-sonnet-5-5",
+      "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/Text.css": {
@@ -69,6 +222,15 @@
       "version": "0.2.0",
       "inputs": "669ff68e9116c2d0",
       "output": "df93fb023145a211",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/ThemeProvider.ts": {
+      "id": "SYS-01",
+      "version": "0.2.0",
+      "inputs": "c547fa59b678958b",
+      "output": "66f5ab422fe0bf55",
       "model": null,
       "via": null,
       "stamped": "2026-12-14"
@@ -91,11 +253,92 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/fixtures/Code.fixture.ts": {
+      "id": "TYP-06",
+      "version": "0.1.0",
+      "inputs": "4fa6eaa49feb6a2c",
+      "output": "36d15c477004a9a0",
+      "model": "claude-sonnet-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/fixtures/ErrorMessage.fixture.ts": {
+      "id": "FRM-04",
+      "version": "0.2.1",
+      "inputs": "a34265b77c86a0f8",
+      "output": "bf6fc325e943b11c",
+      "model": "claude-sonnet-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/fixtures/Heading.fixture.ts": {
+      "id": "TYP-02",
+      "version": "0.2.1",
+      "inputs": "d313e174bcfafc0c",
+      "output": "d09e53266acebf1d",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/fixtures/HelperText.fixture.ts": {
+      "id": "FRM-03",
+      "version": "0.2.0",
+      "inputs": "a30ab6c83a4dd03e",
+      "output": "59cd93e632977dab",
+      "model": "claude-sonnet-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/fixtures/Icon.fixture.ts": {
+      "id": "PRI-15",
+      "version": "0.2.0",
+      "inputs": "c9b82d4308e780b6",
+      "output": "621490ca5d5af376",
+      "model": "claude-sonnet-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/fixtures/Kbd.fixture.ts": {
+      "id": "TYP-07",
+      "version": "0.1.0",
+      "inputs": "ef1893fb9f092b43",
+      "output": "ee8be8b495543be7",
+      "model": "claude-sonnet-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/fixtures/Label.fixture.ts": {
+      "id": "TYP-04",
+      "version": "0.2.1",
+      "inputs": "82be3c0bd62ebace",
+      "output": "0e240df0de80ef37",
+      "model": "claude-sonnet-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/fixtures/Paragraph.fixture.ts": {
+      "id": "TYP-03",
+      "version": "0.1.0",
+      "inputs": "79e77106fcfc9617",
+      "output": "e822e2a58f7b102c",
+      "model": "claude-sonnet-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/fixtures/Text.fixture.ts": {
       "id": "TYP-01",
       "version": "0.2.0",
       "inputs": "669ff68e9116c2d0",
       "output": "911aa897f9c360f3",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/fixtures/ThemeProvider.fixture.ts": {
+      "id": "SYS-01",
+      "version": "0.2.0",
+      "inputs": "c547fa59b678958b",
+      "output": "e9b490696e038779",
       "model": null,
       "via": null,
       "stamped": "2026-12-14"
@@ -3109,6 +3352,6 @@
   },
   "contractVersion": "0.3.0",
   "generator": {
-    "morphical": "3e4009f"
+    "morphical": "cfb100f"
   }
 }

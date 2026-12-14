@@ -3,7 +3,7 @@
 Reference target for Angular 22 (profile `core/platforms/angular.yaml`). Angular is a **stack on the web**, not a
 platform of its own: the DOM contract, the token and component CSS and the WAI-ARIA semantics are the same as
 [React](react.md). The shared generator contract, input hash, platform profiles and conformance results are in
-[targets.md](../targets.md). Work in progress: the first slice of components is done (Status table in
+[targets.md](../targets.md). Work in progress: 19 components are done (session A2, 1 of 2) (Status table in
 [targets.md](../targets.md#status)), the rest of the MVP follows.
 
 ## Stack
@@ -130,6 +130,7 @@ scenarios do not observe (selector, host attributes) against the idioms the cont
 - **VisuallyHidden (PRI-14):** the same clipping declarations as react-aria `useVisuallyHidden` as an inline style on the
   root (no `display: none`, `visibility` or `aria-hidden`), removed while focus is inside when `revealOnFocus` is set
   (`focusin`, `focusout` with `relatedTarget`).
+- **Icon, ErrorMessage:** the icon drawing is the internal `svg[mfIconGlyph]` component in `Icon.ts` (the 14 vendored lucide elements of `core/icons/lucide.json` are inlined, so the package needs no icon library); ErrorMessage draws its icon part with it instead of the `Icon` component, whose selector depends on the idiom.
 - **Spacer, Text:** their own CSS (`flex` for Spacer, truncation for Text) is the same file content as on React.
 - Behaviors (BHV) and their Angular form (CDK or hand-written) are decided with the first components that need them.
 
@@ -176,6 +177,8 @@ elements a scenario targets carry `data-fixture="<name>"`. The fixture host is `
   fallbacks (oxc-parser, rolldown) and `npm ci` on the Linux CI rejects it. After a dependency change run
   `docker run --rm -v "$PWD":/w -w /w node:22 npx -y npm@11 install --package-lock-only --ignore-scripts` in
   `packages/angular`; the result installs on macOS as well.
+- A component member must not share a name with a contract input (`level`, `label`, `mode`): TS2416. Helper signals of the template get a distinct name (`headingLevel`, `lineLabel`, `themeMode`).
+- A fixture without a `Scene` still needs an `<ng-content />`: the harness inserts the component before the projected anchor.
 - Projecting into `ng-content` inside `@if` / `@switch` branches projects only into the first rendered branch: use the
   `ng-template` + `ngTemplateOutlet` pattern above.
 - `hidden-but-present` (PRI-14) passes even with `display: none`, because the name is computed from the DOM;

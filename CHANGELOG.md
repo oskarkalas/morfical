@@ -35,6 +35,8 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Added
 
+- Angular (session A2, 1 of 2): Heading, Paragraph, Label, Code, Kbd, HelperText, ErrorMessage, Divider, Surface, Spinner,
+  Icon and ThemeProvider; 19 components, 70 tests, both idiom variants pass.
 - **Stack idioms** (`idioms` in the platform profile, first on Angular): API-shape choices a project makes so the
   generated components fit its own architecture, without changing the DOM contract or the scenarios. Angular has
   `hostAttributes` (forward `class`, `id`, `aria-*`, `data-*` from the host to the root, or leave them on the host),

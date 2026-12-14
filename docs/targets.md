@@ -293,22 +293,22 @@ Scenarios run out of those applicable on the target (counts from `build/conforma
 | Component | React | Angular | SwiftUI | Compose | React Native | Figma |
 |---|---|---|---|---|---|---|
 | PRI-12 Pressable | ✓ 7/7 | – | ✓ 1/7 (3 N/A, 3 untest.) | ✓ 7/7 | ✓ 4/7 (3 untest.) | – (no appearance) |
-| PRI-15 Icon | ✓ 4/4 | – | ✓ 3/4 (1 untest.) | ✓ 4/4 | ✓ 4/4 | ✓ 2/2 |
-| FBK-08 Spinner | ✓ 3/3 | – | ✓ 2/3 (1 N/A) | ✓ 3/3 | ✓ 2/3 (1 untest.) | ✓ 1/1 |
+| PRI-15 Icon | ✓ 4/4 | ✓ 4/4 | ✓ 3/4 (1 untest.) | ✓ 4/4 | ✓ 4/4 | ✓ 2/2 |
+| FBK-08 Spinner | ✓ 3/3 | ✓ 3/3 | ✓ 2/3 (1 N/A) | ✓ 3/3 | ✓ 2/3 (1 untest.) | ✓ 1/1 |
 | ACT-01 Button | ✓ 7/7 | – | ✓ 3/7 (4 N/A) | ✓ 7/7 (1 partial) | ✓ 3/7 (4 untest.) | ✓ 1/1 (216 variants) |
 | PRI-01 Box | ✓ 5/5 | ✓ 5/5 | ✓ 4/5 (1 N/A) | ✓ 5/5 | ✓ 4/5 (1 untest.) | – (auto layout) |
 | PRI-02 Stack | ✓ 3/3 | ✓ 3/3 | ✓ 3/3 | ✓ 3/3 | ✓ 3/3 | – (auto layout) |
 | PRI-03 Inline | ✓ 2/2 | ✓ 2/2 | ✓ 2/2 | ✓ 2/2 | ✓ 2/2 | – (auto layout) |
-| PRI-07 Divider | ✓ 4/4 | – | ✓ 3/4 (1 partial, 1 untest.) | ✓ 3/4 (1 N/A) | ✓ 4/4 (1 partial) | ✓ 2/2 |
-| PRI-10 Surface | ✓ 4/4 | – | ✓ 4/4 | ✓ 4/4 | ✓ 4/4 | ✓ 2/2 (`padding` outside Figma) |
+| PRI-07 Divider | ✓ 4/4 | ✓ 4/4 | ✓ 3/4 (1 partial, 1 untest.) | ✓ 3/4 (1 N/A) | ✓ 4/4 (1 partial) | ✓ 2/2 |
+| PRI-10 Surface | ✓ 4/4 | ✓ 4/4 | ✓ 4/4 | ✓ 4/4 | ✓ 4/4 | ✓ 2/2 (`padding` outside Figma) |
 | PRI-13 Slot | ✓ 2/2 | – | modifier, no scenarios | ✓ 2/2 (1 partial) | ✓ 2/2 | – (no appearance) |
 | PRI-14 VisuallyHidden | ✓ 3/3 | ✓ 3/3 | ✓ 1/3 (2 N/A) | ✓ 3/3 | ✓ 1/3 (2 untest.) | – (no appearance) |
 | TYP-01 Text | ✓ 4/4 | ✓ 4/4 | ✓ 3/4 (1 N/A) | ✓ 4/4 | ✓ 3/4 (1 untest.) | – (text styles) |
-| TYP-02 Heading | ✓ 4/4 | – | ✓ 4/4 (2 partial) | ✓ 4/4 (2 partial) | ✓ 4/4 (2 partial) | – (text styles) |
-| TYP-04 Label | ✓ 4/4 | – | ✓ 1/4 (3 N/A) | ✓ 4/4 | ✓ 3/4 (1 untest.) | ✓ 1/1 |
+| TYP-02 Heading | ✓ 4/4 | ✓ 4/4 | ✓ 4/4 (2 partial) | ✓ 4/4 (2 partial) | ✓ 4/4 (2 partial) | – (text styles) |
+| TYP-04 Label | ✓ 4/4 | ✓ 4/4 | ✓ 1/4 (3 N/A) | ✓ 4/4 | ✓ 3/4 (1 untest.) | ✓ 1/1 |
 | TYP-05 Link | ✓ 6/6 | – | ✓ 3/6 (3 N/A) | ✓ 6/6 (1 partial) | ✓ 4/6 (2 untest.) | ✓ 1/1 |
-| FRM-03 HelperText | ✓ 3/3 | – | ✓ 2/3 (1 N/A) | ✓ 3/3 | ✓ 2/3 (1 untest.) | ✓ 2/2 |
-| FRM-04 ErrorMessage | ✓ 3/3 | – | ✓ 1/3 (1 N/A, 1 untest.) | ✓ 3/3 | ✓ 2/3 (1 untest.) | ✓ 1/1 |
+| FRM-03 HelperText | ✓ 3/3 | ✓ 3/3 | ✓ 2/3 (1 N/A) | ✓ 3/3 | ✓ 2/3 (1 untest.) | ✓ 2/2 |
+| FRM-04 ErrorMessage | ✓ 3/3 | ✓ 3/3 | ✓ 1/3 (1 N/A, 1 untest.) | ✓ 3/3 | ✓ 2/3 (1 untest.) | ✓ 1/1 |
 | SEL-01 Checkbox | ✓ 6/6 | – | ✓ 4/6 (2 N/A) | ✓ 6/6 | ✓ 4/6 (2 untest.) | ✓ 1/1 |
 | PRI-17 Transition | ✓ 3/3 | – | ✓ 3/3 | ✓ 3/3 | ✓ 3/3 | – (no appearance) |
 | OVL-06 Overlay | ✓ 3/3 | – | ✓ 2/3 (1 N/A) | ✓ 3/3 | ✓ 2/3 (1 untest.) | ✓ 1/1 |
@@ -318,7 +318,7 @@ Scenarios run out of those applicable on the target (counts from `build/conforma
 | FRM-06 TextField | ✓ 7/7 | – | ✓ 3/7 (4 N/A) | ✓ 7/7 (1 partial) | ✓ 3/7 (4 untest.) | ✓ 2/2 |
 | NAV-05 Tabs | ✓ 9/9 | – | ✓ 4/9 (1 partial, 5 N/A) | ✓ 9/9 (2 partial) | ✓ 5/9 (4 untest.) | ✓ 1/1 (Tab + Tabs) |
 | SEL-08 Listbox | ✓ 8/8 | – | ✓ 6/8 (1 partial, 2 N/A) | ✓ 8/8 (1 partial) | ✓ 6/8 (1 partial, 2 untest.) | ✓ 1/1 (Option + Listbox) |
-| SYS-01 ThemeProvider | ✓ 3/3 | – | ✓ 2/3 (1 N/A) | ✓ 3/3 | ✓ 2/3 (1 untest.) | – (variable modes) |
+| SYS-01 ThemeProvider | ✓ 3/3 | ✓ 3/3 | ✓ 2/3 (1 N/A) | ✓ 3/3 | ✓ 2/3 (1 untest.) | – (variable modes) |
 | OVL-02 Tooltip | ✓ 7/7 | – | ✓ 1/7 (5 N/A, 1 untest.) | ✓ 7/7 (1 partial) | ✓ 3/7 (4 untest.) | ✓ 1/1 |
 | ACT-02 IconButton | ✓ 5/5 | – | ✓ 3/5 (2 N/A) | ✓ 5/5 (1 partial) | ✓ 3/5 (2 untest.) | ✓ 1/1 |
 | ACT-09 CloseButton | ✓ 4/4 | – | ✓ 4/4 | ✓ 4/4 | ✓ 4/4 | ✓ 1/1 |
@@ -328,9 +328,9 @@ Scenarios run out of those applicable on the target (counts from `build/conforma
 | SEL-05 Select | ✓ 7/7 | – | ✓ 2/7 (1 partial, 5 N/A) | ✓ 7/7 (1 partial) | ✓ 3/7 (1 partial, 4 untest.) | ✓ 1/1 |
 | PRI-05 Center | ✓ 5/5 | ✓ 5/5 | ✓ 4/5 (1 N/A) | ✓ 5/5 | ✓ 4/5 (1 untest.) | – (auto layout) |
 | PRI-06 Spacer | ✓ 3/3 | ✓ 3/3 | ✓ 1/3 (1 N/A, 1 untest.) | ✓ 3/3 | ✓ 2/3 (1 untest.) | – (auto layout) |
-| TYP-03 Paragraph | ✓ 4/4 | – | ✓ 3/4 (1 N/A) | ✓ 4/4 | ✓ 3/4 (1 untest.) | – (text styles) |
-| TYP-06 Code | ✓ 3/3 | – | ✓ 2/3 (1 N/A) | ✓ 3/3 | ✓ 2/3 (1 untest.) | planned (D11) |
-| TYP-07 Kbd | ✓ 4/4 | – | ✓ 3/4 (1 N/A) | ✓ 4/4 | ✓ 3/4 (1 untest.) | planned (D11) |
+| TYP-03 Paragraph | ✓ 4/4 | ✓ 4/4 | ✓ 3/4 (1 N/A) | ✓ 4/4 | ✓ 3/4 (1 untest.) | – (text styles) |
+| TYP-06 Code | ✓ 3/3 | ✓ 3/3 | ✓ 2/3 (1 N/A) | ✓ 3/3 | ✓ 2/3 (1 untest.) | planned (D11) |
+| TYP-07 Kbd | ✓ 4/4 | ✓ 4/4 | ✓ 3/4 (1 N/A) | ✓ 4/4 | ✓ 3/4 (1 untest.) | planned (D11) |
 
 Figma: all five groups are rebuilt from the current spec versions (2026-12-09, in the order 1 → 5). All scenarios passed
 and the part tree check (`structure`) is empty for all sets. PRI-10 `padding` is neither an axis nor a property, the scenario is skipped (see [review-mvp.md](review-mvp.md)).
