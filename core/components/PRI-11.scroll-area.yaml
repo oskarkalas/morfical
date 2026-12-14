@@ -1,0 +1,216 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: PRI-11
+name: ScrollArea
+kind: primitive
+version: 0.1.0
+phase: "1"
+status: draft
+summary: A region that scrolls its content natively within the space it is given, with themed thin scrollbars and keyboard scrolling when the content overflows.
+description: >
+  For panels, lists and sidebars whose content can be longer than their box (a menu list, a side panel, a code block, a
+  table body). The area takes the size of its container (fill) and scrolls along orientation; scrolling stays native
+  (momentum, wheel, touch, scroll chaining) and only the scrollbars are themed: a thin track with a rounded thumb from
+  tokens where the platform lets them be styled, the system indicator elsewhere. While the content overflows, the area
+  is a focus stop named by label, so keyboard users can scroll it; when the content fits it is not. The page itself
+  scrolls without a ScrollArea.
+rationale: Overflowing regions must scroll the native way, look consistent and stay reachable by keyboard, so one primitive keeps native scrolling, themes only the scrollbar and adds the focus stop exactly when there is something to scroll.
+
+dependsOn:
+  - PRI-01   # Box – the region
+  - FND-01   # Color
+  - FND-04   # Sizing – scrollbar
+  - FND-05   # Radius
+  - FND-16   # Focus ring
+
+anatomy:
+  root:
+    role: container
+    composes: PRI-01
+    description: The scrolling region (viewport) that fills its container and clips the content.
+  content:
+    role: container
+    description: The content, as long or wide as it needs to be.
+  scrollbar:
+    role: decoration
+    a11yHidden: true
+    description: The scrollbar track along the scrolling edge, shown while the content overflows.
+  thumb:
+    parent: scrollbar
+    role: decoration
+    a11yHidden: true
+    description: The draggable thumb. Its length and position are computed at runtime.
+
+props:
+  children:
+    type: node
+    required: true
+  label:
+    type: string
+    description: Accessible name of the region ("Message history"). Needed whenever the content can overflow, because the region becomes a focus stop.
+  orientation:
+    type: enum
+    values: [vertical, horizontal, both]
+    default: vertical
+    description: The axis (or axes) that scrolls; the other axis clips.
+  scrollbars:
+    type: enum
+    values: [auto, always]
+    default: auto
+    description: auto = the platform's behavior (overlay scrollbars may hide when idle), always = visible while the content overflows.
+
+states:
+  overflowing:
+    from: PRI-11
+    priority: 10
+    description: The content is larger than the region along the scrolling axis. Measured at runtime.
+  focusVisible:
+    from: PRI-11
+    priority: 15
+    description: The region has keyboard focus.
+
+visual:
+  base:
+    root:
+      width: fill
+      height: fill
+    content:
+      width: fill
+    scrollbar:
+      width: "{size.track.md}"
+      background: "{color.transparent}"
+    thumb:
+      radius: "{radius.full}"
+      background: "{color.border.strong}"
+  states:
+    focusVisible:
+      root:
+        focusRing: "{focus.ring.default}"
+
+a11y:
+  role: group
+  accessibleName:
+    required: false
+    sources: [label]
+  focus:
+    focusable: true
+    indicator: "{focus.ring.default}"
+  keyboard:
+    - keys: [ArrowDown, ArrowUp, ArrowLeft, ArrowRight]
+      action: Scrolls by a line along the scrolling axis.
+    - keys: [PageDown, PageUp]
+      action: Scrolls by a page.
+    - keys: [Home, End]
+      action: Scrolls to the start or the end.
+  notes: >
+    The region is a focus stop only while it is overflowing and has the group role named by label then; with fitting
+    content it adds no role and no stop. Focusable content inside stays reachable by Tab as usual and the region scrolls
+    it into view. The scrollbar is decoration: assistive technologies scroll through their own gestures.
+
+fixture:
+  description: >
+    The ScrollArea inside a container of a fixed height (about five lines), a focusable element before it and one after
+    it. A wait of 1000 ms after a scrolling key covers smooth scrolling.
+  parts:
+    longContent: Thirty lines of plain text, much taller than the container.
+    shortContent: Two lines of plain text that fit.
+    firstLine: The first line of the long content.
+    lastLine: The last line of the long content.
+    before: Focusable element before the ScrollArea.
+    after: Focusable element after the ScrollArea.
+
+invariants:
+  - id: clips-and-scrolls
+    rule: Content larger than the region is clipped to it and can be scrolled into view; the region itself does not grow.
+  - id: keyboard-stop-when-overflowing
+    rule: While the content overflows, the region is a focus stop named by label and keys scroll it.
+    rationale: Without a focus stop, keyboard users cannot reach content that has nothing focusable in it.
+  - id: no-stop-when-fits
+    rule: When the content fits, the region adds no focus stop.
+  - id: native-scrolling
+    rule: Scrolling is the platform's own (momentum, wheel, touch, scroll chaining); the component never moves the content itself.
+    verifiedBy: review
+  - id: overflowing-state
+    rule: The region is in the overflowing state exactly while its content is larger along the scrolling axis.
+  - id: scrollbar-tokens
+    rule: Where the platform lets scrollbars be styled, the thumb is border.strong and fully rounded and the track size.track.md wide.
+    verifiedBy: review
+
+mustNot:
+  - Re-implement scrolling with transforms or JavaScript scroll physics.
+  - Hide the scrollbar entirely while the content overflows.
+  - Make a fitting region a focus stop, or an overflowing one unreachable by keyboard.
+  - Wrap the whole page in a ScrollArea; the page scrolls by itself.
+
+platforms:
+  react:
+    element: div
+    notes: >
+      overflow auto on the scrolling axis; scrollbar-width thin and scrollbar-color from the tokens (thumb, track),
+      ::-webkit-scrollbar as a fallback. tabindex 0, role group and aria-label only while overflowing (ResizeObserver on
+      the region and the content).
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "ScrollView(axes) with .scrollIndicators(.visible / .automatic); onScrollGeometryChange for overflowing" }
+    notes: iOS scroll indicators cannot be themed; scrollbar tokens apply to Figma and the web only.
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "Modifier.verticalScroll / horizontalScroll(rememberScrollState()); overflowing from ScrollState.maxValue > 0" }
+    notes: Compose has no default scrollbar; none is drawn in this version.
+  react-native:
+    notes: ScrollView with showsVerticalScrollIndicator; indicatorStyle only on iOS. overflowing from onContentSizeChange and onLayout.
+  angular:
+    notes: Host element with overflow auto; the CDK Scrollable for scroll events; tabindex bound to overflowing.
+  figma:
+    notes: Frame with "Clip content" and vertical scrolling in prototypes; the scrollbar drawn from the tokens as a layer.
+
+conformance:
+  - id: clips
+    title: Long content is clipped and the last line becomes visible after scrolling.
+    covers: [clips-and-scrolls, overflowing-state]
+    given: { children: longContent, label: Message history }
+    platforms: { exclude: [figma], reason: Runtime layout. }
+    steps:
+      - { do: render }
+      - { expect: state, name: overflowing, active: true }
+      - { expect: visible, target: firstLine, value: true }
+      - { expect: visible, target: lastLine, value: false }
+      - { do: scroll, target: lastLine, to: intoView }
+      - { expect: visible, target: lastLine, value: true }
+      - { expect: geometry, target: lastLine, relation: inside, of: root }
+
+  - id: keyboard
+    title: An overflowing region is a named focus stop and End scrolls to the end.
+    covers: [keyboard-stop-when-overflowing]
+    given: { children: longContent, label: Message history }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: before }
+      - { do: tab }
+      - { expect: focused, value: true }
+      - { expect: role, value: group }
+      - { expect: accessibleName, value: Message history }
+      - { do: keyDown, key: End }
+      - { do: wait, ms: 1000 }
+      - { expect: visible, target: lastLine, value: true }
+
+  - id: fits
+    title: Fitting content is not overflowing and adds no focus stop.
+    covers: [no-stop-when-fits, overflowing-state]
+    given: { children: shortContent, label: Message history }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: state, name: overflowing, active: false }
+      - { do: focus, target: before }
+      - { do: tab }
+      - { expect: focused, target: after }
+
+  - id: fills
+    title: The region fills its container (also applies to Figma).
+    given: { children: longContent }
+    steps:
+      - { do: render }
+      - { expect: style, property: width, value: fill }
+      - { expect: style, property: height, value: fill }

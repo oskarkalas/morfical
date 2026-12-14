@@ -1,0 +1,326 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: ACT-05
+name: ToggleGroup
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: A set of ToggleButtons with single or multiple selection by value, one tab stop and arrow keys between the buttons.
+description: >
+  For related on/off options shown as buttons (text alignment, bold/italic/underline, a view mode in a toolbar). Each
+  child is a ToggleButton (ACT-04) with a value; the group holds the selection as a list of values and is one tab stop
+  with arrow keys inside. In single mode pressing a button replaces the selection (and pressing the selected one clears
+  it unless disallowEmptySelection); in multiple mode each button toggles on its own. Every button keeps its
+  pressed-button semantics in both modes. Switching between a few views with exactly one always selected and a
+  segmented look is a SegmentedControl (SEL-10), which builds on this one; options in a form are a RadioGroup (SEL-03)
+  or a CheckboxGroup (SEL-02); separate actions are a ButtonGroup (ACT-03).
+rationale: A set of toggles must move like one control (one tab stop, arrows inside) and agree on one selection model, so the group owns the keys, the selection and the roving focus, and each button keeps the pressed state it already announces.
+
+dependsOn:
+  - ACT-04   # ToggleButton – the items
+  - BHV-07   # RovingFocus – one tab stop, arrow keys
+  - BHV-09   # CollectionSelection – single or multiple selection by value
+  - FND-03   # Spacing
+
+anatomy:
+  root:
+    role: container
+    description: The group of toggle buttons in a row or a column.
+  button:
+    role: control
+    composes: ACT-04
+    repeat: true
+    description: Each ToggleButton, in source order. Its value is its key in the selection.
+    change: fixed
+    rationale: Each button keeps the button role and its pressed state.
+
+props:
+  children:
+    type: node
+    required: true
+    description: The ToggleButtons (ACT-04), each with a value and optionally disabled. Other content does not belong in the group.
+  label:
+    type: string
+    description: Accessible name of the group ("Text alignment"). Needed when the buttons alone do not explain what they belong to.
+  selectionMode:
+    type: enum
+    values: [single, multiple]
+    default: single
+    change: fixed
+    rationale: Both modes are part of the selection contract the buttons announce.
+  value:
+    type: string
+    description: Controlled selection, a list of values (one at most in single mode).
+    controllable: { defaultProp: defaultValue, changeEvent: onValueChange }
+  defaultValue:
+    type: string
+    description: Initial selection, a list of values. Without it nothing is selected.
+  disallowEmptySelection:
+    type: boolean
+    default: false
+    description: The last selected button cannot be deselected.
+  orientation:
+    type: enum
+    values: [horizontal, vertical]
+    default: horizontal
+    description: Row or column; also the axis of the arrow keys.
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+    description: Passed to every ToggleButton.
+  disabled:
+    type: boolean
+    default: false
+    description: Disables every button in the group.
+
+events:
+  onValueChange:
+    payload: { value: value }
+    change: fixed
+    description: The selection changed; the new list of selected values in the order of the children.
+    suppressedWhen: { disabled: true }
+
+variants:
+  axes: [size]
+
+states:
+  selected:
+    from: BHV-09
+    priority: 30
+    description: The button's value is in the selection; announced as the pressed state (ACT-04).
+  disabled:
+    from: PRI-12
+    priority: 40
+    description: The button is disabled, on its own or because the group is.
+
+behaviors:
+  - id: BHV-09
+    config: { selectionMode: $selectionMode, disallowEmptySelection: $disallowEmptySelection }
+    description: Selection by value; single replaces, multiple toggles, disabled buttons cannot be selected.
+  - id: BHV-07
+    config: { orientation: $orientation, loop: true }
+    description: One tab stop (the first selected button, otherwise the first enabled one); arrow keys only move focus, Enter or Space toggles.
+
+visual:
+  base:
+    root:
+      direction: $orientation
+      gap: "{space.1}"
+      align: center
+      width: hug
+  variants:
+    - when: { orientation: vertical }
+      parts:
+        root:
+          align: stretch
+
+a11y:
+  role: group
+  accessibleName:
+    required: false
+    sources: [label]
+  focus:
+    focusable: true
+    skipWhen: { disabled: true }
+    indicator: "{focus.ring.default}"
+  keyboard:
+    - keys: [ArrowRight, ArrowDown]
+      action: Moves focus to the next enabled button (by orientation), without changing the selection.
+    - keys: [ArrowLeft, ArrowUp]
+      action: Moves focus to the previous enabled button (by orientation).
+    - keys: [Home, End]
+      action: Moves focus to the first or last enabled button.
+    - keys: [Enter, Space]
+      action: Toggles the focused button.
+  attributes:
+    - name: pressed
+      value: true
+      target: button
+      when: { $state: selected }
+    - name: disabled
+      value: true
+      target: button
+      when: { $state: disabled }
+  minTargetSize: "{size.target.min}"
+  notes: >
+    The group is a group named by label; each button stays a button with the pressed state (true or false), in single
+    mode too, so the buttons announce the same way as a lone ToggleButton. Arrow keys move focus only; selecting is a
+    deliberate press, so moving through a toolbar never changes the document.
+
+fixture:
+  description: Three ToggleButtons with values left, center and right (center disabled), a focusable element before the group and one after it.
+  parts:
+    items: ToggleButtons "Left" (left), "Center" (center, disabled), "Right" (right).
+    buttonA: ToggleButton "Left" (left).
+    buttonB: ToggleButton "Center" (center), disabled.
+    buttonC: ToggleButton "Right" (right).
+    before: Focusable element before the group.
+    after: Focusable element after the group.
+
+invariants:
+  - id: group-of-pressed-buttons
+    rule: The group has the group role and its name from label; every button keeps the button role and a pressed state that matches the selection.
+  - id: single-replaces
+    rule: In single mode pressing a button selects it and deselects the previous one; pressing the selected button clears the selection unless disallowEmptySelection.
+  - id: multiple-toggles
+    rule: In multiple mode each press toggles that button only; the value lists the selected values in the order of the children.
+  - id: disallow-empty
+    rule: With disallowEmptySelection the last selected button cannot be deselected.
+  - id: one-tab-stop
+    rule: The group is one tab stop; Tab enters at the first selected button, otherwise the first enabled one, and the next Tab leaves the group.
+  - id: arrows-move-focus-only
+    rule: Arrow keys along the orientation move focus between enabled buttons (looping, skipping disabled ones) without changing the selection; Enter or Space toggles.
+  - id: controlled-from-outside
+    rule: A controlled group only reports onValueChange and changes only when value changes from outside.
+  - id: disabled
+    rule: A disabled button cannot be toggled; a disabled group cannot be toggled and is skipped by Tab.
+
+mustNot:
+  - Change the selection when an arrow key moves focus.
+  - Switch the buttons to radio or checkbox roles in single or multiple mode; they stay pressed buttons.
+  - Make every button its own tab stop.
+  - Put content other than ToggleButtons into the group.
+  - Use a ToggleGroup for separate actions (that is a ButtonGroup, ACT-03).
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useToggleButtonGroup + useToggleButtonGroupItem (react-stately useToggleGroupState)" }
+    element: div
+    notes: role group with aria-label from label; each item a button with aria-pressed; roving tabindex.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "HStack / VStack of ToggleButtons bound to a Set of values; .accessibilityElement(children: .contain) + .accessibilityLabel(label)" }
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "Row / Column with Modifier.toggleable(role = Role.Button) per item, focus moved by onPreviewKeyEvent" }
+  react-native:
+    notes: View with role group and accessibilityLabel; each ToggleButton reads the group selection from context.
+  angular:
+    notes: The group provides the selection through DI; the CDK FocusKeyManager for the roving focus.
+  figma:
+    componentSetName: ToggleGroup
+    unsupportedProps: [label, value, defaultValue, selectionMode, disallowEmptySelection]
+    notes: Auto layout of ToggleButton instances, direction from orientation, gap from the token.
+
+conformance:
+  - id: group-and-buttons
+    title: The group is named by label and its buttons are unpressed buttons.
+    covers: [group-of-pressed-buttons]
+    given: { children: items, label: Text alignment }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, value: group }
+      - { expect: accessibleName, value: Text alignment }
+      - { expect: role, target: buttonA, value: button }
+      - { expect: attribute, target: buttonA, name: pressed, value: false }
+
+  - id: single
+    title: In single mode a press replaces the selection and a second press clears it.
+    covers: [single-replaces, group-of-pressed-buttons]
+    given: { children: items }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: buttonA }
+      - { expect: event, name: onValueChange, times: 1, with: { value: [left] } }
+      - { expect: attribute, target: buttonA, name: pressed, value: true }
+      - { do: press, target: buttonC }
+      - { expect: event, name: onValueChange, times: 2, with: { value: [right] } }
+      - { expect: attribute, target: buttonA, name: pressed, value: false }
+      - { expect: state, target: buttonC, name: selected, active: true }
+      - { do: press, target: buttonC }
+      - { expect: event, name: onValueChange, times: 3, with: { value: [] } }
+
+  - id: multiple
+    title: In multiple mode each press toggles its button, the value is in child order.
+    covers: [multiple-toggles]
+    given: { children: items, selectionMode: multiple }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: buttonC }
+      - { expect: event, name: onValueChange, times: 1, with: { value: [right] } }
+      - { do: press, target: buttonA }
+      - { expect: event, name: onValueChange, times: 2, with: { value: [left, right] } }
+      - { expect: attribute, target: buttonC, name: pressed, value: true }
+
+  - id: disallow-empty
+    title: With disallowEmptySelection the selected button stays pressed.
+    covers: [disallow-empty]
+    given: { children: items, defaultValue: [left], disallowEmptySelection: true }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: buttonA }
+      - { expect: event, name: onValueChange, times: 0 }
+      - { expect: attribute, target: buttonA, name: pressed, value: true }
+
+  - id: arrows-and-tab
+    title: Tab enters at the first enabled button, arrows skip the disabled one without selecting, Space toggles.
+    covers: [one-tab-stop, arrows-move-focus-only]
+    given: { children: items }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: before }
+      - { do: tab }
+      - { expect: focused, target: buttonA }
+      - { do: keyDown, key: ArrowRight }
+      - { expect: focused, target: buttonC }
+      - { expect: event, name: onValueChange, times: 0 }
+      - { do: keyDown, key: Space }
+      - { expect: event, name: onValueChange, times: 1, with: { value: [right] } }
+      - { do: keyDown, key: ArrowRight }
+      - { expect: focused, target: buttonA }
+      - { do: tab }
+      - { expect: focused, target: after }
+
+  - id: tab-to-selected
+    title: Tab enters the group at the selected button.
+    covers: [one-tab-stop]
+    given: { children: items, defaultValue: [right] }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: before }
+      - { do: tab }
+      - { expect: focused, target: buttonC }
+
+  - id: controlled
+    title: A controlled group changes only from outside.
+    covers: [controlled-from-outside]
+    given: { children: items, value: [left] }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: buttonC }
+      - { expect: event, name: onValueChange, times: 1, with: { value: [right] } }
+      - { expect: attribute, target: buttonA, name: pressed, value: true }
+      - { do: setProps, props: { value: [right] } }
+      - { expect: attribute, target: buttonC, name: pressed, value: true }
+
+  - id: disabled
+    title: A disabled button cannot be toggled; a disabled group is skipped by Tab.
+    covers: [disabled]
+    given: { children: items, disabled: true }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: buttonA }
+      - { expect: event, name: onValueChange, times: 0 }
+      - { expect: attribute, target: buttonB, name: disabled, value: true }
+      - { do: focus, target: before }
+      - { do: tab }
+      - { expect: focused, target: after }
+
+  - id: tokens
+    title: The buttons sit in a row with the token gap (also applies to Figma).
+    given: { children: items }
+    steps:
+      - { do: render }
+      - { expect: style, property: direction, value: horizontal }
+      - { expect: style, property: gap, value: "{space.1}" }

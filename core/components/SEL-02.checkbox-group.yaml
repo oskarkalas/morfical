@@ -1,0 +1,293 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: SEL-02
+name: CheckboxGroup
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: A named group of Checkboxes whose checked values form one list value, with a legend, helper text and a group error.
+description: >
+  For choosing any number of options that answer one question (notification channels, interests, filters in a form).
+  The group is a Fieldset (FRM-05): the legend names it, the group error is for a rule over the whole group ("Choose at
+  least one"). Each child is a Checkbox (SEL-01) with a value; the group holds the list of checked values in the order
+  of the children. A single independent choice is one Checkbox; exactly one of several is a RadioGroup (SEL-03); a
+  toolbar-like set of options is a ToggleGroup (ACT-05).
+rationale: Options that answer one question must be heard with that question and report one value, so the group names them with a legend, keeps every checkbox its own focus stop and owns the list of checked values.
+
+dependsOn:
+  - SEL-01   # Checkbox – the options
+  - FRM-05   # Fieldset – legend, helper text, group error
+  - FND-03   # Spacing
+
+anatomy:
+  root:
+    role: container
+    composes: FRM-05
+    description: The Fieldset with the legend, the options, the group error and the helper text.
+    change: fixed
+    rationale: The fieldset gives the group its name and the error and hint their order.
+  options:
+    role: container
+    description: The options, inside the fieldset's content, stacked or in a row by orientation.
+  option:
+    parent: options
+    role: control
+    composes: SEL-01
+    repeat: true
+    description: Each Checkbox, in source order.
+
+props:
+  legend:
+    type: string
+    required: true
+    change: fixed
+    rationale: The legend is the group's accessible name.
+    description: The question the options answer ("Notify me by").
+  children:
+    type: node
+    required: true
+    description: The Checkboxes (SEL-01), each with a value. Other content does not belong in the group.
+  value:
+    type: string
+    description: Controlled list of checked values, in the order of the children.
+    controllable: { defaultProp: defaultValue, changeEvent: onValueChange }
+  defaultValue:
+    type: string
+    description: Initially checked values (a list). Without it nothing is checked.
+  orientation:
+    type: enum
+    values: [vertical, horizontal]
+    default: vertical
+    description: A column (default) or a wrapping row for a few short options.
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+    description: Passed to every Checkbox.
+  description:
+    type: string
+    default: null
+  errorMessage:
+    type: string
+    default: null
+  invalid:
+    type: boolean
+    default: false
+    description: The group error. Every Checkbox shows the invalid state with it.
+  required:
+    type: boolean
+    default: false
+    description: At least one option must be checked; shows the required indicator at the legend.
+  disabled:
+    type: boolean
+    default: false
+    description: Disables every Checkbox in the group.
+  name:
+    type: string
+    description: Field name in the form, shared by the checkboxes (web only).
+
+events:
+  onValueChange:
+    payload: { value: value }
+    change: fixed
+    description: A checkbox was toggled; the new list of checked values in the order of the children.
+    suppressedWhen: { disabled: true }
+
+variants:
+  axes: [size]
+
+states:
+  invalid:
+    when: { invalid: true }
+    priority: 30
+  disabled:
+    when: { disabled: true }
+    priority: 40
+
+behaviors:
+  - id: BHV-02
+    description: value / defaultValue / onValueChange over the list of checked values (through Checkbox).
+
+visual:
+  base:
+    options:
+      direction: vertical
+      gap: "{space.stack.sm}"
+      align: start
+      width: fill
+  variants:
+    - when: { orientation: horizontal }
+      parts:
+        options:
+          direction: horizontal
+          gap: "{space.inline.lg}"
+          wrap: wrap
+
+a11y:
+  role: group
+  accessibleName:
+    required: true
+    sources: [legend]
+  focus:
+    focusable: false
+  notes: >
+    The group is a plain group named by the legend: every checkbox keeps its own role, name and tab stop (no arrow-key
+    navigation, that is RadioGroup and ToggleGroup). The group error and helper text describe the group as in Fieldset;
+    with invalid every checkbox carries the invalid state, so it is heard on each option too.
+
+fixture:
+  description: Three Checkboxes with values email, sms and push, a focusable element before the group and one after it.
+  parts:
+    items: Checkboxes "Email" (email), "SMS" (sms), "Push" (push).
+    itemA: Checkbox "Email" (email).
+    itemB: Checkbox "SMS" (sms).
+    itemC: Checkbox "Push" (push).
+    before: Focusable element before the group.
+    after: Focusable element after the group.
+
+invariants:
+  - id: group-named-by-legend
+    rule: The group has the group role, its accessible name is the legend and every option keeps the checkbox role.
+  - id: value-in-child-order
+    rule: Toggling a checkbox calls onValueChange once with the list of checked values in the order of the children, not the order of the presses.
+    rationale: A stable order keeps the value comparable and serializable however the user clicked.
+  - id: controlled-from-outside
+    rule: A controlled group only reports onValueChange and the checkboxes change only when value changes from outside.
+  - id: each-checkbox-a-stop
+    rule: Every enabled checkbox is its own tab stop in source order; the group itself is never a focus stop.
+  - id: disabled-all
+    rule: A disabled group disables every checkbox; none can be toggled or focused.
+  - id: invalid-everywhere
+    rule: With invalid, the group error is shown and every checkbox has the invalid state.
+  - id: layout-from-tokens
+    rule: Options are stacked with space.stack.sm, or in a wrapping row with space.inline.lg.
+
+mustNot:
+  - Use arrow keys or a single tab stop for the group; each checkbox is its own stop.
+  - Report the values in press order or as a map of booleans; the value is the list of checked values in child order.
+  - Put the group error on one checkbox only.
+  - Use a CheckboxGroup for exactly one of several options (that is a RadioGroup, SEL-03).
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useCheckboxGroup + useCheckboxGroupItem (react-stately useCheckboxGroupState)" }
+    element: fieldset
+    notes: The Fieldset's native fieldset and legend; each Checkbox reads the group state through context.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Fieldset container + ForEach of checkbox Toggles bound to Set membership" }
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "Fieldset Column + Checkbox rows with Modifier.toggleable bound to the set of values" }
+  react-native:
+    notes: Fieldset View with role group; each Checkbox reads the group value from context.
+  angular:
+    notes: The group provides its value to child checkboxes through DI; ControlValueAccessor on the group for forms.
+  figma:
+    componentSetName: CheckboxGroup
+    stateAxis: [invalid, disabled]
+    textProps: [legend, description, errorMessage]
+    booleanProps: [required]
+    unsupportedProps: [value, defaultValue, name]
+    notes: Auto layout of Checkbox instances inside the Fieldset structure; direction from orientation.
+
+conformance:
+  - id: group-and-name
+    title: The group is named by the legend and its options are checkboxes.
+    covers: [group-named-by-legend]
+    given: { legend: Notify me by, children: items }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, value: group }
+      - { expect: accessibleName, value: Notify me by }
+      - { expect: role, target: itemA, value: checkbox }
+
+  - id: value-order
+    title: The value lists checked options in child order, whatever the press order.
+    covers: [value-in-child-order]
+    given: { legend: Notify me by, children: items }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: itemC }
+      - { expect: event, name: onValueChange, times: 1, with: { value: [push] } }
+      - { do: press, target: itemA }
+      - { expect: event, name: onValueChange, times: 2, with: { value: [email, push] } }
+      - { expect: attribute, target: itemA, name: checked, value: true }
+      - { do: press, target: itemC }
+      - { expect: event, name: onValueChange, times: 3, with: { value: [email] } }
+
+  - id: controlled
+    title: A controlled group changes only from outside.
+    covers: [controlled-from-outside]
+    given: { legend: Notify me by, children: items, value: [sms] }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: attribute, target: itemB, name: checked, value: true }
+      - { do: press, target: itemA }
+      - { expect: event, name: onValueChange, times: 1, with: { value: [email, sms] } }
+      - { expect: attribute, target: itemA, name: checked, value: false }
+      - { do: setProps, props: { value: [email, sms] } }
+      - { expect: attribute, target: itemA, name: checked, value: true }
+
+  - id: tab-order
+    title: Tab moves through every checkbox in source order, not to the group.
+    covers: [each-checkbox-a-stop]
+    given: { legend: Notify me by, children: items }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: before }
+      - { do: tab }
+      - { expect: focused, target: itemA }
+      - { do: tab }
+      - { expect: focused, target: itemB }
+      - { do: tab }
+      - { expect: focused, target: itemC }
+
+  - id: disabled
+    title: A disabled group cannot be toggled and Tab skips all its checkboxes.
+    covers: [disabled-all]
+    given: { legend: Notify me by, children: items, disabled: true }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: itemA }
+      - { expect: event, name: onValueChange, times: 0 }
+      - { expect: attribute, target: itemA, name: disabled, value: true }
+      - { do: focus, target: before }
+      - { do: tab }
+      - { expect: focused, target: after }
+
+  - id: invalid
+    title: An invalid group shows its error and every checkbox is invalid.
+    covers: [invalid-everywhere]
+    given: { legend: Notify me by, children: items, invalid: true, errorMessage: Choose at least one channel }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, value: Notify me by }
+      - { expect: attribute, target: itemA, name: invalid, value: true }
+      - { expect: attribute, target: itemC, name: invalid, value: true }
+
+  - id: vertical-tokens
+    title: Options are stacked with the stack gap (also applies to Figma).
+    covers: [layout-from-tokens]
+    given: { legend: Notify me by, children: items }
+    steps:
+      - { do: render }
+      - { expect: style, target: options, property: direction, value: vertical }
+      - { expect: style, target: options, property: gap, value: "{space.stack.sm}" }
+
+  - id: horizontal-tokens
+    title: A horizontal group is a wrapping row with the inline gap (also applies to Figma).
+    covers: [layout-from-tokens]
+    given: { legend: Notify me by, children: items, orientation: horizontal }
+    steps:
+      - { do: render }
+      - { expect: style, target: options, property: direction, value: horizontal }
+      - { expect: style, target: options, property: gap, value: "{space.inline.lg}" }

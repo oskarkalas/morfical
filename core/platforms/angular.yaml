@@ -17,6 +17,9 @@ semantics:
     progressBar: progressbar
     checkbox: checkbox
     switch: switch
+    radio: radio
+    radioGroup: radiogroup
+    slider: slider
     textField: textbox
     heading: heading
     tab: tab

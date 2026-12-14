@@ -1,0 +1,289 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: FRM-07
+name: InputGroup
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: A TextField with text addons before or after the input (https://, kg, @domain) and an optional trailing IconButton action, all inside one field frame.
+description: >
+  For values with a fixed prefix or unit (a URL scheme, a currency, a unit, an email domain) and for fields with one
+  inline action (copy, show password, clear). It is a TextField (FRM-06) whose frame also holds the addons and the
+  action, so label, helper text, error and states work unchanged. The addons are read as part of the field's
+  description, never its name, and are not part of the value. PasswordInput (FRM-09) and SearchInput (FRM-11) build on
+  it with their own action. A dropdown addon (a country code) and a button addon outside the frame follow as minor
+  versions.
+rationale: A field with a prefix, a unit or an inline action must still be one labelled field with one focus ring and one value, so the addons live inside the TextField frame, stay out of the value and the name, and the action is a regular IconButton in the tab order.
+
+dependsOn:
+  - FRM-06   # TextField – the field, label, states
+  - ACT-02   # IconButton – the trailing action
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+
+anatomy:
+  root:
+    role: container
+    composes: FRM-06
+    description: The TextField with its label, field frame, error and helper text.
+    change: fixed
+    rationale: The label, the states and the error stay the TextField's.
+  inputWrapper:
+    role: container
+    description: The TextField's field frame; it holds the addons, the input and the action in a row.
+  startAddon:
+    parent: inputWrapper
+    role: text
+    presentWhen: { startAddon: { not: null } }
+    description: Text before the input, inside the field frame ("https://", "$").
+  input:
+    parent: inputWrapper
+    role: control
+    description: The TextField's input, between the addons.
+  endAddon:
+    parent: inputWrapper
+    role: text
+    presentWhen: { endAddon: { not: null } }
+    description: Text after the input, inside the field frame ("kg", "@example.com").
+  endAction:
+    parent: inputWrapper
+    role: control
+    composes: ACT-02
+    presentWhen: { endAction: { not: null } }
+    description: The trailing IconButton at the end of the field frame, after the end addon.
+
+props:
+  label:
+    type: string
+    required: true
+    change: fixed
+    rationale: The label is the accessible name, the addons never replace it.
+  startAddon:
+    type: string
+    default: null
+    description: Short fixed text before the input. Not part of the value.
+  endAddon:
+    type: string
+    default: null
+    description: Short fixed text after the input (a unit). Not part of the value.
+  endAction:
+    type: node
+    default: null
+    description: One IconButton (ACT-02) with its own label. The group passes size and disabled to it.
+  value:
+    type: string
+    controllable: { defaultProp: defaultValue, changeEvent: onChange }
+  defaultValue:
+    type: string
+    default: ""
+  placeholder:
+    type: string
+  type:
+    type: enum
+    values: [text, email, password, search, tel, url]
+    default: text
+  autoComplete:
+    type: string
+  leadingIcon:
+    type: icon
+    default: null
+  description:
+    type: string
+    default: null
+  errorMessage:
+    type: string
+    default: null
+  invalid:
+    type: boolean
+    default: false
+  required:
+    type: boolean
+    default: false
+  disabled:
+    type: boolean
+    default: false
+    description: Disables the input and the action.
+  readOnly:
+    type: boolean
+    default: false
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+
+events:
+  onChange:
+    payload: { value: value }
+    description: The value of the input only, without the addons.
+    suppressedWhen: { $state: [disabled, readOnly] }
+
+variants:
+  axes: [size]
+
+states:
+  hover:
+    from: BHV-01
+    priority: 10
+  focused:
+    from: BHV-01
+    priority: 20
+  readOnly:
+    when: { readOnly: true }
+    priority: 25
+  invalid:
+    when: { invalid: true }
+    priority: 30
+  disabled:
+    when: { disabled: true }
+    priority: 40
+    suppresses: [hover, focused]
+
+behaviors:
+  - id: BHV-02
+    description: value / defaultValue / onChange through TextField.
+
+visual:
+  base:
+    startAddon:
+      typography: "{typography.body.$size}"
+      foreground: "{color.fg.muted}"
+    endAddon:
+      typography: "{typography.body.$size}"
+      foreground: "{color.fg.muted}"
+
+a11y:
+  role: textField
+  accessibleName:
+    required: true
+    sources: [label]
+  focus:
+    focusable: true
+    skipWhen: { disabled: true }
+    indicator: "{focus.ring.default}"
+  minTargetSize: "{size.target.min}"
+  notes: >
+    The input keeps the textField role and the label as its name. The addons describe the input (next to the error and
+    the helper text) and are hidden as separate text, so "Website, https://" is not read twice. The
+    action is its own tab stop right after the input, named by its own label. A press on an addon focuses the input.
+
+fixture:
+  description: An InputGroup, an IconButton "Clear" for the action and a focusable element after the field.
+  parts:
+    action: IconButton "Clear" (icon close) as endAction.
+    after: Focusable element after the field.
+
+invariants:
+  - id: name-from-label
+    rule: The input has the textField role and its accessible name is the label alone, never the addons.
+  - id: addons-around-input
+    rule: The start addon is before the input and the end addon after it, both inside the field frame.
+  - id: value-without-addons
+    rule: Typing calls onChange with the input value only; the addons are never part of the value.
+  - id: action-after-input
+    rule: The action is its own tab stop right after the input.
+  - id: disabled-together
+    rule: A disabled group disables the input and the action; Tab skips both.
+  - id: addons-describe
+    rule: The addons are part of the input's accessible description and are not read again as separate text.
+    verifiedBy: review
+  - id: addon-tokens
+    rule: The addons use the body typography of the field size and the muted foreground.
+
+mustNot:
+  - Put the addon text into the value or the label.
+  - Draw the addons or the action outside the field frame or with their own border.
+  - Put more than one action into the frame; several actions belong outside the field.
+  - Make an addon interactive; an interactive start or end is the action or a later dropdown addon.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "TextField (FRM-06) with the addons as spans inside the input wrapper" }
+    notes: Addons have ids in the input's aria-describedby and aria-hidden on themselves; a pointer down on an addon focuses the input.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "HStack inside the TextField frame: Text(startAddon), TextField, Text(endAddon), IconButton" }
+    notes: The addons go into .accessibilityHint of the field and are .accessibilityHidden themselves.
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "BasicTextField decorationBox with prefix/suffix Text and a trailing IconButton" }
+  react-native:
+    notes: Row inside the field frame; addons are importantForAccessibility no and added to the input's accessibilityHint.
+  angular:
+    notes: Content projection of the action; the addons are strings rendered by the component.
+  figma:
+    componentSetName: InputGroup
+    stateAxis: [hover, focused, readOnly, invalid, disabled]
+    textProps: [label, placeholder, startAddon, endAddon, description, errorMessage]
+    instanceSwapProps: [leadingIcon]
+    unsupportedProps: [value, defaultValue, autoComplete, type]
+    notes: TextField structure with the addon texts and an optional IconButton instance in the field frame.
+
+conformance:
+  - id: name-without-addons
+    title: The input is named by the label alone.
+    covers: [name-from-label]
+    given: { label: Website, startAddon: "https://" }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, target: input, value: textField }
+      - { expect: accessibleName, target: input, value: Website }
+
+  - id: addon-layout
+    title: The start addon is before the input and the end addon after it, both in the field.
+    covers: [addons-around-input]
+    given: { label: Website, startAddon: "https://", endAddon: ".com" }
+    platforms: { exclude: [figma], reason: Runtime layout. }
+    steps:
+      - { do: render }
+      - { expect: geometry, target: startAddon, relation: before, of: input }
+      - { expect: geometry, target: endAddon, relation: after, of: input }
+      - { expect: geometry, target: startAddon, relation: inside, of: inputWrapper }
+      - { expect: geometry, target: endAddon, relation: inside, of: inputWrapper }
+
+  - id: value
+    title: Typing reports only the input value.
+    covers: [value-without-addons]
+    given: { label: Weight, endAddon: kg }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: input }
+      - { do: type, text: "12" }
+      - { expect: event, name: onChange, times: 2, with: { value: "12" } }
+
+  - id: action-tab-order
+    title: Tab moves from the input to the action and then onward.
+    covers: [action-after-input]
+    given: { label: API key, endAction: action }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: input }
+      - { do: tab }
+      - { expect: focused, target: action }
+      - { do: tab }
+      - { expect: focused, target: after }
+
+  - id: disabled
+    title: A disabled group disables the action too and Tab skips both.
+    covers: [disabled-together]
+    given: { label: API key, endAction: action, disabled: true }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: focused, target: after }
+      - { expect: attribute, target: action, name: disabled, value: true }
+
+  - id: tokens
+    title: The addons are muted body text of the field size (also applies to Figma).
+    covers: [addon-tokens]
+    given: { label: Weight, endAddon: kg, size: md }
+    steps:
+      - { do: render }
+      - { expect: style, target: endAddon, property: foreground, value: "{color.fg.muted}" }
+      - { expect: style, target: endAddon, property: typography, value: "{typography.body.md}" }

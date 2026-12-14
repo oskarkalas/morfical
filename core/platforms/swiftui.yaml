@@ -19,6 +19,9 @@ semantics:
     progressBar: [progressIndicator, activityIndicator]
     checkbox: [checkBox, switch, toggle]
     switch: [switch, toggle]
+    radio: [radioButton, button]
+    radioGroup: { na: "iOS has no radio group role; the options are buttons with the selected trait in a container." }
+    slider: slider
     textField: textField
     heading: staticText
     tab: [tab, button]

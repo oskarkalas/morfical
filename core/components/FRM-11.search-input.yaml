@@ -1,0 +1,304 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: FRM-11
+name: SearchInput
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: A search field with a leading search icon, a clear button while it has text, Enter to submit, Escape to clear and a loading spinner.
+description: >
+  For searching and filtering a page, a list or the whole app. It is an InputGroup (FRM-07) with the search icon at the
+  start and, while the field has text, a clear IconButton as its action. Enter submits the query (onSubmit), Escape or
+  the clear button empty the field and keep focus in it. While results load the field shows a Spinner (FBK-08) before
+  the clear button and is busy. Suggestions in a popup are a Combobox (SEL-09); a search page with facets is a pattern
+  (PAT-11). A visually hidden label for headers with little space follows as a minor version; until then the label is
+  visible.
+rationale: Search fields look and work the same everywhere (icon, clear, Enter, Escape), so one component fixes those keys, keeps the clear button out of the way while empty and reports loading as a busy state instead of each screen inventing it.
+
+dependsOn:
+  - FRM-07   # InputGroup – the field with the action
+  - ACT-02   # IconButton – clear
+  - FBK-08   # Spinner – loading
+  - PRI-15   # Icon – search
+  - FND-01   # Color
+  - FND-03   # Spacing
+  - FND-04   # Sizing
+
+anatomy:
+  root:
+    role: container
+    composes: FRM-07
+    description: The InputGroup with its label, field frame, error and helper text.
+    change: fixed
+    rationale: The label, the states and the error stay the TextField's.
+  inputWrapper:
+    role: container
+    description: The field frame with the icon, the input, the spinner and the clear button.
+  searchIcon:
+    parent: inputWrapper
+    role: icon
+    composes: PRI-15
+    a11yHidden: true
+    description: The search icon at the start. Decoration.
+  input:
+    parent: inputWrapper
+    role: control
+    description: The search input.
+  spinner:
+    parent: inputWrapper
+    role: indicator
+    composes: FBK-08
+    presentWhen: { loading: true }
+    description: Shown while results load, before the clear button.
+  clear:
+    parent: inputWrapper
+    role: control
+    composes: ACT-02
+    description: Clear IconButton (icon close, ghost, neutral), shown only while the field has text.
+    change: fixed
+    rationale: Clearing is announced and placed the same in every search field.
+
+props:
+  label:
+    type: string
+    required: true
+    change: fixed
+    rationale: The label is the accessible name; a placeholder does not replace it.
+    description: Visible label ("Search products").
+  value:
+    type: string
+    controllable: { defaultProp: defaultValue, changeEvent: onChange }
+  defaultValue:
+    type: string
+    default: ""
+  placeholder:
+    type: string
+  loading:
+    type: boolean
+    default: false
+    description: Results are loading; shows the spinner and the busy state.
+  clearLabel:
+    type: string
+    default: null
+    description: Name of the clear button. Without it the localized "Clear search".
+  description:
+    type: string
+    default: null
+  errorMessage:
+    type: string
+    default: null
+  invalid:
+    type: boolean
+    default: false
+  disabled:
+    type: boolean
+    default: false
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+
+events:
+  onChange:
+    payload: { value: value }
+    suppressedWhen: { disabled: true }
+  onSubmit:
+    payload: { value: value }
+    description: Enter in the field.
+    change: fixed
+    suppressedWhen: { disabled: true }
+  onClear:
+    description: The field was emptied by the clear button or Escape (onChange with an empty value is called too).
+    change: fixed
+    suppressedWhen: { disabled: true }
+
+variants:
+  axes: [size]
+
+states:
+  hover:
+    from: BHV-01
+    priority: 10
+  focused:
+    from: BHV-01
+    priority: 20
+  loading:
+    when: { loading: true }
+    priority: 25
+  invalid:
+    when: { invalid: true }
+    priority: 30
+  disabled:
+    when: { disabled: true }
+    priority: 40
+    suppresses: [hover, focused]
+
+behaviors:
+  - id: BHV-02
+    description: value / defaultValue / onChange through TextField.
+
+visual:
+  base:
+    searchIcon:
+      iconSize: "{size.icon.$size}"
+      foreground: "{color.fg.muted}"
+
+a11y:
+  role: textField
+  accessibleName:
+    required: true
+    sources: [label]
+  focus:
+    focusable: true
+    skipWhen: { disabled: true }
+    indicator: "{focus.ring.default}"
+  keyboard:
+    - keys: [Enter]
+      action: Submits the query (onSubmit).
+    - keys: [Escape]
+      action: Empties the field when it has text; focus stays in the field.
+  attributes:
+    - name: busy
+      value: true
+      target: input
+      when: { loading: true }
+    - name: invalid
+      value: true
+      target: input
+      when: { invalid: true }
+  minTargetSize: "{size.target.min}"
+  notes: >
+    The input is a textField (a search field where the platform has one) named by the label. The clear button is named
+    "Clear search" and is a tab stop only while shown; after clearing, focus returns to the input. The spinner has no
+    name of its own: the input's busy state carries loading.
+
+fixture:
+  description: A search field and a focusable element after it.
+  parts:
+    after: Focusable element after the field.
+
+invariants:
+  - id: search-field
+    rule: The input has the textField role and the label as its name; the search icon is hidden.
+  - id: clear-only-with-text
+    rule: The clear button is present only while the field has text.
+  - id: clear-empties-and-refocuses
+    rule: The clear button or Escape empty the field, call onChange with an empty value and onClear once, and focus stays in (or returns to) the input.
+  - id: enter-submits
+    rule: Enter calls onSubmit once with the current value.
+  - id: loading-busy
+    rule: While loading the spinner is shown and the input is busy.
+  - id: icon-tokens
+    rule: The search icon has the icon size of the field and the muted foreground.
+
+mustNot:
+  - Show the clear button on an empty field.
+  - Leave focus on the removed clear button or move it elsewhere after clearing.
+  - Use the placeholder as the only label.
+  - Submit on every keystroke through onSubmit; live filtering uses onChange.
+  - Give the spinner its own announcement; the busy state carries loading.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useSearchField (react-stately useSearchFieldState)" }
+    element: input
+    notes: input type search (native cancel button hidden); role searchbox; aria-busy while loading.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "TextField in the InputGroup frame with .submitLabel(.search), .onSubmit, .onKeyPress(.escape); not .searchable (that is the navigation bar search)" }
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "BasicTextField with ImeAction.Search (KeyboardActions onSearch), onPreviewKeyEvent for Escape" }
+  react-native:
+    notes: TextInput with returnKeyType search and onSubmitEditing; the clear button as the action (clearButtonMode not used, it differs by platform).
+  angular:
+    notes: Input type search; (keydown.enter) and (keydown.escape).
+  figma:
+    componentSetName: SearchInput
+    stateAxis: [hover, focused, loading, invalid, disabled]
+    textProps: [label, placeholder, description, errorMessage]
+    unsupportedProps: [value, defaultValue, clearLabel]
+
+conformance:
+  - id: role-and-name
+    title: The field is a textField named by the label, the icon is hidden and there is no clear button.
+    covers: [search-field, clear-only-with-text]
+    given: { label: Search products }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, target: input, value: textField }
+      - { expect: accessibleName, target: input, value: Search products }
+      - { expect: attribute, target: searchIcon, name: hidden, value: true }
+      - { expect: present, target: clear, value: false }
+
+  - id: clear-appears
+    title: Typing shows the clear button.
+    covers: [clear-only-with-text]
+    given: { label: Search products }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: input }
+      - { do: type, text: lamp }
+      - { expect: event, name: onChange, times: 4, with: { value: lamp } }
+      - { expect: present, target: clear, value: true }
+      - { expect: accessibleName, target: clear, value: Clear search }
+
+  - id: clear-button
+    title: The clear button empties the field and returns focus to the input.
+    covers: [clear-empties-and-refocuses]
+    given: { label: Search products, defaultValue: lamp }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: clear }
+      - { expect: event, name: onChange, times: 1, with: { value: "" } }
+      - { expect: event, name: onClear, times: 1 }
+      - { expect: focused, target: input }
+      - { expect: present, target: clear, value: false }
+
+  - id: escape
+    title: Escape empties the field and keeps focus in it.
+    covers: [clear-empties-and-refocuses]
+    given: { label: Search products, defaultValue: lamp }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: input }
+      - { do: keyDown, key: Escape }
+      - { expect: event, name: onClear, times: 1 }
+      - { expect: event, name: onChange, times: 1, with: { value: "" } }
+      - { expect: focused, target: input }
+
+  - id: enter
+    title: Enter submits the current value.
+    covers: [enter-submits]
+    given: { label: Search products, defaultValue: lamp }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: input }
+      - { do: keyDown, key: Enter }
+      - { expect: event, name: onSubmit, times: 1, with: { value: lamp } }
+
+  - id: loading
+    title: While loading the spinner is shown and the input is busy.
+    covers: [loading-busy]
+    given: { label: Search products, defaultValue: lamp, loading: true }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: present, target: spinner, value: true }
+      - { expect: attribute, target: input, name: busy, value: true }
+
+  - id: tokens
+    title: The search icon has the field's icon size and the muted color (also applies to Figma).
+    covers: [icon-tokens]
+    given: { label: Search products, size: md }
+    steps:
+      - { do: render }
+      - { expect: style, target: searchIcon, property: iconSize, value: "{size.icon.md}" }
+      - { expect: style, target: searchIcon, property: foreground, value: "{color.fg.muted}" }

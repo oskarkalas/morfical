@@ -24,6 +24,9 @@ semantics:
     progressBar: progressbar
     checkbox: [checkbox, switch]
     switch: switch
+    radio: radio
+    radioGroup: radiogroup
+    slider: adjustable
     textField: TextInput
     heading: [heading, header]
     tab: tab

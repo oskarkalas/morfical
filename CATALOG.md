@@ -75,14 +75,14 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | PRI-08 | AspectRatio | Keeps an aspect ratio | PRI-01 | 1 | ☑ |
 | PRI-09 | Container | Max width + page margins | FND-12 | 1 | ☑ |
 | PRI-10 | Surface / Paper | Surface with background, border and elevation | PRI-01, FND-01, FND-03, FND-05, FND-06, FND-07 | MVP | ☑ |
-| PRI-11 | ScrollArea | Styleable scroll area | PRI-01 | 1 | ☐ |
+| PRI-11 | ScrollArea | Styleable scroll area | PRI-01 | 1 | ◐ |
 | PRI-12 | Pressable | Unstyled interactive element | BHV-01 | MVP | ☑ |
 | PRI-13 | Slot | Composition: passes props to the child (asChild) | – | MVP | ☑ |
 | PRI-14 | VisuallyHidden | Visually hidden, available to screen readers | – | MVP | ☑ |
 | PRI-15 | Icon | Renders an icon from the set, size, color, a11y label | FND-01, FND-04, FND-13 | MVP | ☑ |
 | PRI-16 | Image | Image with fallback, lazy loading, object-fit | PRI-08 | 1 | ◐ |
 | PRI-17 | Transition | Declarative transition (fade, scale, slide, collapse) | BHV-10, FND-09 | MVP | ☑ |
-| PRI-18 | Show / Hide (responsive) | Display by breakpoint | BHV-23 | 1 | ☐ |
+| PRI-18 | Show / Hide (responsive) | Display by breakpoint | BHV-23 | 1 | ◐ |
 
 ## 3. Typography and content (TYP)
 
@@ -114,7 +114,7 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | ACT-02 | IconButton | Icon-only button, required a11y label | ACT-01, PRI-15, OVL-02, FND-04, FND-05 | MVP | ☑ |
 | ACT-03 | ButtonGroup | Grouped buttons (attached/separate) | ACT-01 | 1 | ◐ |
 | ACT-04 | ToggleButton | Button with an on/off state | ACT-01, BHV-02, PRI-15 | 1 | ◐ |
-| ACT-05 | ToggleGroup | Group of toggle buttons (single/multi) | ACT-04, BHV-07, BHV-09 | 1 | ☐ |
+| ACT-05 | ToggleGroup | Group of toggle buttons (single/multi) | ACT-04, BHV-07, BHV-09 | 1 | ◐ |
 | ACT-06 | SplitButton | Main action + menu of alternatives | ACT-01, OVL-04 | 2 | ☐ |
 | ACT-07 | MenuButton | Button that opens a menu | ACT-01, OVL-04 | 1 | ☐ |
 | ACT-08 | FAB | Floating action button (+ expandable variant) | ACT-01 | 2 | ☐ |
@@ -135,11 +135,11 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | FRM-04 | ErrorMessage | Field error message | TYP-01, PRI-15, FND-01, FND-02, FND-03, FND-04 | MVP | ☑ |
 | FRM-05 | Fieldset | Group of fields with a legend | TYP-04, FRM-03, FRM-04 | 1 | ◐ |
 | FRM-06 | TextField / Input | Single-line text input | FRM-02, BHV-01, BHV-02, PRI-15, FND-01, FND-02, FND-03, FND-04, FND-05, FND-06, FND-08, FND-09, FND-16 | MVP | ☑ |
-| FRM-07 | InputGroup | Input with prefix/suffix/addons (icon, button, text) | FRM-06, ACT-02 | 1 | ☐ |
+| FRM-07 | InputGroup | Input with prefix/suffix/addons (icon, button, text) | FRM-06, ACT-02 | 1 | ◐ |
 | FRM-08 | TextArea | Multi-line input, auto-resize, character counter | FRM-02, BHV-01, BHV-02 | 1 | ◐ |
-| FRM-09 | PasswordInput | Password with show/hide, password strength | FRM-07 | 1 | ☐ |
+| FRM-09 | PasswordInput | Password with show/hide, password strength | FRM-07, ACT-02 | 1 | ◐ |
 | FRM-10 | NumberInput | Number with stepping, min/max, format | FRM-07, TYP-13 | 1 | ☐ |
-| FRM-11 | SearchInput | Search field with clear and loading | FRM-07, FBK-08 | 1 | ☐ |
+| FRM-11 | SearchInput | Search field with clear and loading | FRM-07, FBK-08, ACT-02, PRI-15 | 1 | ◐ |
 | FRM-12 | PinInput / OTP | Per-character code, paste from clipboard, auto-fill | FRM-06 | 2 | ☐ |
 | FRM-13 | MaskedInput | Masked input (IBAN, postal code, card) | FRM-06 | 2 | ☐ |
 | FRM-14 | PhoneInput | Phone with country code selection | FRM-07, SEL-05 | 2 | ☐ |
@@ -160,18 +160,18 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | ID | Component | Description | Depends on | Phase | Status |
 |---|---|---|---|---|---|
 | SEL-01 | Checkbox | Checkbox incl. indeterminate | PRI-12, BHV-02, PRI-15, FND-01, FND-02, FND-03, FND-04, FND-05, FND-06, FND-08, FND-09, FND-16 | MVP | ☑ |
-| SEL-02 | CheckboxGroup | Group of checkboxes with a label and validation | SEL-01, FRM-05 | 1 | ☐ |
-| SEL-03 | Radio / RadioGroup | Single option selection | PRI-12, BHV-07, FRM-05 | 1 | ☐ |
+| SEL-02 | CheckboxGroup | Group of checkboxes with a label and validation | SEL-01, FRM-05 | 1 | ◐ |
+| SEL-03 | Radio / RadioGroup | Single option selection | PRI-12, BHV-07, BHV-02, FRM-05 | 1 | ◐ |
 | SEL-04 | Switch | On/off switch | PRI-12, BHV-02 | 1 | ◐ |
 | SEL-05 | Select | Selection from a dropdown list (custom) | FRM-02, OVL-01, SEL-08, PRI-12, PRI-15, BHV-08, FND-01, FND-02, FND-03, FND-04, FND-05, FND-06, FND-08, FND-16 | MVP | ☑ |
 | SEL-06 | NativeSelect | Platform native select | FRM-02, BHV-01, BHV-02, PRI-15 | 1 | ◐ |
 | SEL-07 | MultiSelect | Multiple value selection, shown as tags | SEL-05, DAT-05 | 2 | ☐ |
 | SEL-08 | Listbox | List of selectable items (basis for Select/Combobox) | BHV-01, BHV-07, BHV-08, BHV-09, FND-01, FND-02, FND-03, FND-04, FND-05, FND-08, FND-16 | MVP | ☑ |
 | SEL-09 | Combobox / Autocomplete | Input with filtered suggestions, async data | FRM-06, OVL-01, SEL-08 | 1 | ☐ |
-| SEL-10 | SegmentedControl | Switching between several options | ACT-05 | 1 | ☐ |
+| SEL-10 | SegmentedControl | Switching between several options | ACT-05 | 1 | ◐ |
 | SEL-11 | FilterChip / Chip (filter/choice) | Selectable chip for filters | PRI-12, BHV-02, PRI-15 | 1 | ◐ |
 | SEL-12 | ChoiceCard | Card as radio/checkbox (plans, options) | DAT-06, SEL-01, SEL-03 | 2 | ☐ |
-| SEL-13 | Slider | Value selection with a slider | BHV-01, BHV-02 | 1 | ☐ |
+| SEL-13 | Slider | Value selection with a slider | BHV-01, BHV-02, TYP-04 | 1 | ◐ |
 | SEL-14 | RangeSlider | Range selection with two thumbs | SEL-13 | 2 | ☐ |
 | SEL-15 | Rating | Star rating (also read-only, halves) | PRI-15, BHV-07 | 2 | ☐ |
 | SEL-16 | TreeSelect | Selection from a hierarchy | SEL-05, DAT-12 | 3 | ☐ |
@@ -274,7 +274,7 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | DAT-02 | AvatarGroup | Avatar group with "+N" | DAT-01, BHV-20 | 2 | ☐ |
 | DAT-03 | Badge | Counter / small indicator on an element | TYP-01 | 1 | ◐ |
 | DAT-04 | Tag / Label | Category/status label (colors, icon) | TYP-01, PRI-15 | 1 | ◐ |
-| DAT-05 | Chip (removable) | Removable label (tags, filters) | DAT-04, ACT-09 | 1 | ☐ |
+| DAT-05 | RemovableChip / Chip (removable) | Removable label (tags, filters) | DAT-04, ACT-09 | 1 | ◐ |
 | DAT-06 | Card | Card: media, header, body, footer, interactive variant | PRI-10, PRI-12, TYP-01, TYP-02, FND-01, FND-03, FND-05, FND-07, FND-16 | MVP | ☑ |
 | DAT-07 | List / ListItem | List with leading/trailing slots, interactive items | PRI-02, BHV-09 | 1 | ☐ |
 | DAT-08 | DescriptionList / KeyValue | Key–value pairs | TYP-01 | 1 | ◐ |

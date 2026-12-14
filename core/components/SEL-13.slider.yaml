@@ -1,0 +1,381 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: SEL-13
+name: Slider
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: A single value chosen by dragging a thumb along a track, with steps, min and max, keyboard steps and a visible label and value.
+description: >
+  For a value where the approximate position matters more than the exact number (volume, brightness, a price limit,
+  zoom). The filled part of the track shows the value from min. Arrow keys move by one step, Page Up and Page Down by
+  ten steps, Home and End to min and max; a press or drag on the track moves the thumb there. onValueChange reports
+  every change while dragging, onValueCommit the final value when the drag or key press ends. An exact number is a
+  NumberInput (FRM-10); a range with two thumbs is a RangeSlider (SEL-14). In this version the slider is horizontal;
+  vertical orientation and marks follow as minor versions.
+rationale: A slider must be operable without a pointer and announce its number, so one component fixes the keyboard steps, the value range and the slider role, and separates live changes from the committed value.
+
+dependsOn:
+  - BHV-01   # Interactions – press, drag, hover, focus
+  - BHV-02   # ControllableState – value
+  - TYP-04   # Label – the visible label
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-04   # Sizing
+  - FND-05   # Radius
+  - FND-06   # Border
+  - FND-07   # Elevation – thumb
+  - FND-08   # Opacity
+  - FND-09   # Motion
+  - FND-16   # Focus ring
+
+anatomy:
+  root:
+    role: container
+    description: The label row above the control.
+  header:
+    role: container
+    description: The label and the value output in a row.
+  label:
+    parent: header
+    role: text
+    composes: TYP-04
+    description: The visible label, the slider's accessible name.
+  output:
+    parent: header
+    role: text
+    presentWhen: { showValue: true }
+    a11yHidden: true
+    description: The current value as text (formatted by the app), at the end of the header.
+  control:
+    role: container
+    description: The pressable area around the track, at least the target size high.
+  track:
+    parent: control
+    role: decoration
+    description: The full value range.
+  range:
+    parent: track
+    role: decoration
+    description: The filled part of the track from min to the value. Its length is computed at runtime.
+  thumb:
+    parent: control
+    role: control
+    description: The draggable handle at the value; it carries the slider role and the focus.
+    change: fixed
+    rationale: The thumb is the focusable slider; one element carries the role, the name and the value.
+
+props:
+  label:
+    type: string
+    required: true
+    change: fixed
+    rationale: The label is the accessible name, a slider without it cannot be announced.
+  value:
+    type: number
+    description: Controlled value.
+    controllable: { defaultProp: defaultValue, changeEvent: onValueChange }
+  defaultValue:
+    type: number
+    description: Initial value. Without it min.
+  min:
+    type: number
+    default: 0
+  max:
+    type: number
+    default: 100
+  step:
+    type: number
+    default: 1
+    description: The value always snaps to min plus a whole number of steps.
+  showValue:
+    type: boolean
+    default: true
+    description: Shows the value as text in the header.
+  valueText:
+    type: string
+    default: null
+    description: Text for the value (shown and announced), e.g. "40 %". Without it the number.
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+  disabled:
+    type: boolean
+    default: false
+  name:
+    type: string
+    description: Field name in the form (web only).
+
+events:
+  onValueChange:
+    payload: { value: number }
+    change: fixed
+    description: The value changed (every step while dragging).
+    suppressedWhen: { disabled: true }
+  onValueCommit:
+    payload: { value: number }
+    description: The final value after a drag, a track press or a key press.
+    suppressedWhen: { disabled: true }
+
+variants:
+  axes: [size]
+
+states:
+  hover:
+    from: BHV-01
+    priority: 10
+  focusVisible:
+    from: BHV-01
+    priority: 15
+  dragging:
+    from: BHV-01
+    priority: 20
+    description: The thumb is held (isPressed from BHV-01).
+  disabled:
+    when: { disabled: true }
+    priority: 40
+    suppresses: [hover, focusVisible, dragging]
+
+behaviors:
+  - id: BHV-02
+    description: value / defaultValue / onValueChange.
+  - id: BHV-01
+    description: Press and drag on the track and the thumb, hover, focus.
+
+visual:
+  base:
+    root:
+      direction: vertical
+      gap: "{space.2}"
+      align: stretch
+      width: fill
+    header:
+      direction: horizontal
+      justify: between
+      align: baseline
+      width: fill
+    output:
+      typography: "{typography.label.$size}"
+      foreground: "{color.fg.muted}"
+    control:
+      height: "{size.target.min}"
+      direction: horizontal
+      align: center
+      width: fill
+    track:
+      height: "{size.track.sm}"
+      radius: "{radius.full}"
+      background: "{color.bg.muted}"
+      width: fill
+    range:
+      height: "{size.track.sm}"
+      radius: "{radius.full}"
+      background: "{color.intent.primary.solid.bg}"
+    thumb:
+      width: "{size.icon.$size}"
+      height: "{size.icon.$size}"
+      radius: "{radius.full}"
+      background: "{color.bg.default}"
+      borderColor: "{color.intent.primary.solid.bg}"
+      borderWidth: "{border.width.thick}"
+      shadow: "{shadow.sm}"
+      transition: "{motion.transition.fast}"
+  states:
+    hover:
+      thumb:
+        shadow: "{shadow.md}"
+    focusVisible:
+      thumb:
+        focusRing: "{focus.ring.default}"
+    dragging:
+      thumb:
+        shadow: "{shadow.md}"
+    disabled:
+      root:
+        opacity: "{opacity.disabled}"
+
+a11y:
+  role: slider
+  accessibleName:
+    required: true
+    sources: [label]
+  focus:
+    focusable: true
+    skipWhen: { disabled: true }
+    indicator: "{focus.ring.default}"
+  keyboard:
+    - keys: [ArrowRight, ArrowUp]
+      action: Increases the value by one step.
+    - keys: [ArrowLeft, ArrowDown]
+      action: Decreases the value by one step.
+    - keys: [PageUp, PageDown]
+      action: Increases or decreases the value by ten steps.
+    - keys: [Home, End]
+      action: Sets the value to min or max.
+  attributes:
+    - name: valueNow
+      value: $value
+      target: thumb
+    - name: orientation
+      value: horizontal
+      target: thumb
+    - name: disabled
+      value: true
+      target: thumb
+      when: { disabled: true }
+  minTargetSize: "{size.target.min}"
+  notes: >
+    The thumb is the slider: named by the label, with the current value, min and max and, with valueText, the value text
+    announced instead of the number. On touch screen readers swiping up and down adjusts by one step. The output text is
+    hidden because the value is already announced on the slider. A press on the track moves the thumb to that point and
+    focuses it.
+
+fixture:
+  description: A slider and a focusable element after it.
+  parts:
+    after: Focusable element after the slider.
+
+invariants:
+  - id: slider-named-with-value
+    rule: The thumb has the slider role, the label as its accessible name and the current value as valueNow.
+  - id: keyboard-steps
+    rule: Arrow keys change the value by one step, Page Up and Page Down by ten steps, Home and End set min and max; each change calls onValueChange once.
+  - id: clamped-and-snapped
+    rule: The value always lies between min and max and on min plus a whole number of steps; a key at the edge changes nothing and calls no event.
+  - id: commit-after-change
+    rule: onValueCommit is called once with the final value after a key press, a track press or the end of a drag.
+  - id: controlled-from-outside
+    rule: A controlled slider only reports onValueChange and moves only when value changes from outside.
+  - id: disabled-inert
+    rule: A disabled slider cannot be changed and is skipped in the focus order.
+  - id: pointer
+    rule: A press or drag on the track moves the thumb to the nearest step under the pointer and focuses it.
+    verifiedBy: review
+  - id: range-from-tokens
+    rule: The track is bg.muted and the filled range primary, both size.track.sm high and fully rounded.
+
+mustNot:
+  - Use a slider where an exact number matters; that is a NumberInput (FRM-10).
+  - Hide the label or rely on the value text as the name.
+  - Fire onValueCommit on every step of a drag.
+  - Make the pressable area lower than the minimum target size.
+  - Let the value leave min and max or fall between steps.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useSlider + useSliderThumb (react-stately useSliderState)" }
+    notes: A visually hidden input type=range in the thumb; aria-valuetext from valueText; onChangeEnd = onValueCommit.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Slider(value:in:step:onEditingChanged:) with a custom style, or a custom track with .accessibilityAdjustableAction" }
+    notes: onEditingChanged(false) is onValueCommit; accessibilityValue from valueText.
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "Modifier.semantics { progressBarRangeInfo; setProgress } + draggable / pointerInput; onKeyEvent for the keys" }
+    notes: onValueChangeFinished is onValueCommit.
+  react-native:
+    notes: View with role adjustable, accessibilityValue { min, max, now, text }, accessibilityActions increment and decrement; PanResponder for the drag.
+  angular:
+    notes: Thumb element with role slider and aria-value*; pointer and key handling in the component.
+  figma:
+    componentSetName: Slider
+    stateAxis: [hover, focusVisible, dragging, disabled]
+    textProps: [label, valueText]
+    booleanProps: [showValue]
+    unsupportedProps: [value, defaultValue, min, max, step, name]
+
+conformance:
+  - id: role-name-value
+    title: The thumb is a slider named by the label with the default value min.
+    covers: [slider-named-with-value]
+    given: { label: Volume }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, target: thumb, value: slider }
+      - { expect: accessibleName, target: thumb, value: Volume }
+      - { expect: attribute, target: thumb, name: valueNow, value: 0 }
+
+  - id: arrows
+    title: Arrow keys change the value by one step and commit it.
+    covers: [keyboard-steps, commit-after-change]
+    given: { label: Volume, defaultValue: 50 }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: thumb }
+      - { do: keyDown, key: ArrowRight }
+      - { expect: event, name: onValueChange, times: 1, with: { value: 51 } }
+      - { expect: event, name: onValueCommit, times: 1, with: { value: 51 } }
+      - { expect: attribute, target: thumb, name: valueNow, value: 51 }
+      - { do: keyDown, key: ArrowDown }
+      - { expect: event, name: onValueChange, times: 2, with: { value: 50 } }
+
+  - id: page-home-end
+    title: Page Up moves ten steps, Home and End go to min and max.
+    covers: [keyboard-steps]
+    given: { label: Volume, defaultValue: 50, step: 2 }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: thumb }
+      - { do: keyDown, key: PageUp }
+      - { expect: event, name: onValueChange, times: 1, with: { value: 70 } }
+      - { do: keyDown, key: End }
+      - { expect: event, name: onValueChange, times: 2, with: { value: 100 } }
+      - { do: keyDown, key: Home }
+      - { expect: event, name: onValueChange, times: 3, with: { value: 0 } }
+
+  - id: clamp
+    title: At max a further step changes nothing; Page Up near max stops at max.
+    covers: [clamped-and-snapped]
+    given: { label: Volume, defaultValue: 95, step: 5 }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: thumb }
+      - { do: keyDown, key: PageUp }
+      - { expect: event, name: onValueChange, times: 1, with: { value: 100 } }
+      - { do: keyDown, key: ArrowRight }
+      - { expect: event, name: onValueChange, times: 1 }
+      - { expect: attribute, target: thumb, name: valueNow, value: 100 }
+
+  - id: controlled
+    title: A controlled slider moves only from outside.
+    covers: [controlled-from-outside]
+    given: { label: Volume, value: 20 }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: thumb }
+      - { do: keyDown, key: ArrowRight }
+      - { expect: event, name: onValueChange, times: 1, with: { value: 21 } }
+      - { expect: attribute, target: thumb, name: valueNow, value: 20 }
+      - { do: setProps, props: { value: 21 } }
+      - { expect: attribute, target: thumb, name: valueNow, value: 21 }
+
+  - id: disabled
+    title: A disabled slider cannot be changed and Tab skips it.
+    covers: [disabled-inert]
+    given: { label: Volume, disabled: true }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: focused, target: after }
+      - { expect: attribute, target: thumb, name: disabled, value: true }
+
+  - id: tokens
+    title: Track, range and thumb are bound to tokens (also applies to Figma).
+    covers: [range-from-tokens]
+    given: { label: Volume, defaultValue: 40, size: md }
+    steps:
+      - { do: render }
+      - { expect: style, target: track, property: background, value: "{color.bg.muted}" }
+      - { expect: style, target: range, property: background, value: "{color.intent.primary.solid.bg}" }
+      - { expect: style, target: track, property: height, value: "{size.track.sm}" }
+      - { expect: style, target: thumb, property: width, value: "{size.icon.md}" }

@@ -1,0 +1,424 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: SEL-03
+name: RadioGroup
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Exactly one choice of several visible options, as a named radio group with Radio items, one tab stop and arrow keys.
+description: >
+  For choosing one option where all options should stay visible (delivery speed, plan, theme). The group is a Fieldset
+  (FRM-05) whose legend names it; each option is a Radio (a circle with a dot when checked and a label) with a value.
+  Once one is checked the group cannot return to no choice by the user. Up to about five short options; more options
+  or little space is a Select (SEL-05); independent choices are a CheckboxGroup (SEL-02); switching views is Tabs or a
+  SegmentedControl (SEL-10). Radio is not a standalone component: a single radio cannot be unchecked, so it only exists
+  inside a group.
+rationale: One of several must be heard as one question with a single focus stop and arrow keys, as every platform's native radio group works, so the group owns the value, the roving focus and the checked state of its radios.
+
+dependsOn:
+  - PRI-12   # Pressable – each radio
+  - BHV-07   # RovingFocus – one tab stop, arrow keys
+  - BHV-02   # ControllableState – value
+  - FRM-05   # Fieldset – legend, helper text, group error
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-04   # Sizing
+  - FND-05   # Radius
+  - FND-06   # Border
+  - FND-08   # Opacity
+  - FND-09   # Motion
+  - FND-16   # Focus ring
+
+anatomy:
+  root:
+    role: container
+    composes: FRM-05
+    description: The Fieldset with the legend, the radios, the group error and the helper text.
+    change: fixed
+    rationale: The fieldset gives the group its name and the error and hint their order.
+  options:
+    role: container
+    description: The radios, inside the fieldset's content, stacked or in a row by orientation.
+  radio:
+    parent: options
+    role: control
+    composes: PRI-12
+    repeat: true
+    description: One option (Radio), the whole area including its label is pressable.
+    change: fixed
+    rationale: Each radio carries the radio role, its checked and disabled state, and the label as part of the target.
+  circle:
+    parent: radio
+    role: decoration
+    description: The round box.
+  dot:
+    parent: circle
+    role: indicator
+    a11yHidden: true
+    presentWhen: { $state: checked }
+    description: The filled dot of the checked radio.
+  radioLabel:
+    parent: radio
+    role: text
+    description: The option's label, its accessible name.
+
+props:
+  legend:
+    type: string
+    required: true
+    change: fixed
+    rationale: The legend is the group's accessible name.
+    description: The question the options answer ("Delivery").
+  children:
+    type: node
+    required: true
+    description: The Radio items, each with a value, a label and optionally disabled.
+  value:
+    type: string
+    description: Value of the checked radio (controlled). null = nothing checked yet.
+    controllable: { defaultProp: defaultValue, changeEvent: onValueChange }
+  defaultValue:
+    type: string
+    description: Initially checked value. Without it nothing is checked until the user chooses.
+  orientation:
+    type: enum
+    values: [vertical, horizontal]
+    default: vertical
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+  description:
+    type: string
+    default: null
+  errorMessage:
+    type: string
+    default: null
+  invalid:
+    type: boolean
+    default: false
+  required:
+    type: boolean
+    default: false
+  disabled:
+    type: boolean
+    default: false
+    description: Disables every radio in the group.
+  name:
+    type: string
+    description: Field name in the form (web only).
+
+events:
+  onValueChange:
+    payload: { value: value }
+    change: fixed
+    description: Another radio was checked.
+    suppressedWhen: { disabled: true }
+
+variants:
+  axes: [size]
+
+states:
+  hover:
+    from: PRI-12
+    priority: 10
+  focusVisible:
+    from: PRI-12
+    priority: 15
+  pressed:
+    from: PRI-12
+    priority: 20
+  checked:
+    from: BHV-02
+    priority: 30
+    change: fixed
+    description: The radio's value is the group value (BHV-02).
+  invalid:
+    when: { invalid: true }
+    priority: 35
+  disabled:
+    from: PRI-12
+    priority: 40
+    suppresses: [hover, pressed, focusVisible]
+    description: The radio is disabled, on its own or because the group is.
+
+behaviors:
+  - id: BHV-02
+    description: value / defaultValue / onValueChange.
+  - id: BHV-07
+    config: { orientation: both, loop: true }
+    description: >
+      One tab stop: the checked radio, otherwise the first enabled one. Every arrow key moves to the next or previous
+      enabled radio and checks it; disabled radios are skipped.
+
+visual:
+  base:
+    options:
+      direction: vertical
+      gap: "{space.stack.sm}"
+      align: start
+      width: fill
+    radio:
+      gap: "{space.control.$size.gap}"
+      typography: "{typography.label.$size}"
+      foreground: "{color.fg.default}"
+      direction: horizontal
+      align: center
+      width: hug
+    circle:
+      width: "{size.icon.$size}"
+      height: "{size.icon.$size}"
+      radius: "{radius.full}"
+      background: "{color.bg.default}"
+      borderColor: "{color.border.strong}"
+      borderWidth: "{border.width.control}"
+      transition: "{motion.transition.fast}"
+    dot:
+      width: "{size.dot.$size}"
+      height: "{size.dot.$size}"
+      radius: "{radius.full}"
+      background: "{color.intent.primary.solid.bg}"
+  variants:
+    - when: { orientation: horizontal }
+      parts:
+        options:
+          direction: horizontal
+          gap: "{space.inline.lg}"
+          wrap: wrap
+  states:
+    hover:
+      circle:
+        background: "{color.intent.neutral.ghost.bgHover}"
+    pressed:
+      circle:
+        background: "{color.intent.neutral.ghost.bgPressed}"
+    focusVisible:
+      circle:
+        focusRing: "{focus.ring.default}"
+    checked:
+      circle:
+        borderColor: "{color.intent.primary.solid.bg}"
+    invalid:
+      circle:
+        borderColor: "{color.intent.danger.solid.bg}"
+    disabled:
+      radio:
+        opacity: "{opacity.disabled}"
+
+a11y:
+  role: radioGroup
+  accessibleName:
+    required: true
+    sources: [legend]
+  focus:
+    focusable: true
+    skipWhen: { disabled: true }
+    indicator: "{focus.ring.default}"
+  keyboard:
+    - keys: [ArrowDown, ArrowRight]
+      action: Moves to the next enabled radio and checks it (from the last to the first).
+    - keys: [ArrowUp, ArrowLeft]
+      action: Moves to the previous enabled radio and checks it (from the first to the last).
+    - keys: [Space]
+      action: Checks the focused radio when none is checked yet.
+  attributes:
+    - name: checked
+      value: true
+      target: radio
+      when: { $state: checked }
+    - name: disabled
+      value: true
+      target: radio
+      when: { $state: disabled }
+    - name: invalid
+      value: true
+      when: { invalid: true }
+    - name: required
+      value: true
+      when: { required: true }
+  minTargetSize: "{size.target.min}"
+  notes: >
+    Roles by part: the group is a radioGroup named by the legend, each radio a radio named by its label with the checked
+    state (true or false). The group is one tab stop; the error and helper text describe the group as in Fieldset.
+    Pressing an already checked radio changes nothing. Arrow keys move and check in both axes, whatever the orientation.
+
+fixture:
+  description: Three radios with values standard, express and pickup (express disabled), a focusable element before the group and one after it.
+  parts:
+    items: Radios "Standard" (standard), "Express" (express, disabled), "Pickup" (pickup).
+    radioA: Radio "Standard" (standard).
+    radioB: Radio "Express" (express), disabled.
+    radioC: Radio "Pickup" (pickup).
+    before: Focusable element before the group.
+    after: Focusable element after the group.
+
+invariants:
+  - id: roles-and-names
+    rule: The group is a radioGroup named by the legend; each option is a radio named by its label with its checked state.
+  - id: press-checks-one
+    rule: Pressing a radio checks it and unchecks the previous one, calling onValueChange once; pressing the checked radio changes nothing.
+  - id: arrows-move-and-check
+    rule: Arrow keys move focus to the next or previous enabled radio (looping, skipping disabled ones) and check it.
+    rationale: This is how native radio groups work on every platform; moving without checking would surprise screen reader users.
+  - id: one-tab-stop
+    rule: The group is one tab stop, the checked radio, or the first enabled radio when none is checked.
+  - id: no-empty-by-user
+    rule: Once a radio is checked the user cannot return the group to no choice.
+    verifiedBy: review
+  - id: controlled-from-outside
+    rule: A controlled group only reports onValueChange and changes only when value changes from outside.
+  - id: disabled
+    rule: A disabled radio cannot be checked by press or arrows; a disabled group is skipped by Tab entirely.
+  - id: checked-drawn
+    rule: The checked radio has a primary border and a primary dot from tokens, so it differs by shape, not only by color.
+
+mustNot:
+  - Offer a standalone Radio outside a group.
+  - Make every radio a tab stop.
+  - Let an arrow key only move focus without checking.
+  - Uncheck the checked radio on press.
+  - Use a RadioGroup for many options or a long list (that is a Select, SEL-05) or for independent choices (CheckboxGroup, SEL-02).
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useRadioGroup + useRadio (react-stately useRadioGroupState)" }
+    element: fieldset
+    notes: Native input type=radio (visually hidden) inside each label for forms; role radiogroup on the fieldset with aria-labelledby the legend.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Custom VStack of Buttons with .accessibilityAddTraits(.isSelected) when checked (iOS has no radio control)" }
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "Column with Modifier.selectableGroup(); each row Modifier.selectable(selected, role = Role.RadioButton)" }
+  react-native:
+    notes: View with role radiogroup; each radio a Pressable with role radio and accessibilityState { checked, disabled }.
+  angular:
+    notes: The group provides its value through DI; ControlValueAccessor on the group for forms.
+  figma:
+    componentSetName: RadioGroup
+    stateAxis: [hover, pressed, focusVisible, checked, invalid, disabled]
+    textProps: [legend, description, errorMessage]
+    booleanProps: [required]
+    unsupportedProps: [value, defaultValue, name]
+    notes: Generates a Radio component set (circle, dot, label) and a RadioGroup with Radio instances inside the Fieldset structure.
+
+conformance:
+  - id: roles
+    title: The group is a radioGroup named by the legend, the radios are unchecked radios.
+    covers: [roles-and-names]
+    given: { legend: Delivery, children: items }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, value: radioGroup }
+      - { expect: accessibleName, value: Delivery }
+      - { expect: role, target: radioA, value: radio }
+      - { expect: accessibleName, target: radioA, value: Standard }
+      - { expect: attribute, target: radioA, name: checked, value: false }
+
+  - id: press-checks
+    title: A press checks the radio, a press on the checked one changes nothing.
+    covers: [press-checks-one]
+    given: { legend: Delivery, children: items, defaultValue: standard }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: radioC }
+      - { expect: event, name: onValueChange, times: 1, with: { value: pickup } }
+      - { expect: attribute, target: radioC, name: checked, value: true }
+      - { expect: attribute, target: radioA, name: checked, value: false }
+      - { expect: state, target: radioC, name: checked, active: true }
+      - { do: press, target: radioC }
+      - { expect: event, name: onValueChange, times: 1 }
+
+  - id: arrows
+    title: An arrow key skips the disabled radio, checks the next one and loops.
+    covers: [arrows-move-and-check, disabled]
+    given: { legend: Delivery, children: items, defaultValue: standard }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: radioA }
+      - { do: keyDown, key: ArrowDown }
+      - { expect: focused, target: radioC }
+      - { expect: attribute, target: radioC, name: checked, value: true }
+      - { expect: event, name: onValueChange, times: 1, with: { value: pickup } }
+      - { do: keyDown, key: ArrowRight }
+      - { expect: focused, target: radioA }
+      - { expect: event, name: onValueChange, times: 2, with: { value: standard } }
+
+  - id: tab-to-checked
+    title: Tab enters the group at the checked radio and the next Tab leaves it.
+    covers: [one-tab-stop]
+    given: { legend: Delivery, children: items, defaultValue: pickup }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: before }
+      - { do: tab }
+      - { expect: focused, target: radioC }
+      - { do: tab }
+      - { expect: focused, target: after }
+
+  - id: tab-to-first
+    title: Without a checked radio Tab enters at the first enabled one, and Space checks it.
+    covers: [one-tab-stop]
+    given: { legend: Delivery, children: items }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: before }
+      - { do: tab }
+      - { expect: focused, target: radioA }
+      - { do: keyDown, key: Space }
+      - { expect: event, name: onValueChange, times: 1, with: { value: standard } }
+
+  - id: disabled-radio
+    title: A disabled radio cannot be checked by press.
+    covers: [disabled]
+    given: { legend: Delivery, children: items }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: radioB }
+      - { expect: event, name: onValueChange, times: 0 }
+      - { expect: attribute, target: radioB, name: disabled, value: true }
+
+  - id: disabled-group
+    title: A disabled group cannot be changed and Tab skips it.
+    covers: [disabled]
+    given: { legend: Delivery, children: items, disabled: true }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: radioA }
+      - { expect: event, name: onValueChange, times: 0 }
+      - { do: focus, target: before }
+      - { do: tab }
+      - { expect: focused, target: after }
+
+  - id: controlled
+    title: A controlled group changes only from outside.
+    covers: [controlled-from-outside]
+    given: { legend: Delivery, children: items, value: standard }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: radioC }
+      - { expect: event, name: onValueChange, times: 1, with: { value: pickup } }
+      - { expect: attribute, target: radioA, name: checked, value: true }
+      - { do: setProps, props: { value: pickup } }
+      - { expect: attribute, target: radioC, name: checked, value: true }
+
+  - id: checked-tokens
+    title: The checked radio has the primary border and dot (also applies to Figma).
+    covers: [checked-drawn]
+    given: { legend: Delivery, children: items, defaultValue: standard }
+    steps:
+      - { do: render }
+      - { expect: style, target: circle, property: borderColor, value: "{color.intent.primary.solid.bg}" }
+      - { expect: style, target: dot, property: background, value: "{color.intent.primary.solid.bg}" }
+      - { expect: style, target: circle, property: radius, value: "{radius.full}" }

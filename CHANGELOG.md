@@ -13,6 +13,12 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Added
 
+- Specs for D4: SEL-02 CheckboxGroup, SEL-03 RadioGroup, ACT-05 ToggleGroup, SEL-10 SegmentedControl, FRM-07
+  InputGroup, FRM-09 PasswordInput, FRM-11 SearchInput, SEL-13 Slider, DAT-05 RemovableChip (catalog name
+  "RemovableChip / Chip (removable)"), PRI-11 ScrollArea and PRI-18 Show (one component for show and hide by size
+  class), all with guardrails (◐ in the catalog). New abstract roles `radio`, `radioGroup` and `slider` in the schema
+  vocabulary, translated in every code profile and listed in `docs/component-spec.md`. PasswordInput uses the new
+  abstract icons `eye` and `eyeOff`, which the icon set gets with the implementations.
 - Adapters (D13) at runtime on React, Angular and React Native. Contracts emit `<Name>Adapters` and
   `use<Name>Adapters()` / `inject<Name>Adapters()`. Each runtime has one place to plug implementations in
   (`MorphicalAdapters`, `provideMorphicalAdapters`; nested ones add to the outer). A scenario can test the composed

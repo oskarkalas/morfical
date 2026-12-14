@@ -1,0 +1,314 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: SEL-10
+name: SegmentedControl
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Two to five joined segments with exactly one always selected, for switching a view or a mode in place.
+description: >
+  For switching between a few mutually exclusive views or modes that apply at once (List / Grid, Day / Week / Month,
+  Monthly / Yearly billing). It is a ToggleGroup (ACT-05) in single mode with an empty selection disallowed, drawn as
+  segments on a muted track where the selected segment is a raised surface. Exactly one segment is always selected:
+  without a value the first enabled one is. Switching content panels with their own tab semantics is Tabs (NAV-05); a
+  choice in a form that is submitted later is a RadioGroup (SEL-03); more than five options is a Select (SEL-05).
+rationale: A mode switch must always show exactly one current mode and behave like the platform's segmented control, so it narrows ToggleGroup to single, never-empty selection and owns one segmented look instead of each screen styling toggle buttons.
+
+dependsOn:
+  - ACT-05   # ToggleGroup – selection, roving focus, the buttons
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-04   # Sizing
+  - FND-05   # Radius
+  - FND-07   # Elevation – the selected segment
+  - FND-08   # Opacity
+  - FND-09   # Motion
+  - FND-16   # Focus ring
+
+anatomy:
+  root:
+    role: container
+    composes: ACT-05
+    description: The track, a ToggleGroup in single mode with disallowEmptySelection.
+    change: fixed
+    rationale: Selection, roving focus and the pressed semantics come from ToggleGroup unchanged.
+  segment:
+    role: control
+    repeat: true
+    description: Each segment (a ToggleGroup button) with its label and an optional leading icon, drawn flat on the track.
+  segmentIcon:
+    parent: segment
+    role: icon
+    a11yHidden: true
+    description: Optional leading icon of a segment. Decoration, the label carries the name.
+
+props:
+  children:
+    type: node
+    required: true
+    description: The segments, each with a value, a label, an optional icon and optionally disabled. Two to five.
+  label:
+    type: string
+    description: Accessible name of the control ("View"). Needed when the segments alone do not say what they switch.
+  value:
+    type: string
+    description: Value of the selected segment (controlled).
+    controllable: { defaultProp: defaultValue, changeEvent: onValueChange }
+  defaultValue:
+    type: string
+    description: Initially selected value. Without it the first enabled segment.
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+  fullWidth:
+    type: boolean
+    default: false
+    description: The control fills its container and the segments share the width evenly.
+  disabled:
+    type: boolean
+    default: false
+
+events:
+  onValueChange:
+    payload: { value: value }
+    change: fixed
+    description: Another segment was selected; a single value, never empty.
+    suppressedWhen: { disabled: true }
+
+variants:
+  axes: [size]
+
+states:
+  hover:
+    from: PRI-12
+    priority: 10
+  focusVisible:
+    from: PRI-12
+    priority: 15
+  pressed:
+    from: PRI-12
+    priority: 20
+  selected:
+    from: BHV-09
+    priority: 30
+    change: fixed
+    description: The segment is the selected one; announced as the pressed state.
+  disabled:
+    from: PRI-12
+    priority: 40
+    suppresses: [hover, pressed, focusVisible]
+
+behaviors:
+  - id: BHV-09
+    config: { selectionMode: single, disallowEmptySelection: true }
+    description: Through ToggleGroup; exactly one selected.
+  - id: BHV-07
+    config: { orientation: horizontal, loop: true }
+    description: Through ToggleGroup; one tab stop at the selected segment, arrows move focus, Enter or Space selects.
+
+visual:
+  base:
+    root:
+      background: "{color.bg.subtle}"
+      radius: "{radius.control.$size}"
+      paddingX: "{space.1}"
+      paddingY: "{space.1}"
+      gap: "{space.1}"
+      direction: horizontal
+      align: center
+      width: hug
+    segment:
+      background: none
+      foreground: "{color.fg.muted}"
+      typography: "{typography.label.$size}"
+      height: "{size.control.$size.height}"
+      paddingX: "{space.control.$size.paddingX}"
+      gap: "{space.control.$size.gap}"
+      radius: "{radius.control.$size}"
+      transition: "{motion.transition.fast}"
+      direction: horizontal
+      align: center
+      justify: center
+      width: hug
+    segmentIcon:
+      iconSize: "{size.icon.$size}"
+  variants:
+    - when: { fullWidth: true }
+      parts:
+        root:
+          width: fill
+        segment:
+          width: fill
+  states:
+    hover:
+      segment:
+        foreground: "{color.fg.default}"
+    pressed:
+      segment:
+        background: "{color.intent.neutral.ghost.bgPressed}"
+    focusVisible:
+      segment:
+        focusRing: "{focus.ring.default}"
+    selected:
+      segment:
+        background: "{color.bg.default}"
+        foreground: "{color.fg.default}"
+        shadow: "{shadow.sm}"
+    disabled:
+      segment:
+        opacity: "{opacity.disabled}"
+
+a11y:
+  role: group
+  accessibleName:
+    required: false
+    sources: [label]
+  focus:
+    focusable: true
+    skipWhen: { disabled: true }
+    indicator: "{focus.ring.default}"
+  keyboard:
+    - keys: [ArrowRight, ArrowLeft]
+      action: Moves focus to the next or previous enabled segment (looping), without changing the selection.
+    - keys: [Enter, Space]
+      action: Selects the focused segment.
+  attributes:
+    - name: pressed
+      value: true
+      target: segment
+      when: { $state: selected }
+    - name: disabled
+      value: true
+      target: segment
+      when: { $state: disabled }
+  minTargetSize: "{size.target.min}"
+  notes: >
+    Semantics as ToggleGroup: a group named by label, each segment a button with the pressed state (true only on the
+    selected one). Pressing the selected segment changes nothing.
+
+fixture:
+  description: Three segments with values day, week and month (week disabled), a focusable element before the control and one after it.
+  parts:
+    items: Segments "Day" (day), "Week" (week, disabled), "Month" (month).
+    segmentA: Segment "Day" (day).
+    segmentB: Segment "Week" (week), disabled.
+    segmentC: Segment "Month" (month).
+    before: Focusable element before the control.
+    after: Focusable element after the control.
+
+invariants:
+  - id: always-one
+    rule: Exactly one segment is selected at all times; without a value it is the first enabled one, and pressing the selected segment changes nothing.
+  - id: press-selects
+    rule: Pressing another enabled segment selects it, deselects the previous one and calls onValueChange once with its value.
+  - id: toggle-group-semantics
+    rule: The control is a group named by label and each segment a button whose pressed state matches the selection.
+  - id: one-tab-stop
+    rule: The control is one tab stop at the selected segment; arrow keys move focus (skipping disabled segments) and Enter or Space selects.
+  - id: controlled-from-outside
+    rule: A controlled control only reports onValueChange and changes only when value changes from outside.
+  - id: selected-raised
+    rule: The selected segment is drawn as a default surface with shadow.sm on the bg.subtle track.
+
+mustNot:
+  - Allow an empty selection or a multi-selection.
+  - Use it to switch content panels that need tab semantics (that is Tabs, NAV-05).
+  - Put more than five segments or long labels into it; use a Select.
+  - Style the segments with ToggleButton's outline and primary look.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "ToggleGroup (ACT-05) with selectionMode single and disallowEmptySelection" }
+    notes: The selected segment surface may slide between segments with a transition from motion.transition.fast.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Picker(selection:) with .pickerStyle(.segmented), or a custom HStack when segments carry icons and text" }
+    notes: The native segmented picker carries the selected trait on the selected segment.
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "ToggleGroup Row drawn as segments" }
+  react-native:
+    notes: ToggleGroup with the segmented styles; the selected segment carries accessibilityState { checked }.
+  figma:
+    componentSetName: SegmentedControl
+    stateAxis: [hover, pressed, focusVisible, selected, disabled]
+    booleanProps: [fullWidth]
+    unsupportedProps: [label, value, defaultValue]
+    notes: Generates a Segment component set and a SegmentedControl with Segment instances on the track.
+
+conformance:
+  - id: default-first
+    title: Without a value the first enabled segment is selected and pressed.
+    covers: [always-one, toggle-group-semantics]
+    given: { children: items, label: Range }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, value: group }
+      - { expect: accessibleName, value: Range }
+      - { expect: role, target: segmentA, value: button }
+      - { expect: attribute, target: segmentA, name: pressed, value: true }
+      - { expect: attribute, target: segmentC, name: pressed, value: false }
+
+  - id: press-selects
+    title: A press selects another segment; pressing the selected one changes nothing.
+    covers: [press-selects, always-one]
+    given: { children: items }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: segmentC }
+      - { expect: event, name: onValueChange, times: 1, with: { value: month } }
+      - { expect: attribute, target: segmentC, name: pressed, value: true }
+      - { expect: attribute, target: segmentA, name: pressed, value: false }
+      - { expect: state, target: segmentC, name: selected, active: true }
+      - { do: press, target: segmentC }
+      - { expect: event, name: onValueChange, times: 1 }
+      - { do: press, target: segmentB }
+      - { expect: event, name: onValueChange, times: 1 }
+
+  - id: keyboard
+    title: Tab enters at the selected segment, an arrow skips the disabled one and Enter selects.
+    covers: [one-tab-stop]
+    given: { children: items, defaultValue: day }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: before }
+      - { do: tab }
+      - { expect: focused, target: segmentA }
+      - { do: keyDown, key: ArrowRight }
+      - { expect: focused, target: segmentC }
+      - { expect: event, name: onValueChange, times: 0 }
+      - { do: keyDown, key: Enter }
+      - { expect: event, name: onValueChange, times: 1, with: { value: month } }
+      - { do: tab }
+      - { expect: focused, target: after }
+
+  - id: controlled
+    title: A controlled control changes only from outside.
+    covers: [controlled-from-outside]
+    given: { children: items, value: day }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: segmentC }
+      - { expect: event, name: onValueChange, times: 1, with: { value: month } }
+      - { expect: attribute, target: segmentA, name: pressed, value: true }
+      - { do: setProps, props: { value: month } }
+      - { expect: attribute, target: segmentC, name: pressed, value: true }
+
+  - id: tokens
+    title: The track is muted and the selected first segment raised (also applies to Figma).
+    covers: [selected-raised]
+    given: { children: items, defaultValue: day, size: md }
+    steps:
+      - { do: render }
+      - { expect: style, property: background, value: "{color.bg.subtle}" }
+      - { expect: style, target: segment, property: background, value: "{color.bg.default}" }
+      - { expect: style, target: segment, property: shadow, value: "{shadow.sm}" }
+      - { expect: style, target: segment, property: height, value: "{size.control.md.height}" }

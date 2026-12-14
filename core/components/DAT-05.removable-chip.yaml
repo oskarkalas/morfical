@@ -1,0 +1,250 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: DAT-05
+name: RemovableChip
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: A Tag with a remove button, for values the user has added and can take away (entered tags, applied filters, recipients).
+description: >
+  For a value in a set the user builds: tags typed into a field, filters applied above a list, recipients of a message.
+  It looks like a Tag (DAT-04) with a small close button at the end. The text is read as content; the only focus stop
+  and action is the remove button, named "Remove <label>", which also responds to Delete and Backspace. Removing only
+  reports onRemove: the app removes the value and moves focus to the next chip, the previous one or the field it came
+  from. A non-interactive label is a Tag (DAT-04); a filter that toggles on and off is a FilterChip (SEL-11); a field
+  that collects chips is TagsInput (FRM-16).
+rationale: A removable value must be removable by keyboard and touch and say exactly what it removes, so the chip reuses the Tag look and adds one standard close button whose name includes the label, and leaves the list and the focus to the owner.
+
+dependsOn:
+  - DAT-04   # Tag – look, label, icon
+  - ACT-09   # CloseButton – remove
+  - FND-01   # Color
+  - FND-03   # Spacing
+  - FND-04   # Sizing
+  - FND-05   # Radius
+
+anatomy:
+  root:
+    role: container
+    composes: DAT-04
+    description: The Tag shape with the icon, the text and the remove button in a row.
+  icon:
+    role: icon
+    a11yHidden: true
+    presentWhen: { icon: { not: null } }
+    description: Leading icon from the Tag. Decoration.
+  label:
+    role: text
+    description: The Tag text, on one line.
+  remove:
+    role: control
+    composes: ACT-09
+    description: The CloseButton at the end, sized to the chip; the only focus stop.
+    change: fixed
+    rationale: Removing is announced and placed the same on every chip.
+
+props:
+  label:
+    type: string
+    required: true
+    change: fixed
+    rationale: The words carry the meaning and complete the remove button's name.
+    description: The value's text, one to three words.
+  removeLabel:
+    type: string
+    default: null
+    description: Name of the remove button. Without it the localized "Remove {label}".
+  intent:
+    type: enum
+    values: [neutral, primary, info, success, warning, danger]
+    default: neutral
+  emphasis:
+    type: enum
+    values: [soft, solid, outline]
+    default: soft
+  size:
+    type: enum
+    values: [sm, md]
+    default: md
+  icon:
+    type: icon
+    default: null
+  disabled:
+    type: boolean
+    default: false
+    description: The value cannot be removed now; the chip stays readable.
+
+events:
+  onRemove:
+    description: The remove button was pressed, or Delete or Backspace while it had focus.
+    change: fixed
+    suppressedWhen: { disabled: true }
+
+variants:
+  axes: [intent, emphasis, size]
+
+states:
+  disabled:
+    when: { disabled: true }
+    priority: 40
+
+visual:
+  base:
+    root:
+      paddingX: "{space.2}"
+      gap: "{space.1}"
+    remove:
+      width: "{size.icon.sm}"
+      height: "{size.icon.sm}"
+      iconSize: "{size.icon.sm}"
+      radius: "{radius.sm}"
+      foreground: "{color.intent.$intent.$emphasis.fg}"
+  variants:
+    - when: { size: sm }
+      parts:
+        root:
+          paddingX: "{space.1}"
+  states:
+    disabled:
+      root:
+        opacity: "{opacity.disabled}"
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  keyboard:
+    - keys: [Enter, Space]
+      action: On the remove button, removes the chip.
+    - keys: [Delete, Backspace]
+      action: On the remove button, removes the chip.
+  minTargetSize: "{size.target.min}"
+  notes: >
+    The chip is read as its text, like a Tag. The remove button is a button named "Remove Design" (the label inside the
+    localized name), so a list of chips is not heard as several identical "Remove" buttons. Its touch area is extended
+    invisibly to size.target.min. After onRemove the owner moves focus to the next chip, otherwise the previous one,
+    otherwise the field or the container that holds the chips.
+
+fixture:
+  description: A chip between a focusable element before it and one after it.
+  parts:
+    before: Focusable element before the chip.
+    after: Focusable element after the chip.
+
+invariants:
+  - id: text-and-named-remove
+    rule: The chip is read as its label; the remove button is a button whose name contains the label ("Remove Design").
+    rationale: Several chips must not sound like several identical Remove buttons.
+  - id: remove-reports
+    rule: A press on the remove button, or Enter, Space, Delete or Backspace on it, calls onRemove once; the chip does not remove itself.
+  - id: one-focus-stop
+    rule: The remove button is the chip's only focus stop.
+  - id: disabled-inert
+    rule: A disabled chip cannot be removed and its remove button is skipped in the focus order.
+  - id: focus-after-remove
+    rule: The owner moves focus to the next chip, the previous one or the field after a removal; it is never lost to the page start.
+    verifiedBy: review
+  - id: tag-look
+    rule: The chip has the Tag look (intent and emphasis colors, size.tag height, radius.sm) and a remove button of icon size sm.
+
+mustNot:
+  - Make the whole chip a button or toggle it; a toggling chip is a FilterChip (SEL-11).
+  - Name the remove button only "Remove" or "Close" without the label.
+  - Remove the chip from inside the component or leave focus on a removed element.
+  - Use a removable chip for a read-only category (that is a Tag, DAT-04).
+
+platforms:
+  react:
+    element: span
+    notes: Tag span with a CloseButton (button) at the end; aria-label "Remove {label}"; onKeyDown Delete and Backspace on the button.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Tag HStack with a CloseButton; .accessibilityElement(children: .contain); .accessibilityAction(named: Remove) on the chip as well" }
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "Tag Row with a CloseButton; customActions Remove on the chip semantics" }
+  react-native:
+    notes: Tag View with a CloseButton (role button, accessibilityLabel "Remove {label}"); accessibilityActions remove on the chip.
+  angular:
+    notes: Tag host with a CloseButton; (keydown.delete) and (keydown.backspace) on the button.
+  figma:
+    componentSetName: RemovableChip
+    stateAxis: [disabled]
+    textProps: [label]
+    instanceSwapProps: [icon]
+    unsupportedProps: [removeLabel]
+
+conformance:
+  - id: names
+    title: The chip reads its text and the remove button is named with the label.
+    covers: [text-and-named-remove]
+    given: { label: Design }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, target: remove, value: button }
+      - { expect: accessibleName, target: remove, value: Remove Design }
+      - { expect: present, target: label, value: true }
+
+  - id: press-removes
+    title: A press on the remove button calls onRemove once.
+    covers: [remove-reports]
+    given: { label: Design }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: remove }
+      - { expect: event, name: onRemove, times: 1 }
+
+  - id: keys-remove
+    title: Delete and Backspace on the remove button call onRemove.
+    covers: [remove-reports]
+    given: { label: Design }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: remove }
+      - { do: keyDown, key: Delete }
+      - { expect: event, name: onRemove, times: 1 }
+      - { do: keyDown, key: Backspace }
+      - { expect: event, name: onRemove, times: 2 }
+
+  - id: one-stop
+    title: Tab stops on the remove button only.
+    covers: [one-focus-stop]
+    given: { label: Design }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: before }
+      - { do: tab }
+      - { expect: focused, target: remove }
+      - { do: tab }
+      - { expect: focused, target: after }
+
+  - id: disabled
+    title: A disabled chip cannot be removed and Tab skips it.
+    covers: [disabled-inert]
+    given: { label: Design, disabled: true }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: remove }
+      - { expect: event, name: onRemove, times: 0 }
+      - { do: focus, target: before }
+      - { do: tab }
+      - { expect: focused, target: after }
+
+  - id: tokens
+    title: A primary soft chip has the Tag look and a small remove button (also applies to Figma).
+    covers: [tag-look]
+    given: { label: Design, intent: primary, emphasis: soft, size: md }
+    steps:
+      - { do: render }
+      - { expect: style, property: background, value: "{color.intent.primary.soft.bg}" }
+      - { expect: style, property: height, value: "{size.tag.md}" }
+      - { expect: style, property: radius, value: "{radius.sm}" }
+      - { expect: style, target: remove, property: width, value: "{size.icon.sm}" }

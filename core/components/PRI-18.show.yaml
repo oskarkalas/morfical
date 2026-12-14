@@ -1,0 +1,162 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: PRI-18
+name: Show
+kind: primitive
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Renders its content only in a range of window size classes (from the breakpoint tokens), and removes it from the tree elsewhere.
+description: >
+  For content that only makes sense at some widths: a sidebar toggle only when narrow, a full navigation only when
+  wide, a shortened label on compact screens. above shows the content from that size class up, below shows it under
+  that class, and both together give a range. Hiding is Show with the opposite condition ("hide from expanded up" is
+  below expanded), so there is one component and no Hide. Hidden content is not rendered at all: it is neither seen,
+  focused nor announced. The size class comes from MediaQuery (BHV-23) and the breakpoint tokens (FND-11), measured on
+  the window. Layout that only rearranges (columns, direction) belongs in the layout components, not in two copies of
+  the content behind Show.
+rationale: Responsive content must switch at the same breakpoints on every platform and must not leave hidden copies in the focus order or the accessibility tree, so one primitive reads the size class and renders or removes its content.
+
+dependsOn:
+  - BHV-23   # MediaQuery – size class
+
+anatomy:
+  root:
+    role: slot
+    description: The content itself; Show adds no element of its own where the platform allows.
+
+props:
+  children:
+    type: node
+    required: true
+  above:
+    type: enum
+    values: [medium, expanded, large, extraLarge]
+    default: null
+    description: Show from this size class up (its breakpoint.* minimum width and wider).
+  below:
+    type: enum
+    values: [medium, expanded, large, extraLarge]
+    default: null
+    description: Show under this size class (narrower than its breakpoint.* minimum width).
+
+behaviors:
+  - id: BHV-23
+    config: { scope: window }
+    description: The window size class; updates on resize and rotation.
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: >
+    Show adds no role, name or focus stop. Hidden content is removed from the tree, not hidden visually, so nothing in it
+    can be focused or announced. Before the first measurement the size class is compact (mobile first, BHV-23).
+
+fixture:
+  description: Show with a paragraph and a link inside, a focusable element before it and one after it.
+  parts:
+    content: Paragraph "Full navigation" with a link "Pricing".
+    link: The link "Pricing" inside the content.
+    before: Focusable element before Show.
+    after: Focusable element after Show.
+
+invariants:
+  - id: above
+    rule: With above the content is rendered at that size class and wider, and removed below it.
+  - id: below
+    rule: With below the content is rendered under that size class and removed at it and wider.
+  - id: range
+    rule: With both the content is rendered only from above up to under below.
+  - id: removed-not-hidden
+    rule: Hidden content is not in the tree; nothing in it can be focused or announced.
+    rationale: A visually hidden copy left in the focus order is a trap for keyboard and screen reader users.
+  - id: live-update
+    rule: The content appears and disappears when the window crosses a breakpoint, without a reload.
+  - id: tokens-only
+    rule: The size classes come from the breakpoint tokens through BHV-23; no other widths are used.
+    verifiedBy: review
+  - id: no-semantics
+    rule: Show adds no role, name, element styling or focus stop of its own.
+    verifiedBy: review
+
+mustNot:
+  - Hide the content with styling only (display none in a stylesheet copy, zero opacity, off-screen) while it stays in the tree.
+  - Use widths other than the breakpoint tokens or decide by device type.
+  - Render two copies of the same interactive content for two widths when a layout component could rearrange one.
+  - Add a separate Hide component; hiding is Show with the opposite condition.
+
+platforms:
+  react:
+    notes: Renders children or null from the size class of the MediaQuery hook; no wrapper element (a fragment).
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "if sizeClass(from the window width) … { content } with the BHV-23 environment value" }
+    notes: Not horizontalSizeClass alone (it has only compact and regular); the width classes come from the breakpoint tokens.
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "if (windowSizeClass …) { content } from currentWindowAdaptiveInfo / LocalWindowInfo width" }
+  react-native:
+    notes: Renders children or null from useWindowDimensions width against the breakpoint tokens.
+  angular:
+    notes: Structural rendering (@if) from the MediaQuery signal; no host element styling.
+  figma:
+    notes: Not a component; designers place content per frame width. Breakpoints are the FND-11 variables.
+
+conformance:
+  - id: above
+    title: With above expanded the content is rendered when wide and removed when narrow or medium.
+    covers: [above, live-update]
+    given: { children: content, above: expanded }
+    platforms: { exclude: [figma], reason: Runtime layout. }
+    steps:
+      - { do: resize, width: wide }
+      - { do: render }
+      - { expect: present, target: content, value: true }
+      - { do: resize, width: medium }
+      - { expect: present, target: content, value: false }
+      - { do: resize, width: narrow }
+      - { expect: present, target: content, value: false }
+
+  - id: below
+    title: With below medium the content is rendered only when narrow.
+    covers: [below, live-update]
+    given: { children: content, below: medium }
+    platforms: { exclude: [figma], reason: Runtime layout. }
+    steps:
+      - { do: resize, width: narrow }
+      - { do: render }
+      - { expect: present, target: content, value: true }
+      - { do: resize, width: medium }
+      - { expect: present, target: content, value: false }
+      - { do: resize, width: wide }
+      - { expect: present, target: content, value: false }
+
+  - id: range
+    title: With above medium and below large the content is rendered only at the medium width.
+    covers: [range]
+    given: { children: content, above: medium, below: large }
+    platforms: { exclude: [figma], reason: Runtime layout. }
+    steps:
+      - { do: resize, width: medium }
+      - { do: render }
+      - { expect: present, target: content, value: true }
+      - { do: resize, width: narrow }
+      - { expect: present, target: content, value: false }
+      - { do: resize, width: wide }
+      - { expect: present, target: content, value: false }
+
+  - id: hidden-not-focusable
+    title: Hidden content is skipped by Tab.
+    covers: [removed-not-hidden]
+    given: { children: content, above: expanded }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: resize, width: narrow }
+      - { do: render }
+      - { do: focus, target: before }
+      - { do: tab }
+      - { expect: focused, target: after }
+      - { expect: present, target: link, value: false }

@@ -18,6 +18,9 @@ semantics:
     progressBar: ProgressBarRangeInfo
     checkbox: [Role.Checkbox, Role.Switch]
     switch: Role.Switch
+    radio: Role.RadioButton
+    radioGroup: SelectableGroup
+    slider: SetProgress
     textField: SetText
     heading: Heading
     tab: Role.Tab
