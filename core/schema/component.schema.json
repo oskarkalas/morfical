@@ -641,6 +641,12 @@
           "type": "array",
           "items": { "$ref": "#/$defs/identifier" }
         },
+        "idioms": {
+          "description": "Stack idioms for this component, overriding the target profile's idioms (chosen or default). Keys are idioms of the target profile, values one of its options (an object for an idiom with fields).",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/identifier" },
+          "additionalProperties": { "type": ["string", "object"] }
+        },
         "notes": { "type": "string" }
       }
     },

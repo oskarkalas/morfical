@@ -7,7 +7,8 @@
 //       the local copy is the source of truth, export only adds new items.
 //   node tools/project.mjs check <project> [--json]
 //       Validates the local set: schema, file name, dependencies (they exist in the project or token recipes cover them),
-//       cycles, generation order. Shows what the project changed or added, and the input hash of each component.
+//       cycles, generation order, stack idioms of the platform profiles. Shows what the project changed or added, the input
+//       hash of each component and the idioms in effect (unset ones are for the generating AI to choose).
 //   node tools/project.mjs generate <project> [--target react|swiftui|compose|react-native|angular] [--into <package folder>] [--strict]
 //       Template part of a target from the local set (D1): derives tokens from the project's seed, generates platform tokens,
 //       contracts and conformance tests into <project>/<into> and reports implementations as current, stale and missing.
@@ -33,6 +34,7 @@ import { execFileSync } from 'node:child_process';
 import YAML from 'yaml';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { ROOT, CONTRACT_VERSION, PACKAGE, loadSpecs, hashInputs, interfaceHash, configure, writeFile, morphicalSource } from './generate/lib.mjs';
+import { profileIdiomErrors, overrideIdiomErrors, describeIdioms } from './generate/idioms.mjs';
 
 const DIR = 'morphical';
 const ORIGIN = 'origin'; // morphical/origin/: snapshots of adopted manifests (read-only, D11)
@@ -242,13 +244,37 @@ function check() {
   }
   for (const [id, r] of Object.entries(report)) r.interface = interfaceHash(specs.get(id).spec);
 
+  // stack idioms (platforms/<target>.yaml idioms): the project's chosen values and component overrides are valid options;
+  // an unset idiom is for the generating AI to decide from the project's code and record as chosen
+  const idioms = {};
+  const profiles = new Map();
+  const pdir = path.join(base, 'platforms');
+  for (const f of fs.existsSync(pdir) ? fs.readdirSync(pdir).filter((f) => f.endsWith('.yaml') && !f.startsWith('_')).sort() : []) {
+    const pf = readYaml(path.join(pdir, f));
+    profiles.set(pf.id, pf);
+    for (const e of profileIdiomErrors(pf)) err(`platforms/${f}`, e);
+    if (pf.idioms) idioms[pf.id] = describeIdioms(pf);
+  }
+  for (const [, { spec, file }] of specs) {
+    for (const [plat, hint] of Object.entries(spec.platforms ?? {})) {
+      if (!hint?.idioms) continue;
+      if (!profiles.has(plat)) { warnings.push(`${file}: platforms.${plat}.idioms: no profile platforms/${plat}.yaml in the project, not checked`); continue; }
+      for (const e of overrideIdiomErrors(profiles.get(plat), hint.idioms, `platforms.${plat}.idioms`)) err(file, e);
+    }
+  }
+
   if (json) {
-    console.log(JSON.stringify({ errors, warnings, layers, items: report, adapters }, null, 2));
+    console.log(JSON.stringify({ errors, warnings, layers, items: report, adapters, idioms }, null, 2));
   } else {
     const count = (s) => Object.values(report).filter((r) => r.status === s).length;
     console.log(`project: ${specs.size} manifests (${count('adopted')} adopted, ${count('modified')} modified, ${count('own')} own) · ${layers.length} generation layers`);
     for (const [id, r] of Object.entries(report).sort()) if (r.status !== 'adopted') console.log(`  ${r.status.padEnd(9)} ${id}  inputs:${r.inputs}${r.origin ? `  (from ${r.origin})` : ''}`);
     if (adapters.length) console.log(`  escape hatches in use (${adapters.length}), candidates for the manifest or the core:\n${adapters.map((a) => `    ${a}`).join('\n')}`);
+    for (const [t, list] of Object.entries(idioms)) {
+      console.log(`  idioms ${t}: ${list.map((i) => `${i.name} ${i.value}${i.unset ? ' (default, unset)' : ''}`).join(' · ')}`);
+      const unset = list.filter((i) => i.unset).map((i) => i.name);
+      if (unset.length) console.log(`    unset (${unset.join(', ')}): decide from the project's code and record idioms.<name>.chosen in ${DIR}/platforms/${t}.yaml`);
+    }
     for (const w of warnings) console.log(`  ⚠ ${w}`);
     for (const e of errors) console.log(`  ✗ ${e}`);
     if (!errors.length) console.log('OK');
@@ -507,6 +533,12 @@ its header and into \`morphical.lock.json\` in the project root, together with t
 (\`--model\`, \`--via\`). \`project.mjs verify .\` fails on a file edited after stamping, a missing or unstamped file and a
 stale one; run it in CI and in a pre-commit hook. Only the components whose manifest, or the interface of a direct
 dependency, changed become stale; regenerate just those, from the existing file and the manifest diff.
+
+**Stack idioms.** \`platforms/<target>.yaml\` lists \`idioms\`: API shapes the generated code can take so it fits this
+project (Angular: how host attributes, named content and controllable values look, and the selector). Morphical sets only
+\`default\`. Before generating, read the project's existing code, pick an option for each idiom and record it as
+\`chosen\` in that file (\`check\` lists the unset ones); one component can override it in its manifest under
+\`platforms.<target>.idioms\`. The conformance tests pass with every option.
 
 **Escape hatch (D13).** What a manifest cannot express goes through an adapter declared in the manifest (\`adapters\`), with
 its implementation in your own folder (e.g. \`custom/\`), never inside a generated file. \`check\` lists the adapters in use:

@@ -204,6 +204,13 @@ what not to commit. The package layout is in the "In the project" sections of
 [react](targets/react.md#in-the-project-d9), [angular](targets/angular.md#in-the-project-d9),
 [swiftui](targets/swiftui.md#in-the-project-d9) and [compose](targets/compose.md#in-the-project-d9).
 
+**Stack idioms.** A platform profile may list `idioms` (Angular does): API shapes the generated code can take so it
+fits the project, such as where host attributes go, how named content is passed, how a controllable value is bound
+and the selector. Morphical sets only the `default`. `check` lists the idioms in effect and the unset ones; before the
+first generation the AI reads the project's existing code, picks an option per idiom and records it as `chosen` in
+`morphical/platforms/<target>.yaml` (⏸ when the code does not make the choice clear). A single component can override
+it in its manifest (`platforms.<target>.idioms`). Conformance tests pass with every option.
+
 **Component logic** (the project's LLM): components, behavior hooks and fixtures in the package folders according to
 the local manifest, the generated contract and the platform document. The reference implementations in Morphical's
 `packages/` serve as a model. A new file starts with a header with `inputs:HASH`, and the hashes are filled in by:

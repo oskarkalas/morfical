@@ -8,11 +8,11 @@ platform of its own: the DOM contract, the token and component CSS and the WAI-A
 
 ## Stack
 
-- Angular **22.3**, standalone components, signal APIs (`input()`, `input.required()`, `output()`; `model()` for
-  controllable values comes with BHV-02), `ChangeDetectionStrategy.OnPush`, **zoneless**
+- Angular **22.3**, standalone components, signal APIs (`input()`, `input.required()`, `output()`, `model()` for
+  controllable values with the default idiom), `ChangeDetectionStrategy.OnPush`, **zoneless**
   (`provideZonelessChangeDetection()`, no zone.js).
-- Selector prefix `mf-`: an element selector per component (`mf-box`, `mf-visually-hidden`), the kebab-case of the
-  spec name.
+- Selector by default `mf-<kebab-name>` (`mf-box`, `mf-visually-hidden`); a project can change the prefix or use an
+  attribute selector ([Stack idioms](#stack-idioms)). Components take it from the contract (`selector: boxSelector`).
 - `packages/angular` is its own npm root with its own `package-lock.json`, not a workspace of the repository:
   Angular 22 needs TypeScript 6.0, the React package uses TypeScript 7. Install with `npm ci --prefix packages/angular`.
 
@@ -45,33 +45,43 @@ The DOM under the component is the React contract, unchanged:
 Why the root is inside the host and not the host itself: the generated CSS and the harness rely on the root being a
 native element (`div`, `span`, `p`, later `button` and `a`) with its implicit role and display. A custom element host is
 `display: inline` and has no implicit role, and Text picks its element at runtime (`as`). With a layout-transparent host
-the CSS is reused byte for byte and the scenarios check the same element on both stacks. Consequence: a `class` or
-`aria-*` attribute written on the host does not reach the root; styling goes through the inputs (D3), accessibility
-attributes through the spec's props. Attribute selectors (`button[mfButton]`) were considered for components with a
-native interactive root; they would split the convention and would not cover `as`, so they are not used.
+the CSS is reused byte for byte and the scenarios check the same element on both stacks. What happens to a `class`,
+`id`, `aria-*` or `data-*` attribute written on the host is the `hostAttributes` idiom: by default it is forwarded to the
+root. With the `attribute` selector idiom the host is an element of the project's choice (`<div mfBox>`), still
+layout-transparent, and the root stays inside it, so Text's `as` keeps working.
 
 **`<Name>.contract.ts`** exports the same metadata as the React contract (`<name>Meta`, `<name>Defaults`, `<name>Classes`,
 `<name>Parents`, `<name>States`, `<name>DataProps`, `<Name>Interaction`, `<name>ItemState` for repeated parts) plus:
 
 - `<Name>Props`: the inputs with the spec types (`children` excluded). A node prop other than `children` is `MfContent`
   (`TemplateRef | string`), an icon is `IconName`, `default: null` adds `| null`.
-- `<name>Inputs` (input names) and `<name>Outputs` (spec event → output name) for the harness.
+- `<name>Idioms` (the idioms the contract was generated with) and `<name>Selector` (the component selector).
+- `<name>Inputs` (input names), `<name>Outputs` (spec event → output name), `<name>Models` (spec events emitted by a
+  `model()` with the bare value → payload key) and `<name>Slots` (named content → marker attribute) for the harness.
+- With the `content-projection` or `both` idiom, a marker directive `<Name><Prop>Slot` per named content
+  (`[mfFooter]`), exported from `src/index.ts`.
 - `@Directive() abstract class <Name>Contract` with one signal input per prop (`input.required()` for a required prop,
   `input(default)` otherwise; a boolean or number with a concrete default gets `booleanAttribute` / `numberAttribute`,
-  so `<mf-text truncate>` works), one `output()` per spec event, and the protected members `interaction` (a signal the
-  component sets from its behaviors), `classes` and `contract` (`computed`: props with defaults, active states after
-  suppression, `dataAttributes`). A prop named `contract`, `interaction` or `classes` stops generation with an error.
+  so `<mf-text truncate>` works; a controllable prop is a `model()` with the `model` idiom), one `output()` per spec
+  event, and the protected members `interaction` (a signal the component sets from its behaviors), `classes`,
+  `ownValues()` (values the component owns that replace inputs in the contract, such as the displayed value of an
+  uncontrolled prop), `<prop>Control` per controllable prop (`MfControl`: the bound value and `emit(next)`, the same
+  whatever the idiom), `<prop>Content` per named content (`MfContent | null`) and `contract` (`computed`: props with
+  defaults, active states after suppression, `dataAttributes`, plus `rootClass` and `rootAttributes` for the root).
+  With `hostAttributes: forward` it also has a `class` input and the forwarded host attributes. A prop named like a
+  member (`contract`, `interaction`, `classes`, `class`, `hostAttributes`, `ownValues`) stops generation with an error.
 
 Outputs drop the `on` prefix of the spec event (Angular convention): `onPress` → `press`, `onOpenChange` → `openChange`,
-so a controllable `open` can become a `model()` with the same output name.
+so a controllable `open` becomes a `model()` whose own output `openChange` is the spec event (`model` idiom, when the
+event payload is just the value; otherwise the prop falls back to an input and the output).
 
 The component extends the contract and renders the root:
 
 ```ts
 @Component({
-  selector: 'mf-box',
+  selector: boxSelector,
   imports: [MfAttrs],
-  template: `<div [class]="classes.root" [mfAttrs]="contract().dataAttributes"><ng-content /></div>`,
+  template: `<div [class]="contract().rootClass" [mfAttrs]="contract().rootAttributes"><ng-content /></div>`,
   styleUrl: '../generated/Box.css',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -80,8 +90,12 @@ The component extends the contract and renders the root:
 export class Box extends BoxContract {}
 ```
 
-- **`MfAttrs`** (`src/runtime.ts`) applies the record of data attributes and removes the ones that dropped out, because
-  Angular has no attribute spread.
+- **`MfAttrs`** (`src/runtime.ts`) applies the record of root attributes (data attributes and forwarded host
+  attributes) and removes the ones that dropped out, because Angular has no attribute spread.
+- **Named content** (a node prop other than `children`): the template has both forms, so it is the same with every
+  idiom: `<ng-container [mfOutlet]="footerContent()" />` (runtime `MfOutlet`, a template or text) next to
+  `<ng-content select="[mfFooter]" />`. A part that exists only while it has content gets `mfPresent` (runtime
+  `MfPresent`, removes the element while it holds no element or non-blank text).
 - **Styles:** `styleUrl` / `styleUrls` with the generated CSS (and the component's own `<Name>.css`) and
   `ViewEncapsulation.None`: the CSS is global, layered (`mf-reset`, `mf-base`, `mf-variants`, `mf-states`) and keyed on the
   contract classes, exactly as on React. Emulated encapsulation would rewrite the selectors and break the shared contract.
@@ -89,6 +103,27 @@ export class Box extends BoxContract {}
 - **Content:** `children` is projected with `<ng-content />`. When the root element depends on an input (Text `as`),
   the content goes through `<ng-template #content><ng-content /></ng-template>` and `ngTemplateOutlet` in each branch,
   because Angular projects content only once.
+
+## Stack idioms
+
+The profile's `idioms` ([targets.md](../targets.md#platform-profiles-and-conformance-results-d8)) let a project shape the
+API so the components fit its own code. The core sets only defaults; the project records `chosen` in
+`morphical/platforms/angular.yaml`, a component can override in `platforms.angular.idioms`.
+
+| Idiom | Options (default first) | What changes in the contract |
+|---|---|---|
+| `hostAttributes` | `forward`, `host`, `none` | `forward`: a `class` input merged into `rootClass`, `id` / `aria-*` / `data-*` on the host moved to the root (`forwardHostAttributes`, a `MutationObserver` picks up bound ones). `host`, `none`: attributes stay on the host, no `class` input |
+| `namedContent` | `template-input`, `content-projection`, `both` | an `MfContent` input per named content, a `[mf<Prop>]` marker directive, or both (the input wins) |
+| `controllableValues` | `model`, `input-output` | `model()` with `<prop>Change` (`[(checked)]`), or an input plus the spec event as an output with the spec payload |
+| `selector` | `{ kind: element, prefix: mf }`; `kind: attribute`; any lowercase `prefix` | `<name>Selector`: `mf-text-field` or `[mfTextField]` |
+
+Component templates use only the contract members (`rootClass`, `rootAttributes`, `<prop>Content`, `<prop>Control`,
+`<name>Selector`) and therefore do not change with an idiom; only the regenerated contract does. Marker attributes of
+named content always use the `mf` prefix (an `ng-content select` is a literal in the template). Every idiom option is
+covered by `npm run test:angular:idioms` (`tools/test-angular-idioms.mjs`): it copies the profiles with `chosen` set to
+non-default values, regenerates the Angular part and runs the typecheck and the whole suite, in two variants that
+together use every option, then restores the default generation. `test/idioms.test.ts` (by hand) checks what the
+scenarios do not observe (selector, host attributes) against the idioms the contract was generated with.
 
 ## Behaviors and deviations
 
@@ -119,9 +154,11 @@ only mounting differs:
   `TestBed`, then the fixture and the component under test with `createComponent` and attaches them to the
   `ApplicationRef`. It fails when the token CSS is not loaded, so a style check cannot pass by comparing two empty values.
 - Given values: `children` is projected into the wildcard `ng-content` slot (text, or the nodes of a fixture template),
-  every other value is set with `setInput`. A spec event is subscribed on its output (`<name>Outputs`).
+  named content without an input (`content-projection` idiom) into its marker slot (`<name>Slots`), every other value is
+  set with `setInput`. A spec event is subscribed on its output (`<name>Outputs`); a `model()` output emits the bare
+  value, which the harness wraps into the spec payload (`<name>Models`).
 - `setProps` = `setInput` + change detection. Projected content cannot be replaced after creation: a scenario that changes
-  `children` with `setProps` fails with an error (none does today).
+  `children` (or projected named content) with `setProps` fails with an error (none does today).
 - `unmount` destroys the component, the fixture views, the fixture and the scene and resets `TestBed`.
 
 **Fixture** (`src/fixtures/<Name>.fixture.ts`, default export): a standalone component. Each spec fixture part is an

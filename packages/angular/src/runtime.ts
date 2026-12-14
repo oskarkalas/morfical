@@ -2,16 +2,28 @@
 // Part of the generator, not its output: changed by hand together with tools/generate/angular.mjs.
 // The state logic is the same as packages/react/src/runtime.ts (same DOM contract); keep the two in step.
 import {
+  DestroyRef,
   Directive,
   ElementRef,
   HostAttributeToken,
   InjectionToken,
   Renderer2,
   TemplateRef,
+  ViewContainerRef,
+  afterNextRender,
   effect,
   inject,
   input,
+  signal,
+  untracked,
+  type EmbeddedViewRef,
+  type InputSignal,
+  type InputSignalWithTransform,
+  type ModelSignal,
+  type OutputEmitterRef,
+  type Signal,
 } from '@angular/core';
+import { SIGNAL } from '@angular/core/primitives/signals';
 
 export type PointerType = 'mouse' | 'touch' | 'pen' | 'keyboard' | 'virtual';
 /** Abstract icon name (check, chevronDown). Icon holds the map to the icon set. */
@@ -143,3 +155,139 @@ export class MfPart {
 }
 
 export const cx = (...c: Array<string | false | null | undefined>) => c.filter(Boolean).join(' ');
+
+// --- idioms (core/platforms/angular.yaml idioms; the generated contract picks the helpers) ---------------------
+
+/** Idioms a contract was generated with (the options of core/platforms/angular.yaml idioms). */
+export interface MfIdioms {
+  hostAttributes: 'forward' | 'host' | 'none';
+  namedContent: 'template-input' | 'content-projection' | 'both';
+  controllableValues: 'model' | 'input-output';
+  selector: { kind: 'element' | 'attribute'; prefix: string };
+}
+
+const FORWARDED = /^(id|aria-.+|data-.+)$/;
+
+/**
+ * hostAttributes: forward. id, aria-* and data-* attributes written on the host element are moved to a record the
+ * contract merges into the root's attributes (the host is display: contents, an id or aria-* there would duplicate or
+ * name nothing). Static attributes are taken at construction, bound ones ([attr.aria-label]) as they change.
+ * A binding that later removes the attribute (null) is not seen: the host no longer has it, so no mutation is recorded.
+ */
+export function forwardHostAttributes(): Signal<Record<string, string>> {
+  const host = inject<ElementRef<Element>>(ElementRef).nativeElement;
+  const out = signal<Record<string, string>>({});
+  const take = () => {
+    let next: Record<string, string> | null = null;
+    for (const a of [...host.attributes]) {
+      if (!FORWARDED.test(a.name)) continue;
+      (next ??= { ...untracked(out) })[a.name] = a.value;
+      host.removeAttribute(a.name);
+    }
+    if (next) out.set(next);
+  };
+  take();
+  if (typeof MutationObserver !== 'undefined') {
+    const mo = new MutationObserver(take);
+    mo.observe(host, { attributes: true });
+    inject(DestroyRef).onDestroy(() => mo.disconnect());
+  }
+  return out.asReadonly();
+}
+
+/**
+ * A controllable value (BHV-02) as the generated contract exposes it, whatever the controllableValues idiom: the value the
+ * parent binds (undefined = uncontrolled) and emit(next), which notifies the parent without changing the bound value.
+ * The controllableState behavior builds the displayed value and the uncontrolled state on top of it.
+ */
+export interface MfControl<T> {
+  readonly value: Signal<T | undefined>;
+  emit(next: T): void;
+}
+
+/**
+ * controllableValues: model. The change goes out through the model's own output (<prop>Change, so [(checked)] works), then
+ * the model is set back to the bound value, so a parent that does not take the change keeps the displayed value (BHV-02
+ * controlled). Restoring goes through the input path of the signal node (applyValueToInputSignal), which does not emit.
+ * With two-way binding the parent then passes the new value as a normal input change.
+ */
+export function modelControl<T>(m: ModelSignal<T | undefined>): MfControl<T> {
+  return {
+    value: m.asReadonly(),
+    emit(next: T) {
+      const prev = untracked(m);
+      if (Object.is(prev, next)) return;
+      m.set(next);
+      const node = m[SIGNAL];
+      node.applyValueToInputSignal(node, prev);
+    },
+  };
+}
+
+/** controllableValues: input-output. The value is a plain input, the change is the spec event with its payload. */
+export function outputControl<T, P>(
+  i: InputSignal<T | undefined> | InputSignalWithTransform<T | undefined, unknown>,
+  o: OutputEmitterRef<P>,
+  payload: (v: T) => P,
+): MfControl<T> {
+  return { value: i, emit: (next: T) => o.emit(payload(next)) };
+}
+
+/**
+ * Renders a node prop other than children (namedContent template-input or both): a template or plain text.
+ * `<ng-container [mfOutlet]="footerContent()" />`. Projected content of the same prop goes to its own
+ * `<ng-content select="[mfFooter]" />` next to it, so the component template is the same with every idiom.
+ */
+@Directive({ selector: '[mfOutlet]' })
+export class MfOutlet {
+  readonly mfOutlet = input<MfContent | null | undefined>();
+  private readonly vcr = inject(ViewContainerRef);
+  private readonly renderer = inject(Renderer2);
+  private view?: EmbeddedViewRef<unknown>;
+  private text?: Text;
+
+  constructor() {
+    effect(() => {
+      const c = this.mfOutlet();
+      this.view?.destroy();
+      this.view = undefined;
+      this.text?.remove();
+      this.text = undefined;
+      if (c === null || c === undefined || c === '') return;
+      if (typeof c === 'string') {
+        const anchor = this.vcr.element.nativeElement as Comment;
+        this.text = this.renderer.createText(c) as Text;
+        this.renderer.insertBefore(this.renderer.parentNode(anchor), this.text, anchor);
+      } else this.view = this.vcr.createEmbeddedView(c);
+    });
+    inject(DestroyRef).onDestroy(() => this.text?.remove());
+  }
+}
+
+/**
+ * A part that exists only while it has content (anatomy presentWhen of children or named content). Projected content
+ * cannot be tested in the template (Angular has no API for it), so the element checks its own children after render and
+ * whenever they change: without an element or non-blank text it is taken out of the DOM (a comment keeps its place) and
+ * put back when content arrives. `<div class="mf-Card__footer" mfPresent><ng-content select="[mfFooter]" />…</div>`
+ */
+@Directive({ selector: '[mfPresent]' })
+export class MfPresent {
+  constructor() {
+    const el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const mark = document.createComment('mf-empty');
+    const filled = () =>
+      [...el.childNodes].some((n) => n.nodeType === Node.ELEMENT_NODE || (n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== ''));
+    const sync = () => {
+      if (filled()) {
+        if (mark.parentNode) mark.parentNode.replaceChild(el, mark);
+      } else if (el.parentNode) el.parentNode.replaceChild(mark, el);
+    };
+    const mo = new MutationObserver(sync);
+    mo.observe(el, { childList: true, characterData: true, subtree: true });
+    afterNextRender(sync);
+    inject(DestroyRef).onDestroy(() => {
+      mo.disconnect();
+      mark.remove();
+    });
+  }
+}

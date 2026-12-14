@@ -30,8 +30,12 @@ interface ComponentUnderTest {
   /** Spec events and their Angular outputs (onPress → press). */
   events: readonly string[];
   outputs: Record<string, string>;
-  /** Signal inputs; children (and only children) is projected content. */
+  /** Signal inputs; children and named content without an input (namedContent idiom) are projected content. */
   inputs: readonly string[];
+  /** Spec events emitted by a model() output with the bare value → payload key (controllableValues: model). */
+  models?: Record<string, string>;
+  /** Named content → its ng-content selector (marker attribute). */
+  slots?: Record<string, string>;
   parents?: Record<string, string>;
   /** Fixture component (src/fixtures): <ng-template mfPart> parts and the scene around <ng-content />. */
   fixture?: Type<unknown>;
@@ -111,13 +115,23 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
     return v === undefined || v === null ? [] : [document.createTextNode(String(part))];
   };
 
-  // Component under test: children into the wildcard ng-content slot, every other given value through setInput.
+  // Component under test: children into the wildcard ng-content slot, named content without an input (namedContent
+  // content-projection) into its marker slot, every other given value through setInput (a node prop with an input gets
+  // the fixture template or the text).
   const selectors = reflectComponentType(c.Component)?.ngContentSelectors ?? [];
-  const projectableNodes = selectors.map((s) => (s === '*' && 'children' in given ? content(given.children) : []));
+  const projected = (k: string) => k === 'children' || (!c.inputs.includes(k) && k in (c.slots ?? {}));
+  for (const k of Object.keys(given)) {
+    if (k !== 'children' && projected(k) && !selectors.includes(c.slots![k])) throw new Error(`${k}: the component template has no <ng-content select="${c.slots![k]}" />.`);
+  }
+  const projectableNodes = selectors.map((s) => {
+    if (s === '*') return 'children' in given ? content(given.children) : [];
+    const k = Object.keys(c.slots ?? {}).find((x) => c.slots![x] === s);
+    return k && projected(k) && k in given ? content(given[k]) : [];
+  });
   const ref = createComponent(c.Component, { environmentInjector, projectableNodes });
   const setInputs = (values: Record<string, unknown>) => {
     for (const [k, v] of Object.entries(values)) {
-      if (k === 'children') continue;
+      if (projected(k)) continue;
       if (!c.inputs.includes(k)) throw new Error(`${k} is not an input of the component.`);
       ref.setInput(k, fromFixture(v));
     }
@@ -127,7 +141,9 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
   const subscriptions = c.events.map((e) => {
     const out = (ref.instance as Record<string, OutputRef<unknown>>)[c.outputs[e]];
     if (!out?.subscribe) throw new Error(`Output ${c.outputs[e]} (event ${e}) is missing on the component.`);
-    return out.subscribe((payload) => events[e](payload));
+    // A model() output emits the bare value; the scenario expects the spec payload ({ checked: true }).
+    const key = c.models?.[e];
+    return out.subscribe((payload) => events[e](key ? { [key]: payload } : payload));
   });
   anchor.parentNode!.insertBefore(ref.location.nativeElement, anchor);
   appRef.attachView(ref.hostView);
@@ -267,7 +283,7 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
     },
     async setProps(next: Record<string, unknown>) {
       // Projected content is fixed at creation in Angular; a scenario that changes children needs a new mount.
-      if ('children' in next) throw new Error('setProps cannot change children (projected content) in the Angular harness.');
+      for (const k of Object.keys(next)) if (projected(k)) throw new Error(`setProps cannot change ${k} (projected content) in the Angular harness.`);
       setInputs(next);
       await stable();
     },

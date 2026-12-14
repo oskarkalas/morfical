@@ -76,6 +76,9 @@ Each ⏸ is a confirmation point: show the result, wait for the user's approval,
    ⏸ The manifest change. Then generate (step 6) and update only the components reported as stale, as a patch from the
    existing file and the manifest diff.
 6. **Generate code**: `generate . --target <t> [--into <package folder>]` (ask for the folder the first time).
+   Before the first generation, settle the profile's stack idioms (`check .` lists the unset ones): read the
+   project's existing code, pick an option per idiom and record it as `chosen` in `morphical/platforms/<t>.yaml`
+   (⏸ when the code does not make the choice clear).
    For writing or updating component code, use the platform skill `morphical-<target>` (react, swiftui, compose, react-native);
    without it, follow `<morphical>/docs/targets/<target>.md`. New files get the header with `inputs:HASH`, then
    `stamp . --target <t> --model <model id> --via <skill>`; after a reviewed change add `--reviewed <IDs…>`. stamp

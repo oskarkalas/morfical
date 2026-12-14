@@ -132,6 +132,7 @@ npm run check          # validate specs, derive tokens, generate targets, verify
 | `npm run test:compose` | Android conformance tests (Robolectric) |
 | `npm run test:react-native` | React Native conformance tests (Jest, React Native Testing Library) |
 | `npm run test:angular` | Angular conformance tests in Chromium (needs `npm ci --prefix packages/angular`) |
+| `npm run test:angular:idioms` | the same Angular suite with non-default stack idioms |
 | `npm run figma:import` | review diff of visual edits from Figma (`--apply` writes them into the seed) |
 | `npm run project -- export --to <dir> [ID…]` | copies manifests (with dependencies), schemas, profiles and the seed into `<dir>/morphical/` without overwriting |
 | `npm run project -- check <dir>` | checks a project's local manifests: schema, dependencies, cycles, what the project changed |

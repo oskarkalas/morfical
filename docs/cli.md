@@ -108,6 +108,9 @@ npx morphical check [--json]
 
 Validates the local manifests: schema, file names, dependencies, cycles and generation order. It shows which manifests
 you **adopted** unchanged, **modified** or wrote yourself (**own**), and the input hash of each component.
+It also checks and lists the **stack idioms** of the platform profiles (`idioms` in `morphical/platforms/<target>.yaml`,
+Angular so far): the value in effect for each, and which are still unset. Record your choice as `chosen` in that file
+before generating; the generated contracts follow it.
 
 For a modified manifest it also checks the **guardrails** against the adopted original: entries marked
 `change: fixed`, invariants, the scenarios that verify them, `mustNot` and accessibility may not be weakened. A

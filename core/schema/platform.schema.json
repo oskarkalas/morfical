@@ -106,6 +106,16 @@
           }
         }
       }
+    },
+    "idioms": {
+      "description": "Stack idioms: API-shape choices a project may make for generated code (how host attributes, named content or controllable values look on the stack), so generated components fit the project's own architecture. Each idiom has a default and its options; a project records its choice in chosen (in its copy, morphical/platforms/<id>.yaml). A component overrides it in platforms.<id>.idioms. Resolution: component override → chosen → (unset: the generating AI infers it from the project's code and records chosen) → default. Conformance scenarios are DOM- and behavior-level and pass with every option.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][A-Za-z0-9]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/idiom"
+      }
     }
   },
   "$defs": {
@@ -186,6 +196,80 @@
           }
         }
       ]
+    },
+    "idiomValue": {
+      "description": "Value of an idiom: one of options, or for an idiom with fields an object of field values.",
+      "type": [
+        "string",
+        "object"
+      ]
+    },
+    "idiom": {
+      "type": "object",
+      "required": [
+        "description",
+        "default"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "default": {
+          "$ref": "#/$defs/idiomValue"
+        },
+        "options": {
+          "description": "Allowed values (a scalar idiom).",
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "optionNotes": {
+          "description": "What each option generates (option → text).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "fields": {
+          "description": "An idiom made of several fields (e.g. selector kind and prefix); default and chosen are then objects.",
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][A-Za-z0-9]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/idiomField"
+          }
+        },
+        "chosen": {
+          "description": "The project's choice (written in the project's copy of the profile, never in the core). Unset = the generating AI decides from the project's code and records it here.",
+          "$ref": "#/$defs/idiomValue"
+        }
+      }
+    },
+    "idiomField": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "pattern": {
+          "description": "Regular expression a free value must match.",
+          "type": "string"
+        }
+      }
     }
   }
 }

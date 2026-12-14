@@ -46,3 +46,41 @@ semantics:
     required: aria-required
     selected: aria-selected
     valueNow: aria-valuenow
+# Stack idioms (D8, D9): API shapes a project chooses so the generated components fit its own architecture. The core sets
+# only defaults; a project records its choice as chosen in morphical/platforms/angular.yaml, a component overrides it in
+# platforms.angular.idioms. Unset: the generating AI reads the project's code, picks, and records chosen. The generated
+# contract follows the resolved value; component templates and the DOM contract are the same with every option.
+idioms:
+  hostAttributes:
+    description: What happens to class, id, aria-* and data-* attributes written on the component's host element.
+    default: forward
+    options: [forward, host, none]
+    optionNotes:
+      forward: An input class merged with the contract classes on the root element, and id, aria-* and data-* given on the host moved to the root (React className and attribute pass-through).
+      host: The attributes stay on the host (Angular's default); the root element is unaffected. No class input.
+      none: Like host, and the project does not use host attributes on Morphical components at all (no class input).
+  namedContent:
+    description: How content for a node prop other than children (title, footer, media, trigger) is passed.
+    default: template-input
+    options: [template-input, content-projection, both]
+    optionNotes:
+      template-input: An input of type MfContent (TemplateRef or string), [footer]="footerTpl".
+      content-projection: Projected content with a marker attribute, <div mfFooter>…</div> (ng-content select="[mfFooter]"); no input.
+      both: The input and the projection; the input wins when both are given.
+  controllableValues:
+    description: The API of a controllable value (BHV-02, props.<name>.controllable).
+    default: model
+    options: [model, input-output]
+    optionNotes:
+      model: model() so [(checked)]="value" works; the change output is <prop>Change with the value itself. The uncontrolled start value is the default<Prop> input. A change event whose payload is more than the value falls back to input-output.
+      input-output: An input and an output named after the spec event (onCheckedChange → checkedChange) with the spec payload object.
+  selector:
+    description: The component selector.
+    default: { kind: element, prefix: mf }
+    fields:
+      kind:
+        description: element = <prefix-kebab-name> (mf-button); attribute = [prefixName] on any element (<div mfButton>), the host stays a layout-transparent wrapper of the root.
+        options: [element, attribute]
+      prefix:
+        description: Selector prefix (mf → mf-button, [mfButton]); also the prefix of the marker attributes of named content.
+        pattern: "^[a-z][a-z0-9]*$"

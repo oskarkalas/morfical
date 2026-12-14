@@ -132,6 +132,7 @@ npm run check          # validace spec, odvození tokenů, generování targetů
 | `npm run test:compose` | conformance testy Androidu (Robolectric) |
 | `npm run test:react-native` | conformance testy React Native (Jest, React Native Testing Library) |
 | `npm run test:angular` | conformance testy Angularu v Chromiu (potřebuje `npm ci --prefix packages/angular`) |
+| `npm run test:angular:idioms` | stejná sada testů Angularu s jinými než výchozími idiomy stacku |
 | `npm run figma:import` | review diff vizuálních úprav z Figmy (`--apply` je zapíše do seedu) |
 | `npm run project -- export --to <složka> [ID…]` | zkopíruje manifesty (i se závislostmi), schémata, profily a seed do `<složka>/morphical/`, nic nepřepíše |
 | `npm run project -- check <složka>` | kontrola lokálních manifestů projektu: schéma, závislosti, cykly, co projekt změnil |

@@ -227,6 +227,17 @@ A profile contains:
   It applies to focus after a press and to focus returning to a previously pressed trigger after closing (Select after
   selection by press). Focus on a different element (a field in a panel after opening by press) is still verified.
 
+- **`idioms`** (optional): stack idioms, API-shape choices a project makes so the generated code fits its own
+  architecture (Angular: `hostAttributes`, `namedContent`, `controllableValues`, `selector`). Each idiom has a
+  `description`, a `default`, its `options` (or `fields` for a composite value, such as the selector's `kind` and
+  `prefix`) and `optionNotes`. The core profile sets only `default`; a project records `chosen` in its copy
+  (`morphical/platforms/<id>.yaml`), and one component can override it in `platforms.<id>.idioms`. Resolution
+  (`tools/generate/idioms.mjs`, shared by the validator, `project.mjs check` and the generators): component override →
+  `chosen` → (unset: the generating AI infers it from the project's code and records `chosen`) → `default`; a composite
+  idiom merges field by field. An idiom changes only the API of the generated contract, never the DOM contract or the
+  scenarios: the conformance tests pass with every option, and the reference package proves it
+  (`npm run test:angular:idioms`). The validator rejects `chosen` in a core profile.
+
 **Scenario result** (`buildScenario` in `tools/generate/lib.mjs`, shared by all targets):
 
 | Result | When | For ☑ |

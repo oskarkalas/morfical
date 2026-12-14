@@ -13,6 +13,9 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Changed
 
+- Angular contracts expose `<name>Selector`, `<name>Idioms`, `<name>Models`, `<name>Slots`, and `contract().rootClass` /
+  `rootAttributes`; the seven Angular components use them instead of a literal selector and `classes.root` /
+  `dataAttributes`.
 - **SwiftUI and Compose are paused** (`status: paused`, new in the platform schema): their existing components stay
   generated and tested, new ones are deferred and listed as such by the generator, and ☑ in the catalog counts the active
   targets. They catch up at the end of the catalog. Angular (22.x) is the next reference target.
@@ -32,6 +35,22 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Added
 
+- **Stack idioms** (`idioms` in the platform profile, first on Angular): API-shape choices a project makes so the
+  generated components fit its own architecture, without changing the DOM contract or the scenarios. Angular has
+  `hostAttributes` (forward `class`, `id`, `aria-*`, `data-*` from the host to the root, or leave them on the host),
+  `namedContent` (template input, content projection with a marker attribute, or both), `controllableValues`
+  (`model()` or input + output) and `selector` (element or attribute, prefix). The core sets defaults; a project records
+  `chosen` in its copy of the profile, a component may override in `platforms.<target>.idioms`. Resolution and checks
+  live in `tools/generate/idioms.mjs`, shared by the validator, `project.mjs check` (lists the idioms in effect and the
+  unset ones) and the Angular generator. Schemas: `idioms` in `platform.schema.json`, `platforms.<target>.idioms` in
+  `component.schema.json`. Docs: `docs/targets.md`, `docs/targets/angular.md` (Stack idioms), `docs/guide.md`,
+  `docs/cli.md`, `docs/component-spec.md`, skill `morphical`.
+- Angular runtime: `forwardHostAttributes`, `modelControl` / `outputControl` (`MfControl`), `MfOutlet` (named content as
+  a template or text) and `MfPresent` (a part that exists only while it has content); the harness projects named content
+  and wraps `model()` outputs into the spec payload.
+- `npm run test:angular:idioms` (`tools/test-angular-idioms.mjs`, also in CI): the Angular suite with two non-default
+  idiom variants that together use every option; `packages/angular/test/idioms.test.ts` checks the selector and host
+  attributes.
 - **Angular target** (session A1): Angular 22.3 as a reference target and a second stack on the web. Profile
   `core/platforms/angular.yaml` (`platform: web`, the same WAI-ARIA semantics as `react.yaml`); generator
   `tools/generate/angular.mjs` (the same token and component CSS as React, a contract per component with an abstract
@@ -51,7 +70,6 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 - Specs for BHV-12 LiveAnnouncer, BHV-22 Clipboard and BHV-23 MediaQuery. They are implemented with their first
   components (CopyButton, Toast, AppShell), which verify them.
 
-
 ### Fixed
 
 - Compose, SwiftUI and React Native mapped a typography token to the first family in its list. A named font that is not
@@ -64,9 +82,6 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
   sits above `modal`, so a Popover opened inside a Dialog is no longer hidden behind it.
 
 ## [0.2.0] - 2026-12-13
-
-### Changed
-
 - Both READMEs call Morphical an open source **AI UI specification** and link to its definition, the website, the
   library overview and the glossary on morphical.io.
 - `CLAUDE.md` keeps only what contributors need (layout, commands, rules); the maintainer's working notes moved to a

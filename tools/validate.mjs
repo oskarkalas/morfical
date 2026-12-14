@@ -15,6 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
 import Ajv2020 from 'ajv/dist/2020.js';
+import { profileIdiomErrors, overrideIdiomErrors } from './generate/idioms.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const argv = process.argv.slice(2);
@@ -84,6 +85,8 @@ const platforms = new Map();
     const pf = readYaml(path.join(PLATFORMS_DIR, file));
     if (!validate(pf)) { for (const e of validate.errors) err(w, `${e.instancePath || '/'} ${e.message}`); continue; }
     if (`${pf.id}.yaml` !== file) err(w, `id ${pf.id} does not match the file name`);
+    for (const e of profileIdiomErrors(pf)) err(w, e);
+    for (const n of Object.keys(pf.idioms ?? {})) if (pf.idioms[n].chosen !== undefined) err(w, `idioms.${n}.chosen: the core profile sets only defaults, chosen belongs in a project's copy`);
     for (const c of Object.keys(pf.capabilities ?? {})) if (!(c in caps)) err(w, `capabilities: unknown capability ${c} (see _capabilities.yaml)`);
     for (const k of ['roles', 'states']) {
       for (const n of Object.keys(pf.semantics?.[k] ?? {})) if (!vocab[k].includes(n)) err(w, `semantics.${k}: ${n} is not in the ${k === 'roles' ? 'a11yRole' : 'a11yState'} vocabulary`);
@@ -209,6 +212,7 @@ function checkInternal(f, s, kind) {
       if (!platforms.has(plat)) err(f, `platforms.${plat}: unknown target (missing core/platforms/${plat}.yaml)`);
       for (const k of ['unsupportedProps', 'booleanProps', 'textProps', 'instanceSwapProps']) for (const p of hint[k] ?? []) if (!isProp(p)) err(f, `platforms.${plat}.${k}: unknown prop ${p}`);
       for (const st of hint.stateAxis ?? []) if (!isState(st)) err(f, `platforms.figma.stateAxis: unknown state ${st}`);
+      if (hint.idioms && platforms.has(plat)) for (const e of overrideIdiomErrors(platforms.get(plat), hint.idioms, `platforms.${plat}.idioms`)) err(f, e);
     }
     for (const p of s.platforms?.figma?.booleanProps ?? []) if (props[p]?.type !== 'boolean') err(f, `platforms.figma.booleanProps: ${p} is not a boolean`);
   } else {

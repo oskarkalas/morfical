@@ -127,6 +127,11 @@ in words (name from the heading, the text describes the field, the trigger is li
 (`aria-describedby`, `accessibilityLabel`) belongs in `platforms.<target>.notes`. A mention of `aria-*` outside `platforms`
 is reported by the validator as an error.
 
+`platforms.<target>.idioms` overrides the target profile's stack idioms for this one component (for example
+`selector: { kind: attribute }` on Angular for a component that must sit on a native element). Keys are idioms of the
+profile, values one of its options; the validator checks both. Use it rarely: the project's choice belongs in its copy
+of the profile (`idioms.<name>.chosen`), see [targets.md](targets.md#platform-profiles-and-conformance-results-d8).
+
 **Figma mapping (D5).** A generated element is recognized by its layer name (anatomy part), variant name (`intent=primary, emphasis=solid, size=md, state=hover`)
 and component set description (`ACT-01 Button 0.1.0`), see [targets/figma.md](targets/figma.md).
 The reverse import from Figma may change only values in `visual` (and tokens), never anatomy, props, a11y or conformance.
@@ -247,7 +252,7 @@ npm run check
 |---|---|
 | Catalog (CATALOG.md) | row shape, duplicate IDs, dependencies exist, no item depends on itself |
 | Guardrails (D11) | every invariant (rule of a behavior) with `verifiedBy: conformance` is covered by a scenario (invariant without one = error, behavior rule = warning); `covers` names existing invariants or rules; no `deviations` and no adapter `implementations` in core manifests |
-| Spec internals | schema; file name `<ID>.<kebab-name>.yaml`; conditions, `visual`, `a11y`, Figma and conformance refer only to existing props, parts, states and events; values in conditions and `given` match the type/enum; `default` matches the type; variant axes are enum/boolean; `$prop` in tokens is an enum; scenario IDs are unique; required props are in every `given`; keys of `platforms` and `platforms.exclude` are existing profiles; `of` in a `geometry` assertion is an existing target or `viewport`, and relations other than `inside` have it; general prose (outside `platforms`) does not mention `aria-*` |
+| Spec internals | schema; file name `<ID>.<kebab-name>.yaml`; conditions, `visual`, `a11y`, Figma and conformance refer only to existing props, parts, states and events; values in conditions and `given` match the type/enum; `default` matches the type; variant axes are enum/boolean; `$prop` in tokens is an enum; scenario IDs are unique; required props are in every `given`; keys of `platforms` and `platforms.exclude` are existing profiles; `platforms.<target>.idioms` names idioms of that profile with one of their options; `of` in a `geometry` assertion is an existing target or `viewport`, and relations other than `inside` have it; general prose (outside `platforms`) does not mention `aria-*` |
 | Spec × catalog | ID is in the catalog, phase matches (name = warning); `dependsOn` contains everything the catalog lists and nothing outside the catalog; `composes` is directly in `dependsOn`; `states.*.from` and `behaviors` are among the dependencies directly or transitively; `behaviors.*.config` uses only existing behavior options and `$prop` refers to an existing prop; `$prop` on keyword properties is an enum prop with allowed values; the keyword in a `style` assertion belongs to the property |
 | Graph | cycles (error); dependency on a later phase (warning); generation order layers for the chosen phase |
 | Tokens | references exist in all modes after substituting all axis values, done by `npm run tokens` |

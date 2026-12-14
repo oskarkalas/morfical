@@ -30,3 +30,5 @@ jobs:
       # Angular has its own dependency root (TypeScript 6.0 for Angular 22, React uses 7.x); Chromium is installed above
       - run: npx -y npm@11 ci --prefix packages/angular
       - run: npm run test:angular
+      # the same suite with non-default stack idioms (every option of every idiom)
+      - run: npm run test:angular:idioms

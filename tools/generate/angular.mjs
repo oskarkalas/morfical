@@ -10,11 +10,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  CTX, loadSpecs, inputHash, camel, partClass, writeFile, GENERATED_HEADER,
+  CTX, loadSpecs, inputHash, camel, kebab, partClass, writeFile, GENERATED_HEADER,
   getPlatform, buildScenario, emptyStats, readyForDone,
 } from './lib.mjs';
 import { componentCss, visualProps, stepCode, LABEL, HEADER_RE } from './react.mjs';
 import { tokensCss } from './tokens.mjs';
+import { idiomValues } from './idioms.mjs';
 
 export const TARGET = 'angular';
 const PKG = CTX.pkg[TARGET];
@@ -40,10 +41,32 @@ function propTsBase(p) {
 // Default null: the prop can be explicitly empty (the same types as the React contract).
 const propTs = (p) => (p.default === null && p.type !== 'icon' ? `${propTsBase(p)} | null` : propTsBase(p));
 
-// children is projected content (ng-content), every other prop is a signal input.
-const inputsOf = (spec) => Object.entries(spec.props ?? {}).filter(([k]) => k !== 'children');
+// children is projected content (ng-content), every other prop is a signal input (a node prop only with the
+// template-input or both idiom).
+const allInputs = (spec) => Object.entries(spec.props ?? {}).filter(([k]) => k !== 'children');
+const namedContentOf = (spec) => allInputs(spec).filter(([, p]) => p.type === 'node');
 // Spec event onPress → output press (Angular outputs have no on prefix; onOpenChange → openChange, the model() pair of open).
 export const outputName = (e) => (/^on[A-Z]/.test(e) ? e.charAt(2).toLowerCase() + e.slice(3) : e);
+const pascalOf = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// Idioms in effect for a component (profile chosen ?? default, the component's platforms.angular.idioms override).
+export const idiomsOf = (spec) => idiomValues(PLATFORM(), spec);
+// Component selector per the selector idiom: element mf-text-field, attribute [mfTextField].
+export const selectorOf = (spec, sel = idiomsOf(spec).selector) =>
+  sel.kind === 'attribute' ? `[${sel.prefix}${spec.name}]` : `${sel.prefix}-${kebab(spec.name)}`;
+// Marker attribute of named content (content-projection): footer → [mfFooter]. Always the mf prefix, like the runtime
+// directives: ng-content select is a literal in the component template, so it cannot follow the selector prefix.
+export const slotSelectorOf = (spec, prop) => `[mf${pascalOf(prop)}]`;
+
+// Controllable props (BHV-02) and the API they get: model() (single-value payload only) or input + output.
+function controllablesOf(spec, mode) {
+  return allInputs(spec).filter(([, p]) => p.controllable).map(([k, p]) => {
+    const ev = p.controllable.changeEvent;
+    const payload = Object.keys(spec.events?.[ev]?.payload ?? {});
+    const model = mode === 'model' && payload.length === 1;
+    return { prop: k, p, event: ev, payloadKey: payload[0], payload, model, output: model ? `${k}Change` : outputName(ev) };
+  });
+}
 
 // Signal input with the spec default. A boolean or number with a concrete default takes attribute values too
 // (<mf-text truncate>); without a default, unset stays undefined (no transform, booleanAttribute would turn it into false).
@@ -56,46 +79,69 @@ function inputDecl(p) {
   return `input<${t}>()`;
 }
 
-const RESERVED = new Set(['contract', 'interaction', 'classes']);
+const RESERVED = new Set(['contract', 'interaction', 'classes', 'class', 'hostAttributes', 'ownValues']);
 
 export function componentContract(spec) {
   const N = spec.name;
   const lc = camel([N]);
-  const inputs = inputsOf(spec);
+  const idioms = idiomsOf(spec);
+  const forward = idioms.hostAttributes === 'forward';
+  const projection = idioms.namedContent !== 'template-input'; // content-projection or both: marker attributes
+  const contentInputs = idioms.namedContent !== 'content-projection'; // template-input or both: MfContent inputs
+  const named = namedContentOf(spec).map(([k]) => k);
+  const inputs = allInputs(spec).filter(([k, p]) => p.type !== 'node' || contentInputs);
+  const ctrl = controllablesOf(spec, idioms.controllableValues);
+  const ctrlOf = new Map(ctrl.map((c) => [c.prop, c]));
+  const modelEvents = new Set(ctrl.filter((c) => c.model).map((c) => c.event));
   const events = Object.entries(spec.events ?? {});
+  const outputOf = (e) => ctrl.find((c) => c.model && c.event === e)?.output ?? outputName(e);
   const states = Object.entries(spec.states ?? {}).sort((a, b) => a[1].priority - b[1].priority);
   const interactionStates = states.filter(([, s]) => s.from).map(([n]) => n);
   const defaults = Object.fromEntries(inputs.filter(([, p]) => 'default' in p).map(([k, p]) => [k, p.default]));
   const dataProps = visualProps(spec);
-  const members = [...inputs.map(([k]) => k), ...events.map(([e]) => outputName(e))];
+  const members = [...inputs.map(([k]) => k), ...events.map(([e]) => outputOf(e)), ...named.map((k) => `${k}Content`), ...ctrl.map((c) => `${c.prop}Control`)];
   for (const m of members) if (RESERVED.has(m)) throw new Error(`${spec.id}: ${m} collides with a member of ${N}Contract (Angular).`);
   if (new Set(members).size !== members.length) throw new Error(`${spec.id}: an output name collides with an input (Angular).`);
   const hasRepeat = Object.values(spec.anatomy ?? {}).some((a) => a.repeat);
   const ng = ['Directive', 'computed', 'signal'];
-  if (inputs.length) ng.push('input');
-  if (events.length) ng.push('output');
+  if (inputs.length || forward) ng.push('input');
+  if (events.some(([e]) => !modelEvents.has(e))) ng.push('output');
+  if (ctrl.some((c) => c.model)) ng.push('model');
+  if (named.length) ng.push('type Signal');
   if (inputs.some(([, p]) => inputDecl(p).includes('booleanAttribute'))) ng.push('booleanAttribute');
   if (inputs.some(([, p]) => inputDecl(p).includes('numberAttribute'))) ng.push('numberAttribute');
-  const rt = ['resolveContract', ...(hasRepeat ? ['resolveItemState'] : []), 'type StateDef', 'type PointerType', 'type IconName', 'type MfContent'];
+  const rt = ['resolveContract', ...(hasRepeat ? ['resolveItemState'] : []), ...(forward ? ['cx', 'forwardHostAttributes'] : []),
+    ...(ctrl.some((c) => c.model) ? ['modelControl'] : []), ...(ctrl.some((c) => !c.model) ? ['outputControl'] : []),
+    'type StateDef', 'type PointerType', 'type IconName', 'type MfContent', 'type MfIdioms'];
+  const desc = (d) => d.trim().replace(/\*\//g, '* /').replace(/\s*\n\s*/g, ' ');
 
   let s = `// ${GENERATED_HEADER(`${spec.id} ${spec.name} ${spec.version}`)}\n`;
-  s += `import { ${ng.sort().join(', ')} } from '@angular/core';\n`;
+  s += `// Idioms: ${Object.entries(idioms).map(([k, v]) => `${k} ${typeof v === 'string' ? v : Object.values(v).join(' ')}`).join(', ')}.\n`;
+  s += `import { ${ng.sort((a, b) => a.replace('type ', '').localeCompare(b.replace('type ', ''))).join(', ')} } from '@angular/core';\n`;
   s += `import { ${rt.join(', ')} } from '../runtime';\n\n`;
   s += `export const ${lc}Meta = {\n  id: ${J(spec.id)},\n  name: ${J(N)},\n  version: ${J(spec.version)},\n  inputHash: ${J(inputHash(spec.id))},\n} as const;\n\n`;
+  s += `/** Idioms the contract was generated with (profile chosen ?? default, component override). */\n`;
+  s += `export const ${lc}Idioms: MfIdioms = ${J(idioms)};\n\n`;
+  s += `/** Selector of the component (idiom selector: ${idioms.selector.kind}, prefix ${idioms.selector.prefix}). */\n`;
+  s += `export const ${lc}Selector = ${J(selectorOf(spec, idioms.selector))};\n\n`;
 
-  s += `/** Inputs of the component (spec props without children, which are projected with ng-content). */\n`;
+  s += `/** Inputs of the component (spec props without children, which are projected with ng-content${contentInputs ? '' : ', and without named content, which is projected too'}). */\n`;
   s += `export interface ${N}Props {\n`;
   for (const [k, p] of inputs) {
-    if (p.description) s += `  /** ${p.description.trim().replace(/\*\//g, '* /').replace(/\s*\n\s*/g, ' ')} */\n`;
+    if (p.description) s += `  /** ${desc(p.description)} */\n`;
     s += `  ${k}${p.required ? '' : '?'}: ${propTs(p)};\n`;
   }
   s += `}\n\n`;
   s += `export const ${lc}Defaults = ${J(defaults)} as const;\n\n`;
-  s += `/** Input names (the harness sets them with setInput; children are projected). */\n`;
+  s += `/** Input names (the harness sets them with setInput; children${contentInputs ? '' : ' and named content'} are projected). */\n`;
   s += `export const ${lc}Inputs = ${J(inputs.map(([k]) => k))} as const;\n\n`;
   s += `export const ${lc}Events = ${J(events.map(([e]) => e))} as const;\n\n`;
   s += `/** Spec event → Angular output. */\n`;
-  s += `export const ${lc}Outputs: Record<string, string> = ${J(Object.fromEntries(events.map(([e]) => [e, outputName(e)])))};\n\n`;
+  s += `export const ${lc}Outputs: Record<string, string> = ${J(Object.fromEntries(events.map(([e]) => [e, outputOf(e)])))};\n\n`;
+  s += `/** Spec events emitted by a model() output with the bare value: event → payload key (the harness wraps the value). */\n`;
+  s += `export const ${lc}Models: Record<string, string> = ${J(Object.fromEntries(ctrl.filter((c) => c.model).map((c) => [c.event, c.payloadKey])))};\n\n`;
+  s += `/** Named content (node props other than children) → marker attribute of its ng-content slot. */\n`;
+  s += `export const ${lc}Slots: Record<string, string> = ${J(Object.fromEntries(named.map((k) => [k, slotSelectorOf(spec, k)])))};\n\n`;
   s += `export const ${lc}Classes = ${JSON.stringify(Object.fromEntries(Object.keys(spec.anatomy ?? {}).map((p) => [p, partClass(spec, p)])), null, 2)} as const;\n\n`;
   s += `export const ${lc}Parents: Record<string, string> = ${JSON.stringify(Object.fromEntries(Object.entries(spec.anatomy ?? {}).filter(([p]) => p !== 'root').map(([p, d]) => [p, d.parent ?? 'root'])), null, 2)};\n\n`;
   s += `export const ${lc}States: readonly StateDef[] = ${JSON.stringify(
@@ -107,26 +153,57 @@ export function componentContract(spec) {
   s += `export const ${lc}DataProps = ${J(dataProps)} as const;\n\n`;
   s += `/** Interaction states the component provides (from behaviors or primitives). */\n`;
   s += `export type ${N}Interaction = Partial<Record<${interactionStates.map(J).join(' | ') || 'never'}, boolean>>;\n\n`;
+  if (projection) {
+    for (const k of named) {
+      s += `/** Marks projected content for ${k}: <div ${slotSelectorOf(spec, k).slice(1, -1)}>…</div> inside the component. */\n`;
+      s += `@Directive({ selector: ${J(slotSelectorOf(spec, k))} })\nexport class ${N}${pascalOf(k)}Slot {}\n\n`;
+    }
+  }
 
   s += `/**\n * Inputs and outputs of ${spec.id} ${N} as signals. The component extends this directive, renders the root element with\n`;
-  s += ` * \`classes.root\` and \`[mfAttrs]="contract().dataAttributes"\`, and sets \`interaction\` from its behaviors.\n */\n`;
+  s += ` * \`[class]="contract().rootClass"\` and \`[mfAttrs]="contract().rootAttributes"\`, and sets \`interaction\` from its behaviors.\n */\n`;
   s += `@Directive()\nexport abstract class ${N}Contract {\n`;
   for (const [k, p] of inputs) {
-    if (p.description) s += `  /** ${p.description.trim().replace(/\*\//g, '* /').replace(/\s*\n\s*/g, ' ')} */\n`;
-    s += `  readonly ${k} = ${inputDecl(p)};\n`;
+    if (p.description) s += `  /** ${desc(p.description)} */\n`;
+    const c = ctrlOf.get(k);
+    s += `  readonly ${k} = ${c?.model ? `model<${propTs(p)} | undefined>(undefined)` : inputDecl(p)};\n`;
   }
   for (const [e, d] of events) {
+    if (modelEvents.has(e)) continue;
     const pl = Object.entries(d.payload ?? {}).map(([n, t]) => `${n}: ${PAYLOAD_TS[t] ?? 'unknown'}`).join('; ');
     if (d.description) s += `  /** ${d.description} */\n`;
     s += `  readonly ${outputName(e)} = output<${pl ? `{ ${pl} }` : 'void'}>();\n`;
   }
+  if (forward) {
+    s += `  /** Classes given on the host (idiom hostAttributes: forward), merged with the contract classes on the root. */\n`;
+    s += `  readonly class = input<string>();\n`;
+    s += `  /** id, aria-* and data-* attributes given on the host, moved to the root (idiom hostAttributes: forward). */\n`;
+    s += `  protected readonly hostAttributes = forwardHostAttributes();\n`;
+  }
+  for (const c of ctrl) {
+    s += `  /** Controllable ${c.prop} (BHV-02) for the controllableState behavior: the bound value and emit(next) without a local write. */\n`;
+    s += c.model
+      ? `  protected readonly ${c.prop}Control = modelControl(this.${c.prop});\n`
+      : `  protected readonly ${c.prop}Control = outputControl(this.${c.prop}, this.${c.output}, (v) => ({ ${c.payloadKey ?? 'value'}: v }));\n`;
+  }
+  for (const k of named) {
+    s += `  /** Content of ${k} given as an input (null when ${contentInputs ? 'unset' : 'projected only'}); projected content goes to <ng-content select="${slotSelectorOf(spec, k)}" />. */\n`;
+    s += contentInputs
+      ? `  protected readonly ${k}Content: Signal<MfContent | null> = computed(() => this.${k}() ?? null);\n`
+      : `  protected readonly ${k}Content: Signal<MfContent | null> = signal(null);\n`;
+  }
   s += `  /** Interaction states from the component's behaviors (hover, pressed, focusVisible, …). */\n`;
   s += `  protected readonly interaction = signal<${N}Interaction>({});\n`;
   s += `  protected readonly classes = ${lc}Classes;\n`;
-  s += `  /** Props with filled-in defaults, active states after suppression and attributes for root. */\n`;
-  s += `  protected readonly contract = computed(() =>\n`;
-  s += `    resolveContract<${N}Props, typeof ${lc}Defaults>({ ${inputs.map(([k]) => `${k}: this.${k}()`).join(', ')} }, ${lc}Defaults, ${lc}States, ${lc}DataProps, this.interaction()),\n  );\n`;
-  s += `}\n`;
+  s += `  /** Values the component owns and that replace the inputs in the contract (e.g. the displayed controllable value). */\n`;
+  s += `  protected ownValues(): Partial<${N}Props> {\n    return {};\n  }\n`;
+  s += `  /** Props with filled-in defaults, active states after suppression, attributes and class for root. */\n`;
+  s += `  protected readonly contract = computed(() => {\n`;
+  s += `    const c = resolveContract<${N}Props, typeof ${lc}Defaults>({ ${inputs.map(([k]) => `${k}: this.${k}()`).join(', ')}${inputs.length ? ', ' : ''}...this.ownValues() }, ${lc}Defaults, ${lc}States, ${lc}DataProps, this.interaction());\n`;
+  s += forward
+    ? `    return { ...c, rootClass: cx(${lc}Classes.root, this.class()), rootAttributes: { ...this.hostAttributes(), ...c.dataAttributes } };\n`
+    : `    return { ...c, rootClass: ${lc}Classes.root as string, rootAttributes: c.dataAttributes };\n`;
+  s += `  });\n}\n`;
   const repeated = Object.entries(spec.anatomy ?? {}).filter(([, a]) => a.repeat).map(([k]) => k);
   if (repeated.length) {
     s += `\n/** States of one item of a repeated part (${repeated.join(', ')}): component props + item props, item interaction. */\n`;
@@ -144,9 +221,9 @@ export function componentTests(spec, hasFixture, stats = emptyStats(), results =
   let s = `// ${GENERATED_HEADER(`${spec.id} ${spec.name} ${spec.version} (conformance)`)}\n`;
   s += `import { describe, test } from 'vitest';\nimport { mount } from '../harness';\n`;
   s += `import { ${N} } from '../../src/components/${N}';\n`;
-  s += `import { ${lc}Classes, ${lc}Events, ${lc}Inputs, ${lc}Outputs, ${lc}Parents } from '../../src/generated/${N}.contract';\n`;
+  s += `import { ${lc}Classes, ${lc}Events, ${lc}Inputs, ${lc}Models, ${lc}Outputs, ${lc}Parents, ${lc}Slots } from '../../src/generated/${N}.contract';\n`;
   if (hasFixture) s += `import fixture from '../../src/fixtures/${N}.fixture';\n`;
-  s += `\nconst component = { Component: ${N}, classes: ${lc}Classes, events: ${lc}Events, inputs: ${lc}Inputs, outputs: ${lc}Outputs, parents: ${lc}Parents${hasFixture ? ', fixture' : ''} };\n\n`;
+  s += `\nconst component = { Component: ${N}, classes: ${lc}Classes, events: ${lc}Events, inputs: ${lc}Inputs, outputs: ${lc}Outputs, models: ${lc}Models, slots: ${lc}Slots, parents: ${lc}Parents${hasFixture ? ', fixture' : ''} };\n\n`;
   s += `describe(${J(`${spec.id} ${N}`)}, () => {\n`;
   for (const sc of spec.conformance ?? []) {
     const r = buildScenario(PLATFORM(), spec, sc, (st) => { const c = stepCode(spec, st, PLATFORM()); return typeof c === 'string' ? { code: c } : c ?? {}; });
@@ -218,6 +295,13 @@ export function generateAngular() {
   const names = [...impl.values()].map((i) => i.name).sort();
   let idx = `// ${GENERATED_HEADER('src/components')}\n`;
   for (const n of names) idx += `export * from './components/${n}';\n`;
+  // Marker directives of named content (namedContent content-projection or both) live in the contracts.
+  for (const n of names) {
+    const spec = [...loadSpecs().values()].map((x) => x.spec).find((x) => x.name === n);
+    if (!spec || idiomsOf(spec).namedContent === 'template-input') continue;
+    const slots = namedContentOf(spec).map(([k]) => `${n}${pascalOf(k)}Slot`);
+    if (slots.length) idx += `export { ${slots.join(', ')} } from './generated/${n}.contract';\n`;
+  }
   written.push(writeFile(`${PKG}/src/index.ts`, idx));
   written.push(writeFile(`${CTX.conformanceDir}/${TARGET}.json`, JSON.stringify({ target: TARGET, stats, components: conformance }, null, 2) + '\n'));
   return { written, report, stats, conformance };
