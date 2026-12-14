@@ -262,7 +262,7 @@ In the `skills/` folder (`SKILL.md` format, in English because other projects re
 | Skill | What it does | Source |
 |---|---|---|
 | `morphical` | guide: two opening questions, steps 2–8 of this document, confirmation points | `docs/guide.md` |
-| `morphical-react`, `morphical-swiftui`, `morphical-compose`, `morphical-react-native` | writing and changing components for the platform, verification with tests | `docs/targets/<platform>.md` |
+| `morphical-react`, `morphical-swiftui`, `morphical-compose`, `morphical-react-native`, `morphical-angular` | writing and changing components for the platform, verification with tests | `docs/targets/<platform>.md` |
 | `morphical-new-target` | a new platform or stack in Morphical (profile, generator, harness), until it passes conformance | `docs/targets.md` |
 
 A skill finds Morphical two folders above its file (`skills/<name>/SKILL.md`), otherwise in `$MORPHICAL_HOME`, or it asks.

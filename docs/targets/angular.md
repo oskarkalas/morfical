@@ -3,8 +3,8 @@
 Reference target for Angular 22 (profile `core/platforms/angular.yaml`). Angular is a **stack on the web**, not a
 platform of its own: the DOM contract, the token and component CSS and the WAI-ARIA semantics are the same as
 [React](react.md). The shared generator contract, input hash, platform profiles and conformance results are in
-[targets.md](../targets.md). Work in progress: 34 components are done (session A3, part 1) (Status table in
-[targets.md](../targets.md#status)); Alert, Overlay, Dialog, Listbox and Select follow.
+[targets.md](../targets.md). The MVP is complete on Angular: all 34 MVP components plus the first phase 1 components
+(39 components, 186 scenarios, all full, no debt; Status table in [targets.md](../targets.md#status)).
 
 ## Stack
 
@@ -166,6 +166,13 @@ scenarios do not observe (selector, host attributes) against the idioms the cont
     and restoreFocus in one `afterRenderEffect` (restore in its cleanup when `active` turns false), contain in a second.
   - **RovingFocus (BHV-07)**, `behaviors/rovingFocus.ts`: `rovingFocus(options, element)` returns `activeKey` (signal),
     `tabIndex(key)`, `onFocus`, `onKeyDown`, `focusKey`; keys and disabled keys are getters.
+  - **Typeahead (BHV-08)**, `behaviors/typeahead.ts`: `typeahead({ items, onMatch })` returns `onKeyDown(e, current)`
+    (true when it consumed the key); items are a getter of `{ key, textValue, disabled }`.
+  - **CollectionSelection (BHV-09)**, `behaviors/collection.ts`: `selection(options, control, defaultKeys)` on a control
+    whose value is a set of keys (none / single / multiple, disallowEmptySelection, Shift range, select all), plus
+    `parseKeys` / `joinKeys` for the string form of the keys.
+  - **ScrollLock (BHV-11)**, `behaviors/scrollLock.ts`: `scrollLock(active)`, counted module-level locks released in the
+    effect cleanup (also on destroy).
   - **Presence (BHV-10)**, `behaviors/presence.ts`: `presence({ present: () => …, speed, appear, keepMounted, reducedMotion,
     element, onEnterComplete, onExitComplete })` returns signals (`status`, `mounted`, `shown`, `hidden`, `inert`,
     `reduced`); one `effect` reacts to `present`, timers from the duration token end the phases (as on React), the system
@@ -210,6 +217,27 @@ scenarios do not observe (selector, host attributes) against the idioms the cont
   (`disabled` is its `mfDisabled`, the native `disabled` attribute is removed, so the tab keeps aria-disabled as on
   React). Tabs moves the panels to its root after the list and keeps only the selected one in the DOM (all with
   keepMounted, the others hidden); a panel without focusable content gets tabindex 0.
+- **CloseButton (ACT-09) inside other components:** the button and its tooltip are the internal component
+  `mf-close-button-part` (`MfCloseButtonPart` in `CloseButton.ts`, a fixed selector); CloseButton renders it with its
+  contract class and attributes, Alert and Dialog with their `close` part class.
+- **Listbox (SEL-08):** items are the project's elements with the item component `[mfOption]` (key; `disabled`,
+  `textValue`), a fixed selector like `[mfTab]`: `<div mfOption="apple">Apple</div>`. They register in a module-level
+  `WeakMap` and the list finds them among its children after render (a `MutationObserver` picks up added ones), as Tabs
+  does. The option element gets role option, the roving tab index, aria-selected, aria-disabled and data-state and draws
+  the label and check indicator parts. The list logic is `listboxCore()` (exported from `Listbox.ts`), shared with Select.
+  `selectedKeys` has the spec type string: one key, or space-separated keys in multiple mode (`parseKeys` / `joinKeys`);
+  React takes a key list. A key list type in the spec would remove the difference.
+- **Select (SEL-05):** FormField's, Popover's and Listbox's markup drawn by Select itself (trigger `role="combobox"` with
+  the field attributes, panel `mf-Popover mf-Select__popover` in the popover layer, list `mf-Listbox mf-Select__listbox`).
+  The `[mfOption]` items wait in a hidden holder after the root (so the trigger shows the selected item's text and
+  typeahead works while closed) and move into the list while it is mounted. Each opening starts roving focus at the
+  selected item (otherwise the first, or the last for ArrowUp).
+- **Overlay, Dialog (OVL-06, OVL-07):** Dialog draws Overlay's markup (`mf-Overlay mf-Dialog__overlay`) with its own
+  presence and puts the scrim and the positioner into one `display: contents` element with `mfPortal="modal"`. The page
+  outside the layers is inert while open (an `afterRenderEffect` registered before the focus scope, so on close the page
+  is live again before focus returns to it).
+- **Alert (FBK-01):** a live region gets its content a frame after it is mounted (`requestAnimationFrame` after the first
+  render), so the insertion is announced; with live off the content is there from the start.
 - **Checkbox (SEL-01):** `checked` is an interaction state from ControllableState, merged with the pointer states into
   `interaction` by an `effect`.
 
@@ -274,6 +302,11 @@ elements a scenario targets carry `data-fixture="<name>"`. The fixture host is `
 - Moving a node Angular rendered is safe (the DOM renderer removes nodes with `node.remove()` wherever they are), but
   only after the view is inserted: a directive that moves its element in the constructor is moved back when the
   embedded view's root nodes are inserted, so `MfPortal` moves it in `afterNextRender`.
+- A `model()` whose spec event payload key differs from the prop (`selectedKeys` → `{ keys }`, `selectedKey` → `{ key }`):
+  the harness finds the model by the output name without `Change`, not by the payload key.
+- Chromium keeps the sequential focus navigation starting point where a removed focused element was. With one shared
+  page, the first Tab of a test could start in the previous test's removed layer (this was the intermittent failure of
+  SYS-01 `switch-keeps-focus`): `mount` focuses and blurs the scene's focus start before creating the component.
 - `hidden-but-present` (PRI-14) passes even with `display: none`, because the name is computed from the DOM;
   `reachable-by-tab` is the scenario that catches it (same on React).
 

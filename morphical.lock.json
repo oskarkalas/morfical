@@ -1,6 +1,15 @@
 {
   "about": "Morphical lockfile (D12): for each LLM-written file, the manifest state it was written from (inputs), the hash of the reviewed file (output), and the model and skill or prompt that wrote it. Written by stamp, checked by verify. Do not edit by hand.",
   "files": {
+    "packages/angular/src/behaviors/collection.ts": {
+      "id": "BHV-09",
+      "version": "0.2.0",
+      "inputs": "3796e4364694eaa6",
+      "output": "81241b2c33daccb3",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/behaviors/controllableState.ts": {
       "id": "BHV-02",
       "version": "0.2.0",
@@ -73,6 +82,42 @@
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/behaviors/scrollLock.ts": {
+      "id": "BHV-11",
+      "version": "0.2.0",
+      "inputs": "b5f0965f23b78013",
+      "output": "613cc205afdcf23b",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/behaviors/typeahead.ts": {
+      "id": "BHV-08",
+      "version": "0.2.0",
+      "inputs": "3c12a1b2476314c9",
+      "output": "48b5892a0b73d139",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Alert.css": {
+      "id": "FBK-01",
+      "version": "0.3.0",
+      "inputs": "417104204160ac1c",
+      "output": "429c254a1b1a8f27",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Alert.ts": {
+      "id": "FBK-01",
+      "version": "0.3.0",
+      "inputs": "417104204160ac1c",
+      "output": "18909761e05e951f",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/components/Box.ts": {
       "id": "PRI-01",
       "version": "0.2.0",
@@ -122,7 +167,7 @@
       "id": "ACT-09",
       "version": "0.2.0",
       "inputs": "0ccc40817b819f0a",
-      "output": "dda7dca57de27efa",
+      "output": "60f4c7f3ad727923",
       "model": "claude-opus-5-5",
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
@@ -159,6 +204,24 @@
       "version": "0.2.0",
       "inputs": "a55b67f9ac890ad8",
       "output": "19ca8c90dbf02ce0",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Dialog.css": {
+      "id": "OVL-07",
+      "version": "0.3.1",
+      "inputs": "bc6080b0226e22dc",
+      "output": "9c61fe4976531981",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Dialog.ts": {
+      "id": "OVL-07",
+      "version": "0.3.1",
+      "inputs": "bc6080b0226e22dc",
+      "output": "3fc53ae1ec9d0159",
       "model": "claude-opus-5-5",
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
@@ -307,6 +370,42 @@
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/components/Listbox.css": {
+      "id": "SEL-08",
+      "version": "0.2.0",
+      "inputs": "f546df1ccc80bdf7",
+      "output": "ddab7e4060792a0f",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Listbox.ts": {
+      "id": "SEL-08",
+      "version": "0.2.0",
+      "inputs": "f546df1ccc80bdf7",
+      "output": "b159ba17dccbc7c1",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Overlay.css": {
+      "id": "OVL-06",
+      "version": "0.2.0",
+      "inputs": "b249eb6553846dc0",
+      "output": "2402778319caf9f6",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Overlay.ts": {
+      "id": "OVL-06",
+      "version": "0.2.0",
+      "inputs": "b249eb6553846dc0",
+      "output": "177a7223503dd5e3",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/components/Paragraph.css": {
       "id": "TYP-03",
       "version": "0.1.0",
@@ -348,6 +447,15 @@
       "version": "0.2.0",
       "inputs": "9d37cc4dbb15f700",
       "output": "73baa30c3495c8ef",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Select.ts": {
+      "id": "SEL-05",
+      "version": "0.2.0",
+      "inputs": "9d1bb76fd9c0f812",
+      "output": "1fa56f75bfed71da",
       "model": "claude-opus-5-5",
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
@@ -523,6 +631,15 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/fixtures/Alert.fixture.ts": {
+      "id": "FBK-01",
+      "version": "0.3.0",
+      "inputs": "417104204160ac1c",
+      "output": "4f70805e76fc793c",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/fixtures/Card.fixture.ts": {
       "id": "DAT-06",
       "version": "0.2.0",
@@ -555,6 +672,15 @@
       "version": "0.2.0",
       "inputs": "a55b67f9ac890ad8",
       "output": "504a5b7d395d4acf",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/fixtures/Dialog.fixture.ts": {
+      "id": "OVL-07",
+      "version": "0.3.1",
+      "inputs": "bc6080b0226e22dc",
+      "output": "dac890f6db55a5bf",
       "model": "claude-opus-5-5",
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
@@ -640,6 +766,15 @@
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/fixtures/Listbox.fixture.ts": {
+      "id": "SEL-08",
+      "version": "0.2.0",
+      "inputs": "f546df1ccc80bdf7",
+      "output": "a3ec665c9a3127fc",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/fixtures/Paragraph.fixture.ts": {
       "id": "TYP-03",
       "version": "0.1.0",
@@ -663,6 +798,15 @@
       "version": "0.2.0",
       "inputs": "9d37cc4dbb15f700",
       "output": "03655f1708c8c8db",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/fixtures/Select.fixture.ts": {
+      "id": "SEL-05",
+      "version": "0.2.0",
+      "inputs": "9d1bb76fd9c0f812",
+      "output": "c144f4bd5cae2f2a",
       "model": "claude-opus-5-5",
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
@@ -816,8 +960,8 @@
       "version": "0.2.0",
       "inputs": "0ccc40817b819f0a",
       "output": "897e2461576a3fc4",
-      "model": null,
-      "via": null,
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
     "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Code.kt": {
@@ -1401,8 +1545,8 @@
       "version": "0.2.0",
       "inputs": "0ccc40817b819f0a",
       "output": "d0184048878d8bb8",
-      "model": null,
-      "via": null,
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
     "packages/figma/components/Collapsible.js": {
@@ -1680,8 +1824,8 @@
       "version": "0.2.0",
       "inputs": "0ccc40817b819f0a",
       "output": "7d992935ce018c58",
-      "model": null,
-      "via": null,
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/components/Code.tsx": {
@@ -2391,8 +2535,8 @@
       "version": "0.2.0",
       "inputs": "0ccc40817b819f0a",
       "output": "ee97b78deb9d3777",
-      "model": null,
-      "via": null,
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/Code.css": {
@@ -3435,8 +3579,8 @@
       "version": "0.2.0",
       "inputs": "0ccc40817b819f0a",
       "output": "471275e4ab57171f",
-      "model": null,
-      "via": null,
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
     "packages/swiftui/Sources/Morphical/Components/Code.swift": {
@@ -3739,6 +3883,6 @@
   },
   "contractVersion": "0.3.0",
   "generator": {
-    "morphical": "0852985"
+    "morphical": "4adf1e1"
   }
 }

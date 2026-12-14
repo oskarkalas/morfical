@@ -47,6 +47,11 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
   `[mfTabPanel]`) and Popover, with the behaviors Portal (`MfPortal` directive, hand-written instead of the CDK overlay),
   Positioning, DismissableLayer, FocusScope and RovingFocus. 34 components, 156 scenarios (no partial, N/A or debt), both
   idiom variants pass. `interactions.ts` exports `isFocusVisible()` for Tooltip.
+- Angular (session A3, part 2): Listbox (item component `[mfOption]`, list logic `listboxCore()` shared with Select),
+  Overlay, Alert, Dialog and Select, with the behaviors Typeahead, CollectionSelection and ScrollLock; CloseButton's
+  markup is the internal `mf-close-button-part` reused by Alert and Dialog. The MVP is complete on Angular: 39
+  components, 186 scenarios (all full, no partial, N/A or debt), both idiom variants pass. Platform skill
+  `skills/morphical-angular`, listed with the other platform skills.
 - **Stack idioms** (`idioms` in the platform profile, first on Angular): API-shape choices a project makes so the
   generated components fit its own architecture, without changing the DOM contract or the scenarios. Angular has
   `hostAttributes` (forward `class`, `id`, `aria-*`, `data-*` from the host to the root, or leave them on the host),
@@ -84,6 +89,9 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Fixed
 
+- Angular harness: a model whose spec payload key differs from the prop (`selectedKeys` → `{ keys }`) is found by the
+  output name without `Change`; `mount` resets the sequential focus navigation starting point (the intermittent failure
+  of SYS-01 `switch-keeps-focus` when a previous test's focused layer was removed on the shared page).
 - Angular harness: a `model()` output is subscribed through the model signal (the instance has no `<prop>Change` property).
 - Compose, SwiftUI and React Native mapped a typography token to the first family in its list. A named font that is not
   installed ("JetBrains Mono") fell back to the proportional system font, so code text was not monospaced. All three now

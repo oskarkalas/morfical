@@ -1,6 +1,6 @@
 # Morphical
 
-A platform-agnostic design system as a context maintainer (D6): YAML component manifests, tokens and conformance kits that projects use to generate UI on any platform. React, SwiftUI, Compose, React Native and Figma are reference targets; Angular is being added (first components done).
+A platform-agnostic design system as a context maintainer (D6): YAML component manifests, tokens and conformance kits that projects use to generate UI on any platform. React, SwiftUI, Compose, React Native and Figma are reference targets; Angular is being added (MVP complete).
 All repository content (code, specs, docs, changelog, commit messages) is in English.
 
 ## Layout
@@ -31,7 +31,7 @@ All repository content (code, specs, docs, changelog, commit messages) is in Eng
 - `CATALOG.md` – catalog of all components with ID, dependencies, phase and state (☐ ◐ ☑); read by the validator
 - `CHANGELOG.md` – history of changes (section `[Unreleased]` for uncommitted ones)
 - `skills/<name>/SKILL.md` – optional guide skills (D10): `morphical` (based on `docs/guide.md`),
-  `morphical-react|swiftui|compose` (based on `docs/targets/<platform>.md`), `morphical-new-target`; update them when the source changes
+  `morphical-react|swiftui|compose|react-native|angular` (based on `docs/targets/<platform>.md`), `morphical-new-target`; update them when the source changes
 - `.claude-plugin/` (Claude Code plugin and marketplace, icon) and `hooks/` (plugin hook: `check` after a change in
   `<project>/morphical/`); check with `claude plugin validate .`. The maintainer's local development hook is separate in `.claude/hooks/`
 - `docs/` – `cli.md` (installing and using the CLI, also published at morphical.io/docs/cli), `guide.md` (guide from input to components in the project, D10), `generation-flow.md` (decisions D1–D10, processes), `component-spec.md` (how to write a spec), `tokens.md`, `targets.md` (shared generator contract, profiles, status) and `targets/<platform>.md` (React, Angular, SwiftUI, Compose, React Native, Figma; source of the platform skills), `review-mvp.md` (findings from generation for review)

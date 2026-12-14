@@ -82,6 +82,13 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
   const scene = (sceneFixture.nativeElement as HTMLElement).querySelector('[data-testid="mf-scene"]') as HTMLElement;
   // Without the token CSS every var() is empty and a style check would compare two initial values: fail loudly instead.
   if (!getComputedStyle(scene).getPropertyValue('--mf-color-bg-default').trim()) throw new Error('Token CSS (src/generated/tokens.css) is not loaded.');
+  // Test isolation: all test files share one page (isolate: false). When the previous test's focused element was removed,
+  // Chromium keeps the sequential focus navigation starting point where it was (e.g. in a removed layer at the end of
+  // body), and the first Tab of the next test would start there. Focusing and blurring the scene start moves it here,
+  // as on a fresh page.
+  const start = scene.querySelector<HTMLElement>('[data-mf-focus-start]')!;
+  start.focus();
+  start.blur();
   const appRef = TestBed.inject(ApplicationRef);
   const environmentInjector = TestBed.inject(EnvironmentInjector);
   const views: EmbeddedViewRef<unknown>[] = [];
@@ -140,10 +147,11 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
   const events = Object.fromEntries(c.events.map((e) => [e, vi.fn()]));
   const subscriptions = c.events.map((e) => {
     // A model() output emits the bare value; the scenario expects the spec payload ({ checked: true }). The model signal
-    // itself is the output (<prop>Change is its alias in templates, not a property of the instance).
+    // itself is the output (<prop>Change is its alias in templates, not a property of the instance). The model is named by
+    // the output without Change (selectedKeysChange → selectedKeys), not by the payload key ({ keys }).
     const key = c.models?.[e];
     const instance = ref.instance as Record<string, OutputRef<unknown>>;
-    const out = instance[c.outputs[e]] ?? (key ? instance[key] : undefined);
+    const out = instance[c.outputs[e]] ?? (key ? instance[c.outputs[e].replace(/Change$/, '')] : undefined);
     if (!out?.subscribe) throw new Error(`Output ${c.outputs[e]} (event ${e}) is missing on the component.`);
     return out.subscribe((payload) => events[e](key ? { [key]: payload } : payload));
   });

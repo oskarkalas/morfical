@@ -89,7 +89,7 @@ translates it to the web, iOS or Android.
   | React (web) | Vitest in Chromium | 167/167 |
   | SwiftUI (iOS 18+) | XCUITest on the simulator | 81 full, 13 partial, the rest N/A per the iOS profile |
   | Compose (Android) | Robolectric on the JVM | 150 full, 15 partial, 2 N/A |
-  | Angular 22 (web, in progress) | Vitest in Chromium (Angular unit-test builder) | 7 components so far, 25/25 |
+  | Angular 22 (web) | Vitest in Chromium (Angular unit-test builder) | 39 components (MVP complete), 186/186 |
   | Figma | visual scenario checks | 24 components, 28/28 |
 
 - The full catalog (323 items in phases MVP to 3) is in [`CATALOG.md`](CATALOG.md).
@@ -211,7 +211,7 @@ an AI tool in your project finds new specs in `node_modules/morphical` and the C
 
 The process works with any AI tool or none: it is in [`docs/guide.md`](docs/guide.md) and the tools. The `skills/`
 folder adds guide skills (`SKILL.md` format): `morphical` walks you from an image, a Figma file or a conversation to
-verified components, `morphical-react`, `morphical-swiftui`, `morphical-compose` and `morphical-react-native` write code for one platform,
+verified components, `morphical-react`, `morphical-swiftui`, `morphical-compose`, `morphical-react-native` and `morphical-angular` write code for one platform,
 `morphical-new-target` adds a platform. In Claude Code the repository is also a plugin with these skills and a hook
 that checks your project's manifests after every edit:
 

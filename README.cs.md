@@ -90,7 +90,7 @@ platformy.
   | React (web) | Vitest v Chromiu | 167/167 |
   | SwiftUI (iOS 18+) | XCUITest na simulátoru | 81 plně, 13 částečně, zbytek N/A podle profilu iOS |
   | Compose (Android) | Robolectric na JVM | 150 plně, 15 částečně, 2 N/A |
-  | Angular 22 (web, rozpracováno) | Vitest v Chromiu (unit-test builder Angularu) | zatím 7 komponent, 25/25 |
+  | Angular 22 (web) | Vitest v Chromiu (unit-test builder Angularu) | 39 komponent (MVP hotové), 186/186 |
   | Figma | kontrola scénářů vzhledu | 24 komponent, 28/28 |
 
 - Celý katalog (323 položek ve fázích MVP až 3) je v [`CATALOG.md`](CATALOG.md).
@@ -211,7 +211,7 @@ Projekt je zatím ve vývoji (verze `0.0.0`, spec ve stavu `draft`).
 
 Postup funguje s libovolným AI nástrojem i bez něj: je v [`docs/guide.md`](docs/guide.md) a v nástrojích. Složka
 `skills/` přidává skilly průvodce (formát `SKILL.md`): `morphical` provede od obrázku, Figmy nebo rozhovoru
-k ověřeným komponentám, `morphical-react`, `morphical-swiftui`, `morphical-compose` a `morphical-react-native` píšou kód pro jednu platformu,
+k ověřeným komponentám, `morphical-react`, `morphical-swiftui`, `morphical-compose`, `morphical-react-native` a `morphical-angular` píšou kód pro jednu platformu,
 `morphical-new-target` přidá platformu. V Claude Code je repozitář zároveň plugin s těmito skilly a hookem, který po
 každé úpravě zkontroluje manifesty projektu:
 
