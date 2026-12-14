@@ -1,0 +1,23 @@
+/* @morphical-generated TYP-09 List 0.1.0 inputs:44e26fe376ee0aaf output:12de775daf1e4014 */
+/* Markers are drawn here, not typed into the content; the numbering is a CSS counter on the list. */
+.mf-List {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: mf-list-item;
+}
+.mf-List__item {
+  counter-increment: mf-list-item;
+}
+.mf-List__marker[data-marker="bullet"]::before {
+  content: "\2022";
+}
+.mf-List__marker[data-marker="number"]::before {
+  content: counter(mf-list-item) ".";
+}
+.mf-List__marker {
+  flex: none;
+}
+.mf-List__content {
+  min-inline-size: 0;
+}

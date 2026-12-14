@@ -65,3 +65,6 @@ Work in the dependency order printed by `check .`.
 Keyboard, focus, typing and layout scenarios are untestable in Node (no focus model, key events or layout engine);
 they count as passed but are not verified. Check them on a device or simulator with VoiceOver, TalkBack and a hardware
 keyboard before calling a component done, and say so when you could not. See "Pitfalls" in the platform document.
+
+Layout that depends on the container size measures it with `onLayout` (Grid). A view cannot pin itself: Sticky pins
+inside the exported `StickyScrollView`.

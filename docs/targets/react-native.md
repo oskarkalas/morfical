@@ -69,6 +69,12 @@ Pressable, so `onFocus` (hardware keyboard, TV remote) sets `focusVisible`. Sema
 `importantForAccessibility="no-hide-descendants"` and `accessibilityElementsHidden`. The minimum touch target comes
 from `hitSlop` and the `size.target.min` token.
 
+Layout that needs the container size measures it with `onLayout` (Grid: cell width = container width minus the gaps,
+divided by the columns; a percent width before the first layout). A view cannot pin itself, so Sticky (LAY-06) pins
+inside the exported `StickyScrollView`, which pins its Sticky children natively (`stickyHeaderIndices`) and shares the
+scroll offset through context; outside it Sticky stays in the flow and is never `stuck`. Item components that a
+collection needs in its children are exported next to it (`ListItem`, `DescriptionItem`).
+
 ## Presence and collections
 
 `behaviors/presence.ts` (BHV-10) drives an `Animated.Value` from 0 to 1 that Transition maps to its effect (opacity,

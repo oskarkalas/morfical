@@ -1,0 +1,23 @@
+/* @morphical-generated FBK-09 Skeleton 0.1.0 inputs:ff2cc6e1a76518ef output:8ad2a892d4a6a2d6
+   Implementation supplement (D1): a block element and the pulse. The loop duration is not a token yet (open question in
+   docs/tokens.md, shared with Spinner), so it is a multiple of the slow motion duration. The pulse is a slow opacity
+   change between full and opacity.muted, and off with reduced motion. */
+@layer mf-variants {
+  .mf-Skeleton {
+    display: block;
+    box-sizing: border-box;
+    flex: none;
+  }
+  .mf-Skeleton[data-state~="animated"] {
+    animation: mf-skeleton-pulse calc(var(--mf-motion-duration-slow) * 5) ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mf-Skeleton[data-state~="animated"] {
+      animation: none;
+    }
+  }
+}
+
+@keyframes mf-skeleton-pulse {
+  50% { opacity: var(--mf-opacity-muted); }
+}

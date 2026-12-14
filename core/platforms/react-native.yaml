@@ -33,6 +33,8 @@ semantics:
     listBox: list
     option: option
     comboBox: combobox
+    list: list
+    listItem: listitem
     separator: separator
     group: group
     article: article

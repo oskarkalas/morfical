@@ -1,0 +1,9 @@
+/* @morphical-generated PRI-04 Grid 0.1.0 inputs:3c3c88a9aec38459 output:604f35a6f917e4cc */
+/* Equal columns filling row by row in source order; the column count arrives as a custom property on the root. */
+@layer mf-variants {
+  .mf-Grid {
+    display: grid;
+    grid-template-columns: repeat(var(--mf-grid-columns, 2), minmax(0, 1fr));
+    align-items: stretch;
+  }
+}

@@ -95,7 +95,7 @@ Functions:
 
 ## What is produced
 
-Overview of groups (seed `default`, 379 tokens in each mode):
+Overview of groups (seed `default`, 387 tokens in each mode):
 
 | Group | Tokens |
 |---|---|
@@ -113,6 +113,9 @@ Overview of groups (seed `default`, 379 tokens in each mode):
 | `size.dialog.sm / md / lg` | maximum dialog width (400, 560, 720 px), independent of density |
 | `size.tooltip.maxWidth` | maximum tooltip width (320 px), independent of density |
 | `size.arrow.sm / md .width / .height` | overlay arrow: triangle base and height (sm 8 × 4, md 12 × 6 px) |
+| `size.dot.sm / md / lg` | status dot diameter (6, 8, 10 px), StatusIndicator, independent of density |
+| `size.track.sm / md / lg` | progress track height (4, 8, 12 px), ProgressBar |
+| `size.badge.sm / md` | badge height and minimum width (16, 20 px), so one digit is a circle, Badge |
 | `motion.distance.sm` | slide distance in a transition (8 px) |
 | `radius.*`, `radius.control.<size>` | by `shape` (pill = fully rounded controls) |
 | `border.width.*` | thicker control borders in highContrast |
@@ -129,7 +132,6 @@ Overview of groups (seed `default`, 379 tokens in each mode):
 - **Exact DTCG value formats** (color as hex vs. an object with a color space) will be fixed with the first generator.
 - **Recipe schema.** The recipe is internal for now and only the engine validates it.
 - **Multiple brands.** One `brand/seed.yaml` for now. For multiple brands: `brands/<id>/seed.yaml`, the output is already split by `brand.id`.
-- Breakpoints, z-index and layout grid (FND-10 to 12, phase 1) are not covered by the recipe yet.
 - ~~Accent color~~ → `color.accent` (palette and intent `accent`). A very light accent (lime `#C7E37A` in the
   GardenHut sample) lands exactly on step 200 in the palette, but the intent's solid background (`solid`, step 600) is
   darker for text contrast (olive `#647A00`). The exact hue is in `color.palette.accent.200` and in the `soft` states;

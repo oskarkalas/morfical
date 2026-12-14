@@ -1,0 +1,22 @@
+/* @morphical-generated FBK-14 StatusIndicator 0.1.0 inputs:cc83fd6060e29fd2 output:06cc9db12f0d6f71 */
+/* The dot keeps its size in the row; the hidden label is clipped to 1 px but stays rendered and in the accessibility tree (technique of PRI-14, never display none or aria-hidden). */
+@layer mf-variants {
+  .mf-StatusIndicator {
+    position: relative;
+  }
+  .mf-StatusIndicator .mf-StatusIndicator__dot {
+    flex: none;
+  }
+  .mf-StatusIndicator .mf-StatusIndicator__hiddenLabel {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

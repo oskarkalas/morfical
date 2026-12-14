@@ -1,0 +1,153 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: FBK-09
+name: Skeleton
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: A muted placeholder in the shape of content that is still loading (a text line, a block or a circle), with a calm pulse.
+description: >
+  Holds the place of content with a known layout (a card, a list row, an avatar) so the screen does not jump when it
+  arrives. It is decoration: the loading region around it carries the busy state for assistive technologies. Loading
+  without a known layout is a Spinner (FBK-08) or a ProgressBar (FBK-05).
+rationale: A placeholder must keep the layout stable without adding noise for screen reader users or motion for people who asked for less.
+
+dependsOn:
+  - FND-01   # Color
+  - FND-02   # Typography – text line height
+  - FND-04   # Sizing
+  - FND-05   # Radius
+  - FND-09   # Motion
+
+anatomy:
+  root:
+    role: decoration
+    description: The placeholder shape.
+
+props:
+  shape:
+    type: enum
+    values: [text, rect, circle]
+    default: text
+    description: text = one line of text, full width; rect = fills its container (an image, a card); circle = an avatar or icon.
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+    description: text = the line of typography.size.<size>; circle = the diameter of size.control.<size>.height. No effect on rect.
+  animated:
+    type: boolean
+    default: true
+    description: Pulses the opacity. Off with reduced motion in any case.
+
+variants:
+  axes: [shape, size]
+
+states:
+  animated:
+    when: { animated: true }
+    priority: 10
+
+visual:
+  base:
+    root:
+      background: "{color.bg.muted}"
+      radius: "{radius.sm}"
+      width: fill
+      height: "{typography.size.$size}"
+  variants:
+    - when: { shape: rect }
+      parts:
+        root:
+          height: fill
+          radius: "{radius.md}"
+    - when: { shape: circle }
+      parts:
+        root:
+          width: "{size.control.$size.height}"
+          height: "{size.control.$size.height}"
+          radius: "{radius.full}"
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  attributes:
+    - name: hidden
+      value: true
+  notes: >
+    The skeleton is hidden from assistive technologies. The container that is loading carries busy (and the content,
+    once there, replaces the skeleton). The pulse is a slow opacity change between full and opacity.muted; with reduced
+    motion it is static.
+
+fixture:
+  description: >
+    A card-sized area the skeleton sits in (a positioned box of a definite width), so a text or rect skeleton has a
+    container to fill.
+  parts:
+    area: The area around the skeleton.
+
+invariants:
+  - id: hidden
+    rule: The skeleton is always hidden from assistive technologies and is never a focus stop.
+    rationale: A screen reader user hears that the region is busy, not a list of empty shapes.
+  - id: shape-tokens
+    rule: The color is color.bg.muted; the size and the radius come from the shape's tokens.
+  - id: reduced-motion
+    rule: With reduced motion the skeleton does not pulse.
+    verifiedBy: review
+
+mustNot:
+  - Give the skeleton a name, a role or text ("Loading…"); the loading region carries busy.
+  - Animate with a moving shimmer gradient that ignores reduced motion.
+  - Keep the skeleton after the content has arrived, or show both.
+
+platforms:
+  react:
+    element: span
+    notes: display block, aria-hidden; the pulse as a CSS animation on opacity, none under @media (prefers-reduced-motion).
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "RoundedRectangle / Circle with .accessibilityHidden(true); the pulse respects accessibilityReduceMotion" }
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "Box with background and shape, Modifier.clearAndSetSemantics {} and an infiniteTransition alpha" }
+  react-native:
+    notes: View with accessibilityElementsHidden and importantForAccessibility no-hide-descendants; the pulse through Animated, static with reduced motion.
+  figma:
+    componentSetName: Skeleton
+    notes: Static shapes; the pulse is a prototype animation.
+
+conformance:
+  - id: hidden
+    title: The skeleton is hidden from assistive technologies and not focusable.
+    covers: [hidden]
+    given: {}
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: attribute, name: hidden, value: true }
+      - { do: tab }
+      - { expect: focused, value: false }
+
+  - id: text-line
+    title: A text skeleton is a full-width line of the text size (also applies to Figma).
+    covers: [shape-tokens]
+    given: { shape: text, size: lg }
+    steps:
+      - { do: render }
+      - { expect: style, property: background, value: "{color.bg.muted}" }
+      - { expect: style, property: height, value: "{typography.size.lg}" }
+      - { expect: style, property: width, value: fill }
+
+  - id: circle
+    title: A circle skeleton has the control height as its diameter (also applies to Figma).
+    covers: [shape-tokens]
+    given: { shape: circle, size: sm }
+    steps:
+      - { do: render }
+      - { expect: style, property: width, value: "{size.control.sm.height}" }
+      - { expect: style, property: radius, value: "{radius.full}" }

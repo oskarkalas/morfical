@@ -275,6 +275,13 @@ part in a node prop. `<ng-template mfPart="field" mfPartValue="mf-field">` makes
 refers to a scene element by id). The scene markup around `<ng-content />` is where the component under test goes;
 elements a scenario targets carry `data-fixture="<name>"`. The fixture host is `display: contents` as well.
 
+The accessible name of an element with no name of its own whose role reads its content (`generic`, `listitem`, `term`,
+`definition`, `paragraph`) is the text of its accessible descendants, as a screen reader reads it. `centeredOn` compares
+centers on the axis on which target and `of` do not overlap; a target inside `of` (a Container in the viewport) is
+compared horizontally. A spec whose `fill` width is checked has a positioned fixture area, so the style probe resolves
+`fill` against the same box (Center, Container, Skeleton). Count props (Grid `columns`, Truncate `lines`) have no visual
+property: the component passes them to its own CSS as an inline custom property (`--mf-grid-columns`).
+
 ## Pitfalls
 
 - TypeScript: Angular 22 accepts only TypeScript `>=6.0 <6.1`. Do not move the package into the root workspace.

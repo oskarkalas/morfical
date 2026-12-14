@@ -1,0 +1,8 @@
+/* @morphical-generated PRI-09 Container 0.1.0 inputs:b8404ed40909febc output:31e1499998d692cd */
+/* Centered in the available space; the margin sits inside the maximum width. */
+@layer mf-variants {
+  .mf-Container {
+    box-sizing: border-box;
+    margin-inline: auto;
+  }
+}

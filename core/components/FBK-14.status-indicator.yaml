@@ -1,0 +1,164 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: FBK-14
+name: StatusIndicator
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: A colored status dot with a text label (online, failed, running); the label can be visually hidden but is always there.
+description: >
+  For the state of a person, a service, a job or a device in lists, tables and headers. The color helps scanning, the
+  label carries the meaning. When the context already shows the word (a column header "Status: Online"), the label can be
+  visually hidden. A count or a short word in a pill is a Badge (DAT-03).
+rationale: Color alone never carries meaning (WCAG 1.4.1), so the dot is decoration and the status always has words.
+
+dependsOn:
+  - PRI-14   # VisuallyHidden – hidden label
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-04   # Sizing – size.dot.*
+  - FND-05   # Radius
+
+anatomy:
+  root:
+    role: container
+    description: The dot and the label in a row.
+  dot:
+    role: indicator
+    a11yHidden: true
+    description: The colored dot. Decoration, the label carries the meaning.
+  label:
+    role: text
+    presentWhen: { labelVisible: true }
+    description: The visible status text.
+  hiddenLabel:
+    role: text
+    composes: PRI-14
+    presentWhen: { labelVisible: false }
+    description: The status text for assistive technologies only, when the context shows it already.
+
+props:
+  status:
+    type: enum
+    values: [neutral, info, success, warning, danger]
+    default: neutral
+    description: Picks the dot color from color.intent.<status>.solid.bg.
+  label:
+    type: string
+    required: true
+    change: fixed
+    rationale: The words are the meaning; the dot only repeats it in color.
+    description: The status in words ("Online", "Build failed").
+  labelVisible:
+    type: boolean
+    default: true
+    description: false hides the label visually; it stays in the accessibility tree.
+  size:
+    type: enum
+    values: [sm, md]
+    default: md
+
+variants:
+  axes: [status, size]
+
+visual:
+  base:
+    root:
+      direction: horizontal
+      align: center
+      gap: "{space.2}"
+      width: hug
+    dot:
+      background: "{color.intent.$status.solid.bg}"
+      width: "{size.dot.$size}"
+      height: "{size.dot.$size}"
+      radius: "{radius.full}"
+    label:
+      typography: "{typography.body.$size}"
+      foreground: "{color.fg.default}"
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: The status is read as its label, visible or visually hidden. The dot is hidden from assistive technologies.
+
+invariants:
+  - id: words-always
+    rule: The status is always available as text, the visible label or the visually hidden one.
+    rationale: Color alone does not carry meaning for everyone.
+  - id: dot-decorative
+    rule: The dot is hidden from assistive technologies.
+  - id: dot-tokens
+    rule: The dot color comes from color.intent.<status>.solid.bg, its size from size.dot.<size>, and it is round.
+  - id: not-focusable
+    rule: The indicator is never a focus stop.
+
+mustNot:
+  - Render the dot without a label, or give the dot itself the name.
+  - Animate the dot without respecting reduced motion.
+  - Pick colors outside the intent tokens for a status.
+
+platforms:
+  react:
+    element: span
+    notes: The dot is a span with aria-hidden; the hidden label uses the VisuallyHidden technique (PRI-14).
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "HStack of a Circle (accessibilityHidden) and Text; a hidden label as accessibilityLabel on the HStack" }
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "Row of a Box with CircleShape (no semantics) and BasicText; hidden label through contentDescription" }
+  react-native:
+    notes: The dot View has accessibilityElementsHidden and importantForAccessibility no-hide-descendants.
+  figma:
+    componentSetName: StatusIndicator
+    textProps: [label]
+    booleanProps: [labelVisible]
+
+conformance:
+  - id: visible-label
+    title: The status is read as its label and the dot is hidden.
+    covers: [words-always, dot-decorative]
+    given: { label: Online, status: success }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, value: Online }
+      - { expect: attribute, target: dot, name: hidden, value: true }
+      - { expect: visible, target: label, value: true }
+
+  - id: hidden-label
+    title: A visually hidden label is still read.
+    covers: [words-always]
+    given: { label: Online, status: success, labelVisible: false }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: present, target: label, value: false }
+      - { expect: present, target: hiddenLabel, value: true }
+      - { expect: accessibleName, value: Online }
+
+  - id: tokens
+    title: The dot is bound to the status and size tokens (also applies to Figma).
+    covers: [dot-tokens]
+    given: { label: Failed, status: danger, size: md }
+    steps:
+      - { do: render }
+      - { expect: style, target: dot, property: background, value: "{color.intent.danger.solid.bg}" }
+      - { expect: style, target: dot, property: width, value: "{size.dot.md}" }
+      - { expect: style, target: dot, property: radius, value: "{radius.full}" }
+
+  - id: not-focusable
+    title: The indicator is not a focus stop.
+    covers: [not-focusable]
+    given: { label: Online }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: focused, value: false }

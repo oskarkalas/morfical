@@ -1,0 +1,122 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: TYP-11
+name: Truncate
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Shows text clamped to a number of lines with an ellipsis, while assistive technologies always get the full text.
+description: >
+  For titles in cards and table cells, previews and descriptions with limited room. Clamping is visual only: the full
+  text stays the accessible text and can be selected and copied. A "more" toggle that expands the text, and an overflow
+  state for tooltips, follow as minor versions (Overflow detection, BHV-20, phase 2).
+rationale: Clamping is a visual compromise for space, so it must never cost the meaning of the text for someone who does not see it.
+
+dependsOn:
+  - TYP-01   # Text
+  - FND-02   # Typography
+
+anatomy:
+  root:
+    role: text
+    composes: TYP-01
+    description: The clamped text.
+
+props:
+  children:
+    type: node
+    required: true
+    description: The text, plain or with inline formatting.
+  lines:
+    type: integer
+    default: 1
+    description: Maximum number of visible lines; the last visible line ends with an ellipsis when the text is longer.
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+
+variants:
+  axes: [size]
+
+visual:
+  base:
+    root:
+      typography: "{typography.body.$size}"
+      foreground: "{color.fg.default}"
+      width: fill
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: The clamp hides lines visually only; screen readers read the whole text and text selection copies the whole text.
+
+fixture:
+  description: A sentence long enough to need three lines in a narrow column.
+  parts:
+    content: Text "Morphical keeps the specification, the tokens and the tests of every component in one place, so each platform builds the same thing."
+
+invariants:
+  - id: full-accessible-text
+    rule: The accessible text is always the full text, however many lines are visible.
+    rationale: A clamp is a layout decision, not an editorial one.
+  - id: clamps-to-lines
+    rule: At most lines lines are visible and the last visible line ends with an ellipsis when text is hidden.
+    verifiedBy: review
+  - id: body-style
+    rule: The text uses typography.body.<size> and the default foreground from tokens.
+  - id: not-focusable
+    rule: Truncate is not a focus stop.
+
+mustNot:
+  - Cut the string in code (substring plus "…"). The full text must stay in the tree.
+  - Clamp by a fixed height in units other than lines.
+  - Show the full text only in a native tooltip as the sole way to read it.
+
+platforms:
+  react:
+    element: span
+    notes: display -webkit-box, -webkit-box-orient vertical, -webkit-line-clamp from lines (inline custom property), overflow hidden; one line with text-overflow ellipsis and white-space nowrap.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Text.lineLimit(lines).truncationMode(.tail)" }
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "BasicText(maxLines = lines, overflow = TextOverflow.Ellipsis)" }
+  react-native:
+    notes: Text numberOfLines = lines with ellipsizeMode tail; the accessible text stays the full string.
+  figma:
+    notes: Text layer with "Truncate text" and a maximum line count.
+
+conformance:
+  - id: full-text
+    title: The accessible text is the full text even when clamped to one line.
+    covers: [full-accessible-text]
+    given: { children: content, lines: 1 }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, value: "Morphical keeps the specification, the tokens and the tests of every component in one place, so each platform builds the same thing." }
+
+  - id: tokens
+    title: The text uses the body style from tokens (also applies to Figma).
+    covers: [body-style]
+    given: { children: content, size: sm }
+    steps:
+      - { do: render }
+      - { expect: style, property: typography, value: "{typography.body.sm}" }
+      - { expect: style, property: foreground, value: "{color.fg.default}" }
+
+  - id: not-focusable
+    title: Truncate is not a focus stop.
+    covers: [not-focusable]
+    given: { children: content }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: focused, value: false }

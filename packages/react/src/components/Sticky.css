@@ -1,0 +1,12 @@
+/* @morphical-generated LAY-06 Sticky 0.1.0 inputs:f8c9d8e766307008 output:a2102b8f8d865422 */
+/* Native sticky positioning on the sticky layer. */
+.mf-Sticky {
+  position: sticky;
+  z-index: var(--mf-layer-sticky);
+}
+.mf-Sticky[data-edge="top"] {
+  inset-block-start: 0;
+}
+.mf-Sticky[data-edge="bottom"] {
+  inset-block-end: 0;
+}

@@ -1,0 +1,164 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: MED-12
+name: Logo
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: The brand logo as one image with the brand name, full or as a symbol, at a token height and in the default or inverse color.
+description: >
+  For app bars, footers, sign-in screens and loading screens. The artwork is the project's own and comes through the
+  logoArtwork adapter (D13); Morphical ships no brand artwork. Without the adapter the logo falls back to a wordmark:
+  the brand name in the heading style (full) or its first letter in a rounded square (symbol). A clickable logo is
+  wrapped in a Link by the parent; LogoCloud (MKT-05) shows partner logos.
+rationale: The logo is the brand's, not the design system's, so the system fixes only how it is sized, colored and announced, and the project plugs in the artwork.
+
+dependsOn:
+  - FND-01   # Color
+  - FND-02   # Typography – wordmark fallback
+  - FND-04   # Sizing – size.control.*.height
+  - FND-05   # Radius – symbol fallback
+
+anatomy:
+  root:
+    role: container
+    description: The logo as one image.
+  artwork:
+    role: slot
+    a11yHidden: true
+    description: The project's artwork from the logoArtwork adapter, or the fallback wordmark or monogram. The root carries the name.
+
+props:
+  label:
+    type: string
+    required: true
+    change: fixed
+    rationale: The brand name is the logo's meaning for anyone who does not see it.
+    description: The brand name, the accessible name and the fallback wordmark.
+  variant:
+    type: enum
+    values: [full, symbol]
+    default: full
+    description: full = symbol with wordmark; symbol = the mark alone (small spaces, favicons, collapsed navigation).
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+    description: Height from size.control.<size>.height, so the logo lines up with controls in a bar.
+  tone:
+    type: enum
+    values: [default, inverse]
+    default: default
+    description: inverse for dark or brand-colored backgrounds. A single-color artwork takes the foreground color.
+
+variants:
+  axes: [variant, size, tone]
+
+visual:
+  base:
+    root:
+      height: "{size.control.$size.height}"
+      foreground: "{color.fg.$tone}"
+      width: hug
+    artwork:
+      typography: "{typography.heading.sm}"
+      height: fill
+  variants:
+    - when: { variant: symbol }
+      parts:
+        artwork:
+          width: "{size.control.$size.height}"
+          radius: "{radius.md}"
+
+a11y:
+  role: image
+  accessibleName:
+    required: true
+    sources: [label]
+  focus:
+    focusable: false
+  notes: >
+    The logo is one image named by the brand name; the artwork and any text inside it are hidden, so the name is read
+    once. Inside a link to the home page the link's name is the brand name as well (the parent decides, e.g. "Acme, home").
+
+adapters:
+  logoArtwork:
+    description: The project's logo artwork (vector) for a variant and tone. Single-color artwork uses the current foreground color.
+    params:
+      variant: { type: enum, values: [full, symbol] }
+      tone: { type: enum, values: [default, inverse] }
+    returns: node
+    fallback: Wordmark from label in typography.heading.sm (full), or the first letter of label centered in a rounded square (symbol).
+
+invariants:
+  - id: one-image
+    rule: The logo is one image whose accessible name is the label; its artwork is hidden from assistive technologies.
+  - id: height-from-tokens
+    rule: The height is size.control.<size>.height and the color the foreground of the tone.
+  - id: artwork-from-adapter
+    rule: Artwork comes only from the logoArtwork adapter or the fallback, never from a file referenced in the component.
+    verifiedBy: review
+  - id: not-focusable
+    rule: The logo is not a focus stop; a clickable logo is a Link around it.
+
+mustNot:
+  - Embed brand artwork or a file path in the component code. It belongs to the project, through logoArtwork.
+  - Stretch or recolor multi-color artwork; only single-color artwork follows the tone.
+  - Make the logo itself interactive.
+
+platforms:
+  react:
+    element: span
+    notes: role img with aria-label on the root; the artwork (SVG or the fallback text) has aria-hidden.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Image or the fallback Text in an HStack, .accessibilityElement(children: .ignore) + .accessibilityLabel(label) + .accessibilityAddTraits(.isImage)" }
+  compose:
+    notes: Box with semantics contentDescription = label and role Image; children cleared from semantics.
+  react-native:
+    notes: View with role image and accessibilityLabel; children hidden (importantForAccessibility no-hide-descendants).
+  figma:
+    componentSetName: Logo
+    notes: The project's logo components are swapped into the artwork slot; the fallback wordmark is a text layer.
+
+conformance:
+  - id: role-and-name
+    title: The logo is one image named by the brand name.
+    covers: [one-image]
+    given: { label: Acme }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, value: image }
+      - { expect: accessibleName, value: Acme }
+      - { expect: attribute, target: artwork, name: hidden, value: true }
+
+  - id: symbol-name
+    title: The symbol variant keeps the brand name.
+    covers: [one-image]
+    given: { label: Acme, variant: symbol }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, value: Acme }
+      - { expect: present, target: artwork, value: true }
+
+  - id: tokens
+    title: Height and color come from tokens (also applies to Figma).
+    covers: [height-from-tokens]
+    given: { label: Acme, size: lg, tone: inverse }
+    steps:
+      - { do: render }
+      - { expect: style, property: height, value: "{size.control.lg.height}" }
+      - { expect: style, property: foreground, value: "{color.fg.inverse}" }
+
+  - id: not-focusable
+    title: The logo is not a focus stop.
+    covers: [not-focusable]
+    given: { label: Acme }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: focused, value: false }

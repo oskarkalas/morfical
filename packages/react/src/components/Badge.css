@@ -1,0 +1,5 @@
+/* @morphical-generated DAT-03 Badge 0.1.0 inputs:eb1d4b7125875a3b output:20be22992d5530e9 */
+/* Counts keep a steady width while they change. */
+.mf-Badge {
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,173 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: DAT-08
+name: DescriptionList
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Pairs of a term and its details (key and value), stacked or side by side, with the term read before its details.
+description: >
+  For record details, order summaries, settings overviews and metadata. Each item is one term with its details; the
+  details can be text or inline content (a Badge, a Link). A table of many records with columns is Table (DAT-15).
+rationale: Key–value pairs appear on almost every detail screen, and the term must always be read right before its value, or the value loses its meaning.
+
+dependsOn:
+  - TYP-01   # Text
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+
+anatomy:
+  root:
+    role: container
+    description: The list of pairs.
+  item:
+    role: container
+    repeat: true
+    description: One pair of a term and its details. Repeated for each child.
+  term:
+    parent: item
+    role: text
+    composes: TYP-01
+    description: The key.
+  details:
+    parent: item
+    role: slot
+    description: The value, text or inline content.
+
+props:
+  children:
+    type: node
+    required: true
+    description: The items, each with a term and its details.
+  layout:
+    type: enum
+    values: [stacked, inline]
+    default: stacked
+    description: stacked puts the details below the term (narrow areas), inline next to it (wide areas, short values).
+  size:
+    type: enum
+    values: [sm, md]
+    default: md
+
+variants:
+  axes: [layout, size]
+
+visual:
+  base:
+    root:
+      direction: vertical
+      gap: "{space.stack.md}"
+      align: stretch
+      width: fill
+    item:
+      direction: vertical
+      gap: "{space.1}"
+      align: stretch
+    term:
+      typography: "{typography.label.$size}"
+      foreground: "{color.fg.muted}"
+    details:
+      typography: "{typography.body.$size}"
+      foreground: "{color.fg.default}"
+  variants:
+    - when: { layout: inline }
+      parts:
+        item:
+          direction: horizontal
+          gap: "{space.inline.lg}"
+          align: baseline
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: >
+    The pairs keep their native term and details semantics where the platform has them (a description list on the web),
+    so the term is announced as the term of the value. Where it has none, each item reads as the term followed by its
+    details.
+
+fixture:
+  description: Two pairs.
+  parts:
+    items: Pairs "Status" – "Active" and "Plan" – "Team".
+    termA: Term "Status".
+    detailsA: Details "Active".
+    termB: Term "Plan".
+    detailsB: Details "Team".
+
+invariants:
+  - id: term-before-details
+    rule: In every layout the term comes before its details in the reading order and on screen (above or at the start).
+    rationale: A value read before its key, or next to the wrong key, means something else.
+  - id: term-muted
+    rule: The term uses the label style and the muted foreground, the details the body style and the default foreground.
+  - id: pairs-in-order
+    rule: Pairs follow their source order, one below the other, with the gap from tokens.
+  - id: not-focusable
+    rule: The list adds no focus stop; only interactive content in the details is focusable.
+
+mustNot:
+  - Render the pairs as a table or a grid of independent cells that loses the term–details relation.
+  - Put the term after its details, or align them so a value sits next to another term.
+  - Use the list for editable fields. A form is FormField (FRM-02).
+
+platforms:
+  react:
+    element: dl
+    notes: Each item is a div grouping dt and dd (allowed inside dl). The inline layout keeps dt and dd in one row with the gap.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "LabeledContent per pair, in a VStack; ViewThatFits or a layout prop for stacked or inline" }
+  compose:
+    notes: Column of pairs; each pair is merged for accessibility (mergeDescendants) so the term and details are read together.
+  react-native:
+    notes: View rows; each pair is one accessible element (accessible true) whose text is the term followed by the details.
+  figma:
+    componentSetName: DescriptionList
+    notes: Auto layout of pairs; layout is a variant (vertical or horizontal pair).
+
+conformance:
+  - id: stacked
+    title: In the stacked layout the details are below the term.
+    covers: [term-before-details, pairs-in-order]
+    given: { children: items }
+    platforms: { exclude: [figma], reason: Runtime layout. }
+    steps:
+      - { do: render }
+      - { expect: geometry, target: detailsA, relation: below, of: termA }
+      - { expect: geometry, target: termB, relation: below, of: detailsA }
+
+  - id: inline
+    title: In the inline layout the details are next to the term.
+    covers: [term-before-details]
+    given: { children: items, layout: inline }
+    platforms: { exclude: [figma], reason: Runtime layout. }
+    steps:
+      - { do: render }
+      - { expect: geometry, target: detailsA, relation: after, of: termA }
+      - { expect: geometry, target: termB, relation: below, of: termA }
+
+  - id: tokens
+    title: Term and details are styled from tokens (also applies to Figma).
+    covers: [term-muted, pairs-in-order]
+    given: { children: items }
+    steps:
+      - { do: render }
+      - { expect: style, property: gap, value: "{space.stack.md}" }
+      - { expect: style, target: term, property: foreground, value: "{color.fg.muted}" }
+      - { expect: style, target: term, property: typography, value: "{typography.label.md}" }
+      - { expect: style, target: details, property: typography, value: "{typography.body.md}" }
+
+  - id: not-focusable
+    title: The list is not a focus stop.
+    covers: [not-focusable]
+    given: { children: items }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: focused, value: false }

@@ -1,0 +1,28 @@
+/* @morphical-generated LAY-06 Sticky 0.1.0 inputs:f8c9d8e766307008 output:835073bfdd78e720 */
+/* Native sticky positioning on the layer token; the one-pixel sentinel (before the root for top, after it for bottom) feeds the stuck state. */
+@layer mf-variants {
+  .mf-Sticky {
+    display: flow-root; /* contains the margins of its content, so the root starts exactly where the sentinel ends */
+    position: sticky;
+    z-index: var(--mf-layer-sticky);
+    box-sizing: border-box;
+  }
+  .mf-Sticky[data-edge="top"] {
+    inset-block-start: 0;
+  }
+  .mf-Sticky[data-edge="bottom"] {
+    inset-block-end: 0;
+  }
+  .mf-Sticky__sentinel {
+    display: block;
+    block-size: 1px;
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .mf-Sticky__sentinel[data-edge="top"] {
+    margin-block-end: -1px;
+  }
+  .mf-Sticky__sentinel[data-edge="bottom"] {
+    margin-block-start: -1px;
+  }
+}

@@ -60,10 +60,20 @@ if (!fs.existsSync(path.join(ROOT, 'build/tokens'))) {
   const tok = run(process.execPath, ['tools/derive-tokens.mjs']);
   if (tok.code) { console.log(`✗ tokens\n${tail(tok.out, 15)}`); process.exit(1); }
 }
-const gen = run(process.execPath, ['tools/generate/index.mjs']);
-if (gen.code) { console.log(`✗ generate\n${tail(gen.out, 15)}`); process.exit(1); }
-const stale = gen.out.split('\n').filter((l) => l.includes('⚠ stale:') && [...ids].some((id) => l.includes(` ${id} `)));
-for (const l of stale) console.log(`⚠ ${l.trim().replace(/^⚠\s*/, '')} (header hash: run npm run stamp after review)`);
+// Only the selected targets are regenerated, so runs for different targets can go in parallel (each target generator
+// rewrites only its own package). Tokens are not regenerated (npm run generate or check does that).
+const GENERATORS = { react: ['react.mjs', 'generateReact'], 'react-native': ['react-native.mjs', 'generateReactNative'], angular: ['angular.mjs', 'generateAngular'] };
+for (const t of targets) {
+  const [file, fn] = GENERATORS[t];
+  let r;
+  try { r = (await import(`./generate/${file}`))[fn](); }
+  catch (e) { console.log(`✗ ${t.padEnd(12)} generate: ${e.message}`); process.exit(1); }
+  // A new file with a placeholder input hash (inputs:0000000000000000; the generator accepts only hex) is expected until
+  // the stamp at the end of the session.
+  for (const l of r.report.stale.filter((l) => [...ids].some((id) => l.includes(` ${id} `)) && !/\((HASH|0+) →/.test(l))) {
+    console.log(`⚠ ${t.padEnd(12)} stale: ${l} (manifest changed since the stamp)`);
+  }
+}
 
 fs.mkdirSync(OUT, { recursive: true });
 for (const t of targets) {

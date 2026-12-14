@@ -1,0 +1,31 @@
+/* @morphical-generated FBK-05 ProgressBar 0.1.0 inputs:d248f1f4c3565bc4 output:d05006589002dab2 */
+/* The fill length (determinate) and the moving segment (indeterminate). The loop duration is not a token yet (shared with Spinner). */
+.mf-ProgressBar {
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.mf-ProgressBar__fill {
+  display: block;
+  inline-size: var(--mf-progress-value, 0%);
+  transition: inline-size var(--mf-motion-duration-fast) var(--mf-motion-easing-standard);
+}
+.mf-ProgressBar[data-state~="indeterminate"] .mf-ProgressBar__fill {
+  inline-size: 40%;
+  transition: none;
+  animation: mf-progress-move 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mf-ProgressBar__fill {
+    transition: none;
+  }
+  .mf-ProgressBar[data-state~="indeterminate"] .mf-ProgressBar__fill {
+    animation: mf-progress-pulse 1.6s ease-in-out infinite;
+  }
+}
+@keyframes mf-progress-move {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+@keyframes mf-progress-pulse {
+  50% { opacity: 0.4; }
+}

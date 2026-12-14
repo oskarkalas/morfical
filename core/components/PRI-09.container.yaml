@@ -1,0 +1,140 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: PRI-09
+name: Container
+kind: primitive
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Limits content to a maximum width from the layout grid, centers it in the available space and keeps the page margin.
+description: >
+  The outer frame of a page or section: content never runs wider than a readable layout width and never touches the
+  window edge. The width comes from layout.container.* (FND-12). The margin is the compact layout margin in this
+  version; a margin per window size class follows with MediaQuery (BHV-23) as a minor version.
+rationale: Page width and page margins are layout decisions of the brand, so every screen takes them from the same tokens instead of its own numbers.
+
+dependsOn:
+  - FND-03   # Spacing
+  - FND-12   # Layout grid – layout.container.*, layout.<class>.margin
+
+anatomy:
+  root:
+    role: container
+    description: Frame with a maximum width, centered in its parent.
+
+props:
+  children:
+    type: node
+    required: true
+  size:
+    type: enum
+    values: [sm, md, lg, xl]
+    default: lg
+    description: Maximum width from layout.container.<size>.
+  padded:
+    type: boolean
+    default: true
+    description: Keeps the page margin on both sides. false for content that reaches the edge (a full-bleed image inside a section).
+
+variants:
+  axes: [size]
+
+visual:
+  base:
+    root:
+      maxWidth: "{layout.container.$size}"
+      width: fill
+      paddingX: "{layout.compact.margin}"
+  variants:
+    - when: { padded: false }
+      parts:
+        root:
+          paddingX: none
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: The container adds no role, name or focus stop and does not change the reading order.
+
+fixture:
+  description: A paragraph of content inside the container.
+  parts:
+    content: Text "Page content".
+
+invariants:
+  - id: width-from-tokens
+    rule: The maximum width is layout.container.<size> and the margin is the layout margin; no width or margin is written in the code.
+  - id: centered
+    rule: When the available space is wider than the maximum width, the container is centered in it.
+  - id: no-semantics
+    rule: The container adds no role, name or focus stop.
+
+mustNot:
+  - Write a width, breakpoint or margin value into the code.
+  - Center with margins computed from the window size.
+  - Add a background, border or shadow. A visible area is a Surface (PRI-10) or a Section.
+
+platforms:
+  react:
+    element: div
+    notes: margin-inline auto for the centering, box-sizing border-box so the margin is inside the maximum width.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "frame(maxWidth:) inside a frame(maxWidth: .infinity) + horizontal padding" }
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "Box(fillMaxWidth, contentAlignment TopCenter) with widthIn(max) and horizontal padding" }
+  react-native:
+    notes: alignSelf center with maxWidth and width 100%.
+  figma:
+    notes: Auto layout frame with a maximum width and horizontal padding, centered in its parent.
+
+conformance:
+  - id: tokens
+    title: The width and the margin come from the layout tokens (also applies to Figma).
+    covers: [width-from-tokens]
+    given: { children: content }
+    steps:
+      - { do: render }
+      - { expect: style, property: maxWidth, value: "{layout.container.lg}" }
+      - { expect: style, property: paddingX, value: "{layout.compact.margin}" }
+      - { expect: style, property: width, value: fill }
+
+  - id: size
+    title: size picks the container width.
+    covers: [width-from-tokens]
+    given: { children: content, size: sm }
+    steps:
+      - { do: render }
+      - { expect: style, property: maxWidth, value: "{layout.container.sm}" }
+
+  - id: unpadded
+    title: Without padding the content reaches the edges.
+    given: { children: content, padded: false }
+    steps:
+      - { do: render }
+      - { expect: style, property: paddingX, value: none }
+
+  - id: centered
+    title: In a wide window the container is centered.
+    covers: [centered]
+    given: { children: content, size: sm }
+    platforms: { exclude: [figma], reason: Runtime layout. }
+    steps:
+      - { do: render }
+      - { do: resize, width: wide }
+      - { expect: geometry, relation: centeredOn, of: viewport }
+
+  - id: no-semantics
+    title: The container has no role and is not a focus stop.
+    covers: [no-semantics]
+    given: { children: content }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: role, value: none }
+      - { do: tab }
+      - { expect: focused, value: false }

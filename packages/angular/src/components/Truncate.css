@@ -1,0 +1,13 @@
+/* @morphical-generated TYP-11 Truncate 0.1.0 inputs:09412f9256eb9dcf output:84e8cbb3a8962abc */
+/* Clamp to --mf-truncate-lines (set on the root) with an ellipsis; the text stays whole in the DOM. */
+@layer mf-variants {
+  .mf-Truncate {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--mf-truncate-lines, 1);
+    line-clamp: var(--mf-truncate-lines, 1);
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    box-sizing: border-box;
+  }
+}

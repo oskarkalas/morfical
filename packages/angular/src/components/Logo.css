@@ -1,0 +1,19 @@
+/* @morphical-generated MED-12 Logo 0.1.0 inputs:847c0613eb2d5ab1 output:1f8f200e72f4adf6 */
+/* Fallback artwork (the logoArtwork adapter is not implemented): the wordmark as text, the monogram centered in a rounded square outlined in the current color. */
+@layer mf-variants {
+  .mf-Logo {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+  }
+  .mf-Logo .mf-Logo__artwork {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    white-space: nowrap;
+  }
+  .mf-Logo[data-variant="symbol"] .mf-Logo__artwork {
+    justify-content: center;
+    border: var(--mf-border-width-control) solid currentColor;
+  }
+}

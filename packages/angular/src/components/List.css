@@ -1,0 +1,27 @@
+/* @morphical-generated TYP-09 List 0.1.0 inputs:44e26fe376ee0aaf output:e0ac3d637ac03872 */
+/* The list's own element carries no browser markers; the marker part draws the bullet or the number from a counter. */
+@layer mf-variants {
+  .mf-List {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: mf-list-item;
+  }
+  .mf-List .mf-List__item {
+    list-style: none;
+    counter-increment: mf-list-item;
+  }
+  .mf-List[data-marker="bullet"] .mf-List__marker::before {
+    content: "\2022";
+  }
+  .mf-List[data-marker="number"] .mf-List__marker::before {
+    content: counter(mf-list-item) ".";
+  }
+  .mf-List .mf-List__marker {
+    flex: none;
+  }
+  .mf-List .mf-List__content {
+    min-inline-size: 0;
+    flex: 1 1 auto;
+  }
+}

@@ -68,12 +68,12 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | PRI-01 | Box | Base container with token props (padding, bg, radius…) | FND-* | MVP | ☑ |
 | PRI-02 | Stack | Vertical/horizontal layout with a gap | PRI-01, FND-03 | MVP | ☑ |
 | PRI-03 | Inline / Cluster | Inline layout with wrapping | PRI-01, FND-03 | MVP | ☑ |
-| PRI-04 | Grid | Grid of columns/rows, responsive | PRI-01, FND-12 | 1 | ☐ |
+| PRI-04 | Grid | Grid of columns/rows, responsive | PRI-01, FND-12 | 1 | ☑ |
 | PRI-05 | Center | Centers content | PRI-01 | 1 | ☑ |
 | PRI-06 | Spacer | Flexible/fixed space | FND-03 | 1 | ☑ |
 | PRI-07 | Divider / Separator | Horizontal/vertical divider, with a label | FND-01, FND-02, FND-03, FND-06 | MVP | ☑ |
 | PRI-08 | AspectRatio | Keeps an aspect ratio | PRI-01 | 1 | ☐ |
-| PRI-09 | Container | Max width + page margins | FND-12 | 1 | ☐ |
+| PRI-09 | Container | Max width + page margins | FND-12 | 1 | ☑ |
 | PRI-10 | Surface / Paper | Surface with background, border and elevation | PRI-01, FND-01, FND-03, FND-05, FND-06, FND-07 | MVP | ☑ |
 | PRI-11 | ScrollArea | Styleable scroll area | PRI-01 | 1 | ☐ |
 | PRI-12 | Pressable | Unstyled interactive element | BHV-01 | MVP | ☑ |
@@ -96,9 +96,9 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | TYP-06 | Code | Inline code | TYP-01 | 1 | ◐ |
 | TYP-07 | Kbd | Key / shortcut | TYP-01 | 1 | ◐ |
 | TYP-08 | Blockquote | Quote with author | TYP-01 | 2 | ☐ |
-| TYP-09 | List | Bulleted/numbered list | TYP-01 | 1 | ☐ |
+| TYP-09 | List | Bulleted/numbered list | TYP-01 | 1 | ◐ |
 | TYP-10 | Mark / Highlight | Highlighting part of a text (e.g. a search match) | TYP-01 | 2 | ☐ |
-| TYP-11 | Truncate / LineClamp | Clamping to N lines with "more" | TYP-01 | 1 | ☐ |
+| TYP-11 | Truncate / LineClamp | Clamping to N lines with "more" | TYP-01 | 1 | ◐ |
 | TYP-12 | Prose / RichText | Styling arbitrary HTML/Markdown content | TYP-01–10 | 2 | ☐ |
 | TYP-13 | FormattedNumber | Localized number, currency, percent, units | BHV-14 | 1 | ☐ |
 | TYP-14 | FormattedDate | Localized date/time | BHV-14 | 1 | ☐ |
@@ -252,16 +252,16 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | FBK-02 | Banner | Page-wide announcement bar | FBK-01 | 1 | ☐ |
 | FBK-03 | Toast | Temporary notification, queue, position, action, pause on hover | BHV-03, BHV-12, BHV-10, ACT-09 | 1 | ☐ |
 | FBK-04 | Snackbar | Mobile toast variant with a single action | FBK-03 | 2 | ☐ |
-| FBK-05 | ProgressBar | Linear progress (determinate/indeterminate) | FND-01 | 1 | ☐ |
+| FBK-05 | ProgressBar | Linear progress (determinate/indeterminate) | FND-01 | 1 | ◐ |
 | FBK-06 | ProgressCircle | Circular progress with value | FND-01 | 2 | ☐ |
 | FBK-07 | Meter | Gauge for a value in a range (quota, password strength) | FBK-05 | 2 | ☐ |
 | FBK-08 | Spinner | Loading indicator | FND-04, FND-09 | MVP | ☑ |
-| FBK-09 | Skeleton | Content shape placeholder while loading | FND-09 | 1 | ☐ |
+| FBK-09 | Skeleton | Content shape placeholder while loading | FND-09 | 1 | ◐ |
 | FBK-10 | LoadingOverlay | Overlay of an area while loading | OVL-06, FBK-08 | 2 | ☐ |
 | FBK-11 | EmptyState | Empty state: `media` slot (default icon, illustration from phase 2), text and action | TYP-02, ACT-01, PRI-15 | 1 | ☐ |
 | FBK-12 | ErrorState | Error state with retry | FBK-11 | 1 | ☐ |
 | FBK-13 | ResultPage | Operation result (success/failure/403/404/500) | FBK-11 | 2 | ☐ |
-| FBK-14 | StatusIndicator / Dot | Colored status dot (online, error, running) | FND-01 | 1 | ☐ |
+| FBK-14 | StatusIndicator / Dot | Colored status dot (online, error, running) | FND-01, PRI-14 | 1 | ◐ |
 | FBK-15 | NotificationCenter | Notification panel/list, unread, actions | OVL-01, DAT-10, DAT-03 | 3 | ☐ |
 | FBK-16 | OfflineIndicator | Connection loss warning | FBK-02 | 3 | ☐ |
 | FBK-17 | InlineConfirmation | Short in-place action confirmation ("Saved ✓") | BHV-12, PRI-17 | 2 | ☐ |
@@ -272,12 +272,12 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 |---|---|---|---|---|---|
 | DAT-01 | Avatar | User image/initials/icon, status | PRI-16, FBK-14 | 1 | ☐ |
 | DAT-02 | AvatarGroup | Avatar group with "+N" | DAT-01, BHV-20 | 2 | ☐ |
-| DAT-03 | Badge | Counter / small indicator on an element | TYP-01 | 1 | ☐ |
+| DAT-03 | Badge | Counter / small indicator on an element | TYP-01 | 1 | ◐ |
 | DAT-04 | Tag / Label | Category/status label (colors, icon) | TYP-01, PRI-15 | 1 | ☐ |
 | DAT-05 | Chip (removable) | Removable label (tags, filters) | DAT-04, ACT-09 | 1 | ☐ |
 | DAT-06 | Card | Card: media, header, body, footer, interactive variant | PRI-10, PRI-12, TYP-01, TYP-02, FND-01, FND-03, FND-05, FND-07, FND-16 | MVP | ☑ |
 | DAT-07 | List / ListItem | List with leading/trailing slots, interactive items | PRI-02, BHV-09 | 1 | ☐ |
-| DAT-08 | DescriptionList / KeyValue | Key–value pairs | TYP-01 | 1 | ☐ |
+| DAT-08 | DescriptionList / KeyValue | Key–value pairs | TYP-01 | 1 | ◐ |
 | DAT-09 | Stat / KPI | Metric with trend and comparison | TYP-13, PRI-15, VIZ-08 | 2 | ☐ |
 | DAT-10 | Feed / ActivityItem | Activity item (who, what, when) | DAT-01, TYP-15 | 2 | ☐ |
 | DAT-11 | Timeline | Event timeline | PRI-02, PRI-15, TYP-14 | 2 | ☐ |
@@ -330,7 +330,7 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | MED-09 | Animation (Lottie) | Vector animation that respects reduced-motion | FND-09 | 3 | ☐ |
 | MED-10 | Figure | Image with a caption | PRI-16, TYP-01 | 2 | ☐ |
 | MED-11 | ImageCropper | Image crop and zoom | SEL-13, BHV-24 | 3 | ☐ |
-| MED-12 | Logo | Brand logo in variants (full, symbol, mono) | – | 1 | ☐ |
+| MED-12 | Logo | Brand logo in variants (full, symbol, mono) | – | 1 | ◐ |
 
 ## 14. App layout (LAY)
 
@@ -341,7 +341,7 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | LAY-03 | Section | Section with title, description and actions | TYP-02, PRI-02 | 1 | ☐ |
 | LAY-04 | SplitView / ResizablePanels | Split panels with resizable size | BHV-18 | 2 | ☐ |
 | LAY-05 | MasterDetail | List + detail (responsive stack on mobile) | LAY-04, DAT-07 | 2 | ☐ |
-| LAY-06 | Sticky | Sticky element (header, action bar) | – | 1 | ☐ |
+| LAY-06 | Sticky | Sticky element (header, action bar) | – | 1 | ◐ |
 | LAY-07 | Masonry | Masonry grid of varying heights | PRI-04 | 3 | ☐ |
 | LAY-08 | Footer | App/website footer | NAV-19, PRI-09 | 2 | ☐ |
 | LAY-09 | Dashboard grid | Widget grid (optionally rearrangeable) | PRI-04, BHV-17, BHV-18 | 3 | ☐ |

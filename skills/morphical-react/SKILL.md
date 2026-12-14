@@ -56,3 +56,6 @@ Work in the dependency order printed by `check .` (layers), so dependencies alre
 
 See the platform document. Most common: focus moved in a layout-effect cleanup is overwritten by React after the
 commit, so focus return runs in a microtask; portals must copy `data-theme`, `dir` and `lang` from their anchor.
+
+Count props (Grid `columns`, Truncate `lines`) have no visual property: pass them to the component's own CSS as an
+inline custom property.

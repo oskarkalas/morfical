@@ -173,6 +173,13 @@ Before each test the pointer is moved outside the scene, so hover from the previ
 A step or expectation without a translation stops generation with an error once a component with an implementation uses it. After the test, the
 viewport and page scroll are restored.
 
+The accessible name of an element with no name of its own whose role reads its content (`generic`, `listitem`, `term`,
+`definition`, `paragraph`) is the text of its accessible descendants, as a screen reader reads it. `centeredOn` compares
+centers on the axis on which target and `of` do not overlap; a target inside `of` (a Container in the viewport) is
+compared horizontally. A spec whose `fill` width is checked has a positioned fixture area, so the style probe resolves
+`fill` against the same box (Center, Container, Skeleton). Count props (Grid `columns`, Truncate `lines`) have no visual
+property: the component passes them to its own CSS as an inline custom property (`--mf-grid-columns`).
+
 
 ## In the project (D9)
 

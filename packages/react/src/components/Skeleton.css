@@ -1,0 +1,16 @@
+/* @morphical-generated FBK-09 Skeleton 0.1.0 inputs:ff2cc6e1a76518ef output:f3cb0001f18ca7cb */
+/* Block shape and the slow opacity pulse (state animated); static with reduced motion. */
+.mf-Skeleton {
+  display: block;
+}
+.mf-Skeleton[data-state~="animated"] {
+  animation: mf-skeleton-pulse 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mf-Skeleton[data-state~="animated"] {
+    animation: none;
+  }
+}
+@keyframes mf-skeleton-pulse {
+  50% { opacity: var(--mf-opacity-muted); }
+}

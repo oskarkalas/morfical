@@ -70,6 +70,10 @@ selectedPill:     { when: { $state: selected, variant: pill }, priority: 32 }
 
 Example: Tabs (NAV-05), where the selected tab has a background in the pill variant and only an underline in the line variant.
 
+**A state the component measures itself.** A state that comes neither from props nor from a behavior, but from the
+component's own runtime measurement (Sticky's `stuck`, set while it is pinned), names the component itself in `from`
+(`stuck: { from: LAY-06 }`). Generators treat it like an interaction state: the implementation supplies it.
+
 **Repeated parts.** An anatomy part can stand for each item of a collection (tab and panel in Tabs, a Listbox item) and has `repeat: true`. States such as `selected` or `disabled` then apply to a specific item: state styles on a repeated part are carried by the item (its `data-state`), not the root, and state conditions are evaluated with the component's props for each item separately. In a scenario, the item state is verified with a `state` assertion with `target` on a scene part (`{ expect: state, target: tabC, name: selected, active: true }`) and in addition with the abstract state that carries it for screen readers (`{ expect: attribute, name: selected }`).
 
 **Part group.** When several parts are stacked or placed side by side differently from the root (title and message in Alert,
@@ -114,7 +118,7 @@ not the web vocabulary:
 
 - **roles** (`a11y.role`, `{ expect: role }`): `a11yRole` in the schema: `button`, `link`, `image`, `progressBar`,
   `checkbox`, `textField`, `heading`, `tab`, `tabList`, `tabPanel`, `dialog`, `tooltip`, `listBox`, `option`,
-  `comboBox`, `separator`, `group`, `article`, `none` (no role);
+  `comboBox`, `list`, `listItem`, `separator`, `group`, `article`, `none` (no role);
 - **states** (`a11y.attributes[].name`, `{ expect: attribute, name }`): `a11yState`: `busy`, `checked`, `disabled`,
   `expanded`, `hidden`, `invalid`, `level`, `live`, `modal`, `multiSelectable`, `orientation`, `readOnly`,
   `required`, `selected`, `valueNow`.

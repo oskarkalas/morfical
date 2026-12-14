@@ -1,0 +1,31 @@
+/* @morphical-generated FBK-05 ProgressBar 0.1.0 inputs:d248f1f4c3565bc4 output:79c51728590eb85f
+   Implementation supplement (D1): the fill length (inline custom property of the clamped value) and the indeterminate
+   animation. The loop duration is not a token yet (open question in docs/tokens.md, shared with Spinner), so it is a
+   multiple of the slow motion duration. With reduced motion the segment stays still and slowly pulses its opacity. */
+@layer mf-variants {
+  .mf-ProgressBar {
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+  .mf-ProgressBar .mf-ProgressBar__fill {
+    display: block;
+  }
+  .mf-ProgressBar[data-state~="indeterminate"] .mf-ProgressBar__fill {
+    inline-size: 40%;
+    animation: mf-progress-bar-slide calc(var(--mf-motion-duration-slow) * 5) ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mf-ProgressBar[data-state~="indeterminate"] .mf-ProgressBar__fill {
+      animation: mf-progress-bar-pulse calc(var(--mf-motion-duration-slow) * 5) ease-in-out infinite;
+    }
+  }
+}
+
+@keyframes mf-progress-bar-slide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+
+@keyframes mf-progress-bar-pulse {
+  50% { opacity: 0.4; }
+}

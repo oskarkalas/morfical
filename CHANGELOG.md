@@ -17,6 +17,29 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
   selected components only, with a short report (one line per component and target, a failure as its test name and the
   first lines of its message, type errors of the selected components first). For the write-test-fix loop of
   generation sessions, where the full suites and their output cost time and LLM context. Documented in `docs/targets.md`.
+  It regenerates only the chosen targets, so agents on different targets can test in parallel.
+- Specs of session D2 (phase 1): PRI-09 Container, PRI-04 Grid, LAY-06 Sticky, TYP-09 List, TYP-11 Truncate,
+  DAT-08 DescriptionList, DAT-03 Badge, FBK-14 StatusIndicator, FBK-05 ProgressBar, FBK-09 Skeleton and MED-12 Logo
+  (the first core manifest with an adapter, `logoArtwork`; without it the logo falls back to a wordmark). Container and
+  Grid take a fixed margin and column count in this version; values per window size class (MediaQuery, BHV-23) follow
+  as minor versions. Truncate's "more" toggle and Badge placement on an icon or avatar follow later as well.
+- D2 components on React, React Native and Angular (11, all scenarios pass, no debt): Container and Grid are ☑ (layout,
+  nothing to build in Figma), the other nine ◐ until their Figma builders (D11). React Native exports
+  `StickyScrollView` (a view cannot pin itself) and the item components `ListItem` and `DescriptionItem`. SYS-07
+  IconProvider is postponed: its API (a map of icons or an adapter) needs a decision first.
+- Abstract roles `list` and `listItem` (schema `a11yRole`, all platform profiles; SwiftUI has no list role, `na`).
+- Tokens `size.dot.sm–lg` (status dot), `size.track.sm–lg` (progress track) and `size.badge.sm–md` (badge height and
+  minimum width), documented in `docs/tokens.md`.
+- A state the component measures itself names the component in `from` (Sticky `stuck: { from: LAY-06 }`); schema,
+  validator and `docs/component-spec.md`.
+
+### Fixed
+
+- React and Angular harness: an element whose role reads its content (`listitem`, `term`, `definition`, `paragraph`,
+  like `generic`) is named by its accessible text; `centeredOn` compares a target inside `of` (a container in the
+  viewport) horizontally instead of vertically. FBK-09 Skeleton has a fixture (a positioned area), so the `fill` probe
+  measures the same box. Documented in `docs/targets/react.md` and `docs/targets/angular.md`.
+- `docs/tokens.md` no longer says that breakpoints, z-index and the layout grid have no recipe.
 
 ### Changed
 

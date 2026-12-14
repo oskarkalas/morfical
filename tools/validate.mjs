@@ -305,7 +305,7 @@ for (const [id, { file: f, spec: s }] of specs) {
       seen.add(x);
     }
   }
-  for (const [n, st] of Object.entries(s.states ?? {})) if (st.from && !s.dependsOn.includes(st.from) && !reachable(id, st.from)) err(f, `states.${n}.from ${st.from} is not in the dependencies (not even transitively)`);
+  for (const [n, st] of Object.entries(s.states ?? {})) if (st.from && st.from !== id && !s.dependsOn.includes(st.from) && !reachable(id, st.from)) err(f, `states.${n}.from ${st.from} is not in the dependencies (not even transitively)`);
   for (const b of s.behaviors ?? []) if (!s.dependsOn.includes(b.id) && !reachable(id, b.id)) err(f, `behaviors: ${b.id} is not in the dependencies (not even transitively)`);
   // behavior config: key = behavior option, value = a constant or "$prop" (binding to a component prop)
   for (const b of s.behaviors ?? []) {

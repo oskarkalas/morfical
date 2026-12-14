@@ -72,3 +72,6 @@ See the platform document. Most common: signal inputs are not set in the constru
 effect run); projected content cannot be cloned with extra props, so attributes go onto the projected element after
 render; a component member must not share a name with a contract input; the test builder shares one page across files
 (`isolate: false`), so a behavior must leave no listener, layer or timer behind on destroy.
+
+Count props (Grid `columns`, Truncate `lines`) have no visual property: pass them to the component's own CSS as an
+inline custom property.

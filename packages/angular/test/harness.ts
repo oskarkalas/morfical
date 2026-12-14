@@ -57,11 +57,13 @@ class TestScene {}
 // Element role; an element without an implicit role (div, span) has the ARIA role generic.
 const roleOf = (e: Element) => getRole(e) ?? 'generic';
 
-// Accessible name. An element with the role generic must not have a name, but a screen reader reads its text: the text of
-// accessible descendants is compared (without aria-hidden and hidden elements), with normalized whitespace.
+// Accessible name. An element with the role generic (or a role that takes no name from its content, such as a list item or
+// a term) has no name, but a screen reader reads its text: the text of accessible descendants is compared (without
+// aria-hidden and hidden elements), with normalized whitespace.
+const READ_AS_TEXT = new Set(['generic', 'listitem', 'term', 'definition', 'paragraph']);
 function nameOf(e: Element) {
   const name = computeAccessibleName(e);
-  if (name || roleOf(e) !== 'generic') return name;
+  if (name || !READ_AS_TEXT.has(roleOf(e))) return name;
   const parts: string[] = [];
   const walk = (n: Node) => {
     if (n.nodeType === Node.TEXT_NODE) parts.push(n.textContent ?? '');
@@ -386,7 +388,8 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
       }
     },
     // Position with a 1 px tolerance. inside: the whole target in of; above/below/before/after: the whole target lies on that side;
-    // sameWidth: the same width; centeredOn: centers match on the axis on which the elements do not overlap (arrow above a button → x).
+    // sameWidth: the same width; centeredOn: centers match on the axis on which the elements do not overlap (arrow above a button → x);
+    // a target that overlaps of on both axes (inside it, e.g. a container in the viewport) is compared horizontally.
     async expectGeometry(t: Target, relation: string, of: Target | 'viewport') {
       const rectOf = () =>
         of === 'viewport' ? new DOMRect(0, 0, document.documentElement.clientWidth, window.innerHeight) : el(of).getBoundingClientRect();
@@ -403,7 +406,8 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
           case 'sameWidth': return Math.abs(a.width - b.width) <= e;
           case 'centeredOn': {
             const vertical = a.bottom <= b.top + e || a.top >= b.bottom - e;
-            return vertical
+            const sideBySide = a.right <= b.left + e || a.left >= b.right - e;
+            return vertical || !sideBySide
               ? Math.abs(a.left + a.width / 2 - (b.left + b.width / 2)) <= e
               : Math.abs(a.top + a.height / 2 - (b.top + b.height / 2)) <= e;
           }

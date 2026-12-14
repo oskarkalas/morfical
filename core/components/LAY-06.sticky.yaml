@@ -1,0 +1,161 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: LAY-06
+name: Sticky
+kind: primitive
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Keeps its content pinned to the top or bottom edge of the scrolling area once it would scroll away, above the content and with a shadow while pinned.
+description: >
+  For section headers, toolbars and action bars that must stay reachable in a long view. Until the scroll position
+  reaches it, Sticky stays in the flow like any other element. A pinned element sits on the sticky layer
+  (layer.sticky, FND-10), below dropdowns, overlays and dialogs.
+rationale: Pinned bars must stack in the same order everywhere (below menus and dialogs, above content) and must stay in the reading order, so the layer and the behavior come from one primitive.
+
+dependsOn:
+  - FND-01   # Color
+  - FND-07   # Elevation – shadow while pinned
+  - FND-10   # Z-index – layer.sticky
+
+anatomy:
+  root:
+    role: container
+    description: The pinned area with its content.
+
+props:
+  children:
+    type: node
+    required: true
+  edge:
+    type: enum
+    values: [top, bottom]
+    default: top
+    description: The edge of the scrolling area the content is pinned to.
+  surface:
+    type: boolean
+    default: true
+    description: Draws the default background so the content scrolling underneath does not show through. false for content that has its own surface.
+
+states:
+  stuck:
+    from: LAY-06
+    priority: 10
+    description: The element is pinned to its edge (the scroll position has passed it). Measured at runtime.
+
+visual:
+  base:
+    root:
+      background: "{color.bg.default}"
+      width: fill
+  variants:
+    - when: { surface: false }
+      parts:
+        root:
+          background: none
+  states:
+    stuck:
+      root:
+        shadow: "{shadow.sm}"
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: >
+    Pinning does not move the element in the reading or focus order: it stays where it is in the source. A focused
+    element inside a pinned bar must not hide content that receives focus below it (scroll padding equal to the bar
+    height on the scrolling area, where the platform supports it).
+
+fixture:
+  description: >
+    A long page: a block of content before the sticky element, the sticky element with a heading, and enough content
+    after it to scroll well past it.
+  parts:
+    content: Heading "Section" inside the sticky element.
+    before: Block of content before the sticky element, at least one window high.
+    after: Long content after the sticky element, at least two windows high.
+
+invariants:
+  - id: pins-to-edge
+    rule: Once the scroll position passes the element it stays visible at its edge, until its containing block scrolls away.
+  - id: stuck-state
+    rule: The element is in the stuck state only while it is pinned, and then it has the shadow from tokens.
+  - id: sticky-layer
+    rule: A pinned element is on layer.sticky, above the content and below dropdowns, overlays and dialogs.
+    verifiedBy: review
+  - id: source-order
+    rule: Pinning never changes the reading or focus order.
+    verifiedBy: review
+  - id: no-semantics
+    rule: Sticky adds no role, name or focus stop.
+
+mustNot:
+  - Write a z-index or stacking number into the code. The layer is layer.sticky.
+  - Move the element out of the flow with fixed positioning or a portal; it stays in its place in the source.
+  - Pin by listening to scroll events and moving the element on every frame, where the platform has native sticky positioning.
+
+platforms:
+  react:
+    element: div
+    notes: >
+      position sticky with inset-block-start 0 (or inset-block-end 0 for bottom), z-index var(--mf-layer-sticky).
+      stuck through an IntersectionObserver on a one-pixel sentinel before (or after) the element.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "LazyVStack(pinnedViews: .sectionHeaders) section header, or safeAreaInset(edge:) for a bar" }
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "LazyColumn stickyHeader, or a Box overlay driven by the scroll state" }
+  react-native:
+    notes: >
+      A view cannot pin itself in React Native: Sticky pins inside the package's StickyScrollView (a ScrollView that
+      pins Sticky children natively through stickyHeaderIndices and shares its scroll offset and height); stuck is the
+      offset compared with the element's layout y. Outside a StickyScrollView it stays in the flow and is never stuck.
+  figma:
+    notes: Frame with "Fix position when scrolling" in a prototype; stuck is a separate variant with the shadow.
+
+conformance:
+  - id: surface
+    title: Sticky draws the default surface (also applies to Figma).
+    given: { children: content }
+    steps:
+      - { do: render }
+      - { expect: style, property: background, value: "{color.bg.default}" }
+
+  - id: pins-when-scrolled
+    title: After scrolling past it, the element stays visible at the top, stuck and with a shadow.
+    covers: [pins-to-edge, stuck-state]
+    given: { children: content }
+    platforms: { exclude: [figma], reason: Runtime layout. }
+    steps:
+      - { do: render }
+      - { expect: state, name: stuck, active: false }
+      - { do: scroll, target: after, to: nearTop }
+      - { expect: visible, value: true }
+      - { expect: geometry, relation: inside, of: viewport }
+      - { expect: state, name: stuck, active: true }
+      - { expect: style, property: shadow, value: "{shadow.sm}" }
+
+  - id: not-stuck-in-flow
+    title: Before the scroll position reaches it, the element is not stuck and has no shadow.
+    covers: [stuck-state]
+    given: { children: content }
+    platforms: { exclude: [figma], reason: Runtime layout. }
+    steps:
+      - { do: render }
+      - { expect: state, name: stuck, active: false }
+      - { expect: style, property: shadow, value: none }
+
+  - id: no-semantics
+    title: Sticky has no role and is not a focus stop.
+    covers: [no-semantics]
+    given: { children: content }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: role, value: none }
+      - { do: tab }
+      - { expect: focused, value: false }

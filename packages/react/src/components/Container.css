@@ -1,0 +1,6 @@
+/* @morphical-generated PRI-09 Container 0.1.0 inputs:b8404ed40909febc output:e9c96dc6aeca94ae */
+/* Centering and box model the spec cannot express: the margin sits inside the maximum width. */
+.mf-Container {
+  margin-inline: auto;
+  box-sizing: border-box;
+}

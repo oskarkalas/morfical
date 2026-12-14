@@ -389,7 +389,7 @@
       "properties": {
         "description": { "type": "string" },
         "from": {
-          "description": "Source of the interaction state: the behavior (BHV) or component (PRI) that provides it.",
+          "description": "Source of the interaction state: the behavior (BHV) or component (PRI) that provides it, or the component's own ID for a state it measures at runtime (Sticky stuck).",
           "$ref": "#/$defs/catalogId"
         },
         "when": { "description": "Condition for a state derived from props.", "$ref": "#/$defs/condition" },
@@ -595,6 +595,8 @@
         "listBox",
         "option",
         "comboBox",
+        "list",
+        "listItem",
         "separator",
         "group",
         "article",

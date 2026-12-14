@@ -118,6 +118,15 @@
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/components/Badge.ts": {
+      "id": "DAT-03",
+      "version": "0.1.0",
+      "inputs": "eb1d4b7125875a3b",
+      "output": "3c2f93074afc0e95",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/components/Box.ts": {
       "id": "PRI-01",
       "version": "0.2.0",
@@ -163,6 +172,24 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/components/Checkbox.css": {
+      "id": "SEL-01",
+      "version": "0.3.0",
+      "inputs": "41e1bd4d509d9c5d",
+      "output": "84a9c328ff169539",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Checkbox.ts": {
+      "id": "SEL-01",
+      "version": "0.3.0",
+      "inputs": "41e1bd4d509d9c5d",
+      "output": "76355292486d37d7",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/components/CloseButton.ts": {
       "id": "ACT-09",
       "version": "0.2.0",
@@ -206,6 +233,42 @@
       "output": "19ca8c90dbf02ce0",
       "model": "claude-opus-5-5",
       "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Container.css": {
+      "id": "PRI-09",
+      "version": "0.1.0",
+      "inputs": "b8404ed40909febc",
+      "output": "31e1499998d692cd",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Container.ts": {
+      "id": "PRI-09",
+      "version": "0.1.0",
+      "inputs": "b8404ed40909febc",
+      "output": "c4a73f5868192a88",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/DescriptionList.css": {
+      "id": "DAT-08",
+      "version": "0.1.0",
+      "inputs": "47fccb25284af9f9",
+      "output": "411c4f71ef02c588",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/DescriptionList.ts": {
+      "id": "DAT-08",
+      "version": "0.1.0",
+      "inputs": "47fccb25284af9f9",
+      "output": "1f9f4aa369c25fde",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/Dialog.css": {
@@ -262,6 +325,24 @@
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/components/Grid.css": {
+      "id": "PRI-04",
+      "version": "0.1.0",
+      "inputs": "3c3c88a9aec38459",
+      "output": "604f35a6f917e4cc",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Grid.ts": {
+      "id": "PRI-04",
+      "version": "0.1.0",
+      "inputs": "3c3c88a9aec38459",
+      "output": "6923ac5598288b6c",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/components/Heading.css": {
       "id": "TYP-02",
       "version": "0.2.1",
@@ -286,24 +367,6 @@
       "inputs": "a30ab6c83a4dd03e",
       "output": "030f12a2bfe8eb6c",
       "model": "claude-sonnet-5-5",
-      "via": "docs/targets/angular.md",
-      "stamped": "2026-12-14"
-    },
-    "packages/angular/src/components/Checkbox.css": {
-      "id": "SEL-01",
-      "version": "0.3.0",
-      "inputs": "41e1bd4d509d9c5d",
-      "output": "84a9c328ff169539",
-      "model": "claude-opus-5-5",
-      "via": "docs/targets/angular.md",
-      "stamped": "2026-12-14"
-    },
-    "packages/angular/src/components/Checkbox.ts": {
-      "id": "SEL-01",
-      "version": "0.3.0",
-      "inputs": "41e1bd4d509d9c5d",
-      "output": "76355292486d37d7",
-      "model": "claude-opus-5-5",
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
@@ -370,6 +433,24 @@
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/components/List.css": {
+      "id": "TYP-09",
+      "version": "0.1.0",
+      "inputs": "44e26fe376ee0aaf",
+      "output": "e0ac3d637ac03872",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/List.ts": {
+      "id": "TYP-09",
+      "version": "0.1.0",
+      "inputs": "44e26fe376ee0aaf",
+      "output": "f3a349049ef815f2",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/components/Listbox.css": {
       "id": "SEL-08",
       "version": "0.2.0",
@@ -386,6 +467,24 @@
       "output": "b159ba17dccbc7c1",
       "model": "claude-opus-5-5",
       "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Logo.css": {
+      "id": "MED-12",
+      "version": "0.1.0",
+      "inputs": "847c0613eb2d5ab1",
+      "output": "1f8f200e72f4adf6",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Logo.ts": {
+      "id": "MED-12",
+      "version": "0.1.0",
+      "inputs": "847c0613eb2d5ab1",
+      "output": "b58b65ad9ee73fad",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/Overlay.css": {
@@ -451,6 +550,24 @@
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/components/ProgressBar.css": {
+      "id": "FBK-05",
+      "version": "0.1.0",
+      "inputs": "d248f1f4c3565bc4",
+      "output": "79c51728590eb85f",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/ProgressBar.ts": {
+      "id": "FBK-05",
+      "version": "0.1.0",
+      "inputs": "d248f1f4c3565bc4",
+      "output": "ae17d3092be27e9a",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/components/Select.ts": {
       "id": "SEL-05",
       "version": "0.2.0",
@@ -458,6 +575,24 @@
       "output": "1fa56f75bfed71da",
       "model": "claude-opus-5-5",
       "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Skeleton.css": {
+      "id": "FBK-09",
+      "version": "0.1.0",
+      "inputs": "ff2cc6e1a76518ef",
+      "output": "8ad2a892d4a6a2d6",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Skeleton.ts": {
+      "id": "FBK-09",
+      "version": "0.1.0",
+      "inputs": "ff2cc6e1a76518ef",
+      "output": "fbcc9bd1fcb4691c",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/Slot.ts": {
@@ -512,6 +647,42 @@
       "output": "7a7f91190b5f7207",
       "model": null,
       "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/StatusIndicator.css": {
+      "id": "FBK-14",
+      "version": "0.1.0",
+      "inputs": "cc83fd6060e29fd2",
+      "output": "06cc9db12f0d6f71",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/StatusIndicator.ts": {
+      "id": "FBK-14",
+      "version": "0.1.0",
+      "inputs": "cc83fd6060e29fd2",
+      "output": "2d9168f9e30a1f2c",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Sticky.css": {
+      "id": "LAY-06",
+      "version": "0.1.0",
+      "inputs": "f8c9d8e766307008",
+      "output": "835073bfdd78e720",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Sticky.ts": {
+      "id": "LAY-06",
+      "version": "0.1.0",
+      "inputs": "f8c9d8e766307008",
+      "output": "178f87980a2bdbab",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/Surface.ts": {
@@ -622,6 +793,24 @@
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/components/Truncate.css": {
+      "id": "TYP-11",
+      "version": "0.1.0",
+      "inputs": "09412f9256eb9dcf",
+      "output": "84e8cbb3a8962abc",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Truncate.ts": {
+      "id": "TYP-11",
+      "version": "0.1.0",
+      "inputs": "09412f9256eb9dcf",
+      "output": "3d19af557d915683",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/components/VisuallyHidden.ts": {
       "id": "PRI-14",
       "version": "0.2.0",
@@ -676,6 +865,24 @@
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/fixtures/Container.fixture.ts": {
+      "id": "PRI-09",
+      "version": "0.1.0",
+      "inputs": "b8404ed40909febc",
+      "output": "b52e4c86a1d00ab0",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/fixtures/DescriptionList.fixture.ts": {
+      "id": "DAT-08",
+      "version": "0.1.0",
+      "inputs": "47fccb25284af9f9",
+      "output": "22b291b3d440756c",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/fixtures/Dialog.fixture.ts": {
       "id": "OVL-07",
       "version": "0.3.1",
@@ -701,6 +908,15 @@
       "output": "8d849bd0d6a015f0",
       "model": "claude-opus-5-5",
       "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/fixtures/Grid.fixture.ts": {
+      "id": "PRI-04",
+      "version": "0.1.0",
+      "inputs": "3c3c88a9aec38459",
+      "output": "f7dcd48b537c028b",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/fixtures/Heading.fixture.ts": {
@@ -766,6 +982,15 @@
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/fixtures/List.fixture.ts": {
+      "id": "TYP-09",
+      "version": "0.1.0",
+      "inputs": "44e26fe376ee0aaf",
+      "output": "16f2df409da4c3c3",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/fixtures/Listbox.fixture.ts": {
       "id": "SEL-08",
       "version": "0.2.0",
@@ -811,6 +1036,15 @@
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/fixtures/Skeleton.fixture.ts": {
+      "id": "FBK-09",
+      "version": "0.1.0",
+      "inputs": "ff2cc6e1a76518ef",
+      "output": "e1d7f25d78ce2851",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/fixtures/Slot.fixture.ts": {
       "id": "PRI-13",
       "version": "0.2.0",
@@ -818,6 +1052,15 @@
       "output": "a011cc70d408f42c",
       "model": "claude-opus-5-5",
       "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/fixtures/Sticky.fixture.ts": {
+      "id": "LAY-06",
+      "version": "0.1.0",
+      "inputs": "f8c9d8e766307008",
+      "output": "45adb493848fb911",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/fixtures/Tabs.fixture.ts": {
@@ -872,6 +1115,15 @@
       "output": "f2f3cf17cb568133",
       "model": "claude-opus-5-5",
       "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/fixtures/Truncate.fixture.ts": {
+      "id": "TYP-11",
+      "version": "0.1.0",
+      "inputs": "09412f9256eb9dcf",
+      "output": "cc6320c8a05a1246",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/fixtures/VisuallyHidden.fixture.ts": {
@@ -955,6 +1207,15 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Checkbox.kt": {
+      "id": "SEL-01",
+      "version": "0.3.0",
+      "inputs": "41e1bd4d509d9c5d",
+      "output": "64768b066a5d4274",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
     "packages/compose/morphical/src/main/kotlin/dev/morphical/components/CloseButton.kt": {
       "id": "ACT-09",
       "version": "0.2.0",
@@ -1032,15 +1293,6 @@
       "version": "0.2.0",
       "inputs": "a30ab6c83a4dd03e",
       "output": "7f51172df34f12ff",
-      "model": null,
-      "via": null,
-      "stamped": "2026-12-14"
-    },
-    "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Checkbox.kt": {
-      "id": "SEL-01",
-      "version": "0.3.0",
-      "inputs": "41e1bd4d509d9c5d",
-      "output": "64768b066a5d4274",
       "model": null,
       "via": null,
       "stamped": "2026-12-14"
@@ -1540,6 +1792,15 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/figma/components/Checkbox.js": {
+      "id": "SEL-01",
+      "version": "0.3.0",
+      "inputs": "41e1bd4d509d9c5d",
+      "output": "43bd29c6344bf253",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
     "packages/figma/components/CloseButton.js": {
       "id": "ACT-09",
       "version": "0.2.0",
@@ -1599,15 +1860,6 @@
       "version": "0.2.0",
       "inputs": "a30ab6c83a4dd03e",
       "output": "3c3912d5e179e9a3",
-      "model": null,
-      "via": null,
-      "stamped": "2026-12-14"
-    },
-    "packages/figma/components/Checkbox.js": {
-      "id": "SEL-01",
-      "version": "0.3.0",
-      "inputs": "41e1bd4d509d9c5d",
-      "output": "43bd29c6344bf253",
       "model": null,
       "via": null,
       "stamped": "2026-12-14"
@@ -1783,6 +2035,15 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/react-native/src/components/Badge.tsx": {
+      "id": "DAT-03",
+      "version": "0.1.0",
+      "inputs": "eb1d4b7125875a3b",
+      "output": "5237c6643d31b91b",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
     "packages/react-native/src/components/Box.tsx": {
       "id": "PRI-01",
       "version": "0.2.0",
@@ -1819,6 +2080,15 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/react-native/src/components/Checkbox.tsx": {
+      "id": "SEL-01",
+      "version": "0.3.0",
+      "inputs": "41e1bd4d509d9c5d",
+      "output": "3fbd2e1e65321f74",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
     "packages/react-native/src/components/CloseButton.tsx": {
       "id": "ACT-09",
       "version": "0.2.0",
@@ -1844,6 +2114,24 @@
       "output": "9031349889c867af",
       "model": null,
       "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Container.tsx": {
+      "id": "PRI-09",
+      "version": "0.1.0",
+      "inputs": "b8404ed40909febc",
+      "output": "f8ab8173187c2b8a",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/DescriptionList.tsx": {
+      "id": "DAT-08",
+      "version": "0.1.0",
+      "inputs": "47fccb25284af9f9",
+      "output": "17078e5439b5b17e",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/components/Dialog.tsx": {
@@ -1882,6 +2170,15 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/react-native/src/components/Grid.tsx": {
+      "id": "PRI-04",
+      "version": "0.1.0",
+      "inputs": "3c3c88a9aec38459",
+      "output": "1df514ad11d4ee8e",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
     "packages/react-native/src/components/Heading.tsx": {
       "id": "TYP-02",
       "version": "0.2.1",
@@ -1896,15 +2193,6 @@
       "version": "0.2.0",
       "inputs": "a30ab6c83a4dd03e",
       "output": "4f58aa5d2991be5c",
-      "model": null,
-      "via": null,
-      "stamped": "2026-12-14"
-    },
-    "packages/react-native/src/components/Checkbox.tsx": {
-      "id": "SEL-01",
-      "version": "0.3.0",
-      "inputs": "41e1bd4d509d9c5d",
-      "output": "3fbd2e1e65321f74",
       "model": null,
       "via": null,
       "stamped": "2026-12-14"
@@ -1963,6 +2251,15 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/react-native/src/components/List.tsx": {
+      "id": "TYP-09",
+      "version": "0.1.0",
+      "inputs": "44e26fe376ee0aaf",
+      "output": "bb824e8600f69cff",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
     "packages/react-native/src/components/Listbox.tsx": {
       "id": "SEL-08",
       "version": "0.2.0",
@@ -1970,6 +2267,15 @@
       "output": "27f95c7d0483a58a",
       "model": null,
       "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Logo.tsx": {
+      "id": "MED-12",
+      "version": "0.1.0",
+      "inputs": "847c0613eb2d5ab1",
+      "output": "cb018921b48d1cfa",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/components/Overlay.tsx": {
@@ -2008,6 +2314,15 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/react-native/src/components/ProgressBar.tsx": {
+      "id": "FBK-05",
+      "version": "0.1.0",
+      "inputs": "d248f1f4c3565bc4",
+      "output": "846be22e3543ef1b",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
     "packages/react-native/src/components/Select.tsx": {
       "id": "SEL-05",
       "version": "0.2.0",
@@ -2015,6 +2330,15 @@
       "output": "039990d8f1e3292f",
       "model": null,
       "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Skeleton.tsx": {
+      "id": "FBK-09",
+      "version": "0.1.0",
+      "inputs": "ff2cc6e1a76518ef",
+      "output": "d208e78a80d8ba79",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/components/Slot.tsx": {
@@ -2051,6 +2375,24 @@
       "output": "26f90b633d24e9d8",
       "model": null,
       "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/StatusIndicator.tsx": {
+      "id": "FBK-14",
+      "version": "0.1.0",
+      "inputs": "cc83fd6060e29fd2",
+      "output": "85ed2947e1a62e70",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Sticky.tsx": {
+      "id": "LAY-06",
+      "version": "0.1.0",
+      "inputs": "f8c9d8e766307008",
+      "output": "52dbb3188c02948f",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/components/Surface.tsx": {
@@ -2116,6 +2458,15 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/react-native/src/components/Truncate.tsx": {
+      "id": "TYP-11",
+      "version": "0.1.0",
+      "inputs": "09412f9256eb9dcf",
+      "output": "088349e16d6e22de",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
     "packages/react-native/src/components/VisuallyHidden.tsx": {
       "id": "PRI-14",
       "version": "0.2.0",
@@ -2170,6 +2521,24 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/react-native/src/fixtures/Container.fixture.tsx": {
+      "id": "PRI-09",
+      "version": "0.1.0",
+      "inputs": "b8404ed40909febc",
+      "output": "f889d47fd5a23131",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/DescriptionList.fixture.tsx": {
+      "id": "DAT-08",
+      "version": "0.1.0",
+      "inputs": "47fccb25284af9f9",
+      "output": "ff4549c879f4197b",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
     "packages/react-native/src/fixtures/Dialog.fixture.tsx": {
       "id": "OVL-07",
       "version": "0.3.1",
@@ -2195,6 +2564,15 @@
       "output": "f70bd754427847c0",
       "model": null,
       "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/Grid.fixture.tsx": {
+      "id": "PRI-04",
+      "version": "0.1.0",
+      "inputs": "3c3c88a9aec38459",
+      "output": "c593af1aed9e6a0d",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/fixtures/Heading.fixture.tsx": {
@@ -2260,6 +2638,15 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/react-native/src/fixtures/List.fixture.tsx": {
+      "id": "TYP-09",
+      "version": "0.1.0",
+      "inputs": "44e26fe376ee0aaf",
+      "output": "50c9ce188d239d49",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
     "packages/react-native/src/fixtures/Listbox.fixture.tsx": {
       "id": "SEL-08",
       "version": "0.2.0",
@@ -2305,6 +2692,15 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/react-native/src/fixtures/Skeleton.fixture.tsx": {
+      "id": "FBK-09",
+      "version": "0.1.0",
+      "inputs": "ff2cc6e1a76518ef",
+      "output": "f2628e32832aa701",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
     "packages/react-native/src/fixtures/Slot.fixture.tsx": {
       "id": "PRI-13",
       "version": "0.2.0",
@@ -2312,6 +2708,15 @@
       "output": "d66c6454b4ed1297",
       "model": null,
       "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/Sticky.fixture.tsx": {
+      "id": "LAY-06",
+      "version": "0.1.0",
+      "inputs": "f8c9d8e766307008",
+      "output": "ea120bf1925dcb2d",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/fixtures/Tabs.fixture.tsx": {
@@ -2366,6 +2771,15 @@
       "output": "6a224d6975f14f3b",
       "model": null,
       "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/Truncate.fixture.tsx": {
+      "id": "TYP-11",
+      "version": "0.1.0",
+      "inputs": "09412f9256eb9dcf",
+      "output": "47d6960e94061baa",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/fixtures/VisuallyHidden.fixture.tsx": {
@@ -2485,6 +2899,24 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/react/src/components/Badge.css": {
+      "id": "DAT-03",
+      "version": "0.1.0",
+      "inputs": "eb1d4b7125875a3b",
+      "output": "20be22992d5530e9",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Badge.tsx": {
+      "id": "DAT-03",
+      "version": "0.1.0",
+      "inputs": "eb1d4b7125875a3b",
+      "output": "2425d28a48e55250",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
     "packages/react/src/components/Box.tsx": {
       "id": "PRI-01",
       "version": "0.2.0",
@@ -2526,6 +2958,24 @@
       "version": "0.1.0",
       "inputs": "a0cfc3dc110a74d5",
       "output": "90495eb771b62082",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Checkbox.css": {
+      "id": "SEL-01",
+      "version": "0.3.0",
+      "inputs": "41e1bd4d509d9c5d",
+      "output": "84a9c328ff169539",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Checkbox.tsx": {
+      "id": "SEL-01",
+      "version": "0.3.0",
+      "inputs": "41e1bd4d509d9c5d",
+      "output": "f7645ef67de016fa",
       "model": null,
       "via": null,
       "stamped": "2026-12-14"
@@ -2573,6 +3023,42 @@
       "output": "9a3550afba13abf8",
       "model": null,
       "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Container.css": {
+      "id": "PRI-09",
+      "version": "0.1.0",
+      "inputs": "b8404ed40909febc",
+      "output": "e9c96dc6aeca94ae",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Container.tsx": {
+      "id": "PRI-09",
+      "version": "0.1.0",
+      "inputs": "b8404ed40909febc",
+      "output": "673b54b03bbdb794",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/DescriptionList.css": {
+      "id": "DAT-08",
+      "version": "0.1.0",
+      "inputs": "47fccb25284af9f9",
+      "output": "a54127a4406e5e36",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/DescriptionList.tsx": {
+      "id": "DAT-08",
+      "version": "0.1.0",
+      "inputs": "47fccb25284af9f9",
+      "output": "e22f28e10624d10b",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/Dialog.css": {
@@ -2629,6 +3115,24 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/react/src/components/Grid.css": {
+      "id": "PRI-04",
+      "version": "0.1.0",
+      "inputs": "3c3c88a9aec38459",
+      "output": "8235c373d3b21cad",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Grid.tsx": {
+      "id": "PRI-04",
+      "version": "0.1.0",
+      "inputs": "3c3c88a9aec38459",
+      "output": "7fedd60db494d232",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
     "packages/react/src/components/Heading.css": {
       "id": "TYP-02",
       "version": "0.2.1",
@@ -2652,24 +3156,6 @@
       "version": "0.2.0",
       "inputs": "a30ab6c83a4dd03e",
       "output": "4566d60a52be7f42",
-      "model": null,
-      "via": null,
-      "stamped": "2026-12-14"
-    },
-    "packages/react/src/components/Checkbox.css": {
-      "id": "SEL-01",
-      "version": "0.3.0",
-      "inputs": "41e1bd4d509d9c5d",
-      "output": "84a9c328ff169539",
-      "model": null,
-      "via": null,
-      "stamped": "2026-12-14"
-    },
-    "packages/react/src/components/Checkbox.tsx": {
-      "id": "SEL-01",
-      "version": "0.3.0",
-      "inputs": "41e1bd4d509d9c5d",
-      "output": "f7645ef67de016fa",
       "model": null,
       "via": null,
       "stamped": "2026-12-14"
@@ -2737,6 +3223,24 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/react/src/components/List.css": {
+      "id": "TYP-09",
+      "version": "0.1.0",
+      "inputs": "44e26fe376ee0aaf",
+      "output": "12de775daf1e4014",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/List.tsx": {
+      "id": "TYP-09",
+      "version": "0.1.0",
+      "inputs": "44e26fe376ee0aaf",
+      "output": "0512e509f625191e",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
     "packages/react/src/components/Listbox.css": {
       "id": "SEL-08",
       "version": "0.2.0",
@@ -2753,6 +3257,24 @@
       "output": "c93965415fcbf47d",
       "model": null,
       "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Logo.css": {
+      "id": "MED-12",
+      "version": "0.1.0",
+      "inputs": "847c0613eb2d5ab1",
+      "output": "a93eecfcaf0271e3",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Logo.tsx": {
+      "id": "MED-12",
+      "version": "0.1.0",
+      "inputs": "847c0613eb2d5ab1",
+      "output": "1a37f2f240c6abd9",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/Overlay.css": {
@@ -2818,6 +3340,24 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/react/src/components/ProgressBar.css": {
+      "id": "FBK-05",
+      "version": "0.1.0",
+      "inputs": "d248f1f4c3565bc4",
+      "output": "d05006589002dab2",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/ProgressBar.tsx": {
+      "id": "FBK-05",
+      "version": "0.1.0",
+      "inputs": "d248f1f4c3565bc4",
+      "output": "fc81dc0cef69213e",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
     "packages/react/src/components/Select.tsx": {
       "id": "SEL-05",
       "version": "0.2.0",
@@ -2825,6 +3365,24 @@
       "output": "a9426fda3fb6e875",
       "model": null,
       "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Skeleton.css": {
+      "id": "FBK-09",
+      "version": "0.1.0",
+      "inputs": "ff2cc6e1a76518ef",
+      "output": "f3cb0001f18ca7cb",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Skeleton.tsx": {
+      "id": "FBK-09",
+      "version": "0.1.0",
+      "inputs": "ff2cc6e1a76518ef",
+      "output": "de4b206cf1ba2616",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/Slot.tsx": {
@@ -2879,6 +3437,42 @@
       "output": "92b1d96258a7fcee",
       "model": null,
       "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/StatusIndicator.css": {
+      "id": "FBK-14",
+      "version": "0.1.0",
+      "inputs": "cc83fd6060e29fd2",
+      "output": "fa24382d53465256",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/StatusIndicator.tsx": {
+      "id": "FBK-14",
+      "version": "0.1.0",
+      "inputs": "cc83fd6060e29fd2",
+      "output": "1a12b207d1c0aca5",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Sticky.css": {
+      "id": "LAY-06",
+      "version": "0.1.0",
+      "inputs": "f8c9d8e766307008",
+      "output": "a2102b8f8d865422",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Sticky.tsx": {
+      "id": "LAY-06",
+      "version": "0.1.0",
+      "inputs": "f8c9d8e766307008",
+      "output": "38cf200f5f454ab9",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/Surface.tsx": {
@@ -2989,6 +3583,24 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/react/src/components/Truncate.css": {
+      "id": "TYP-11",
+      "version": "0.1.0",
+      "inputs": "09412f9256eb9dcf",
+      "output": "10479dbd55b6f0e2",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Truncate.tsx": {
+      "id": "TYP-11",
+      "version": "0.1.0",
+      "inputs": "09412f9256eb9dcf",
+      "output": "c134436da994155c",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
     "packages/react/src/components/VisuallyHidden.tsx": {
       "id": "PRI-14",
       "version": "0.2.0",
@@ -3043,6 +3655,24 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/react/src/fixtures/Container.fixture.tsx": {
+      "id": "PRI-09",
+      "version": "0.1.0",
+      "inputs": "b8404ed40909febc",
+      "output": "80a28c53d29c0d1c",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/DescriptionList.fixture.tsx": {
+      "id": "DAT-08",
+      "version": "0.1.0",
+      "inputs": "47fccb25284af9f9",
+      "output": "52cd54c6a631f88f",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
     "packages/react/src/fixtures/Dialog.fixture.tsx": {
       "id": "OVL-07",
       "version": "0.3.1",
@@ -3068,6 +3698,15 @@
       "output": "b0ed806a5a3500d5",
       "model": null,
       "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/Grid.fixture.tsx": {
+      "id": "PRI-04",
+      "version": "0.1.0",
+      "inputs": "3c3c88a9aec38459",
+      "output": "2a13e41f47988dbc",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/fixtures/Heading.fixture.tsx": {
@@ -3133,6 +3772,15 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/react/src/fixtures/List.fixture.tsx": {
+      "id": "TYP-09",
+      "version": "0.1.0",
+      "inputs": "44e26fe376ee0aaf",
+      "output": "97123b8ca4f9d4e6",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
     "packages/react/src/fixtures/Listbox.fixture.tsx": {
       "id": "SEL-08",
       "version": "0.2.0",
@@ -3178,6 +3826,15 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/react/src/fixtures/Skeleton.fixture.tsx": {
+      "id": "FBK-09",
+      "version": "0.1.0",
+      "inputs": "ff2cc6e1a76518ef",
+      "output": "395106e922e303e1",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
+      "stamped": "2026-12-14"
+    },
     "packages/react/src/fixtures/Slot.fixture.tsx": {
       "id": "PRI-13",
       "version": "0.2.0",
@@ -3185,6 +3842,15 @@
       "output": "486d50d4ac583206",
       "model": null,
       "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/Sticky.fixture.tsx": {
+      "id": "LAY-06",
+      "version": "0.1.0",
+      "inputs": "f8c9d8e766307008",
+      "output": "b165a5d18dd433cf",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/fixtures/Tabs.fixture.tsx": {
@@ -3239,6 +3905,15 @@
       "output": "e995bf3fe9e53257",
       "model": null,
       "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/Truncate.fixture.tsx": {
+      "id": "TYP-11",
+      "version": "0.1.0",
+      "inputs": "09412f9256eb9dcf",
+      "output": "60b0fe1d36a66e1d",
+      "model": "claude-sonnet-5-5",
+      "via": "morphical-<target> (D2 platform agents)",
       "stamped": "2026-12-14"
     },
     "packages/react/src/fixtures/VisuallyHidden.fixture.tsx": {
@@ -3574,6 +4249,15 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/swiftui/Sources/Morphical/Components/Checkbox.swift": {
+      "id": "SEL-01",
+      "version": "0.3.0",
+      "inputs": "41e1bd4d509d9c5d",
+      "output": "304ba8bc53b15a7f",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
     "packages/swiftui/Sources/Morphical/Components/CloseButton.swift": {
       "id": "ACT-09",
       "version": "0.2.0",
@@ -3651,15 +4335,6 @@
       "version": "0.2.0",
       "inputs": "a30ab6c83a4dd03e",
       "output": "c525b78a718561eb",
-      "model": null,
-      "via": null,
-      "stamped": "2026-12-14"
-    },
-    "packages/swiftui/Sources/Morphical/Components/Checkbox.swift": {
-      "id": "SEL-01",
-      "version": "0.3.0",
-      "inputs": "41e1bd4d509d9c5d",
-      "output": "304ba8bc53b15a7f",
       "model": null,
       "via": null,
       "stamped": "2026-12-14"
@@ -3883,6 +4558,6 @@
   },
   "contractVersion": "0.3.0",
   "generator": {
-    "morphical": "4adf1e1"
+    "morphical": "2181881"
   }
 }

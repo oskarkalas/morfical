@@ -272,8 +272,8 @@ into tests, harness and pitfalls) is in separate documents:
 | Figma | [targets/figma.md](targets/figma.md) | `figma` | scenario check in Figma |
 
 For work on a few components, `npm run test:one -- <ID|Name>… [--target react,react-native,angular]`
-(`tools/test-one.mjs`) generates, type checks and runs only the conformance tests of those components, through each
-runner's JSON reporter, and prints one line per component and target, and for a failure only the test name and the first
+(`tools/test-one.mjs`) regenerates the template part of the chosen targets only (so runs for different targets can go
+in parallel), type checks and runs only the conformance tests of those components, through each runner's JSON reporter, and prints one line per component and target, and for a failure only the test name and the first
 lines of its message. It keeps the write-test-fix loop short (in time and in an LLM's context); the full suites above
 still run before a commit.
 
@@ -341,6 +341,17 @@ Scenarios run out of those applicable on the target (counts from `build/conforma
 | TYP-03 Paragraph | ✓ 4/4 | ✓ 4/4 | ✓ 3/4 (1 N/A) | ✓ 4/4 | ✓ 3/4 (1 untest.) | – (text styles) |
 | TYP-06 Code | ✓ 3/3 | ✓ 3/3 | ✓ 2/3 (1 N/A) | ✓ 3/3 | ✓ 2/3 (1 untest.) | planned (D11) |
 | TYP-07 Kbd | ✓ 4/4 | ✓ 4/4 | ✓ 3/4 (1 N/A) | ✓ 4/4 | ✓ 3/4 (1 untest.) | planned (D11) |
+| PRI-09 Container | ✓ 5/5 | ✓ 5/5 | deferred (paused) | deferred (paused) | ✓ 3/5 (2 untest.) | – (auto layout) |
+| PRI-04 Grid | ✓ 4/4 | ✓ 4/4 | deferred (paused) | deferred (paused) | ✓ 1/4 (3 untest.) | – (auto layout) |
+| LAY-06 Sticky | ✓ 4/4 | ✓ 4/4 | deferred (paused) | deferred (paused) | ✓ 2/4 (2 untest.) | planned (D11) |
+| TYP-09 List | ✓ 5/5 | ✓ 5/5 | deferred (paused) | deferred (paused) | ✓ 4/5 (1 untest.) | planned (D11) |
+| TYP-11 Truncate | ✓ 3/3 | ✓ 3/3 | deferred (paused) | deferred (paused) | ✓ 2/3 (1 untest.) | planned (D11) |
+| DAT-08 DescriptionList | ✓ 4/4 | ✓ 4/4 | deferred (paused) | deferred (paused) | ✓ 1/4 (3 untest.) | planned (D11) |
+| DAT-03 Badge | ✓ 5/5 | ✓ 5/5 | deferred (paused) | deferred (paused) | ✓ 4/5 (1 untest.) | planned (D11) |
+| FBK-14 StatusIndicator | ✓ 4/4 | ✓ 4/4 | deferred (paused) | deferred (paused) | ✓ 3/4 (1 untest.) | planned (D11) |
+| FBK-05 ProgressBar | ✓ 5/5 | ✓ 5/5 | deferred (paused) | deferred (paused) | ✓ 4/5 (1 untest.) | planned (D11) |
+| FBK-09 Skeleton | ✓ 3/3 | ✓ 3/3 | deferred (paused) | deferred (paused) | ✓ 2/3 (1 untest.) | planned (D11) |
+| MED-12 Logo | ✓ 4/4 | ✓ 4/4 | deferred (paused) | deferred (paused) | ✓ 3/4 (1 untest.) | planned (D11) |
 
 Figma: all five groups are rebuilt from the current spec versions (2026-12-09, in the order 1 → 5). All scenarios passed
 and the part tree check (`structure`) is empty for all sets. PRI-10 `padding` is neither an axis nor a property, the scenario is skipped (see [review-mvp.md](review-mvp.md)).

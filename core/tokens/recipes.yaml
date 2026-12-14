@@ -243,6 +243,26 @@ rules:
         by: $size
         values: { sm: 4, md: 6 }
 
+  # Small status and progress shapes, independent of density: the status dot (StatusIndicator, FBK-14), the progress
+  # track height (ProgressBar, FBK-05) and the badge height, also its minimum width so a single digit is a circle
+  # (Badge, DAT-03).
+  - type: dimension
+    each: { size: [sm, md, lg] }
+    set:
+      size.dot.$size:
+        fn: choose
+        by: $size
+        values: { sm: 6, md: 8, lg: 10 }
+      size.track.$size:
+        fn: grid
+        units: { fn: choose, by: $size, values: { sm: 1, md: 2, lg: 3 } }
+  - type: dimension
+    each: { size: [sm, md] }
+    set:
+      size.badge.$size:
+        fn: grid
+        units: { fn: choose, by: $size, values: { sm: 4, md: 5 } }
+
   # ── Radius ─────────────────────────────────────────────────────
   - type: dimension
     each: { r: [sm, md, lg, xl] }

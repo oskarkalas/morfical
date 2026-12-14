@@ -1,0 +1,7 @@
+/* @morphical-generated PRI-04 Grid 0.1.0 inputs:3c3c88a9aec38459 output:8235c373d3b21cad */
+/* The generated base is a flex row; the grid needs equal columns that content cannot widen (minmax(0, 1fr)). */
+.mf-Grid {
+  display: grid;
+  grid-template-columns: repeat(var(--mf-grid-columns, 2), minmax(0, 1fr));
+  align-items: start;
+}

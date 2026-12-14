@@ -1,0 +1,7 @@
+/* @morphical-generated DAT-08 DescriptionList 0.1.0 inputs:47fccb25284af9f9 output:a54127a4406e5e36 */
+/* Resets the native dl and dd margins; the spacing comes from the generated gaps. */
+.mf-DescriptionList,
+.mf-DescriptionList__term,
+.mf-DescriptionList__details {
+  margin: 0;
+}

@@ -1,0 +1,175 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: TYP-09
+name: List
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: A bulleted or numbered list of text items, announced as a list with its item count.
+description: >
+  For enumerations in running content (steps, features, requirements). Items are text or inline content. A list of
+  rows with leading and trailing slots and interactive items is List/ListItem (DAT-07); a selectable list is Listbox
+  (SEL-08).
+rationale: Screen reader users rely on hearing that something is a list and how many items it has, so the list semantics must survive however the markers are drawn.
+
+dependsOn:
+  - TYP-01   # Text
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+
+anatomy:
+  root:
+    role: container
+    description: The list.
+  item:
+    role: container
+    repeat: true
+    description: One list item. Repeated for each child.
+  marker:
+    parent: item
+    role: decoration
+    a11yHidden: true
+    presentWhen: { marker: { in: [bullet, number] } }
+    description: Bullet or number in front of the item. The list semantics carry the position, so the marker is not read again.
+  content:
+    parent: item
+    role: slot
+    composes: TYP-01
+    description: The item text.
+
+props:
+  children:
+    type: node
+    required: true
+    description: The list items.
+  marker:
+    type: enum
+    values: [bullet, number, none]
+    default: bullet
+    description: bullet for an unordered list, number when the order matters, none for a list without markers.
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+    description: Text size of the items, matching the surrounding text.
+
+variants:
+  axes: [marker, size]
+
+visual:
+  base:
+    root:
+      direction: vertical
+      gap: "{space.stack.sm}"
+      align: stretch
+    item:
+      direction: horizontal
+      gap: "{space.2}"
+      align: baseline
+      typography: "{typography.body.$size}"
+      foreground: "{color.fg.default}"
+    marker:
+      foreground: "{color.fg.muted}"
+
+a11y:
+  role: list
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: >
+    Each item has the listItem role, so a screen reader announces the list, the item count and the position. Numbers are
+    drawn by the marker; a numbered list is still announced as a list (its order is in the source order).
+
+fixture:
+  description: Three short items.
+  parts:
+    items: Items "Tokens", "Contracts", "Tests".
+    itemA: Item "Tokens".
+    itemB: Item "Contracts".
+    itemC: Item "Tests".
+
+invariants:
+  - id: list-semantics
+    rule: The list has the list role and every item the listItem role.
+    rationale: The role and the count are what tell a screen reader user that items belong together.
+  - id: marker-decorative
+    rule: The marker is decorative; the item's accessible text is the item content only.
+  - id: source-order
+    rule: Items are shown in source order, one below the other, with the gap from tokens.
+  - id: marker-tokens
+    rule: The marker uses the muted foreground and the item text the body style from tokens.
+
+mustNot:
+  - Draw markers as characters inside the item text (a bullet or "1." typed into the content).
+  - Use List for navigation menus, selectable options or rows with actions. Those are NavItem, Listbox and List/ListItem (DAT-07).
+  - Drop the list semantics when markers are none.
+
+platforms:
+  react:
+    element: ul
+    notes: ol for marker number, ul otherwise; li items. Markers through ::marker or list-style with the muted color; with marker none list-style none and an explicit role list (some browsers drop it otherwise).
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "VStack of HStack(alignment: .firstTextBaseline) rows, marker hidden from accessibility" }
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "Column with semantics collectionInfo, rows with collectionItemInfo" }
+  react-native:
+    notes: View with role list, rows with role listitem; the marker Text has importantForAccessibility no-hide-descendants and accessibilityElementsHidden.
+  figma:
+    componentSetName: List
+    notes: Auto layout of item rows; the marker is a text layer in the muted color.
+
+conformance:
+  - id: roles
+    title: The list has the list role and its items the listItem role.
+    covers: [list-semantics]
+    given: { children: items }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, value: list }
+      - { expect: role, target: itemA, value: listItem }
+      - { expect: role, target: itemC, value: listItem }
+
+  - id: unmarked-keeps-semantics
+    title: A list without markers is still a list and has no markers.
+    covers: [list-semantics]
+    given: { children: items, marker: none }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, value: list }
+      - { expect: present, target: marker, value: false }
+
+  - id: item-text
+    title: The item is read as its content, without the marker.
+    covers: [marker-decorative]
+    given: { children: items, marker: number }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, target: itemB, value: Contracts }
+
+  - id: order
+    title: Items are stacked in source order.
+    covers: [source-order]
+    given: { children: items }
+    platforms: { exclude: [figma], reason: Runtime layout. }
+    steps:
+      - { do: render }
+      - { expect: geometry, target: itemB, relation: below, of: itemA }
+      - { expect: geometry, target: itemC, relation: below, of: itemB }
+
+  - id: tokens
+    title: Gap, text and marker come from tokens (also applies to Figma).
+    covers: [marker-tokens, source-order]
+    given: { children: items }
+    steps:
+      - { do: render }
+      - { expect: style, property: gap, value: "{space.stack.sm}" }
+      - { expect: style, target: item, property: typography, value: "{typography.body.md}" }
+      - { expect: style, target: marker, property: foreground, value: "{color.fg.muted}" }

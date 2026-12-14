@@ -1,0 +1,16 @@
+/* @morphical-generated TYP-11 Truncate 0.1.0 inputs:09412f9256eb9dcf output:10479dbd55b6f0e2 */
+/* The clamp: one line ends with an ellipsis, several lines use the line clamp of the box. */
+.mf-Truncate {
+  display: block;
+  overflow: hidden;
+}
+.mf-Truncate[data-lines="single"] {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.mf-Truncate[data-lines="multi"] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--mf-truncate-lines);
+  line-clamp: var(--mf-truncate-lines);
+}

@@ -1,0 +1,187 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: FBK-05
+name: ProgressBar
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Linear progress of a task as a percentage, or indeterminate while the amount is unknown.
+description: >
+  For uploads, imports, multi-step processing and loading with known progress. Without a value the bar is
+  indeterminate: it shows activity without a percentage. Waiting without any progress information in a small space is a
+  Spinner (FBK-08). The label is the accessible name; a visible label next to the bar is the parent's (FormField-like
+  composition comes later).
+rationale: Progress must be announced as a value, not only drawn, and must stay calm for people who ask for reduced motion.
+
+dependsOn:
+  - FND-01   # Color
+  - FND-04   # Sizing – size.track.*
+  - FND-05   # Radius
+  - FND-09   # Motion
+
+anatomy:
+  root:
+    role: indicator
+    description: The track, the full length of the bar.
+  fill:
+    role: decoration
+    description: The filled part. Its length is the value; while indeterminate it is a moving segment.
+
+props:
+  value:
+    type: number
+    description: Progress in percent, 0 to 100. Values outside are clamped. Without a value the bar is indeterminate.
+  label:
+    type: string
+    required: true
+    change: fixed
+    rationale: A bar without a name announces only a number.
+    description: Accessible name ("Uploading report.pdf").
+  intent:
+    type: enum
+    values: [primary, success, warning, danger]
+    default: primary
+    description: Color of the fill.
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+    description: Track height from size.track.<size>.
+
+variants:
+  axes: [intent, size]
+
+states:
+  indeterminate:
+    when: { value: null }
+    priority: 10
+    change: fixed
+
+visual:
+  base:
+    root:
+      background: "{color.bg.muted}"
+      height: "{size.track.$size}"
+      radius: "{radius.full}"
+      width: fill
+    fill:
+      background: "{color.intent.$intent.solid.bg}"
+      radius: "{radius.full}"
+      height: fill
+
+a11y:
+  role: progressBar
+  accessibleName:
+    required: true
+    sources: [label]
+  focus:
+    focusable: false
+  attributes:
+    - name: valueNow
+      value: $value
+      when: { value: { not: null } }
+  notes: >
+    The value range is 0 to 100. The length of the fill is the clamped value in percent of the track, computed at runtime
+    (no token). Indeterminate: no valueNow; the segment moves along the track, and with reduced motion it stays still and
+    pulses its opacity slowly instead. The loop duration is not a token yet (see the open question in docs/tokens.md,
+    shared with Spinner).
+
+invariants:
+  - id: value-announced
+    rule: With a value the bar is a progressBar whose valueNow is the clamped value; without one it has no valueNow and is in the indeterminate state.
+  - id: clamped
+    rule: A value below 0 is shown and announced as 0, above 100 as 100.
+  - id: name-from-label
+    rule: The accessible name is the label.
+  - id: fill-length
+    rule: The fill length is the value in percent of the track length.
+    verifiedBy: review
+  - id: reduced-motion
+    rule: The indeterminate segment does not move when the system asks for reduced motion.
+    verifiedBy: review
+  - id: tokens
+    rule: The track and fill colors, the height and the round ends come from tokens.
+  - id: not-focusable
+    rule: The bar is not a focus stop.
+
+mustNot:
+  - Show a percentage text inside the bar. A visible value belongs to the parent next to the bar.
+  - Animate the value change so long that the bar shows a value other than the announced one for more than a short transition.
+  - Use the bar for a value that is not progress (a level, a score). That is Meter (FBK-07).
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useProgressBar (minValue 0, maxValue 100, isIndeterminate)" }
+    element: div
+    notes: The fill is a child div with inline-size in percent; the indeterminate segment is a CSS animation with @media (prefers-reduced-motion).
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "ProgressView(value:total:) with a custom ProgressViewStyle; ProgressView() for indeterminate" }
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "Canvas track and fill, semantics progressBarRangeInfo (value/100 or Indeterminate)" }
+  react-native:
+    notes: role progressbar, accessibilityValue min 0, max 100, now; the fill width in percent; the indeterminate segment through Animated, static with reduced motion (AccessibilityInfo).
+  figma:
+    componentSetName: ProgressBar
+    notes: The fill is a frame with a fixed width per variant (a value of 40 % in the library); indeterminate is a separate variant.
+
+conformance:
+  - id: value
+    title: The bar announces its value and name.
+    covers: [value-announced, name-from-label]
+    given: { label: Uploading, value: 40 }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, value: progressBar }
+      - { expect: accessibleName, value: Uploading }
+      - { expect: attribute, name: valueNow, value: 40 }
+      - { expect: state, name: indeterminate, active: false }
+
+  - id: indeterminate
+    title: Without a value the bar is indeterminate and has no valueNow.
+    covers: [value-announced]
+    given: { label: Uploading }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: attribute, name: valueNow, value: null }
+      - { expect: state, name: indeterminate, active: true }
+      - { do: setProps, props: { value: 10 } }
+      - { expect: attribute, name: valueNow, value: 10 }
+      - { expect: state, name: indeterminate, active: false }
+
+  - id: clamped
+    title: Values outside 0 to 100 are clamped.
+    covers: [clamped]
+    given: { label: Uploading, value: 150 }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: attribute, name: valueNow, value: 100 }
+      - { do: setProps, props: { value: -5 } }
+      - { expect: attribute, name: valueNow, value: 0 }
+
+  - id: tokens
+    title: Track and fill are bound to tokens (also applies to Figma).
+    covers: [tokens]
+    given: { label: Uploading, value: 40, intent: success, size: lg }
+    steps:
+      - { do: render }
+      - { expect: style, property: background, value: "{color.bg.muted}" }
+      - { expect: style, property: height, value: "{size.track.lg}" }
+      - { expect: style, property: radius, value: "{radius.full}" }
+      - { expect: style, target: fill, property: background, value: "{color.intent.success.solid.bg}" }
+
+  - id: not-focusable
+    title: The bar is not a focus stop.
+    covers: [not-focusable]
+    given: { label: Uploading, value: 40 }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: focused, value: false }

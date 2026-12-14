@@ -1,0 +1,172 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: DAT-03
+name: Badge
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: A small label or counter in a pill, colored by intent, with large counts capped (99+).
+description: >
+  Shows a short status word ("New", "Beta") or a count next to a navigation item, a tab or a heading. It is not
+  interactive. In this version the badge sits inline; placing it on the corner of an icon or an avatar comes with
+  those components. A removable or selectable label is Tag or Chip; a colored status dot is StatusIndicator (FBK-14).
+rationale: Counts and short labels must be legible at a glance, keep their meaning without color and never grow wide enough to push the layout.
+
+dependsOn:
+  - TYP-01   # Text
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-04   # Sizing – size.badge.*
+  - FND-05   # Radius
+  - FND-06   # Border
+
+anatomy:
+  root:
+    role: text
+    composes: TYP-01
+    description: The pill with the label or the count.
+
+props:
+  label:
+    type: string
+    description: Short text. Used when count is not set.
+  count:
+    type: integer
+    description: A number to show instead of the label. Above max it shows max followed by "+".
+  max:
+    type: integer
+    default: 99
+    description: The largest count shown as is.
+  intent:
+    type: enum
+    values: [neutral, primary, info, success, warning, danger]
+    default: neutral
+    description: Meaning. The text must carry the meaning too, color alone does not.
+  emphasis:
+    type: enum
+    values: [solid, soft, outline]
+    default: soft
+  size:
+    type: enum
+    values: [sm, md]
+    default: md
+
+variants:
+  axes: [intent, emphasis, size]
+
+visual:
+  base:
+    root:
+      background: "{color.intent.$intent.$emphasis.bg}"
+      foreground: "{color.intent.$intent.$emphasis.fg}"
+      borderColor: "{color.intent.$intent.$emphasis.border}"
+      borderWidth: "{border.width.control}"
+      radius: "{radius.full}"
+      height: "{size.badge.$size}"
+      minWidth: "{size.badge.$size}"
+      paddingX: "{space.1}"
+      typography: "{typography.label.sm}"
+      justify: center
+      align: center
+      width: hug
+  variants:
+    - when: { size: md }
+      parts:
+        root:
+          paddingX: "{space.2}"
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: >
+    The badge is read as its visible text, as part of the surrounding content ("Inbox 3"). When a bare number would
+    be unclear, the parent gives the context in its own accessible name.
+
+invariants:
+  - id: count-capped
+    rule: A count above max is shown and read as max followed by "+"; a count up to max as the number.
+    rationale: A badge must never grow wide enough to push the layout.
+  - id: text-is-name
+    rule: The accessible text is exactly the visible text, the label or the formatted count.
+  - id: tokens
+    rule: Colors come from color.intent.<intent>.<emphasis>, the height and minimum width from size.badge.<size>, the shape is fully rounded.
+  - id: not-interactive
+    rule: The badge is never a focus stop and has no action.
+
+mustNot:
+  - Make the badge interactive. An action is a Button, a removable label is a Tag or Chip.
+  - Rely on color alone for the meaning.
+  - Show long text; the badge is one or two short words.
+
+platforms:
+  react:
+    element: span
+    notes: inline-flex, centered; tabular numbers for counts.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Text in a Capsule background; .badge() on list rows and tabs maps to the same look where possible" }
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "Box with a RoundedCornerShape(50%) background and BasicText" }
+  react-native:
+    notes: View with the pill style and a Text child; the count formatting is the same as on the web.
+  figma:
+    componentSetName: Badge
+    textProps: [label]
+    unsupportedProps: [count, max]
+
+conformance:
+  - id: label
+    title: A label badge reads its text.
+    covers: [text-is-name]
+    given: { label: New }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, value: New }
+
+  - id: count
+    title: A count up to max is shown as the number.
+    covers: [count-capped, text-is-name]
+    given: { count: 7 }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, value: "7" }
+
+  - id: count-capped
+    title: A count above max is shown as max followed by "+".
+    covers: [count-capped]
+    given: { count: 120 }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, value: "99+" }
+      - { do: setProps, props: { max: 9 } }
+      - { expect: accessibleName, value: "9+" }
+
+  - id: tokens
+    title: The primary soft badge is bound to the intent tokens (also applies to Figma).
+    covers: [tokens]
+    given: { label: New, intent: primary, emphasis: soft, size: md }
+    steps:
+      - { do: render }
+      - { expect: style, property: background, value: "{color.intent.primary.soft.bg}" }
+      - { expect: style, property: foreground, value: "{color.intent.primary.soft.fg}" }
+      - { expect: style, property: height, value: "{size.badge.md}" }
+      - { expect: style, property: radius, value: "{radius.full}" }
+
+  - id: not-focusable
+    title: The badge is not a focus stop.
+    covers: [not-interactive]
+    given: { label: New }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: focused, value: false }

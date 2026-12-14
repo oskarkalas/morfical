@@ -1,0 +1,8 @@
+/* @morphical-generated FBK-14 StatusIndicator 0.1.0 inputs:cc83fd6060e29fd2 output:fa24382d53465256 */
+/* The root is an inline row; the dot keeps its round shape next to a wrapping label. */
+.mf-StatusIndicator {
+  display: inline-flex;
+}
+.mf-StatusIndicator__dot {
+  flex: none;
+}

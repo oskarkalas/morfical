@@ -1,0 +1,135 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: PRI-04
+name: Grid
+kind: primitive
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Lays out children in equal columns that fill row by row, with a token gap between rows and columns.
+description: >
+  For cards, tiles and form columns. Every column has the same width and the items keep their source order, filling a
+  row from the start before the next row begins. A single row or column of items with their own distribution is a
+  Stack (PRI-02). In this version the column count is a prop; a count per window size class (layout.<class>.columns,
+  MediaQuery BHV-23) follows as a minor version.
+rationale: A grid with equal columns and token gaps is the most common multi-column layout, and the source order must stay the reading order on every platform.
+
+dependsOn:
+  - PRI-01   # Box
+  - FND-03   # Spacing
+  - FND-12   # Layout grid
+
+anatomy:
+  root:
+    role: container
+    composes: PRI-01
+    description: The grid of children.
+
+props:
+  children:
+    type: node
+    required: true
+  columns:
+    type: integer
+    default: 2
+    description: Number of equal columns (1 to 12, as in the layout grid). Items beyond the last column wrap to the next row.
+  gap:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+    description: Gap between rows and between columns, from space.inline.*.
+
+visual:
+  base:
+    root:
+      gap: "{space.inline.$gap}"
+      width: fill
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: The visual order is the source order, so the reading and focus order follow it row by row.
+
+fixture:
+  description: Four short items of the same kind.
+  parts:
+    items: Four text items A, B, C, D.
+    itemA: Text "A".
+    itemB: Text "B".
+    itemC: Text "C".
+    itemD: Text "D".
+
+invariants:
+  - id: rows-in-source-order
+    rule: Items fill a row from the start edge in source order; after the last column the next item starts a new row below the first one.
+    rationale: Reordering items visually would break the reading and focus order.
+  - id: equal-columns
+    rule: All columns have the same width; an item's content does not widen its column.
+  - id: gap-from-tokens
+    rule: The gap between rows and columns comes from space.inline.<gap>.
+  - id: no-semantics
+    rule: The grid adds no role, name or focus stop.
+
+mustNot:
+  - Reorder items visually (dense packing, reverse order, absolute placement).
+  - Let the content size decide the column width.
+  - Put margins on the items instead of the gap.
+
+platforms:
+  react:
+    element: div
+    notes: display grid, grid-template-columns repeat(columns, minmax(0, 1fr)); the column count as an inline custom property.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Grid / LazyVGrid with columns × GridItem(.flexible()) and spacing from tokens" }
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "Layout or FlowRow with maxItemsInEachRow = columns and weight(1f) items" }
+  react-native:
+    notes: flexDirection row with flexWrap; the item width from the container width measured on layout, minus the gaps.
+  figma:
+    notes: Auto layout wrap with a fixed item width per column count, gap from the token on both axes.
+
+conformance:
+  - id: gap
+    title: The gap comes from the token (also applies to Figma).
+    covers: [gap-from-tokens]
+    given: { children: items, gap: lg }
+    steps:
+      - { do: render }
+      - { expect: style, property: gap, value: "{space.inline.lg}" }
+
+  - id: rows
+    title: With three columns, the fourth item starts the second row.
+    covers: [rows-in-source-order, equal-columns]
+    given: { children: items, columns: 3 }
+    platforms: { exclude: [figma], reason: Runtime layout. }
+    steps:
+      - { do: render }
+      - { expect: geometry, target: itemB, relation: after, of: itemA }
+      - { expect: geometry, target: itemC, relation: after, of: itemB }
+      - { expect: geometry, target: itemD, relation: below, of: itemA }
+      - { expect: geometry, target: itemB, relation: sameWidth, of: itemA }
+
+  - id: single-column
+    title: With one column the items stack in source order.
+    covers: [rows-in-source-order]
+    given: { children: items, columns: 1 }
+    platforms: { exclude: [figma], reason: Runtime layout. }
+    steps:
+      - { do: render }
+      - { expect: geometry, target: itemB, relation: below, of: itemA }
+
+  - id: no-semantics
+    title: The grid has no role and is not a focus stop.
+    covers: [no-semantics]
+    given: { children: items }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: role, value: none }
+      - { do: tab }
+      - { expect: focused, value: false }

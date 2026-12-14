@@ -1,0 +1,12 @@
+/* @morphical-generated DAT-08 DescriptionList 0.1.0 inputs:47fccb25284af9f9 output:411c4f71ef02c588 */
+/* dl, dt and dd carry browser margins; spacing comes from the gap tokens only. */
+@layer mf-variants {
+  .mf-DescriptionList,
+  .mf-DescriptionList .mf-DescriptionList__term,
+  .mf-DescriptionList .mf-DescriptionList__details {
+    margin: 0;
+  }
+  .mf-DescriptionList .mf-DescriptionList__details {
+    min-inline-size: 0;
+  }
+}
