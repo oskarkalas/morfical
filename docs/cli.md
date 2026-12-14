@@ -94,7 +94,8 @@ Copies the manifests of the given components **and all their dependencies** into
 platform profiles, token recipes and a default seed. Without IDs it copies everything. It **never overwrites** a file
 that is already there, so you can run it again to add more components.
 
-`--target` picks the platforms you generate for: `react`, `swiftui`, `compose`, `figma` (comma separated).
+`--target` picks the platforms you generate for: `react`, `angular`, `react-native`, `swiftui`, `compose`, `figma` (comma
+separated).
 
 A catalog item without a manifest cannot be exported. The command says so; write it as your own manifest instead
 (ID with a number from 90 to 99, see [component-spec.md](component-spec.md)).
@@ -115,12 +116,12 @@ deliberate departure needs a `deviations` entry with a reason. Run `check` after
 ### generate
 
 ```bash
-npx morphical generate --target <react|swiftui|compose> [--into <folder>] [--strict]
+npx morphical generate --target <react|angular|react-native|swiftui|compose> [--into <folder>] [--strict]
 ```
 
 Runs `check`, derives tokens from your `seed.yaml` and writes the template part into the package folder: platform
 tokens, a contract per component, conformance tests, runtime support and the test harness. The first run also writes
-the package configuration (Vitest, Swift package, Gradle), which then belongs to you.
+the package configuration (Vitest, Angular workspace, Jest, Swift package, Gradle), which then belongs to you.
 
 It reports each component as **current**, **stale** (its manifest, or the interface of a dependency, changed) or
 **missing**, and prints the test command. `--into` is remembered, so later runs do not need it. `--strict` fails on stale

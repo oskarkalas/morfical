@@ -1,6 +1,114 @@
 {
   "about": "Morphical lockfile (D12): for each LLM-written file, the manifest state it was written from (inputs), the hash of the reviewed file (output), and the model and skill or prompt that wrote it. Written by stamp, checked by verify. Do not edit by hand.",
   "files": {
+    "packages/angular/src/components/Box.ts": {
+      "id": "PRI-01",
+      "version": "0.2.0",
+      "inputs": "5969fec5819d0131",
+      "output": "43a73e2921a8d609",
+      "model": "claude-opus-5-5",
+      "via": "morphical-new-target",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Center.ts": {
+      "id": "PRI-05",
+      "version": "0.1.0",
+      "inputs": "a0cfc3dc110a74d5",
+      "output": "09ba966601459f5b",
+      "model": "claude-opus-5-5",
+      "via": "morphical-new-target",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Inline.ts": {
+      "id": "PRI-03",
+      "version": "0.2.0",
+      "inputs": "febeae016a3ac660",
+      "output": "ca005235d3a44025",
+      "model": "claude-opus-5-5",
+      "via": "morphical-new-target",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Spacer.css": {
+      "id": "PRI-06",
+      "version": "0.1.0",
+      "inputs": "f008384640571cb9",
+      "output": "79cd555034287b06",
+      "model": "claude-opus-5-5",
+      "via": "morphical-new-target",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Spacer.ts": {
+      "id": "PRI-06",
+      "version": "0.1.0",
+      "inputs": "f008384640571cb9",
+      "output": "c1a8f739c8bc7d37",
+      "model": "claude-opus-5-5",
+      "via": "morphical-new-target",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Stack.ts": {
+      "id": "PRI-02",
+      "version": "0.2.0",
+      "inputs": "ca5e2a770f8536c7",
+      "output": "b669fc7375ae8882",
+      "model": "claude-opus-5-5",
+      "via": "morphical-new-target",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Text.css": {
+      "id": "TYP-01",
+      "version": "0.2.0",
+      "inputs": "669ff68e9116c2d0",
+      "output": "45731fc181db26b4",
+      "model": "claude-opus-5-5",
+      "via": "morphical-new-target",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Text.ts": {
+      "id": "TYP-01",
+      "version": "0.2.0",
+      "inputs": "669ff68e9116c2d0",
+      "output": "8164616bebcd683b",
+      "model": "claude-opus-5-5",
+      "via": "morphical-new-target",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/VisuallyHidden.ts": {
+      "id": "PRI-14",
+      "version": "0.2.0",
+      "inputs": "73e63e0d1e87c247",
+      "output": "652a75ba276497b5",
+      "model": "claude-opus-5-5",
+      "via": "morphical-new-target",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/fixtures/Center.fixture.ts": {
+      "id": "PRI-05",
+      "version": "0.1.0",
+      "inputs": "a0cfc3dc110a74d5",
+      "output": "5fa94fae01e24390",
+      "model": "claude-opus-5-5",
+      "via": "morphical-new-target",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/fixtures/Text.fixture.ts": {
+      "id": "TYP-01",
+      "version": "0.2.0",
+      "inputs": "669ff68e9116c2d0",
+      "output": "911aa897f9c360f3",
+      "model": "claude-opus-5-5",
+      "via": "morphical-new-target",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/fixtures/VisuallyHidden.fixture.ts": {
+      "id": "PRI-14",
+      "version": "0.2.0",
+      "inputs": "73e63e0d1e87c247",
+      "output": "8d4aef46dcdff8dd",
+      "model": "claude-opus-5-5",
+      "via": "morphical-new-target",
+      "stamped": "2026-12-14"
+    },
     "packages/compose/morphical/src/main/kotlin/dev/morphical/behaviors/Collection.kt": {
       "id": "BHV-09",
       "version": "0.2.0",
@@ -3001,6 +3109,6 @@
   },
   "contractVersion": "0.3.0",
   "generator": {
-    "morphical": "229a732"
+    "morphical": "dc755b7"
   }
 }

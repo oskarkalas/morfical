@@ -1,0 +1,13 @@
+/* @morphical-generated PRI-06 Spacer 0.1.0 inputs:f008384640571cb9 output:79cd555034287b06 */
+/* Flex behavior is not a visual property of the spec: auto grows into the remaining space and shrinks to nothing,
+   a fixed size keeps its token size. */
+@layer mf-variants {
+  .mf-Spacer {
+    flex: none;
+  }
+  .mf-Spacer[data-size="auto"] {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+}

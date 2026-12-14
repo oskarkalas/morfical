@@ -20,6 +20,7 @@
     "accessibility",
     "conformance",
     "react",
+    "angular",
     "swiftui",
     "jetpack-compose",
     "figma"
@@ -69,7 +70,14 @@
     "packages/react-native/package.json",
     "packages/react-native/tsconfig.json",
     "packages/react-native/jest.config.js",
-    "packages/react-native/babel.config.js"
+    "packages/react-native/babel.config.js",
+    "packages/angular/src/runtime.ts",
+    "packages/angular/test/harness.ts",
+    "packages/angular/test/providers.ts",
+    "packages/angular/package.json",
+    "packages/angular/angular.json",
+    "packages/angular/tsconfig.json",
+    "packages/angular/tsconfig.spec.json"
   ],
   "engines": {
     "node": ">=20"
@@ -89,6 +97,7 @@
     "test:swift": "node tools/test-swift.mjs",
     "test:compose": "node tools/test-compose.mjs",
     "test:react-native": "node tools/generate/index.mjs --strict && npm --prefix packages/react-native test",
+    "test:angular": "node tools/generate/index.mjs --strict && npm --prefix packages/angular run typecheck && npm --prefix packages/angular test",
     "icons:vendor": "node tools/vendor-icons.mjs"
   },
   "dependencies": {

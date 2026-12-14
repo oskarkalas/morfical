@@ -90,6 +90,7 @@ platformy.
   | React (web) | Vitest v Chromiu | 167/167 |
   | SwiftUI (iOS 18+) | XCUITest na simulátoru | 81 plně, 13 částečně, zbytek N/A podle profilu iOS |
   | Compose (Android) | Robolectric na JVM | 150 plně, 15 částečně, 2 N/A |
+  | Angular 22 (web, rozpracováno) | Vitest v Chromiu (unit-test builder Angularu) | zatím 7 komponent, 25/25 |
   | Figma | kontrola scénářů vzhledu | 24 komponent, 28/28 |
 
 - Celý katalog (323 položek ve fázích MVP až 3) je v [`CATALOG.md`](CATALOG.md).
@@ -106,12 +107,12 @@ platformy.
 | `core/tokens/recipes.yaml` | recepty odvození tokenů ze seedu |
 | `brand/seed.yaml` | vstup značky |
 | `tools/` | validátor, odvození tokenů, generátor targetů, spouštěče testů |
-| `packages/react`, `packages/swiftui`, `packages/compose`, `packages/react-native` | referenční implementace a harnessy testů |
+| `packages/react`, `packages/angular`, `packages/swiftui`, `packages/compose`, `packages/react-native` | referenční implementace a harnessy testů |
 | `docs/` | dokumentace (viz níže) |
 
 ## Začínáme
 
-Potřebuješ Node.js 20+. Pro jednotlivé targety navíc: Chromium přes Playwright (React), Xcode s iOS simulátorem
+Potřebuješ Node.js 20+. Pro jednotlivé targety navíc: Chromium přes Playwright (React, Angular), Xcode s iOS simulátorem
 (SwiftUI), JDK 17 a Android SDK s `platforms;android-37.1` (Compose).
 
 ```bash
@@ -130,10 +131,11 @@ npm run check          # validace spec, odvození tokenů, generování targetů
 | `npm run check:swift` | jen typová kontrola Swift výstupu |
 | `npm run test:compose` | conformance testy Androidu (Robolectric) |
 | `npm run test:react-native` | conformance testy React Native (Jest, React Native Testing Library) |
+| `npm run test:angular` | conformance testy Angularu v Chromiu (potřebuje `npm ci --prefix packages/angular`) |
 | `npm run figma:import` | review diff vizuálních úprav z Figmy (`--apply` je zapíše do seedu) |
 | `npm run project -- export --to <složka> [ID…]` | zkopíruje manifesty (i se závislostmi), schémata, profily a seed do `<složka>/morphical/`, nic nepřepíše |
 | `npm run project -- check <složka>` | kontrola lokálních manifestů projektu: schéma, závislosti, cykly, co projekt změnil |
-| `npm run project -- generate <složka> --into <balíček>` | tokeny, kontrakty a testy z lokálních manifestů projektu (`--target react`, `swiftui`, `compose`) |
+| `npm run project -- generate <složka> --into <balíček>` | tokeny, kontrakty a testy z lokálních manifestů projektu (`--target react`, `angular`, `react-native`, `swiftui`, `compose`) |
 | `npm run project -- stamp <složka>` | doplní otisk vstupů a výstupu do hlaviček komponent projektu a do jeho lockfilu (`--model`, `--via`) |
 | `npm run project -- verify <složka>` | pro CI a pre-commit: selže na ručně upraveném, neorazítkovaném nebo zastaralém kódu |
 | `npm run project -- upgrade <složka>` | porovná manifesty projektu s aktuálním jádrem: nezměněné aktualizuje (`--apply`), u upravených navrhne změny k review |
@@ -199,7 +201,7 @@ v projektu najde nové specifikace v `node_modules/morphical` a v CLI. Projekty 
 - [`docs/generation-flow.md`](docs/generation-flow.md): rozhodnutí D1–D10 a procesy tvorby spec a buildu kontextu
 - [`docs/component-spec.md`](docs/component-spec.md): jak psát spec komponent a chování, slovník přístupnosti
 - [`docs/tokens.md`](docs/tokens.md): seed, recepty a režimy tokenů
-- [`docs/targets.md`](docs/targets.md): kontrakt generátoru, profily platforem, stav; po platformách v [`docs/targets/`](docs/targets/) (React, SwiftUI, Compose, Figma)
+- [`docs/targets.md`](docs/targets.md): kontrakt generátoru, profily platforem, stav; po platformách v [`docs/targets/`](docs/targets/) (React, Angular, SwiftUI, Compose, React Native, Figma)
 - [`docs/review-mvp.md`](docs/review-mvp.md): nálezy z review spec MVP
 
 Projekt je zatím ve vývoji (verze `0.0.0`, spec ve stavu `draft`).

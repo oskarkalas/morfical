@@ -32,6 +32,16 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Added
 
+- **Angular target** (session A1): Angular 22.3 as a reference target and a second stack on the web. Profile
+  `core/platforms/angular.yaml` (`platform: web`, the same WAI-ARIA semantics as `react.yaml`); generator
+  `tools/generate/angular.mjs` (the same token and component CSS as React, a contract per component with an abstract
+  `<Name>Contract` directive of signal inputs and outputs, tests from the shared React step translation, package index,
+  `build/conformance/angular.json`); package `packages/angular` with its own `package-lock.json` (Angular needs
+  TypeScript 6.0), standalone OnPush zoneless components with `mf-` element selectors and a layout-transparent host, and
+  a harness with the React harness API on the official `@angular/build:unit-test` builder (Vitest browser mode in
+  Chromium). First components: PRI-01 Box, PRI-02 Stack, PRI-03 Inline, PRI-05 Center, PRI-06 Spacer, TYP-01 Text and
+  PRI-14 VisuallyHidden, 25/25 scenarios without debt. `npm run test:angular`, a CI step, `--target angular` in
+  `tools/project.mjs` (D9) and the Angular folders in `stamp`/`verify`. Documented in `docs/targets/angular.md`.
 - Phase 1, session D1: tokens for FND-10 Z-index (`layer.*`), FND-11 Breakpoints (`breakpoint.*`, window size classes
   compact to extraLarge), FND-12 Layout grid (`layout.<class>.columns / margin / gutter`, `layout.container.*`) and FND-14
   Density (`density.mode`; control sizes by density already existed), plus `typography.prose.*` and `size.measure.prose`.

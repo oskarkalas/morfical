@@ -32,7 +32,7 @@ function parseCatalog() {
   return sections;
 }
 
-const TARGETS = ['react', 'swiftui', 'compose', 'react-native'];
+const TARGETS = ['react', 'angular', 'swiftui', 'compose', 'react-native'];
 const conformance = {};
 for (const t of TARGETS) {
   const p = path.join(ROOT, 'build/conformance', `${t}.json`);

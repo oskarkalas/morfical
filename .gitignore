@@ -14,6 +14,11 @@ packages/react/.vitest/
 packages/react-native/src/generated/
 packages/react-native/src/index.ts
 packages/react-native/test/conformance/
+packages/angular/src/generated/
+packages/angular/src/index.ts
+packages/angular/test/conformance/
+packages/angular/.angular/
+packages/angular/.vitest/
 # private tasks (not part of the public repository)
 TODO.md
 # local Claude Code settings and the development hooks (not part of the public repository)

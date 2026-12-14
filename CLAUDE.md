@@ -1,6 +1,6 @@
 # Morphical
 
-A platform-agnostic design system as a context maintainer (D6): YAML component manifests, tokens and conformance kits that projects use to generate UI on any platform. React, SwiftUI, Compose, React Native and Figma are reference targets.
+A platform-agnostic design system as a context maintainer (D6): YAML component manifests, tokens and conformance kits that projects use to generate UI on any platform. React, SwiftUI, Compose, React Native and Figma are reference targets; Angular is being added (first components done).
 All repository content (code, specs, docs, changelog, commit messages) is in English.
 
 ## Layout
@@ -19,9 +19,10 @@ All repository content (code, specs, docs, changelog, commit messages) is in Eng
 - `packages/react/` – React package: `src/components/` (LLM, committed, header with the input hash), `src/generated/` and `test/conformance/` (template, gitignored), `test/harness.tsx`
 - `packages/swiftui/` – Swift Package (iOS 18), components, host and XCUITests in `Conformance/`
 - `packages/compose/` – Gradle project for Android: `morphical/src/main/kotlin/dev/morphical/components/` (LLM), `generated/` and tests `conformance/generated/` (template, gitignored), `Support.kt` and `Harness.kt` by hand
+- `packages/angular/` – Angular 22 package (own `package-lock.json`, not a workspace: Angular needs TypeScript 6.0): `src/components/`, `src/behaviors/`, `src/fixtures/` (LLM), `src/generated/` (the same token and component CSS as React, contracts), `src/index.ts` and `test/conformance/` (template, gitignored), `src/runtime.ts`, `test/harness.ts` and `test/providers.ts` by hand; `angular.json` runs the tests through `@angular/build:unit-test`
 - `packages/react-native/` – React Native package (own `package-lock.json`, not a workspace): `src/components/`, `src/behaviors/`, `src/fixtures/` (LLM), `src/generated/` and `test/conformance/` (template, gitignored), `src/runtime.ts` and `test/harness.tsx` by hand
 - `build/` – output (gitignored, do not edit)
-- `.github/workflows/check.yml` – CI: `npm run check`, `test:react` and `test:react-native` on push, pull request and `v*` tags
+- `.github/workflows/check.yml` – CI: `npm run check`, `test:react`, `test:react-native` and `test:angular` on push, pull request and `v*` tags
 - Versioning and the release checklist are in `CONTRIBUTING.md` (Versioning and releases); releases are git tags `vX.Y.Z` with a GitHub Release, docs pin the install to the latest tag
 - `README.md` (English) and `README.cs.md` (Czech translation) – introduction for visitors (what it is, the flow, status, commands); when
   the status or commands change, update both versions
@@ -33,7 +34,7 @@ All repository content (code, specs, docs, changelog, commit messages) is in Eng
   `morphical-react|swiftui|compose` (based on `docs/targets/<platform>.md`), `morphical-new-target`; update them when the source changes
 - `.claude-plugin/` (Claude Code plugin and marketplace, icon) and `hooks/` (plugin hook: `check` after a change in
   `<project>/morphical/`); check with `claude plugin validate .`. The maintainer's local development hook is separate in `.claude/hooks/`
-- `docs/` – `cli.md` (installing and using the CLI, also published at morphical.io/docs/cli), `guide.md` (guide from input to components in the project, D10), `generation-flow.md` (decisions D1–D10, processes), `component-spec.md` (how to write a spec), `tokens.md`, `targets.md` (shared generator contract, profiles, status) and `targets/<platform>.md` (React, SwiftUI, Compose, Figma; source of the platform skills), `review-mvp.md` (findings from generation for review)
+- `docs/` – `cli.md` (installing and using the CLI, also published at morphical.io/docs/cli), `guide.md` (guide from input to components in the project, D10), `generation-flow.md` (decisions D1–D10, processes), `component-spec.md` (how to write a spec), `tokens.md`, `targets.md` (shared generator contract, profiles, status) and `targets/<platform>.md` (React, Angular, SwiftUI, Compose, React Native, Figma; source of the platform skills), `review-mvp.md` (findings from generation for review)
 
 ## Commands
 
@@ -48,6 +49,7 @@ All repository content (code, specs, docs, changelog, commit messages) is in Eng
 - `npm run check:swift` – type check of the Swift output
 - `npm run test:compose` – Compose conformance tests on the JVM (Robolectric); needs JDK 17 and the Android SDK with `platforms;android-37.1`
 - `npm run test:react-native` – React Native conformance tests in Node (Jest, React Native Testing Library); needs `npm ci --prefix packages/react-native`
+- `npm run test:angular` – Angular conformance tests in Chromium (generation with `--strict`, typecheck, `ng test` with Vitest browser mode); needs `npm ci --prefix packages/angular`
 
 ## Rules
 

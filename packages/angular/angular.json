@@ -1,0 +1,49 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "analytics": false,
+    "packageManager": "npm"
+  },
+  "newProjectRoot": ".",
+  "projects": {
+    "morphical": {
+      "projectType": "library",
+      "root": ".",
+      "sourceRoot": ".",
+      "prefix": "mf",
+      "architect": {
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "tsconfig.spec.json",
+            "runner": "vitest",
+            "browsers": [
+              "chromiumHeadless"
+            ],
+            "browserViewport": "1280x800",
+            "include": [
+              "test/**/*.test.ts"
+            ],
+            "providersFile": "test/providers.ts",
+            "watch": false
+          }
+        },
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "tsConfig": "tsconfig.json",
+            "outputPath": ".angular/build"
+          },
+          "configurations": {
+            "development": {
+              "optimization": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "development"
+        }
+      }
+    }
+  }
+}

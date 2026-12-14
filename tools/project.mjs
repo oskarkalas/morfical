@@ -8,11 +8,11 @@
 //   node tools/project.mjs check <project> [--json]
 //       Validates the local set: schema, file name, dependencies (they exist in the project or token recipes cover them),
 //       cycles, generation order. Shows what the project changed or added, and the input hash of each component.
-//   node tools/project.mjs generate <project> [--target react|swiftui|compose|react-native] [--into <package folder>] [--strict]
+//   node tools/project.mjs generate <project> [--target react|swiftui|compose|react-native|angular] [--into <package folder>] [--strict]
 //       Template part of a target from the local set (D1): derives tokens from the project's seed, generates platform tokens,
 //       contracts and conformance tests into <project>/<into> and reports implementations as current, stale and missing.
 //       React, SwiftUI and Compose. Package configuration is copied only the first time, runtime support and the harness every time. The package folder is saved to manifest.json, next time --into is not needed.
-//   node tools/project.mjs stamp <project> [--target react|swiftui|compose|react-native] [--reviewed ID…] [--model <id>] [--via <skill>]
+//   node tools/project.mjs stamp <project> [--target react|swiftui|compose|react-native|angular] [--reviewed ID…] [--model <id>] [--via <skill>]
 //       Fills the input hash from the local set into headers of the project's LLM files (inputs:HASH) and their output hash,
 //       with --reviewed also the spec version for files that passed review after a manifest change (like npm run stamp in
 //       the core). Records each file in <project>/morphical.lock.json with the model and skill or prompt that wrote it (D12).
@@ -500,7 +500,7 @@ tests, runtime and test harness) into the package folder. Component logic goes t
 written from the manifest and the contract. Every such file starts with a
 \`@morphical-generated <ID> <Name> <version> inputs:HASH\` header and \`project.mjs stamp .\` fills in the hash.
 After a manifest change, \`generate --strict\` fails until the affected files are reviewed and stamped with
-\`stamp . --reviewed <ID>…\`. Targets: react, swiftui, compose, react-native (\`--target\`).
+\`stamp . --reviewed <ID>…\`. Targets: react, swiftui, compose, react-native, angular (\`--target\`).
 
 **Generated code is a build output (D12): never edit it by hand.** \`stamp\` also writes the hash of each reviewed file into
 its header and into \`morphical.lock.json\` in the project root, together with the model and skill that wrote it
@@ -565,6 +565,14 @@ const TARGETS = {
     llm: ['src/components', 'src/fixtures', 'src/behaviors'],
     ignore: ['src/generated/', 'src/index.ts', 'test/conformance/'],
     test: 'jest (React Native Testing Library in Node)',
+  },
+  angular: {
+    src: 'packages/angular', pkg: '.',
+    runtime: ['src/runtime.ts', 'test/harness.ts', 'test/providers.ts'],
+    scaffold: ['package.json', 'angular.json', 'tsconfig.json', 'tsconfig.spec.json'],
+    llm: ['src/components', 'src/fixtures', 'src/behaviors'],
+    ignore: ['src/generated/', 'src/index.ts', 'test/conformance/', 'src/runtime.ts', 'test/harness.ts', 'test/providers.ts'],
+    test: 'ng test (Angular unit-test builder, Vitest browser mode in Chromium through Playwright)',
   },
 };
 
@@ -640,6 +648,8 @@ async function generate() {
       r = (await import('./generate/swiftui.mjs')).generateSwift();
     } else if (target === 'react-native') {
       r = (await import('./generate/react-native.mjs')).generateReactNative(); // the generator writes TS tokens and icons itself
+    } else if (target === 'angular') {
+      r = (await import('./generate/angular.mjs')).generateAngular(); // the generator writes the token CSS itself
     } else {
       r = (await import('./generate/compose.mjs')).generateCompose(); // the generator writes Kotlin tokens and icons itself
     }
@@ -677,4 +687,4 @@ else if (cmd === 'stamp') await stampProject();
 else if (cmd === 'verify') await verifyProject();
 else if (cmd === 'upgrade') upgrade();
 else if (cmd === 'catalog') catalog();
-else die('usage: project.mjs export --to <project> [--target react] [ID…] | check <project> [--json] | generate <project> [--target react|swiftui|compose|react-native] [--into <folder>] [--strict] | stamp <project> [--target …] [--reviewed ID…] [--model <id>] [--via <skill>] | verify <project> | upgrade <project> [ID…] [--apply] [--accept ID…]');
+else die('usage: project.mjs export --to <project> [--target react] [ID…] | check <project> [--json] | generate <project> [--target react|swiftui|compose|react-native|angular] [--into <folder>] [--strict] | stamp <project> [--target …] [--reviewed ID…] [--model <id>] [--via <skill>] | verify <project> | upgrade <project> [ID…] [--apply] [--accept ID…]');

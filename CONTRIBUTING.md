@@ -8,7 +8,7 @@ a pull request.
 - Version `0.x`. All MVP specs are in `draft` state and may change in breaking ways without notice.
 - Specs, `docs/`, `CHANGELOG.md` and commit messages are in English.
   Issues and pull requests should be in **English** (Czech is fine too).
-- The reference implementations (`packages/react`, `packages/swiftui`, `packages/compose`, `packages/react-native`) exist to prove
+- The reference implementations (`packages/react`, `packages/angular`, `packages/swiftui`, `packages/compose`, `packages/react-native`) exist to prove
   that the context is sufficient. They are not published as libraries.
 
 ## What helps most
@@ -38,6 +38,7 @@ and its order are in [`CATALOG.md`](CATALOG.md): a spec can only be written once
    ```bash
    npm run check          # validation, tokens, generation
    npm run test:react     # if you touched components or the React harness
+   npm run test:angular   # if you touched the Angular target (npm ci --prefix packages/angular first)
    ```
 
    iOS (`npm run test:swift`) and Android (`npm run test:compose`) tests need Xcode or the Android SDK.
@@ -69,7 +70,7 @@ Projects pin a release: `npm i -D github:oskarkalas/morphical#v0.2.0`. Upgrading
 
 ### Release checklist (maintainers)
 
-1. `npm run check` and the conformance tests of all targets pass (`test:react`, `test:swift`, `test:compose`, `test:react-native`).
+1. `npm run check` and the conformance tests of all targets pass (`test:react`, `test:angular`, `test:swift`, `test:compose`, `test:react-native`).
 2. Pick the version by the rules above; set it in `package.json` (`npm version X.Y.Z --no-git-tag-version`).
 3. In `CHANGELOG.md` rename `[Unreleased]` to `[X.Y.Z] - YYYY-MM-DD`, add an empty `[Unreleased]` and update the
    compare links at the bottom.

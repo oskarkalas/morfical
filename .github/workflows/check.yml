@@ -1,4 +1,4 @@
-# Validation, token derivation, generation, verify of stamped code and the React and React Native conformance tests.
+# Validation, token derivation, generation, verify of stamped code and the React, React Native and Angular conformance tests.
 # iOS (XCUITest) and Android (Robolectric) conformance run locally before a release (CONTRIBUTING.md).
 name: check
 
@@ -27,3 +27,6 @@ jobs:
       # npm 10 (Node 22) rejects this lockfile on Linux (picomatch through an optional peer), npm 11 installs it
       - run: npx -y npm@11 ci --prefix packages/react-native
       - run: npm run test:react-native
+      # Angular has its own dependency root (TypeScript 6.0 for Angular 22, React uses 7.x); Chromium is installed above
+      - run: npx -y npm@11 ci --prefix packages/angular
+      - run: npm run test:angular

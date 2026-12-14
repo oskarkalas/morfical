@@ -89,6 +89,7 @@ translates it to the web, iOS or Android.
   | React (web) | Vitest in Chromium | 167/167 |
   | SwiftUI (iOS 18+) | XCUITest on the simulator | 81 full, 13 partial, the rest N/A per the iOS profile |
   | Compose (Android) | Robolectric on the JVM | 150 full, 15 partial, 2 N/A |
+  | Angular 22 (web, in progress) | Vitest in Chromium (Angular unit-test builder) | 7 components so far, 25/25 |
   | Figma | visual scenario checks | 24 components, 28/28 |
 
 - The full catalog (323 items in phases MVP to 3) is in [`CATALOG.md`](CATALOG.md).
@@ -106,12 +107,12 @@ translates it to the web, iOS or Android.
 | `core/tokens/recipes.yaml` | recipes deriving tokens from the seed |
 | `brand/seed.yaml` | brand input |
 | `tools/` | validator, token derivation, target generator, test runners |
-| `packages/react`, `packages/swiftui`, `packages/compose`, `packages/react-native` | reference implementations and test harnesses |
+| `packages/react`, `packages/angular`, `packages/swiftui`, `packages/compose`, `packages/react-native` | reference implementations and test harnesses |
 | `docs/` | documentation (see below) |
 
 ## Getting started
 
-You need Node.js 20+. Per target you also need: Chromium via Playwright (React), Xcode with an iOS simulator
+You need Node.js 20+. Per target you also need: Chromium via Playwright (React, Angular), Xcode with an iOS simulator
 (SwiftUI), JDK 17 and the Android SDK with `platforms;android-37.1` (Compose).
 
 ```bash
@@ -130,10 +131,11 @@ npm run check          # validate specs, derive tokens, generate targets, verify
 | `npm run check:swift` | Swift output type check only |
 | `npm run test:compose` | Android conformance tests (Robolectric) |
 | `npm run test:react-native` | React Native conformance tests (Jest, React Native Testing Library) |
+| `npm run test:angular` | Angular conformance tests in Chromium (needs `npm ci --prefix packages/angular`) |
 | `npm run figma:import` | review diff of visual edits from Figma (`--apply` writes them into the seed) |
 | `npm run project -- export --to <dir> [ID…]` | copies manifests (with dependencies), schemas, profiles and the seed into `<dir>/morphical/` without overwriting |
 | `npm run project -- check <dir>` | checks a project's local manifests: schema, dependencies, cycles, what the project changed |
-| `npm run project -- generate <dir> --into <pkg>` | generates tokens, contracts and tests from the project's local manifests (`--target react`, `swiftui`, `compose`) |
+| `npm run project -- generate <dir> --into <pkg>` | generates tokens, contracts and tests from the project's local manifests (`--target react`, `angular`, `react-native`, `swiftui`, `compose`) |
 | `npm run project -- stamp <dir>` | writes input and output hashes into the project's component file headers and its lockfile (`--model`, `--via`) |
 | `npm run project -- verify <dir>` | for CI and pre-commit: fails on generated code edited by hand, unstamped or stale |
 | `npm run project -- upgrade <dir>` | compares the project's manifests with the current core: updates unchanged ones (`--apply`), proposes changes to modified ones for review |
@@ -201,7 +203,7 @@ an AI tool in your project finds new specs in `node_modules/morphical` and the C
 - [`docs/generation-flow.md`](docs/generation-flow.md): decisions D1–D10, how specs and the context are built
 - [`docs/component-spec.md`](docs/component-spec.md): writing component and behavior specs, accessibility vocabulary
 - [`docs/tokens.md`](docs/tokens.md): seed, recipes and token modes
-- [`docs/targets.md`](docs/targets.md): generator contract, platform profiles, status; per platform in [`docs/targets/`](docs/targets/) (React, SwiftUI, Compose, Figma)
+- [`docs/targets.md`](docs/targets.md): generator contract, platform profiles, status; per platform in [`docs/targets/`](docs/targets/) (React, Angular, SwiftUI, Compose, React Native, Figma)
 - [`docs/review-mvp.md`](docs/review-mvp.md): findings from the MVP spec review
 
 ## AI guide (optional)

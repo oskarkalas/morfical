@@ -198,11 +198,11 @@ node <morphical>/tools/project.mjs generate . --target compose --into packages/u
 
 It runs `check`, derives tokens from the project's seed and writes into the package folder the tokens in the platform
 format, component contracts, tests from scenarios and generator parts (runtime support, test harness). On the first
-run it also copies the package configuration (`package.json` and Vitest, `Package.swift` and the Xcode project,
-Gradle), which then belongs to the project. It lists current, stale and missing implementations, the test command and
+run it also copies the package configuration (`package.json` and Vitest, `angular.json`, `Package.swift` and the Xcode
+project, Gradle), which then belongs to the project. It lists current, stale and missing implementations, the test command and
 what not to commit. The package layout is in the "In the project" sections of
-[react](targets/react.md#in-the-project-d9), [swiftui](targets/swiftui.md#in-the-project-d9)
-and [compose](targets/compose.md#in-the-project-d9).
+[react](targets/react.md#in-the-project-d9), [angular](targets/angular.md#in-the-project-d9),
+[swiftui](targets/swiftui.md#in-the-project-d9) and [compose](targets/compose.md#in-the-project-d9).
 
 **Component logic** (the project's LLM): components, behavior hooks and fixtures in the package folders according to
 the local manifest, the generated contract and the platform document. The reference implementations in Morphical's

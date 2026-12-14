@@ -22,6 +22,7 @@ export const CORE_DIRS = [
   'packages/swiftui/Sources/Morphical/Components', 'packages/swiftui/Conformance/Host/Fixtures', 'packages/swiftui/Sources/Morphical/Behaviors', 'packages/figma/components',
   'packages/compose/morphical/src/main/kotlin/dev/morphical/components', 'packages/compose/morphical/src/main/kotlin/dev/morphical/behaviors', 'packages/compose/morphical/src/test/kotlin/dev/morphical/conformance/fixtures',
   'packages/react-native/src/components', 'packages/react-native/src/fixtures', 'packages/react-native/src/behaviors',
+  'packages/angular/src/components', 'packages/angular/src/fixtures', 'packages/angular/src/behaviors',
 ];
 export const LOCK = 'morphical.lock.json';
 // Before the rename to Morphical (0.3.0) the lockfile was morfical.lock.json and headers said @morfical-generated.

@@ -130,7 +130,7 @@ function condSelector(cond = {}) {
 }
 
 // Props the visuals refer to (conditions or $prop): they get a data attribute.
-function visualProps(spec) {
+export function visualProps(spec) {
   const out = new Set();
   const scan = (o) => {
     if (typeof o === 'string') for (const m of o.matchAll(/\$([a-z][A-Za-z0-9]*)/g)) out.add(m[1]);
@@ -342,7 +342,7 @@ export function componentContract(spec) {
 
 // --- tests ------------------------------------------------------------
 
-function targetExpr(spec, t) {
+export function targetExpr(spec, t) {
   if (!t) return 'undefined';
   if (spec.anatomy?.[t]) return JSON.stringify({ part: t });
   if (spec.fixture?.parts?.[t]) return JSON.stringify({ fixture: t });
@@ -354,7 +354,9 @@ function expectedStyle(prop, value) {
   return styleDecls(prop, value, { forTest: true });
 }
 
-function stepCode(spec, st) {
+// Scenario step → harness call. Shared with Angular (tools/generate/angular.mjs): same harness API and DOM contract,
+// roles and states translated through the given web profile.
+export function stepCode(spec, st, platform = PLATFORM()) {
   const T = targetExpr(spec, st.target);
   if (st.do) {
     switch (st.do) {
@@ -380,13 +382,13 @@ function stepCode(spec, st) {
   switch (st.expect) {
     case 'event': return `await h.expectEvent(${JSON.stringify(st.name)}, ${st.times ?? 'undefined'}, ${st.with ? JSON.stringify(st.with) : 'undefined'});`;
     case 'role': {
-      const m = semantic(PLATFORM(), 'roles', st.value);
+      const m = semantic(platform, 'roles', st.value);
       return m.status === 'ok' ? `await h.expectRole(${T}, ${JSON.stringify(m.value)});` : m;
     }
     case 'accessibleName': return `await h.expectName(${T}, ${JSON.stringify(st.value)});`;
     case 'focused': return `await h.expectFocused(${T}, ${st.value === false ? 'false' : 'true'});`;
     case 'attribute': {
-      const m = semantic(PLATFORM(), 'states', st.name);
+      const m = semantic(platform, 'states', st.name);
       return m.status === 'ok' ? `await h.expectAttribute(${T}, ${JSON.stringify(m.value)}, ${JSON.stringify(st.value ?? null)});` : m;
     }
     case 'present': return `await h.expectPresent(${T}, ${st.value === false ? 'false' : 'true'});`;
@@ -399,7 +401,7 @@ function stepCode(spec, st) {
   }
 }
 
-const LABEL = { na: 'N/A', untestable: 'untestable', untranslated: 'untranslated (debt)' };
+export const LABEL = { na: 'N/A', untestable: 'untestable', untranslated: 'untranslated (debt)' };
 
 export function componentTests(spec, hasFixture, stats = emptyStats(), results = []) {
   const N = spec.name;
@@ -432,7 +434,7 @@ export function componentTests(spec, hasFixture, stats = emptyStats(), results =
 
 // --- implementations (LLM) and hashes ----------------------------------------
 
-const HEADER_RE = /@(?:morphical|morfical)-generated\s+(\S+)\s+(\S+)\s+(\S+)\s+inputs:([0-9a-f]+)/;
+export const HEADER_RE = /@(?:morphical|morfical)-generated\s+(\S+)\s+(\S+)\s+(\S+)\s+inputs:([0-9a-f]+)/;
 
 export function implementations() {
   const dir = path.join(CTX.outRoot, PKG, 'src/components');
