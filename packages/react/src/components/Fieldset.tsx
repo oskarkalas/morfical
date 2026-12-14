@@ -1,4 +1,4 @@
-// @morphical-generated FRM-05 Fieldset 0.1.0 inputs:b419c4291799f61f output:d7853ba3b07befda
+// @morphical-generated FRM-05 Fieldset 0.1.0 inputs:b419c4291799f61f output:41ff399f9a86ef44
 import { useId, type Ref } from 'react';
 import '../generated/Fieldset.css';
 import './Fieldset.css';
@@ -14,7 +14,14 @@ import { HelperText } from './HelperText';
  * group error (only with invalid) and then the helper text. No invalid or required state on the group itself; the
  * legend shows the required indicator.
  */
-export function Fieldset(props: FieldsetProps & { ref?: Ref<HTMLFieldSetElement> }) {
+export function Fieldset(
+  props: FieldsetProps & {
+    ref?: Ref<HTMLFieldSetElement>;
+    /** A composing component (CheckboxGroup, RadioGroup) passes its classes, data attributes and role here (one root). */
+    rootProps?: Record<string, unknown> & { className?: string };
+  },
+) {
+  const { className: rootClassName, ...rootRest } = props.rootProps ?? {};
   const c = useFieldsetContract(props);
   const p = c.props;
   const label = useLabelContract({ children: null, required: p.required });
@@ -23,7 +30,13 @@ export function Fieldset(props: FieldsetProps & { ref?: Ref<HTMLFieldSetElement>
   const showError = p.invalid && !!p.errorMessage;
   const describedBy = [showError && ids.error, p.description && ids.description].filter(Boolean).join(' ') || undefined;
   return (
-    <fieldset ref={props.ref} aria-describedby={describedBy} className={cx(fieldsetClasses.root, props.className)} {...c.dataAttributes}>
+    <fieldset
+      ref={props.ref}
+      aria-describedby={describedBy}
+      className={cx(fieldsetClasses.root, rootClassName, props.className)}
+      {...c.dataAttributes}
+      {...rootRest}
+    >
       <legend className={cx(labelClasses.root, fieldsetClasses.legend)} {...label.dataAttributes}>
         {p.legend}
         {p.required ? (

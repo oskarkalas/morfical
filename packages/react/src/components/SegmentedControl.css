@@ -1,0 +1,21 @@
+/* @morphical-generated SEL-10 SegmentedControl 0.1.0 inputs:fe538a12dacbbecc output:b2ef933a19ece3d0 */
+/* The segments are native buttons inside the root, so their native appearance reset is not in the generated CSS. */
+@layer mf-reset {
+  .mf-SegmentedControl .mf-SegmentedControl__segment {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0 solid transparent;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    outline: none;
+    white-space: nowrap;
+  }
+}
+@layer mf-states {
+  .mf-SegmentedControl .mf-SegmentedControl__segment[data-state~="disabled"] {
+    cursor: default;
+  }
+}

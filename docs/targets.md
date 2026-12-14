@@ -293,7 +293,7 @@ A1 added the target and the layout and text primitives (Box, Stack, Inline, Cent
 brought it to 28 components with the first behaviors (Interactions, ControllableState, Presence: 118 scenarios, no debt);
 A3 adds Tooltip, IconButton, CloseButton, Collapsible, Tabs and Popover with Portal, Positioning, DismissableLayer,
 FocusScope and RovingFocus, then Listbox, Overlay, Alert, Dialog and Select with Typeahead, CollectionSelection and
-ScrollLock: the MVP is complete on Angular (39 components, 186 scenarios, all full, no debt). Still open: whether the web profile splits into a platform (web semantics, shared by React and
+ScrollLock: the MVP is complete on Angular. Session D4 (2026-12-22) brought the three active targets to 72 components: React 72/72 components with 380 scenarios full, Angular 72/72 with 380 full, React Native 72/72 with 231 full, 15 partial, 2 N/A and 132 untestable in Node. SwiftUI and Compose are paused at 39 components (33 deferred to the S block); the table below lists their deferred rows as such. Still open: whether the web profile splits into a platform (web semantics, shared by React and
 Angular) and stacks, instead of two profiles with the same semantics.
 
 ## Status

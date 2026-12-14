@@ -1,0 +1,33 @@
+/* @morphical-generated SEL-13 Slider 0.1.0 inputs:5d0858ec59314535 output:7bfa85f16eaf10dc */
+/* The thumb sits on the track at the value (inline start in %, centered), the range fills from the start; the control is
+   the pressable area. Touch drags the slider, not the page. */
+@layer mf-base {
+  .mf-Slider .mf-Slider__control {
+    position: relative;
+    touch-action: none;
+    cursor: pointer;
+    user-select: none;
+  }
+  .mf-Slider .mf-Slider__track {
+    position: relative;
+    overflow: hidden;
+  }
+  .mf-Slider .mf-Slider__range {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+  }
+  .mf-Slider .mf-Slider__thumb {
+    position: absolute;
+    inset-block-start: 50%;
+    box-sizing: border-box;
+    transform: translate(-50%, -50%);
+    outline: none;
+  }
+  [dir="rtl"] .mf-Slider .mf-Slider__thumb {
+    transform: translate(50%, -50%);
+  }
+  .mf-Slider[data-state~="disabled"] .mf-Slider__control {
+    cursor: default;
+  }
+}

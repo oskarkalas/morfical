@@ -1,0 +1,35 @@
+/* @morphical-generated SEL-13 Slider 0.1.0 inputs:5d0858ec59314535 output:ccc64653fe61fe65 */
+/* The thumb sits on the track at the value (inline start in percent, centered on that point); the control takes the
+   pointer (no scrolling or text selection while dragging). */
+@layer mf-base {
+  .mf-Slider .mf-Slider__control {
+    position: relative;
+    touch-action: none;
+    user-select: none;
+    cursor: pointer;
+  }
+  .mf-Slider .mf-Slider__track {
+    display: block;
+    position: relative;
+    overflow: hidden;
+  }
+  .mf-Slider .mf-Slider__range {
+    display: block;
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+  }
+  .mf-Slider .mf-Slider__thumb {
+    position: absolute;
+    inset-block-start: 50%;
+    box-sizing: border-box;
+    translate: -50% -50%;
+    outline: none;
+  }
+  .mf-Slider .mf-Slider__thumb:dir(rtl) {
+    translate: 50% -50%;
+  }
+  .mf-Slider[data-state~="disabled"] .mf-Slider__control {
+    cursor: default;
+  }
+}

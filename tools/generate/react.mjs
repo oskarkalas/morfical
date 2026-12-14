@@ -180,7 +180,18 @@ function portaledPart(spec, part) {
   return deps.includes('BHV-03') || deps.includes('BHV-04') ? rootClass(s) : null;
 }
 
-// partSel: state selector that belongs on the item instead of root for a repeated part (repeat).
+// A repeated part (repeat) or the nearest repeated ancestor of a part through anatomy.parent; null outside repeats.
+function repeatedItem(spec, part) {
+  for (let p = part, guard = 0; p && p !== 'root' && guard < 20; guard++) {
+    const a = spec.anatomy?.[p];
+    if (!a) return null;
+    if (a.repeat) return p;
+    p = a.parent;
+  }
+  return null;
+}
+
+// partSel: state selector that belongs on the item instead of root for a repeated part (repeat) and its descendants.
 function rulesFor(spec, partsStyle, baseSel, partSel = '') {
   const rules = new Map(); // selector → declarations
   for (const [part, style] of Object.entries(partsStyle ?? {})) {
@@ -190,7 +201,9 @@ function rulesFor(spec, partsStyle, baseSel, partSel = '') {
         if (isTokenRef(value)) tokenOf(value);
         const decls = styleDecls(prop, value);
         if (!decls.length) continue;
-        const onItem = partSel && spec.anatomy[part].repeat;
+        // The repeated part itself or its nearest repeated ancestor (anatomy.parent): item states go on that item.
+        const item = partSel ? repeatedItem(spec, part) : null;
+        const onItem = !!item;
         const portaled = portaledPart(spec, part);
         if (portaled) {
           if (baseSel || Object.keys(attrs).length) throw new Error(`${spec.id}: part ${part} is in a portal, its style must not depend on props or root state.`);
@@ -200,7 +213,10 @@ function rulesFor(spec, partsStyle, baseSel, partSel = '') {
           continue;
         }
         const rootSel = `.${rootClass(spec)}${onItem ? '' : baseSel}${Object.entries(attrs).map(([k, x]) => attrSel(k, x)).join('')}`;
-        const sel = part === 'root' ? rootSel : `${rootSel} .${partClass(spec, part)}${onItem ? partSel : ''}`;
+        const sel = part === 'root' ? rootSel
+          : !onItem ? `${rootSel} .${partClass(spec, part)}`
+          : item === part ? `${rootSel} .${partClass(spec, part)}${partSel}`
+          : `${rootSel} .${partClass(spec, item)}${partSel} .${partClass(spec, part)}`;
         if (!rules.has(sel)) rules.set(sel, []);
         rules.get(sel).push(...decls);
       }

@@ -13,6 +13,10 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Added
 
+- D4 on React, Angular and React Native: CheckboxGroup, RadioGroup, ToggleGroup, SegmentedControl, InputGroup, PasswordInput,
+  SearchInput, Slider, RemovableChip, ScrollArea and Show (72 components per target); BHV-23 MediaQuery implemented on React,
+  React Native and Angular. React and Angular 380 scenarios full, React Native 231 full, 15 partial, 2 N/A, 132 untestable.
+  SwiftUI and Compose stay paused at 39. Documented in `docs/targets.md` and `docs/targets/{react,react-native,angular}.md`.
 - Icons `eye` and `eyeOff` (lucide `eye`, `eye-off`) in the icon set and `core/icons/lucide.json`, for PasswordInput.
 - Specs for D4: SEL-02 CheckboxGroup, SEL-03 RadioGroup, ACT-05 ToggleGroup, SEL-10 SegmentedControl, FRM-07
   InputGroup, FRM-09 PasswordInput, FRM-11 SearchInput, SEL-13 Slider, DAT-05 RemovableChip (catalog name
@@ -72,6 +76,9 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Changed
 
+- React generator: states of parts nested inside a repeated part (RadioGroup `circle`) go on the item's `data-state`, not the root.
+  Existing components extended for composition (Checkbox, Fieldset, ToggleButton, IconButton, TextField; Angular interactions
+  and CloseButton part; React Native IconButton `mfChecked`).
 - `docs/cli.md` (published at morphical.io/docs/cli) lists only the active targets React, Angular and React Native
   (plus Figma); SwiftUI and Compose stay in the repository, paused.
 - Angular contracts expose `<name>Selector`, `<name>Idioms`, `<name>Models`, `<name>Slots`, and `contract().rootClass` /

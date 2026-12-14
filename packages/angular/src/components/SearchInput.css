@@ -1,0 +1,8 @@
+/* @morphical-generated FRM-11 SearchInput 0.1.0 inputs:bf45bd238d8283e3 output:3e31fad9aa831dd2 */
+/* The search icon and the spinner sit in the field frame's row and never shrink. */
+@layer mf-base {
+  .mf-SearchInput .mf-SearchInput__searchIcon,
+  .mf-SearchInput .mf-SearchInput__spinner {
+    flex: none;
+  }
+}

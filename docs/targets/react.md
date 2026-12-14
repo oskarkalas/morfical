@@ -29,6 +29,7 @@ The file declares the layer order `@layer mf-reset, mf-base, mf-variants, mf-sta
 | Props the visuals depend on | `data-<prop>` on the root (`data-intent="primary"`, `data-full-width="true"`); the default value is written out too |
 | Active states | `data-state` on the root, a space-separated list (`data-state="hover focusVisible"`) |
 | Item states of a repeated part (`repeat`) | `data-state` on the item element, computed by `<name>ItemState(props, interaction)` from the contract |
+| States of a part nested inside a repeated part (RadioGroup `circle`) | on the `data-state` of the enclosing item, not the root (generator `tools/generate/react.mjs`) |
 
 The prop types from the contract match the spec: a prop with `default: null` has the type `… | null`. After defaults
 are filled in (`c.props`, type `Resolved<P, D>` from `runtime.ts`), a prop with a default value is not `undefined`, but the type is not narrowed to the literal of the default value.
@@ -94,6 +95,8 @@ the logic. It is LLM output with a header and hash.
 - **Transition (PRI-17):** the effects are in `Transition.css`: fade (opacity), scale (0.96), slide* (offset `--mf-motion-distance` from the `distance` token,
   start/end by text direction), collapse (height through `interpolate-size`). Curve `motion.easing.enter` on enter,
   `motion.easing.exit` on exit.
+- **Media query (BHV-23, `src/behaviors/mediaQuery.ts`):** window and container size class from the breakpoint tokens, orientation, pointer,
+  color scheme, reduced motion and contrast; used by Show.
 - **Controlled state (BHV-02, `useControllableState`):** the mode is decided at the first render, `onChange` only when the value changes.
 - **Collections (BHV-07 to 09):** `useRovingFocus` (tab stop, arrows, Home/End, loop, memory), `useTypeahead`, `useSelection`
   and `collectItems`. Items are elements that carry data: `<Tab id>`, `<TabPanel id>` (Tabs), `<Option id>` (Listbox).
@@ -121,6 +124,11 @@ the logic. It is LLM output with a header and hash.
   the content is inserted one frame after mounting, so the screen reader announces it.
 - **FormField:** the field gets its attributes by cloning `children`; a composing component (TextField) instead passes
   `renderControl(field)` and its classes and `data-state` through `rootProps` (one root for both components).
+- **Groups (D4):** the items `Radio` (RadioGroup) and `Segment` (SegmentedControl) are exported; group children are arrays in fixtures.
+  Existing components were extended for composition: Checkbox passes `data-fixture`, Fieldset `rootProps`, ToggleButton `value` and
+  `buttonProps`, IconButton `buttonProps`, TextField slots, `rootData` and `inputRef`. PasswordInput's input has an explicit
+  `role="textbox"` (a password input has no implicit role). RemovableChip restates the remove button size in its own CSS, because
+  IconButton's size variant otherwise wins.
 - **Icons:** abstract name → lucide through a map in `Icon.tsx` (`close` → X, `alertCircle` → CircleExclamationPoint,
   `alertTriangle`, `checkCircle`), others PascalCase.
 - **Fill in a scenario:** a `width` or `height` `fill` check compares with an absolutely positioned probe, which sizes against the

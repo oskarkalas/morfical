@@ -1,0 +1,17 @@
+/* @morphical-generated PRI-11 ScrollArea 0.1.0 inputs:11e191686ffc914a output:e14b6788f5892b17 */
+/* The browser draws the scrollbar: thin, thumb and track colors from the spec tokens (scrollbar, thumb). With
+   scrollbars always the scrollbar space is reserved, so overlay scrollbars do not cover the content. */
+@layer mf-base {
+  .mf-ScrollArea {
+    box-sizing: border-box;
+    scrollbar-width: thin;
+    scrollbar-color: var(--mf-color-border-strong) var(--mf-color-transparent);
+    outline: none;
+  }
+  .mf-ScrollArea[data-scrollbars="always"] {
+    scrollbar-gutter: stable;
+  }
+  .mf-ScrollArea .mf-ScrollArea__content {
+    box-sizing: border-box;
+  }
+}

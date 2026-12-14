@@ -4,7 +4,7 @@ Reference target for Angular 22 (profile `core/platforms/angular.yaml`). Angular
 platform of its own: the DOM contract, the token and component CSS and the WAI-ARIA semantics are the same as
 [React](react.md). The shared generator contract, input hash, platform profiles and conformance results are in
 [targets.md](../targets.md). The MVP is complete on Angular: all 34 MVP components plus the first phase 1 components
-(39 components, 186 scenarios, all full, no debt; Status table in [targets.md](../targets.md#status)).
+(72 components after session D4, 380 scenarios, all full, no debt; Status table in [targets.md](../targets.md#status)).
 
 ## Stack
 
@@ -137,6 +137,12 @@ scenarios do not observe (selector, host attributes) against the idioms the cont
   (`focusin`, `focusout` with `relatedTarget`).
 - **Icon, ErrorMessage:** the icon drawing is the internal `svg[mfIconGlyph]` component in `Icon.ts` (the 14 vendored lucide elements of `core/icons/lucide.json` are inlined, so the package needs no icon library); ErrorMessage draws its icon part with it instead of the `Icon` component, whose selector depends on the idiom.
 - **Spacer, Text:** their own CSS (`flex` for Spacer, truncation for Text) is the same file content as on React.
+- **Media query (BHV-23, `src/behaviors/mediaQuery.ts`):** reads the breakpoint token custom properties and `matchMedia`; compact until
+  measured. Used by Show.
+- **Groups (D4):** BHV-01 interactions gained the `hostDisabled` and `hostKeys` signals (group items add the group's disabled state and
+  keys). `MfCloseButtonPart` gained the `icon` and `pressed` inputs (reused for remove, password toggle and clear); Icon has `eye` and
+  `eyeOff`. Group items use fixed selectors like Tabs: `[mfGroupCheckbox]`, `[mfRadio]`, `[mfToggleItem]`, `[mfSegment]`. InputGroup's
+  markup is the shared internal component `mf-input-group-part`. The harness reads `input[type=password]` as role textbox.
 - **Behaviors** are hand-written with signals, without `@angular/cdk` (the package has no CDK dependency): the CDK a11y
   helpers do not give the BHV-01 press model, and the CDK overlay does not fit the DOM contract (one shared
   `.cdk-overlay-container` with its own z-index and stylesheet instead of a container per layer that inherits the theme).
@@ -292,6 +298,8 @@ text, as a person continues typing (programmatic focus leaves a textarea's caret
 
 ## Pitfalls
 
+- Known gap: the generator and `test-one` reject `inputs:HASH` in the header of a CSS file ("missing header"), so component CSS gets its
+  header only after stamping.
 - TypeScript: Angular 22 accepts only TypeScript `>=6.0 <6.1`. Do not move the package into the root workspace.
 - npm 11 does not run install scripts unless approved (esbuild, lmdb warn); the builder works without them because
   esbuild ships its binary as an optional dependency.

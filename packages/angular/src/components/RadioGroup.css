@@ -1,0 +1,20 @@
+/* @morphical-generated SEL-03 RadioGroup 0.1.0 inputs:42eecd5faf195d05 output:4a3fc636ba09406e */
+/* The radio is the control (cursor, no text selection, focus shown on the circle); the circle centers the dot. */
+@layer mf-base {
+  .mf-RadioGroup .mf-RadioGroup__radio {
+    cursor: pointer;
+    user-select: none;
+    outline: none;
+  }
+  .mf-RadioGroup .mf-RadioGroup__radio[aria-disabled="true"] {
+    cursor: default;
+  }
+  .mf-RadioGroup .mf-RadioGroup__circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    border-style: solid;
+  }
+}

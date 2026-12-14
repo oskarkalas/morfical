@@ -1,0 +1,22 @@
+/* @morphical-generated DAT-05 RemovableChip 0.1.0 inputs:33976ff540f1764b output:fe7d6dd61dcb03dd */
+/* The remove part is IconButton's markup at icon size sm (its own size wins over IconButton's control size); its touch
+   area is extended invisibly to size.target.min. */
+@layer mf-variants {
+  .mf-RemovableChip .mf-IconButton.mf-RemovableChip__remove {
+    position: relative;
+    inline-size: var(--mf-size-icon-sm);
+    block-size: var(--mf-size-icon-sm);
+    min-inline-size: 0;
+    min-block-size: 0;
+    padding: 0;
+    border-radius: var(--mf-radius-sm);
+  }
+  .mf-RemovableChip .mf-IconButton.mf-RemovableChip__remove::before {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    inline-size: var(--mf-size-target-min);
+    block-size: var(--mf-size-target-min);
+    transform: translate(-50%, -50%);
+  }
+}

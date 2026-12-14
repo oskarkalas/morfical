@@ -1,0 +1,17 @@
+/* @morphical-generated PRI-11 ScrollArea 0.1.0 inputs:11e191686ffc914a output:2641ba3f270ffba4 */
+/* Native scrolling per axis (data-orientation) and scrollbars from the tokens: thumb border.strong, fully rounded. */
+@layer mf-base {
+  .mf-ScrollArea {
+    overflow: hidden;
+    overscroll-behavior: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--mf-color-border-strong) var(--mf-color-transparent);
+  }
+  .mf-ScrollArea[data-orientation="vertical"] { overflow-y: auto; }
+  .mf-ScrollArea[data-orientation="horizontal"] { overflow-x: auto; }
+  .mf-ScrollArea[data-orientation="horizontal"] > .mf-ScrollArea__content { inline-size: max-content; min-inline-size: 100%; }
+  .mf-ScrollArea[data-orientation="both"] { overflow: auto; }
+  .mf-ScrollArea[data-orientation="both"] > .mf-ScrollArea__content { inline-size: max-content; min-inline-size: 100%; }
+  .mf-ScrollArea[data-scrollbars="always"]::-webkit-scrollbar { inline-size: var(--mf-size-track-md); block-size: var(--mf-size-track-md); }
+  .mf-ScrollArea[data-scrollbars="always"]::-webkit-scrollbar-thumb { border-radius: var(--mf-radius-full); background-color: var(--mf-color-border-strong); }
+}

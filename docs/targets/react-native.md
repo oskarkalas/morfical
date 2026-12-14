@@ -5,7 +5,7 @@ code base for iOS and Android, so React Native is its own platform with its own 
 native one of the device (VoiceOver, TalkBack), not ARIA in a browser. The shared generator contract, input hash,
 platform profiles and conformance results are in [targets.md](../targets.md).
 
-Status: all 34 MVP components, with the behaviors BHV-02 controllable state, BHV-04 positioning, BHV-05 dismissable
+Status: 72 components (34 MVP plus phase 1 up to session D4), 231 scenarios full, 15 partial, 2 N/A and 132 untestable in Node. The MVP had all 34 components, with the behaviors BHV-02 controllable state, BHV-04 positioning, BHV-05 dismissable
 layer, BHV-09 collection selection and BHV-10 presence. 113 scenarios run (10 of them partly, where a step is
 untestable or a state is N/A), 53 are untestable in Node: keyboard, focus, typing and layout need a device runner.
 
@@ -91,6 +91,12 @@ Reduced motion follows `AccessibilityInfo.isReduceMotionEnabled` at runtime. Rea
 height, so collapse fades and scales vertically from the top. Content mounted only for keepMounted has `display: none`
 and is hidden from the accessibility tree. ThemeProvider resolves `system` from `useColorScheme` and increased contrast
 (iOS) and provides the token mode through context.
+
+`behaviors/mediaQuery.ts` (BHV-23) gives the window size class, orientation, color scheme, reduced motion and the container
+size class (Show). Group items `Radio` and `Segment` are exported. IconButton has an internal `mfChecked` prop so that
+PasswordInput's toggle reports checked. ToggleGroup takes each button's value from its element key (ToggleButton has no value
+prop), and a fixture finds the child through its `mfInspect.testID`. Of the D4 scenarios most keyboard, Tab, resize and layout
+ones are untestable in Node (34 of the new ones), 2 are partial.
 
 `behaviors/collection.ts` (BHV-09) collects `Tab`, `TabPanel` and `Option` marker elements and holds the selection by
 key. Roving focus and typeahead (BHV-07, BHV-08) are not ported: React Native does not route hardware keys to

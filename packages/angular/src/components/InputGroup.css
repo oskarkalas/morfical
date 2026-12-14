@@ -1,0 +1,15 @@
+/* @morphical-generated FRM-07 InputGroup 0.1.0 inputs:97fef5dc88849a8b output:ad5aa69f266390f7 */
+/* The addons and the action sit in the field frame's row and never shrink; an addon is plain text (a press focuses the input). */
+@layer mf-base {
+  .mf-InputGroup .mf-InputGroup__startAddon,
+  .mf-InputGroup .mf-InputGroup__endAddon {
+    flex: none;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .mf-InputGroup .mf-InputGroup__endAction {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+  }
+}

@@ -1,0 +1,36 @@
+/* @morphical-generated DAT-05 RemovableChip 0.1.0 inputs:33976ff540f1764b output:f6e39215b5015478 */
+/* The chip stays inline like a Tag; the small remove button keeps the target size through an invisible hit area.
+   The CloseButton's own size variant (IconButton sm) sits in mf-variants, so the chip's remove size from the spec
+   (size.icon.sm) is repeated there with a higher specificity. */
+@layer mf-base {
+  .mf-Tag.mf-RemovableChip {
+    display: inline-flex;
+  }
+  .mf-RemovableChip .mf-RemovableChip__remove {
+    position: relative;
+    min-inline-size: 0;
+    min-block-size: 0;
+    padding: 0;
+  }
+  .mf-RemovableChip .mf-RemovableChip__remove::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    inline-size: var(--mf-size-target-min);
+    block-size: var(--mf-size-target-min);
+    translate: -50% -50%;
+  }
+  .mf-RemovableChip .mf-RemovableChip__remove:dir(rtl)::after {
+    translate: 50% -50%;
+  }
+}
+@layer mf-variants {
+  .mf-RemovableChip .mf-RemovableChip__remove.mf-IconButton {
+    inline-size: var(--mf-size-icon-sm);
+    block-size: var(--mf-size-icon-sm);
+    min-inline-size: 0;
+    min-block-size: 0;
+    padding: 0;
+  }
+}

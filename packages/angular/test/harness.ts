@@ -57,8 +57,10 @@ type Pointer = 'mouse' | 'touch' | 'pen' | 'keyboard' | 'virtual';
 })
 class TestScene {}
 
-// Element role; an element without an implicit role (div, span) has the ARIA role generic.
-const roleOf = (e: Element) => getRole(e) ?? 'generic';
+// Element role; an element without an implicit role (div, span) has the ARIA role generic. A password input has no ARIA
+// role (HTML-AAM), but it is the abstract textField (a text field whose value is masked), so it reads as textbox.
+const roleOf = (e: Element) =>
+  getRole(e) ?? (e instanceof HTMLInputElement && e.type === 'password' && !e.hasAttribute('role') ? 'textbox' : 'generic');
 
 // Accessible name. An element with the role generic (or a role that takes no name from its content, such as a list item or
 // a term) has no name, but a screen reader reads its text: the text of accessible descendants is compared (without
