@@ -1,6 +1,33 @@
 {
   "about": "Morphical lockfile (D12): for each LLM-written file, the manifest state it was written from (inputs), the hash of the reviewed file (output), and the model and skill or prompt that wrote it. Written by stamp, checked by verify. Do not edit by hand.",
   "files": {
+    "packages/angular/src/behaviors/controllableState.ts": {
+      "id": "BHV-02",
+      "version": "0.2.0",
+      "inputs": "1ad25a0d9d9083ce",
+      "output": "f949c12edcd94966",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/behaviors/interactions.ts": {
+      "id": "BHV-01",
+      "version": "0.2.0",
+      "inputs": "765ec7017df0b977",
+      "output": "0f0c2c908782a063",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/behaviors/presence.ts": {
+      "id": "BHV-10",
+      "version": "0.2.0",
+      "inputs": "4bde0a7489346f92",
+      "output": "86b1ebc197976b4a",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/components/Box.ts": {
       "id": "PRI-01",
       "version": "0.2.0",
@@ -8,6 +35,33 @@
       "output": "60738a0d06708634",
       "model": null,
       "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Button.ts": {
+      "id": "ACT-01",
+      "version": "0.2.0",
+      "inputs": "efa1401e097930b0",
+      "output": "9a55a8ec30182e5f",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Card.css": {
+      "id": "DAT-06",
+      "version": "0.2.0",
+      "inputs": "f74ff10124f12c65",
+      "output": "b858f55270f51ceb",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Card.ts": {
+      "id": "DAT-06",
+      "version": "0.2.0",
+      "inputs": "f74ff10124f12c65",
+      "output": "9f1c2eca563fd080",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/Center.ts": {
@@ -64,6 +118,15 @@
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/components/FormField.ts": {
+      "id": "FRM-02",
+      "version": "0.2.0",
+      "inputs": "73a090b165bfedaf",
+      "output": "31761b10e24d9746",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/components/Heading.css": {
       "id": "TYP-02",
       "version": "0.2.1",
@@ -88,6 +151,24 @@
       "inputs": "a30ab6c83a4dd03e",
       "output": "030f12a2bfe8eb6c",
       "model": "claude-sonnet-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Checkbox.css": {
+      "id": "SEL-01",
+      "version": "0.3.0",
+      "inputs": "41e1bd4d509d9c5d",
+      "output": "84a9c328ff169539",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Checkbox.ts": {
+      "id": "SEL-01",
+      "version": "0.3.0",
+      "inputs": "41e1bd4d509d9c5d",
+      "output": "76355292486d37d7",
+      "model": "claude-opus-5-5",
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
@@ -136,6 +217,15 @@
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/components/Link.ts": {
+      "id": "TYP-05",
+      "version": "0.2.0",
+      "inputs": "2c1541c1f5370a16",
+      "output": "7bf3b2414d9ffd22",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/components/Paragraph.css": {
       "id": "TYP-03",
       "version": "0.1.0",
@@ -151,6 +241,24 @@
       "inputs": "79e77106fcfc9617",
       "output": "757a7b138df158df",
       "model": "claude-sonnet-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Pressable.ts": {
+      "id": "PRI-12",
+      "version": "0.2.0",
+      "inputs": "9d37cc4dbb15f700",
+      "output": "73baa30c3495c8ef",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Slot.ts": {
+      "id": "PRI-13",
+      "version": "0.2.0",
+      "inputs": "909d36fb0d1d665b",
+      "output": "d3e1c08a6b0b51d0",
+      "model": "claude-opus-5-5",
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
@@ -177,7 +285,7 @@
       "version": "0.2.0",
       "inputs": "18813a9839c76420",
       "output": "83893f6f696fc735",
-      "model": "claude-sonnet-5-5",
+      "model": "claude-opus-5-5",
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
@@ -185,8 +293,8 @@
       "id": "FBK-08",
       "version": "0.2.0",
       "inputs": "18813a9839c76420",
-      "output": "47cf0cef1f1eb3d6",
-      "model": "claude-sonnet-5-5",
+      "output": "fd14325c5eb00341",
+      "model": "claude-opus-5-5",
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
@@ -226,6 +334,24 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/components/TextField.css": {
+      "id": "FRM-06",
+      "version": "0.2.0",
+      "inputs": "d722570d5aee3fa2",
+      "output": "86647a0b8f086827",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/TextField.ts": {
+      "id": "FRM-06",
+      "version": "0.2.0",
+      "inputs": "d722570d5aee3fa2",
+      "output": "17cf9153e74738c9",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/components/ThemeProvider.ts": {
       "id": "SYS-01",
       "version": "0.2.0",
@@ -235,6 +361,24 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/components/Transition.css": {
+      "id": "PRI-17",
+      "version": "0.2.0",
+      "inputs": "dac7b610246479a0",
+      "output": "d6f246291cf7d789",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Transition.ts": {
+      "id": "PRI-17",
+      "version": "0.2.0",
+      "inputs": "dac7b610246479a0",
+      "output": "68888df04d394aa0",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/components/VisuallyHidden.ts": {
       "id": "PRI-14",
       "version": "0.2.0",
@@ -242,6 +386,15 @@
       "output": "cc4b6df9d536f583",
       "model": null,
       "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/fixtures/Card.fixture.ts": {
+      "id": "DAT-06",
+      "version": "0.2.0",
+      "inputs": "f74ff10124f12c65",
+      "output": "0e8c82d1a672ed1b",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/fixtures/Center.fixture.ts": {
@@ -268,6 +421,15 @@
       "inputs": "a34265b77c86a0f8",
       "output": "bf6fc325e943b11c",
       "model": "claude-sonnet-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/fixtures/FormField.fixture.ts": {
+      "id": "FRM-02",
+      "version": "0.2.0",
+      "inputs": "73a090b165bfedaf",
+      "output": "8d849bd0d6a015f0",
+      "model": "claude-opus-5-5",
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
@@ -316,12 +478,39 @@
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/fixtures/Link.fixture.ts": {
+      "id": "TYP-05",
+      "version": "0.2.0",
+      "inputs": "2c1541c1f5370a16",
+      "output": "bb51cf4bbe7a5333",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/fixtures/Paragraph.fixture.ts": {
       "id": "TYP-03",
       "version": "0.1.0",
       "inputs": "79e77106fcfc9617",
       "output": "e822e2a58f7b102c",
       "model": "claude-sonnet-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/fixtures/Pressable.fixture.ts": {
+      "id": "PRI-12",
+      "version": "0.2.0",
+      "inputs": "9d37cc4dbb15f700",
+      "output": "03655f1708c8c8db",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/fixtures/Slot.fixture.ts": {
+      "id": "PRI-13",
+      "version": "0.2.0",
+      "inputs": "909d36fb0d1d665b",
+      "output": "a011cc70d408f42c",
+      "model": "claude-opus-5-5",
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
@@ -334,6 +523,15 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/fixtures/TextField.fixture.ts": {
+      "id": "FRM-06",
+      "version": "0.2.0",
+      "inputs": "d722570d5aee3fa2",
+      "output": "b96198543cf0414d",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/fixtures/ThemeProvider.fixture.ts": {
       "id": "SYS-01",
       "version": "0.2.0",
@@ -341,6 +539,15 @@
       "output": "e9b490696e038779",
       "model": null,
       "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/fixtures/Transition.fixture.ts": {
+      "id": "PRI-17",
+      "version": "0.2.0",
+      "inputs": "dac7b610246479a0",
+      "output": "f2f3cf17cb568133",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/fixtures/VisuallyHidden.fixture.ts": {
@@ -645,8 +852,8 @@
       "version": "0.2.0",
       "inputs": "18813a9839c76420",
       "output": "b4b49c7c6fdb189e",
-      "model": null,
-      "via": null,
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
     "packages/compose/morphical/src/main/kotlin/dev/morphical/components/Stack.kt": {
@@ -1158,8 +1365,8 @@
       "version": "0.2.0",
       "inputs": "18813a9839c76420",
       "output": "520e83bbabe0d899",
-      "model": null,
-      "via": null,
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
     "packages/figma/components/Surface.js": {
@@ -1509,8 +1716,8 @@
       "version": "0.2.0",
       "inputs": "18813a9839c76420",
       "output": "c6e50184ae3e7154",
-      "model": null,
-      "via": null,
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
     "packages/react-native/src/components/Stack.tsx": {
@@ -2328,8 +2535,8 @@
       "version": "0.2.0",
       "inputs": "18813a9839c76420",
       "output": "83893f6f696fc735",
-      "model": null,
-      "via": null,
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/Spinner.tsx": {
@@ -2337,8 +2544,8 @@
       "version": "0.2.0",
       "inputs": "18813a9839c76420",
       "output": "586f5fa9752f4e32",
-      "model": null,
-      "via": null,
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
     "packages/react/src/components/Stack.tsx": {
@@ -3264,8 +3471,8 @@
       "version": "0.2.0",
       "inputs": "18813a9839c76420",
       "output": "c8e0c11a3ee50621",
-      "model": null,
-      "via": null,
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
     "packages/swiftui/Sources/Morphical/Components/Stack.swift": {
@@ -3352,6 +3559,6 @@
   },
   "contractVersion": "0.3.0",
   "generator": {
-    "morphical": "cfb100f"
+    "morphical": "d680d9a"
   }
 }

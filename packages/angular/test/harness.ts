@@ -139,10 +139,12 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
   setInputs(given);
   const events = Object.fromEntries(c.events.map((e) => [e, vi.fn()]));
   const subscriptions = c.events.map((e) => {
-    const out = (ref.instance as Record<string, OutputRef<unknown>>)[c.outputs[e]];
-    if (!out?.subscribe) throw new Error(`Output ${c.outputs[e]} (event ${e}) is missing on the component.`);
-    // A model() output emits the bare value; the scenario expects the spec payload ({ checked: true }).
+    // A model() output emits the bare value; the scenario expects the spec payload ({ checked: true }). The model signal
+    // itself is the output (<prop>Change is its alias in templates, not a property of the instance).
     const key = c.models?.[e];
+    const instance = ref.instance as Record<string, OutputRef<unknown>>;
+    const out = instance[c.outputs[e]] ?? (key ? instance[key] : undefined);
+    if (!out?.subscribe) throw new Error(`Output ${c.outputs[e]} (event ${e}) is missing on the component.`);
     return out.subscribe((payload) => events[e](key ? { [key]: payload } : payload));
   });
   anchor.parentNode!.insertBefore(ref.location.nativeElement, anchor);

@@ -35,8 +35,14 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Added
 
-- Angular (session A2, 1 of 2): Heading, Paragraph, Label, Code, Kbd, HelperText, ErrorMessage, Divider, Surface, Spinner,
-  Icon and ThemeProvider; 19 components, 70 tests, both idiom variants pass.
+- Angular (session A2): Heading, Paragraph, Label, Code, Kbd, HelperText, ErrorMessage, Divider, Surface, Spinner, Icon,
+  ThemeProvider, then Pressable, Slot, Transition, Button, Link, Checkbox, Card, FormField and TextField, with the first
+  Angular behaviors in `packages/angular/src/behaviors/`: Interactions (`MfInteractions`, `MfHover` directives),
+  ControllableState (`controllableState()`) and Presence (`presence()`), hand-written with signals. 28 components, 120
+  tests (118 scenarios, no partial, N/A or debt), both idiom variants pass. Slot is a layout-transparent host that merges
+  the forwarded attributes onto its single child and fires `press` after the child's handlers. IconButton and
+  CloseButton move to A3, after Tooltip (OVL-02), which IconButton depends on. Spinner exports the internal
+  `span[mfSpinnerGlyph]` drawing for Button.
 - **Stack idioms** (`idioms` in the platform profile, first on Angular): API-shape choices a project makes so the
   generated components fit its own architecture, without changing the DOM contract or the scenarios. Angular has
   `hostAttributes` (forward `class`, `id`, `aria-*`, `data-*` from the host to the root, or leave them on the host),
@@ -74,6 +80,7 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Fixed
 
+- Angular harness: a `model()` output is subscribed through the model signal (the instance has no `<prop>Change` property).
 - Compose, SwiftUI and React Native mapped a typography token to the first family in its list. A named font that is not
   installed ("JetBrains Mono") fell back to the proportional system font, so code text was not monospaced. All three now
   take the first available named font, otherwise the first generic name (monospace, serif, sans). React Native uses a

@@ -3,8 +3,8 @@
 Reference target for Angular 22 (profile `core/platforms/angular.yaml`). Angular is a **stack on the web**, not a
 platform of its own: the DOM contract, the token and component CSS and the WAI-ARIA semantics are the same as
 [React](react.md). The shared generator contract, input hash, platform profiles and conformance results are in
-[targets.md](../targets.md). Work in progress: 19 components are done (session A2, 1 of 2) (Status table in
-[targets.md](../targets.md#status)), the rest of the MVP follows.
+[targets.md](../targets.md). Work in progress: 28 components are done (session A2) (Status table in
+[targets.md](../targets.md#status)); the overlays, Tooltip and IconButton / CloseButton (which need Tooltip) follow in A3.
 
 ## Stack
 
@@ -132,7 +132,44 @@ scenarios do not observe (selector, host attributes) against the idioms the cont
   (`focusin`, `focusout` with `relatedTarget`).
 - **Icon, ErrorMessage:** the icon drawing is the internal `svg[mfIconGlyph]` component in `Icon.ts` (the 14 vendored lucide elements of `core/icons/lucide.json` are inlined, so the package needs no icon library); ErrorMessage draws its icon part with it instead of the `Icon` component, whose selector depends on the idiom.
 - **Spacer, Text:** their own CSS (`flex` for Spacer, truncation for Text) is the same file content as on React.
-- Behaviors (BHV) and their Angular form (CDK or hand-written) are decided with the first components that need them.
+- **Behaviors** are hand-written (no CDK so far: none of the first three needs an overlay, and the CDK a11y helpers do
+  not give the BHV-01 press model) in `src/behaviors/`, LLM files with a header like components:
+  - **Interactions (BHV-01)**, `behaviors/interactions.ts`: the directive `MfInteractions` on the interactive element
+    (`<button mfInteractions [mfDisabled] [mfBlocked] (mfPress)="press.emit($event)" (mfInteraction)="interaction.set($event)">`).
+    Pointer events give press start / end / press on release over the element (leaving cancels, returning restores,
+    `pointercancel` ends without a press; touch and pen are tested by the point, they keep their target under implicit
+    capture); Enter / Space press on key down and fire on key up (`mfKeys`: `enter` for links, `space` for a checkbox), the
+    native click they cause is consumed; a click without a pointer or key is a `virtual` press (assistive technology).
+    Hover only from a mouse or pen pointer. focusVisible from a document-level input modality tracker (focus not preceded
+    by a pointer). `mfBlocked` (Button loading) keeps the states and focus but fires nothing and prevents the click's
+    default. Long press only when the component's `longPress` output has a listener (`hasListeners`, see Pitfalls).
+    `MfHover` is the hover part alone (TextField's frame, where Enter and Space belong to the input).
+  - **ControllableState (BHV-02)**, `behaviors/controllableState.ts`: `controllableState(this.<prop>Control, () => default)`
+    returns the displayed `value` signal and `set(next)`; the mode is fixed on the first read, because signal inputs are not
+    set yet in the constructor. It works the same with both `controllableValues` idioms (`MfControl`). A controlled
+    TextField resets the input's DOM value after typing, because the property binding does not change.
+  - **Presence (BHV-10)**, `behaviors/presence.ts`: `presence({ present: () => …, speed, appear, keepMounted, reducedMotion,
+    element, onEnterComplete, onExitComplete })` returns signals (`status`, `mounted`, `shown`, `hidden`, `inert`,
+    `reduced`); one `effect` reacts to `present`, timers from the duration token end the phases (as on React), the system
+    reduced-motion preference is a `matchMedia` signal. Until the effect first runs the phase follows the inputs.
+- **Composition inside a template:** a component template cannot use another Morphical component by its selector (it
+  depends on the `selector` idiom), so composed parts are drawn with internal building blocks with a fixed attribute
+  selector (`svg[mfIconGlyph]` in `Icon.ts`, `span[mfSpinnerGlyph]` in `Spinner.ts`) or with the part markup itself:
+  Button, Link, Checkbox (icon and spinner parts), FormField and TextField (the label, error and helper text markup of
+  Label, ErrorMessage and HelperText, ids and field attributes from `fieldIds` / `fieldAttributes` in `FormField.ts`).
+  TextField renders FormField's root and parts itself (`mf-FormField mf-TextField`, as React's composed DOM).
+- **FormField (FRM-02):** projected content cannot be cloned with extra props, so the field attributes (id,
+  aria-labelledby, aria-describedby, aria-invalid, aria-required, disabled) are set on the projected field after render
+  (`afterRenderEffect`): the first projected element, or the first form control inside it.
+- **Slot (PRI-13):** asChild has no direct Angular form (no cloning of projected content). Slot projects exactly one child
+  element into its layout-transparent host and lends it the component's part: the forwarded class and attributes are
+  merged onto the child (the child's own attributes win, classes combined), and `press` fires from the click bubbling out
+  of the child, after the child's own handlers and not when one of them canceled it. Both scenarios run (no N/A). For
+  "render a component as another element" an Angular project uses the `selector: attribute` idiom instead (`<a mfButton>`).
+- **Card (DAT-06):** the interactive title (button, or link with `href`) carries `MfInteractions`; its `::after` covers the
+  card, so hover, press and focusVisible of the card are the title's (the footer sits above and is excluded).
+- **Checkbox (SEL-01):** `checked` is an interaction state from ControllableState, merged with the pointer states into
+  `interaction` by an `effect`.
 
 ## Conformance tests
 
@@ -181,6 +218,14 @@ elements a scenario targets carry `data-fixture="<name>"`. The fixture host is `
 - A fixture without a `Scene` still needs an `<ng-content />`: the harness inserts the component before the projected anchor.
 - Projecting into `ng-content` inside `@if` / `@switch` branches projects only into the first rendered branch: use the
   `ng-template` + `ngTemplateOutlet` pattern above.
+- Signal inputs are not set in the constructor: a behavior that needs the first value (controlled or not, present on
+  mount) decides on the first read or the first effect run, not at construction.
+- A `model()` has no `<prop>Change` property on the instance (the output is the model signal itself): the harness
+  subscribes to the model when the output name is missing (`<name>Models`).
+- Angular has no public API to ask whether an output has a listener; `hasListeners` reads the private `listeners` field
+  of `OutputEmitterRef` (the long-press rule of BHV-01). Check it after an Angular upgrade.
+- A directive input named like a native property (`disabled`) captures the `[disabled]` binding of the element it sits on:
+  behavior directive inputs carry the `mf` prefix (`mfDisabled`).
 - `hidden-but-present` (PRI-14) passes even with `display: none`, because the name is computed from the DOM;
   `reachable-by-tab` is the scenario that catches it (same on React).
 
