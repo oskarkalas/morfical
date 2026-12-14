@@ -1,0 +1,129 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: TYP-07
+name: Kbd
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: One keyboard key shown as a key cap (⌘, Shift, K), with a spoken name when the cap is a symbol.
+description: >
+  For shortcuts in menus, tooltips and help. A combination is several Kbd elements next to each other (⌘ K); the
+  separator is up to the parent. Which key the platform uses (⌘ on Apple, Ctrl elsewhere) is decided by the caller or
+  the Hotkeys behavior (BHV-15, phase 2).
+rationale: Shortcuts must look like keys everywhere, and a symbol such as ⌘ must still be read out as a word.
+
+dependsOn:
+  - TYP-01   # Text
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-05   # Radius
+  - FND-06   # Border
+
+anatomy:
+  root:
+    role: text
+    composes: TYP-01
+    description: The key cap.
+
+props:
+  children:
+    type: node
+    required: true
+    description: What is printed on the key (a letter, a word or a symbol).
+  label:
+    type: string
+    description: Spoken name of the key when the cap is a symbol (⌘ → Command, ⇧ → Shift). Without it the cap text is read.
+  size:
+    type: enum
+    values: [sm, md]
+    default: sm
+
+visual:
+  base:
+    root:
+      typography: "{typography.code.$size}"
+      foreground: "{color.fg.default}"
+      background: "{color.bg.subtle}"
+      borderColor: "{color.border.default}"
+      borderWidth: "{border.width.thin}"
+      radius: "{radius.sm}"
+      paddingX: "{space.1}"
+      width: hug
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+    sources: [label]
+  focus:
+    focusable: false
+  notes: A symbol cap is read by its label; a letter or word cap is read as printed. The key is never a control.
+
+fixture:
+  description: A symbol key and a letter key.
+  parts:
+    symbol: Text "⌘".
+    letter: Text "K".
+
+invariants:
+  - id: key-style
+    rule: The key cap uses the code typography, the subtle background, the default border and the small radius from tokens.
+  - id: spoken-name
+    rule: With label the accessible name is the label; without it the name is the printed text.
+  - id: not-control
+    rule: A key cap is never a focus stop and never triggers anything.
+
+mustNot:
+  - Leave a symbol cap (⌘, ⌥, ⇧) without a label.
+  - Make the key cap pressable. A shortcut hint is not a button.
+  - Combine several keys in one cap.
+
+platforms:
+  react:
+    element: kbd
+    notes: kbd has no role, so aria-label on it is not read reliably. With label the printed cap is hidden from assistive technology and the label is visually hidden text inside the kbd.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Text with a monospaced Font, background, overlay stroke and .accessibilityLabel" }
+  figma:
+    notes: Auto layout frame with the subtle fill, a 1 px stroke bound to border.default and the code/<size> text style.
+
+conformance:
+  - id: tokens
+    title: The key cap has the code style, a subtle background and a border (also applies to Figma).
+    covers: [key-style]
+    given: { children: letter }
+    steps:
+      - { do: render }
+      - { expect: style, property: typography, value: "{typography.code.sm}" }
+      - { expect: style, property: background, value: "{color.bg.subtle}" }
+      - { expect: style, property: borderColor, value: "{color.border.default}" }
+
+  - id: symbol-label
+    title: A symbol key is read by its label.
+    covers: [spoken-name]
+    given: { children: symbol, label: Command }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, value: Command }
+
+  - id: letter-text
+    title: A letter key is read as printed and is not focusable.
+    covers: [spoken-name, not-control]
+    given: { children: letter }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, value: K }
+
+  - id: not-focusable
+    title: A key cap is not a focus stop.
+    covers: [not-control]
+    given: { children: letter }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: focused, value: false }

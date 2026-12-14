@@ -1,7 +1,7 @@
 // Runtime support for generated contracts (src/generated/*.contract.ts).
 // Part of the generator, not its output: changed by hand together with tools/generate/react-native.mjs.
 import { createContext, useContext, type ReactNode } from 'react';
-import type { TextStyle, ViewStyle } from 'react-native';
+import { Platform, type TextStyle, type ViewStyle } from 'react-native';
 import { MORFICAL_TOKENS, type MorficalMode, type MorficalTokens } from './generated/tokens';
 
 export type { MorficalMode, MorficalTokens };
@@ -16,10 +16,30 @@ export interface FocusRing { color: string; width: number; offset: number }
 export interface Shadow { color: string; offsetX: number; offsetY: number; blur: number; spread: number }
 export interface TransitionToken { duration: number; delay: number; timingFunction: [number, number, number, number] }
 
+/**
+ * Font family for a token list. React Native cannot tell whether a named font is bundled, so named fonts are used only when
+ * the app registers them (registerFonts); otherwise the first generic name maps to a system font (monospace → Menlo /
+ * monospace, serif → Georgia / serif, sans → the system font).
+ */
+const bundledFonts = new Set<string>();
+export function registerFonts(...names: string[]): void { for (const n of names) bundledFonts.add(n); }
+const GENERIC: Record<string, { ios?: string; default?: string } | null> = {
+  'system-ui': null, 'sans-serif': null, 'ui-sans-serif': null,
+  serif: { ios: 'Georgia', default: 'serif' }, 'ui-serif': { ios: 'Georgia', default: 'serif' },
+  monospace: { ios: 'Menlo', default: 'monospace' }, 'ui-monospace': { ios: 'Menlo', default: 'monospace' },
+};
+export function fontFamilyFor(list: string[]): string | undefined {
+  for (const name of list) {
+    if (name in GENERIC) { const g = GENERIC[name]; return g ? Platform.select(g) : undefined; }
+    if (bundledFonts.has(name)) return name;
+  }
+  return undefined;
+}
+
 /** Typography token as a React Native text style. lineHeight in the token is a multiplier, React Native wants points. */
 export function textStyle(t: Typography): TextStyle {
   return {
-    fontFamily: t.fontFamily[0],
+    fontFamily: fontFamilyFor(t.fontFamily),
     fontSize: t.fontSize,
     fontWeight: String(t.fontWeight) as TextStyle['fontWeight'],
     lineHeight: Math.round(t.fontSize * t.lineHeight),

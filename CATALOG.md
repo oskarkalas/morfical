@@ -6,29 +6,29 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 **Legend**
 
 - **Phase:** `MVP` = vertical slice to validate the schema · `1` = core library · `2` = extended · `3` = specialized / domain-specific
-- **Status:** ☐ not started · ◐ in progress · ☑ done (spec + validation + conformance without debt on all targets that cover the item: React, SwiftUI, Compose, and Figma for appearance)
+- **Status:** ☐ not started · ◐ in progress · ☑ done (spec + validation + conformance without debt on all targets that cover the item: React, SwiftUI, Compose, React Native, and Figma for appearance)
 - **Depends on:** components/behaviors the spec composes or requires (dependency graph → generation order). Only what the component cannot be specified without; an optional extension from a later phase does not belong here (see `docs/component-spec.md`)
 
 ## 0. Foundations: design tokens (FND)
 
 | ID | Item | Description | Depends on | Phase | Status |
 |---|---|---|---|---|---|
-| FND-01 | Color | Primitive palettes (50–950), semantic roles (bg, fg, border, intent), states | – | MVP | ◐ |
-| FND-02 | Typography | Font families, size scale, line height, weights, text styles | – | MVP | ◐ |
-| FND-03 | Spacing | Spacing scale (4/8 grid), inset/stack/inline | – | MVP | ◐ |
-| FND-04 | Sizing | Control sizes (xs–xl), icons, avatars, touch target | FND-03 | MVP | ◐ |
-| FND-05 | Radius | Radius (none–full), mapping to `shape` in the seed | – | MVP | ◐ |
-| FND-06 | Border | Border widths and styles, divider | FND-01 | MVP | ◐ |
-| FND-07 | Elevation / Shadow | Elevation levels, shadows, overlay layers | FND-01 | MVP | ◐ |
-| FND-08 | Opacity | Opacity levels (disabled, overlay, scrim) | – | MVP | ◐ |
-| FND-09 | Motion | Duration, easing, reduced-motion rules | – | MVP | ◐ |
-| FND-10 | Z-index | Layers (base, dropdown, sticky, overlay, modal, toast, tooltip) | – | 1 | ☐ |
-| FND-11 | Breakpoints | Responsive breakpoints, container queries | – | 1 | ☐ |
-| FND-12 | Layout grid | Columns, gutter, margins, container max widths | FND-03, FND-11 | 1 | ☐ |
-| FND-13 | Iconography | Icon set, sizes, stroke width, mapping to platform sets | FND-04 | MVP | ◐ |
-| FND-14 | Density | compact / comfortable / spacious → spacing and size modifiers | FND-03, FND-04 | 1 | ☐ |
-| FND-15 | Theme modes | Light, dark, high-contrast, brand sub-themes | FND-01 | MVP | ◐ |
-| FND-16 | Focus ring | Focus indicator style (color, offset, width) | FND-01, FND-06 | MVP | ◐ |
+| FND-01 | Color | Primitive palettes (50–950), semantic roles (bg, fg, border, intent), states | – | MVP | ☑ |
+| FND-02 | Typography | Font families, size scale, line height, weights, text styles | – | MVP | ☑ |
+| FND-03 | Spacing | Spacing scale (4/8 grid), inset/stack/inline | – | MVP | ☑ |
+| FND-04 | Sizing | Control sizes (xs–xl), icons, avatars, touch target | FND-03 | MVP | ☑ |
+| FND-05 | Radius | Radius (none–full), mapping to `shape` in the seed | – | MVP | ☑ |
+| FND-06 | Border | Border widths and styles, divider | FND-01 | MVP | ☑ |
+| FND-07 | Elevation / Shadow | Elevation levels, shadows, overlay layers | FND-01 | MVP | ☑ |
+| FND-08 | Opacity | Opacity levels (disabled, overlay, scrim) | – | MVP | ☑ |
+| FND-09 | Motion | Duration, easing, reduced-motion rules | – | MVP | ☑ |
+| FND-10 | Z-index | Layers (base, dropdown, sticky, overlay, modal, toast, tooltip) | – | 1 | ☑ |
+| FND-11 | Breakpoints | Responsive breakpoints, container queries | – | 1 | ☑ |
+| FND-12 | Layout grid | Columns, gutter, margins, container max widths | FND-03, FND-11 | 1 | ☑ |
+| FND-13 | Iconography | Icon set, sizes, stroke width, mapping to platform sets | FND-04 | MVP | ☑ |
+| FND-14 | Density | compact / comfortable / spacious → spacing and size modifiers | FND-03, FND-04 | 1 | ☑ |
+| FND-15 | Theme modes | Light, dark, high-contrast, brand sub-themes | FND-01 | MVP | ☑ |
+| FND-16 | Focus ring | Focus indicator style (color, offset, width) | FND-01, FND-06 | MVP | ☑ |
 | FND-17 | Illustration & imagery | Rules for illustrations, aspect ratios, placeholders | – | 2 | ☐ |
 | FND-18 | Data-viz palette | Categorical, sequential and diverging palettes for charts | FND-01 | 2 | ☐ |
 
@@ -36,18 +36,18 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 
 | ID | Item | Description | Depends on | Phase | Status |
 |---|---|---|---|---|---|
-| BHV-01 | Interactions | Press / hover / focus / focus-visible / long-press, unified across inputs | – | MVP | ◐ |
-| BHV-02 | Controllable state | Controlled vs. uncontrolled state (value/defaultValue/onChange) | – | MVP | ◐ |
-| BHV-03 | Portal | Rendering outside the tree (overlay layer) | – | MVP | ◐ |
-| BHV-04 | Positioning / Floating | Placement relative to an anchor, flip, shift, arrow, collisions | BHV-03 | MVP | ◐ |
-| BHV-05 | Dismissable layer | Dismiss via Escape, click outside, focus loss; layer stack | – | MVP | ◐ |
-| BHV-06 | Focus scope / trap | Focus containment and restoration, auto-focus | – | MVP | ◐ |
-| BHV-07 | Roving focus | Arrow-key navigation within a group, single tab stop | – | MVP | ◐ |
-| BHV-08 | Typeahead | Jump to an item by typing | – | MVP | ◐ |
-| BHV-09 | Collection & selection | Collection model, single/multi/range selection, disabled keys | – | MVP | ◐ |
-| BHV-10 | Presence / transition | Mount/unmount animation, respects reduced-motion | FND-09 | MVP | ◐ |
-| BHV-11 | Scroll lock | Locks page scroll under a modal | – | MVP | ◐ |
-| BHV-12 | Live announcer | Screen reader announcements (live region) | – | 1 | ☐ |
+| BHV-01 | Interactions | Press / hover / focus / focus-visible / long-press, unified across inputs | – | MVP | ☑ |
+| BHV-02 | Controllable state | Controlled vs. uncontrolled state (value/defaultValue/onChange) | – | MVP | ☑ |
+| BHV-03 | Portal | Rendering outside the tree (overlay layer) | – | MVP | ☑ |
+| BHV-04 | Positioning / Floating | Placement relative to an anchor, flip, shift, arrow, collisions | BHV-03 | MVP | ☑ |
+| BHV-05 | Dismissable layer | Dismiss via Escape, click outside, focus loss; layer stack | – | MVP | ☑ |
+| BHV-06 | Focus scope / trap | Focus containment and restoration, auto-focus | – | MVP | ☑ |
+| BHV-07 | Roving focus | Arrow-key navigation within a group, single tab stop | – | MVP | ☑ |
+| BHV-08 | Typeahead | Jump to an item by typing | – | MVP | ☑ |
+| BHV-09 | Collection & selection | Collection model, single/multi/range selection, disabled keys | – | MVP | ☑ |
+| BHV-10 | Presence / transition | Mount/unmount animation, respects reduced-motion | FND-09 | MVP | ☑ |
+| BHV-11 | Scroll lock | Locks page scroll under a modal | – | MVP | ☑ |
+| BHV-12 | Live announcer | Screen reader announcements (live region) | – | 1 | ◐ |
 | BHV-13 | Form validation model | Rules, async validation, field state (touched, dirty, error) | BHV-02 | 1 | ☐ |
 | BHV-14 | i18n / RTL | Localization, number/date formats, layout mirroring | – | 1 | ☐ |
 | BHV-15 | Hotkeys | Keyboard shortcuts, scope, conflicts | – | 2 | ☐ |
@@ -57,8 +57,8 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | BHV-19 | Virtualization | Rendering only the visible items of long lists | – | 2 | ☐ |
 | BHV-20 | Overflow detection | Overflow detection (priority+ menu, "+N") | – | 2 | ☐ |
 | BHV-21 | Infinite loading | Loading more data on scroll | BHV-19 | 2 | ☐ |
-| BHV-22 | Clipboard | Copy to clipboard with confirmation | BHV-12 | 1 | ☐ |
-| BHV-23 | Media query / responsive | Reacting to breakpoint, orientation, pointer, color-scheme | FND-11 | 1 | ☐ |
+| BHV-22 | Clipboard | Copy to clipboard with confirmation | BHV-12 | 1 | ◐ |
+| BHV-23 | Media query / responsive | Reacting to breakpoint, orientation, pointer, color-scheme | FND-11 | 1 | ◐ |
 | BHV-24 | Gestures | Swipe, pinch, pan (mobile platforms) | BHV-01 | 2 | ☐ |
 
 ## 2. Primitives (PRI)
@@ -69,8 +69,8 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | PRI-02 | Stack | Vertical/horizontal layout with a gap | PRI-01, FND-03 | MVP | ☑ |
 | PRI-03 | Inline / Cluster | Inline layout with wrapping | PRI-01, FND-03 | MVP | ☑ |
 | PRI-04 | Grid | Grid of columns/rows, responsive | PRI-01, FND-12 | 1 | ☐ |
-| PRI-05 | Center | Centers content | PRI-01 | 1 | ☐ |
-| PRI-06 | Spacer | Flexible/fixed space | FND-03 | 1 | ☐ |
+| PRI-05 | Center | Centers content | PRI-01 | 1 | ☑ |
+| PRI-06 | Spacer | Flexible/fixed space | FND-03 | 1 | ☑ |
 | PRI-07 | Divider / Separator | Horizontal/vertical divider, with a label | FND-01, FND-02, FND-03, FND-06 | MVP | ☑ |
 | PRI-08 | AspectRatio | Keeps an aspect ratio | PRI-01 | 1 | ☐ |
 | PRI-09 | Container | Max width + page margins | FND-12 | 1 | ☐ |
@@ -90,11 +90,11 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 |---|---|---|---|---|---|
 | TYP-01 | Text | Text style, color, truncation | FND-01, FND-02 | MVP | ☑ |
 | TYP-02 | Heading | Headings h1–h6, visual level separate from semantic level | TYP-01, FND-01, FND-02 | MVP | ☑ |
-| TYP-03 | Paragraph | Paragraph with reading line height | TYP-01 | 1 | ☐ |
+| TYP-03 | Paragraph | Paragraph with reading line height | TYP-01 | 1 | ☑ |
 | TYP-04 | Label | Label (also outside forms) | TYP-01, FND-01, FND-02 | MVP | ☑ |
 | TYP-05 | Link | Link (internal/external), states, external link icon | TYP-01, PRI-12, PRI-14, PRI-15, FND-01, FND-02, FND-04, FND-16 | MVP | ☑ |
-| TYP-06 | Code (inline) | Inline code | TYP-01 | 1 | ☐ |
-| TYP-07 | Kbd | Key / shortcut | TYP-01 | 1 | ☐ |
+| TYP-06 | Code | Inline code | TYP-01 | 1 | ◐ |
+| TYP-07 | Kbd | Key / shortcut | TYP-01 | 1 | ◐ |
 | TYP-08 | Blockquote | Quote with author | TYP-01 | 2 | ☐ |
 | TYP-09 | List | Bulleted/numbered list | TYP-01 | 1 | ☐ |
 | TYP-10 | Mark / Highlight | Highlighting part of a text (e.g. a search match) | TYP-01 | 2 | ☐ |

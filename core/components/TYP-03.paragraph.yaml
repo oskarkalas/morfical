@@ -1,0 +1,135 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: TYP-03
+name: Paragraph
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: A paragraph of running text with the reading line height and, by default, a limited line length.
+description: >
+  For body copy, descriptions and help pages. A single line of UI text (labels, values) is Text (TYP-01).
+  Several paragraphs and lists with their own rhythm are Prose (TYP-12, phase 2).
+rationale: Running text needs a looser line height and a limited line length to stay readable, and both must come from tokens rather than per-screen tweaks.
+
+dependsOn:
+  - TYP-01   # Text
+  - FND-02   # Typography
+
+anatomy:
+  root:
+    role: text
+    composes: TYP-01
+    change: fixed
+    rationale: A paragraph is text; its semantics come from the platform's paragraph element, not from a role.
+    description: Paragraph text.
+
+props:
+  children:
+    type: node
+    required: true
+    description: Text, possibly with inline elements (Link, Code, Kbd, emphasis).
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+  tone:
+    type: enum
+    values: [default, muted]
+    default: default
+    description: Foreground color role (color.fg.*).
+  measure:
+    type: boolean
+    default: true
+    description: Limit the line length to the reading measure (size.measure.prose). Off inside narrow containers that already limit it.
+
+visual:
+  base:
+    root:
+      typography: "{typography.prose.$size}"
+      foreground: "{color.fg.$tone}"
+      maxWidth: "{size.measure.prose}"
+  variants:
+    - when: { measure: false }
+      parts:
+        root: { maxWidth: none }
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: >
+    The paragraph is a paragraph element where the platform has one (screen readers can move by paragraph). Text size
+    follows the system setting (Dynamic Type, browser zoom); the measure is a maximum, never a fixed width.
+
+fixture:
+  description: A paragraph long enough to wrap.
+  parts:
+    content: Text "Morfical keeps one specification for every platform. Change a token and every target follows on its next generation."
+
+invariants:
+  - id: reading-style
+    rule: Typography comes from typography.prose.<size> (relaxed line height) and the color from color.fg.<tone>.
+  - id: measure
+    rule: By default the line length is limited by size.measure.prose; with measure off there is no maximum width.
+  - id: text-only
+    rule: A paragraph is never a focus stop and its accessible text is its full content.
+
+mustNot:
+  - Use a heading or label style for a paragraph.
+  - Set a fixed width instead of a maximum.
+  - Ignore the system text size setting.
+
+platforms:
+  react:
+    element: p
+    notes: max-inline-size from the measure token; margin 0 (spacing between paragraphs belongs to the parent stack).
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Text with .font, .lineSpacing from the line height and .frame(maxWidth:)" }
+  compose:
+    notes: Text with lineHeight from the token and widthIn(max = measure).
+  figma:
+    notes: Text style prose/<size>; the measure is a max width on the text layer.
+
+conformance:
+  - id: tokens
+    title: The default paragraph has the prose style, the default color and the reading measure (also applies to Figma).
+    covers: [reading-style, measure]
+    given: { children: content }
+    steps:
+      - { do: render }
+      - { expect: style, property: typography, value: "{typography.prose.md}" }
+      - { expect: style, property: foreground, value: "{color.fg.default}" }
+      - { expect: style, property: maxWidth, value: "{size.measure.prose}" }
+
+  - id: no-measure
+    title: Without the measure the paragraph has no maximum width.
+    covers: [measure]
+    given: { children: content, measure: false, size: sm, tone: muted }
+    steps:
+      - { do: render }
+      - { expect: style, property: maxWidth, value: none }
+      - { expect: style, property: typography, value: "{typography.prose.sm}" }
+      - { expect: style, property: foreground, value: "{color.fg.muted}" }
+
+  - id: text-only
+    title: The paragraph is read in full and is not focusable.
+    covers: [text-only]
+    given: { children: content }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, value: Morfical keeps one specification for every platform. Change a token and every target follows on its next generation. }
+
+  - id: not-focusable
+    title: The paragraph is not a focus stop.
+    covers: [text-only]
+    given: { children: content }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: focused, value: false }

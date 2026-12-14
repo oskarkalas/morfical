@@ -32,6 +32,10 @@ accepts `#RRGGBBAA`), dimensions are points, durations milliseconds, composite t
 `FocusRing`, `Shadow`, `TransitionToken` from `runtime.ts`). Typography keeps `lineHeight` as a multiplier, `textStyle()`
 turns it into points. The active mode is carried by `MorficalThemeContext` (`useMorficalTokens()`, default light).
 
+**Font family.** React Native cannot tell whether a named font is bundled. `textStyle()` uses a named font from the token's list
+only after the app calls `registerFonts('Inter', 'JetBrains Mono')`; otherwise it takes the first generic name: monospace →
+Menlo (iOS) / monospace (Android), serif → Georgia / serif, sans → the system font. Code and Kbd therefore stay monospaced.
+
 Icons (`generated/icons.ts`) are the same lucide set as Compose and Figma (`tools/generate/icons.mjs`), as element data
 for `react-native-svg`. The color inherited by nested icons and the spinner (the counterpart of `currentColor`) is
 carried by `ForegroundContext`.

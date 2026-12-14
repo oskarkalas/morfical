@@ -28,13 +28,39 @@ public struct MorficalTypography: Sendable {
     public let lineHeight: CGFloat
     public let letterSpacing: CGFloat
 
-    /// Font from the first available family, otherwise the system font. The size scales with Dynamic Type.
+    /// Font from the first installed named family; otherwise the system font in the design of the first generic name
+    /// (monospace → monospaced, serif → serif). The size scales with Dynamic Type: a named font relative to body, a system
+    /// font through the body font metrics.
     public var font: Font {
-        if let name = fontFamily.first, name != "system-ui" {
-            return .custom(name, size: size).weight(weight)
+        for name in fontFamily {
+            if let design = Self.genericDesigns[name] { return .system(size: Self.scaled(size), weight: weight, design: design) }
+            if Self.isInstalled(name, size: size) { return .custom(name, size: size, relativeTo: .body).weight(weight) }
         }
-        return .system(size: size, weight: weight)
+        return .system(size: Self.scaled(size), weight: weight)
     }
+
+    private static func scaled(_ size: CGFloat) -> CGFloat {
+        #if canImport(UIKit)
+        return UIFontMetrics(forTextStyle: .body).scaledValue(for: size)
+        #else
+        return size
+        #endif
+    }
+
+    private static func isInstalled(_ name: String, size: CGFloat) -> Bool {
+        #if canImport(UIKit)
+        return UIFont(name: name, size: size) != nil
+        #elseif canImport(AppKit)
+        return NSFont(name: name, size: size) != nil
+        #else
+        return false
+        #endif
+    }
+
+    private static let genericDesigns: [String: Font.Design] = [
+        "system-ui": .default, "sans-serif": .default, "ui-sans-serif": .default,
+        "serif": .serif, "ui-serif": .serif, "monospace": .monospaced, "ui-monospace": .monospaced,
+    ]
 }
 
 public struct MorficalFocusRing: Sendable {

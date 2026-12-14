@@ -95,7 +95,7 @@ Functions:
 
 ## What is produced
 
-Overview of groups (seed `default`, 341 tokens in each mode):
+Overview of groups (seed `default`, 379 tokens in each mode):
 
 | Group | Tokens |
 |---|---|
@@ -104,7 +104,12 @@ Overview of groups (seed `default`, 341 tokens in each mode):
 | `color.intent.<intent>.<emphasis>.*` | 7 intents (incl. `accent`) × solid/soft/outline/ghost × bg, bgHover, bgPressed, fg, border |
 | `focus.ring.default` | color, width, offset (wider in highContrast) |
 | `space.*`, `space.inset/stack/inline.*` | scale and semantic spacing |
-| `size.control.<size>.height`, `space.control.<size>.*`, `size.icon.*`, `size.target.min` | controls by density |
+| `size.control.<size>.height`, `space.control.<size>.*`, `size.icon.*`, `size.target.min` | controls by density (FND-14) |
+| `density.mode` | the seed's density as a string, for code that adapts to it |
+| `layer.*` | stacking order (FND-10): base 0, raised 1, dropdown 1000, sticky 1100, overlay 1200, modal 1300, popover 1400, toast 1500, tooltip 1600; popover above modal so a menu in a dialog shows |
+| `breakpoint.*` | minimum window or container width of each size class (FND-11): compact 0, medium 600, expanded 840, large 1200, extraLarge 1600 px |
+| `layout.<class>.columns / margin / gutter`, `layout.container.sm–xl` | layout grid per size class (FND-12): 4, 8 or 12 columns; container widths 640–1280 px |
+| `size.measure.prose` | maximum line length of running text (680 px, about 70 characters), Paragraph |
 | `size.dialog.sm / md / lg` | maximum dialog width (400, 560, 720 px), independent of density |
 | `size.tooltip.maxWidth` | maximum tooltip width (320 px), independent of density |
 | `size.arrow.sm / md .width / .height` | overlay arrow: triangle base and height (sm 8 × 4, md 12 × 6 px) |
@@ -112,7 +117,7 @@ Overview of groups (seed `default`, 341 tokens in each mode):
 | `radius.*`, `radius.control.<size>` | by `shape` (pill = fully rounded controls) |
 | `border.width.*` | thicker control borders in highContrast |
 | `typography.family.sans / mono / display` | typefaces from the seed; `display` for headings (without it the same as `sans`) |
-| `typography.label / body / code.<size>`, `typography.heading.<level>` | text styles sm–lg, headings xs–xxl (typeface `family.display`, scale steps md–4xl, semibold, tight line height) |
+| `typography.label / body / code / prose.<size>`, `typography.heading.<level>` | text styles sm–lg, headings xs–xxl (typeface `family.display`, scale steps md–4xl, semibold, tight line height); `prose` = body with the relaxed line height for paragraphs |
 | `opacity.*`, `typography.*`, `motion.*`, `shadow.*`, `icon.*` | other foundations |
 
 **The output format** has the W3C DTCG structure (`$type`, `$value`). Dimensions are in the form `{ value, unit: "px" }`, durations `{ value, unit: "ms" }` and colors as hex. When a token comes from an alias, it carries it in `$extensions["dev.morfical"].alias`. The Figma generator uses it for aliased variables (semantic token → palette). Opacity (`opacity.*`) is written to Figma in percent (0.4 → 40), because that is how Figma reads a variable bound to layer opacity.

@@ -92,8 +92,8 @@ the logic. It is LLM output with a header and hash.
   and `collectItems`. Items are elements that carry data: `<Tab id>`, `<TabPanel id>` (Tabs), `<Option id>` (Listbox).
   Extra attributes (`data-fixture`) go to the rendered item element. The spec does not have a key list type yet,
   so Listbox takes `selectedKeys` as a list or a single key and reports `{ keys: string[] }`.
-- **Portal (BHV-03, `Portal`):** a `data-mf-layer` container at the end of `body` with a z-index by layer (dropdown < sticky <
-  overlay < modal < toast < tooltip, until the FND-10 tokens arrive). It takes over `data-theme`, `data-brand`, `dir` and `lang` from the nearest
+- **Portal (BHV-03, `Portal`):** a `data-mf-layer` container at the end of `body` with the z-index of its layer token (`--mf-layer-*`, FND-10:
+  dropdown < sticky < overlay < modal < popover < toast < tooltip; Popover uses `popover`, so it shows above a Dialog). It takes over `data-theme`, `data-brand`, `dir` and `lang` from the nearest
   ancestor of the place where the portal stands (a hidden marker element) and follows their changes.
 - **Positioning (BHV-04, `usePositioning`):** its own computation with `position: fixed`: side and alignment (start/end logically by text direction),
   offset from `--mf-space-inline-<offset>`, flip to the opposite side, shift into the viewport with padding
@@ -116,6 +116,8 @@ the logic. It is LLM output with a header and hash.
   `renderControl(field)` and its classes and `data-state` through `rootProps` (one root for both components).
 - **Icons:** abstract name → lucide through a map in `Icon.tsx` (`close` → X, `alertCircle` → CircleExclamationPoint,
   `alertTriangle`, `checkCircle`), others PascalCase.
+- **Fill in a scenario:** a `width` or `height` `fill` check compares with an absolutely positioned probe, which sizes against the
+  nearest positioned ancestor. A fixture that tests fill gives its scene `position: relative` and a fixed size (Center).
 - **Deviations from platform hints:** Checkbox has the `checkbox` role and focus on the root (spec contract and scenarios), not a native
   `input` in a `label`. For forms it submits a hidden field `name=value`. A trigger part that is a `button` inside the component
   (Collapsible) has a native appearance reset in the component's own CSS, the generator resets only the root.

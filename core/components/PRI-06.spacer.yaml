@@ -1,0 +1,108 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: PRI-06
+name: Spacer
+kind: primitive
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Empty space between siblings, either a fixed spacing token or flexible space that takes what is left in a row or column.
+description: >
+  For pushing an item to the end of a row (flexible) or a one-off gap that differs from the container's gap (fixed).
+  Regular spacing between all children belongs to the gap of Stack (PRI-02) or Inline (PRI-03).
+rationale: When space has to differ from the container gap, a token-based Spacer keeps it on the scale instead of a hand-written margin.
+
+dependsOn:
+  - FND-03   # Spacing
+
+anatomy:
+  root:
+    role: decoration
+    description: Empty area.
+
+props:
+  size:
+    type: enum
+    values: [auto, xs, sm, md, lg, xl]
+    default: auto
+    description: >
+      auto takes the remaining space on the main axis of the parent row or column. A fixed size is a spacing token
+      (xs = space.1, sm = space.2, md = space.4, lg = space.6, xl = space.8) on both axes, so it works in rows and columns.
+
+visual:
+  base:
+    root: {}
+  variants:
+    - when: { size: xs }
+      parts: { root: { width: "{space.1}", height: "{space.1}" } }
+    - when: { size: sm }
+      parts: { root: { width: "{space.2}", height: "{space.2}" } }
+    - when: { size: md }
+      parts: { root: { width: "{space.4}", height: "{space.4}" } }
+    - when: { size: lg }
+      parts: { root: { width: "{space.6}", height: "{space.6}" } }
+    - when: { size: xl }
+      parts: { root: { width: "{space.8}", height: "{space.8}" } }
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  attributes:
+    - { name: hidden, value: true }
+  notes: Hidden from assistive technology; it carries no content.
+
+invariants:
+  - id: fixed-from-tokens
+    rule: A fixed Spacer takes its size only from the spacing scale (space.*), never a literal value.
+  - id: flexible-fills
+    rule: An auto Spacer takes the remaining space on the main axis of its parent row or column and shrinks to nothing when there is none.
+    verifiedBy: review
+  - id: hidden
+    rule: A Spacer is hidden from assistive technology and is never a focus stop.
+
+mustNot:
+  - Use a size outside the spacing scale.
+  - Space every child of a container with Spacers instead of the container gap.
+  - Hold content or semantics.
+
+platforms:
+  react:
+    element: div
+    notes: auto = flex 1 1 0 with min-size 0; fixed = flex none with inline-size and block-size from the token.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Spacer(minLength: 0) for auto; frame(width:height:) for a fixed size" }
+  compose:
+    notes: auto needs the parent scope (RowScope/ColumnScope weight(1f)); the target provides scoped overloads.
+  figma:
+    notes: auto = a frame with Fill container on the main axis; a fixed size = a frame bound to the spacing variable.
+
+conformance:
+  - id: fixed-tokens
+    title: A fixed Spacer has the spacing token on both axes (also applies to Figma).
+    covers: [fixed-from-tokens]
+    given: { size: md }
+    steps:
+      - { do: render }
+      - { expect: style, property: width, value: "{space.4}" }
+      - { expect: style, property: height, value: "{space.4}" }
+
+  - id: hidden
+    title: A Spacer is hidden from assistive technology and not focusable.
+    covers: [hidden]
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: attribute, name: hidden, value: true }
+
+  - id: not-focusable
+    title: A Spacer is not a focus stop.
+    covers: [hidden]
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: focused, value: false }

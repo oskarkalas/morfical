@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../schema/behavior.schema.json
+specVersion: "0.3"
+id: BHV-23
+name: MediaQuery
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Reports the window size class and the user's environment (orientation, pointer, color scheme, motion, contrast) and updates when they change.
+description: >
+  For responsive components (Show/Hide, AppShell, Drawer vs. sidebar). The size class comes from the breakpoint tokens
+  (FND-11) and the width of the window, or of the nearest container when the component asks for it. Components react to
+  the class, never to the device type.
+rationale: Every responsive decision must use the same breakpoints and update at the same moment on every platform, instead of each component reading the screen on its own.
+
+dependsOn:
+  - FND-11   # Breakpoints
+
+options:
+  scope:
+    type: enum
+    values: [window, container]
+    default: window
+    description: Measure the window or the nearest container.
+
+state:
+  sizeClass: { type: string, description: "compact, medium, expanded, large or extraLarge, from breakpoint.* tokens." }
+  orientation: { type: string, description: portrait or landscape. }
+  pointer: { type: string, description: "fine (mouse, trackpad, pen), coarse (touch) or none." }
+  colorScheme: { type: string, description: "light or dark, as the system reports it." }
+  reducedMotion: { type: boolean, description: The user asked for reduced motion. }
+  highContrast: { type: boolean, description: The user asked for increased contrast. }
+
+rules:
+  - id: size-class
+    rule: The size class is the largest class whose breakpoint.* minimum width the measured width reaches.
+  - id: updates
+    rule: Every value updates when the environment changes (resize, rotation, system settings), without a reload.
+  - id: mobile-first
+    rule: Before the first measurement (server rendering, first frame) the size class is compact.
+    verifiedBy: review
+  - id: no-device-sniffing
+    rule: No value is derived from the device model or the user agent.
+    verifiedBy: review
+
+mustNot:
+  - Use breakpoint numbers other than the breakpoint tokens.
+  - Decide by device type (phone, tablet) instead of the size class.
+  - Read the environment once and keep a stale value.
+
+fixture:
+  description: A component that shows the current size class.
+  parts:
+    host: Component with the MediaQuery behavior.
+
+platforms:
+  react:
+    notes: matchMedia with min-width from the tokens (window), ResizeObserver (container); prefers-color-scheme, prefers-reduced-motion, prefers-contrast, pointer.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "GeometryReader / onGeometryChange for width; horizontalSizeClass, colorScheme, accessibilityReduceMotion, colorSchemeContrast from Environment" }
+  compose:
+    implementation:
+      - { library: Compose, api: "currentWindowAdaptiveInfo / LocalConfiguration screenWidthDp; BoxWithConstraints for container" }
+  react-native:
+    notes: useWindowDimensions, useColorScheme, AccessibilityInfo for reduced motion; onLayout for container.
+  figma:
+    notes: Has no effect in Figma; variants per size class are separate frames.
+
+conformance:
+  - id: size-classes
+    title: The size class follows the window width.
+    covers: [size-class, updates]
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: resize, width: narrow }
+      - { expect: state, name: sizeClass, value: compact }
+      - { do: resize, width: medium }
+      - { expect: state, name: sizeClass, value: medium }
+      - { do: resize, width: wide }
+      - { expect: state, name: sizeClass, value: large }

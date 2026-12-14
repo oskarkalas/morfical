@@ -2,8 +2,8 @@
 
 How the build (process B in [generation-flow.md](generation-flow.md)) produces code from tokens and specs.
 All targets are **reference targets** (D6): they verify that the context is enough, and they are not released. A
-project generates its own components following the same contract. Figma is optional (D7). All 34 MVP components pass
-on React, SwiftUI and Compose without debt (Status table). This document describes the shared contract, the platforms are in [targets/](#platforms).
+project generates its own components following the same contract. Figma is optional (D7). All 34 MVP components and the
+first phase 1 components pass on React, SwiftUI, Compose and React Native without debt (Status table). This document describes the shared contract, the platforms are in [targets/](#platforms).
 The generator is in `tools/generate/`, the output in `packages/`.
 
 ## What the template does and what the LLM does (D1)
@@ -296,6 +296,11 @@ Scenarios run out of those applicable on the target (counts from `build/conforma
 | OVL-01 Popover | ✓ 8/8 | ✓ 5/8 (1 partial, 3 N/A) | ✓ 8/8 | ✓ 5/8 (1 partial, 3 untest.) | ✓ 1/1 |
 | OVL-07 Dialog | ✓ 8/8 | ✓ 1/8 (1 partial, 7 N/A) | ✓ 8/8 (1 partial) | ✓ 3/8 (1 partial, 5 untest.) | ✓ 1/1 |
 | SEL-05 Select | ✓ 7/7 | ✓ 2/7 (1 partial, 5 N/A) | ✓ 7/7 (1 partial) | ✓ 3/7 (1 partial, 4 untest.) | ✓ 1/1 |
+| PRI-05 Center | ✓ 5/5 | ✓ 4/5 (1 N/A) | ✓ 5/5 | ✓ 4/5 (1 untest.) | – (auto layout) |
+| PRI-06 Spacer | ✓ 3/3 | ✓ 1/3 (1 N/A, 1 untest.) | ✓ 3/3 | ✓ 2/3 (1 untest.) | – (auto layout) |
+| TYP-03 Paragraph | ✓ 4/4 | ✓ 3/4 (1 N/A) | ✓ 4/4 | ✓ 3/4 (1 untest.) | – (text styles) |
+| TYP-06 Code | ✓ 3/3 | ✓ 2/3 (1 N/A) | ✓ 3/3 | ✓ 2/3 (1 untest.) | planned (D11) |
+| TYP-07 Kbd | ✓ 4/4 | ✓ 3/4 (1 N/A) | ✓ 4/4 | ✓ 3/4 (1 untest.) | planned (D11) |
 
 Figma: all five groups are rebuilt from the current spec versions (2026-12-09, in the order 1 → 5). All scenarios passed
 and the part tree check (`structure`) is empty for all sets. PRI-10 `padding` is neither an axis nor a property, the scenario is skipped (see [review-mvp.md](review-mvp.md)).

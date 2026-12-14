@@ -16,6 +16,10 @@ with a custom ButtonStyle, Image(systemName:), ProgressView.
 in seconds, composite tokens have types from `Support.swift` (`MorficalTypography`, `MorficalFocusRing`,
 `MorficalShadow`, `MorficalTransition`). Check: `npm run check:swift`.
 
+**Font family.** `MorficalTypography.font` takes the first family in the token's list that is installed, or the system font in
+the design of the first generic name before it (monospace → `.monospaced`, serif → `.serif`). A named font that is not
+installed ("JetBrains Mono") is skipped, not passed to `.custom`, which would silently fall back to the proportional system font.
+
 ## Contract (`Generated/Morfical<Name>Contract.swift`)
 
 | Member | Content |
@@ -131,6 +135,11 @@ Pressable reports `touch` on iOS and `mouse` on macOS.
 
 
 ## Pitfalls
+
+- **Known gaps (phase 1):** `expectStyle` returns `none` when a part has not reported yet, so an `expect none` check can
+  pass before the view renders (Box `unset-not-applied`, Paragraph `no-measure`); the harness should wait for a report from the
+  current run. A flexible Spacer grows only in a native HStack/VStack: `MorficalFlexLayout` (Stack, Inline) does not hand
+  leftover space to a flexible child yet (the rule is `verifiedBy: review`).
 
 - A fixture must have `import Morfical`, otherwise the host does not find the component.
 - `accessibilityLabeledPair` gives a relation on iOS, but not a name: the field name is set through `accessibilityLabel`.

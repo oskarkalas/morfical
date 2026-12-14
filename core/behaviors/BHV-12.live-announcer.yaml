@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=../schema/behavior.schema.json
+specVersion: "0.3"
+id: BHV-12
+name: LiveAnnouncer
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Announces a message to screen readers without moving focus, politely after current speech or assertively at once.
+description: >
+  For changes the user did not cause by focus: a saved form, a copied value, a result count, a toast. Components
+  call announce(message, politeness). A message that is also shown on screen still needs to be announced; an
+  announcement never replaces visible feedback.
+rationale: Status changes must reach screen reader users on every platform the same way, without each component building its own live region.
+
+dependsOn: []
+
+options:
+  politeness:
+    type: enum
+    values: [polite, assertive]
+    default: polite
+    description: Default politeness of announce when the call does not set it.
+
+state:
+  lastAnnouncement: { type: string, description: The last announced message. }
+
+rules:
+  - id: polite
+    rule: A polite announcement waits until the screen reader finishes what it is reading.
+  - id: assertive
+    rule: An assertive announcement interrupts current speech. It is reserved for errors and time-critical messages.
+  - id: no-focus-move
+    rule: Announcing never moves focus or changes what is visible.
+  - id: repeat
+    rule: Announcing the same message again is read again (a repeated "Copied" is not swallowed).
+  - id: shared
+    rule: One announcer serves the whole window, so messages from different components do not overwrite each other mid-word.
+    verifiedBy: review
+  - id: inside-modal
+    rule: While a modal layer is open, announcements still reach the screen reader.
+    verifiedBy: review
+
+mustNot:
+  - Move focus to make a message heard.
+  - Use assertive for routine confirmations.
+  - Announce the same change twice from two components.
+  - Replace visible feedback with an announcement.
+
+fixture:
+  description: Two buttons that announce messages.
+  parts:
+    politeTrigger: Button whose press announces "Draft saved" politely.
+    assertiveTrigger: Button whose press announces "Connection lost" assertively.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "announce from @react-aria/live-announcer" }
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "AccessibilityNotification.Announcement with accessibilitySpeechAnnouncementPriority (.high for assertive)" }
+  compose:
+    notes: View.announceForAccessibility on the host view, or a live region node (LiveRegionMode.Polite / Assertive).
+  react-native:
+    notes: AccessibilityInfo.announceForAccessibilityWithOptions (queue true for polite, false for assertive).
+  figma:
+    notes: Has no effect in Figma.
+
+conformance:
+  - id: polite
+    title: A polite message is announced and focus stays.
+    covers: [polite, no-focus-move]
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: politeTrigger }
+      - { expect: announced, text: Draft saved, politeness: polite }
+      - { expect: state, name: lastAnnouncement, value: Draft saved }
+
+  - id: assertive
+    title: An assertive message is announced at once.
+    covers: [assertive]
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: assertiveTrigger }
+      - { expect: announced, text: Connection lost, politeness: assertive }
+
+  - id: repeat
+    title: The same message announced twice is read again.
+    covers: [repeat]
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: politeTrigger }
+      - { do: press, target: politeTrigger }
+      - { expect: announced, text: Draft saved, politeness: polite }

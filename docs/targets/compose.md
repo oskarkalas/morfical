@@ -19,6 +19,10 @@ is not possible: it has over 300 properties and the JVM allows a method at most 
 in milliseconds (`Int`), composite tokens have types from `Support.kt` (`MorficalTypography`, `MorficalFocusRing`,
 `MorficalShadow`, `MorficalTransitionToken`). The active mode is carried by `LocalMorficalTokens` (default light).
 
+**Font family.** `MorficalTypography.textStyle` maps the first generic name in the token's list (named fonts come first and
+are skipped) to a system family: monospace → `FontFamily.Monospace`, serif → `FontFamily.Serif`, otherwise sans. A project
+supplies its own fonts through `FontFamily`.
+
 ## Contract (`generated/Morfical<Name>Contract.kt`)
 
 The same members as for SwiftUI: `Part`, prop enums, `Props` (data class with defaults, slots outside), `Slots`

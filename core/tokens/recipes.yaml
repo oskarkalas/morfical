@@ -20,7 +20,11 @@ covers:
   FND-07: [shadow]
   FND-08: [opacity]
   FND-09: [motion]
+  FND-10: [layer]
+  FND-11: [breakpoint]
+  FND-12: [layout]
   FND-13: [icon]
+  FND-14: [density, size.control, space.control]
   FND-15: [$modes]
   FND-16: [focus]
 
@@ -154,6 +158,65 @@ rules:
     set:
       size.target.min: 24   # WCAG 2.2 AA (2.5.8); smaller elements must have an extended hit area
 
+  # Reading measure: maximum width of running text (Paragraph, TYP-03), about 70 characters of body text.
+  - type: dimension
+    set:
+      size.measure.prose: { fn: grid, units: 170 }
+
+  # Density (FND-14): the seed's density picks the control sizes and paddings above; the mode itself is a token so a
+  # provider (SYS-08, phase 2) and generated code can read it.
+  - type: string
+    set:
+      density.mode: $seed.density
+
+  # ── Layers (FND-10) ────────────────────────────────────────────
+  # Stacking order of layers. Native targets use them as zIndex within one window; a modal layer on a platform with its
+  # own window (iOS sheet, Android dialog) does not need them. Popover sits above modal so a menu inside a dialog shows.
+  - type: number
+    set:
+      layer.base: 0
+      layer.raised: 1
+      layer.dropdown: 1000
+      layer.sticky: 1100
+      layer.overlay: 1200
+      layer.modal: 1300
+      layer.popover: 1400
+      layer.toast: 1500
+      layer.tooltip: 1600
+
+  # ── Breakpoints (FND-11) ───────────────────────────────────────
+  # Window size classes by width (minimum width of each class), shared by web, iPad and Android. They apply to the window
+  # or the nearest container (container queries), never to the device type.
+  - type: dimension
+    set:
+      breakpoint.compact: 0
+      breakpoint.medium: 600
+      breakpoint.expanded: 840
+      breakpoint.large: 1200
+      breakpoint.extraLarge: 1600
+
+  # ── Layout grid (FND-12) ───────────────────────────────────────
+  # Columns, outer margin and gutter per window size class, and maximum widths of a content container (PRI-09).
+  - type: number
+    each: { class: [compact, medium, expanded, large, extraLarge] }
+    set:
+      layout.$class.columns: { fn: choose, by: $class, values: { compact: 4, medium: 8, expanded: 12, large: 12, extraLarge: 12 } }
+  - type: dimension
+    each: { class: [compact, medium, expanded, large, extraLarge] }
+    set:
+      layout.$class.margin:
+        fn: grid
+        units: { fn: choose, by: $class, values: { compact: 4, medium: 6, expanded: 6, large: 8, extraLarge: 10 } }
+      layout.$class.gutter:
+        fn: grid
+        units: { fn: choose, by: $class, values: { compact: 4, medium: 4, expanded: 6, large: 6, extraLarge: 8 } }
+  - type: dimension
+    each: { size: [sm, md, lg, xl] }
+    set:
+      layout.container.$size:
+        fn: grid
+        units: { fn: choose, by: $size, values: { sm: 160, md: 192, lg: 256, xl: 320 } }
+
   # Maximum width of floating panels (Dialog, OVL-07). On a narrower display the panel takes the window width minus margins.
   - type: dimension
     each: { size: [sm, md, lg] }
@@ -269,6 +332,13 @@ rules:
         fontSize: "{typography.size.$size}"
         fontWeight: "{typography.weight.regular}"
         lineHeight: "{typography.lineHeight.normal}"
+        letterSpacing: 0
+      # Running text (Paragraph, TYP-03): body with the relaxed line height for reading.
+      typography.prose.$size:
+        fontFamily: "{typography.family.sans}"
+        fontSize: "{typography.size.$size}"
+        fontWeight: "{typography.weight.regular}"
+        lineHeight: "{typography.lineHeight.relaxed}"
         letterSpacing: 0
 
   # Headings (TYP-02): visual level xs–xxl maps to scale steps md–4xl. The semantic level (h1–h6) is independent.

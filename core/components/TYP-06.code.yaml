@@ -1,0 +1,118 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: TYP-06
+name: Code
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: A short piece of code inside running text, in the monospaced style on a muted background.
+description: >
+  For identifiers, commands and values in text (`npm run check`). A block of code with copying and highlighting is
+  CodeBlock (DAT-17, phase 2).
+rationale: Code inside text must be recognizable at a glance and must never be translated or reflowed into something else, on every platform alike.
+
+dependsOn:
+  - TYP-01   # Text
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-05   # Radius
+
+anatomy:
+  root:
+    role: text
+    composes: TYP-01
+    description: The code text.
+
+props:
+  children:
+    type: node
+    required: true
+    description: The code as plain text.
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+    description: Matches the size of the surrounding text.
+
+visual:
+  base:
+    root:
+      typography: "{typography.code.$size}"
+      foreground: "{color.fg.default}"
+      background: "{color.bg.muted}"
+      radius: "{radius.sm}"
+      paddingX: "{space.1}"
+      width: hug
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: The code is read as it is written. Automatic translation must not change it.
+
+fixture:
+  description: A command inside a sentence.
+  parts:
+    content: Text "npm run check".
+
+invariants:
+  - id: code-style
+    rule: Code uses typography.code.<size>, the muted background and the small radius from tokens.
+  - id: verbatim
+    rule: The accessible text is exactly the code as written.
+  - id: no-translation
+    rule: Automatic translation and text substitution (smart quotes, dashes) leave the code unchanged.
+    verifiedBy: review
+  - id: inline
+    rule: Code stays inline with the surrounding text and is never a focus stop.
+
+mustNot:
+  - Highlight syntax or add a copy action. That is CodeBlock.
+  - Let automatic translation or text substitution (smart quotes, dashes) change the code.
+  - Use a proportional font.
+
+platforms:
+  react:
+    element: code
+    notes: translate="no"; box-decoration-break clone so the background follows a wrapped line.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Text with a monospaced Font and a background (AttributedString run inside running text)" }
+    notes: Inside a Text concatenation the background is an AttributedString attribute.
+  compose:
+    notes: SpanStyle with the mono family and background inside an AnnotatedString when nested in text.
+  figma:
+    notes: Text style code/<size> on an auto layout frame with the muted fill and the small radius.
+
+conformance:
+  - id: tokens
+    title: Code has the monospaced style, the muted background and the small radius (also applies to Figma).
+    covers: [code-style]
+    given: { children: content }
+    steps:
+      - { do: render }
+      - { expect: style, property: typography, value: "{typography.code.md}" }
+      - { expect: style, property: background, value: "{color.bg.muted}" }
+      - { expect: style, property: radius, value: "{radius.sm}" }
+
+  - id: verbatim
+    title: The code is read exactly as written and is not focusable.
+    covers: [verbatim, inline]
+    given: { children: content }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, value: npm run check }
+
+  - id: not-focusable
+    title: Code is not a focus stop.
+    covers: [inline]
+    given: { children: content }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: focused, value: false }

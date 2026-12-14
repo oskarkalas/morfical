@@ -75,11 +75,14 @@ data class MorficalTypography(
     val lineHeight: Float,
     val letterSpacing: Float,
 ) {
-    /** Font family: generic names map to system fonts, a project supplies its own font through FontFamily (default sans here). */
+    /**
+     * Font family: the first generic name in the list (named fonts such as "JetBrains Mono" come first and are skipped)
+     * maps to a system font. A project supplies its own font through FontFamily (default sans here).
+     */
     val textStyle: TextStyle
         get() = TextStyle(
-            fontFamily = when (fontFamily.firstOrNull()) {
-                "serif" -> FontFamily.Serif
+            fontFamily = when (fontFamily.firstOrNull { it in GENERIC_FAMILIES }) {
+                "serif", "ui-serif" -> FontFamily.Serif
                 "monospace", "ui-monospace" -> FontFamily.Monospace
                 else -> FontFamily.SansSerif
             },
@@ -88,6 +91,10 @@ data class MorficalTypography(
             lineHeight = lineHeight.em,
             letterSpacing = letterSpacing.sp,
         )
+
+    private companion object {
+        val GENERIC_FAMILIES = setOf("serif", "ui-serif", "sans-serif", "ui-sans-serif", "system-ui", "monospace", "ui-monospace")
+    }
 }
 
 data class MorficalFocusRing(val color: Color, val width: Dp, val offset: Dp)

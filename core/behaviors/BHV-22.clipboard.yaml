@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=../schema/behavior.schema.json
+specVersion: "0.3"
+id: BHV-22
+name: Clipboard
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Copies text to the system clipboard and confirms it for a short time, visibly and to screen readers.
+description: >
+  For CopyButton (ACT-10), CodeBlock and share actions. The copied state lasts for the timeout, then resets; the
+  confirmation is announced politely through the LiveAnnouncer (BHV-12).
+rationale: Copying succeeds or fails silently on most platforms, so every copy action needs the same confirmation, timing and error path.
+
+dependsOn:
+  - BHV-12   # LiveAnnouncer
+
+options:
+  value:
+    type: string
+    description: Text to copy.
+  timeout:
+    type: number
+    default: 2000
+    description: How long the copied state lasts, in milliseconds.
+  message:
+    type: string
+    default: Copied
+    description: Confirmation announced after a successful copy (localized by the app).
+
+state:
+  copied: { type: boolean, description: The value was copied and the timeout has not passed yet. }
+
+events:
+  onCopy:
+    description: The value was written to the clipboard.
+    payload: { value: string }
+  onError:
+    description: Writing to the clipboard failed (no permission, unsupported).
+
+rules:
+  - id: copies
+    rule: A copy action writes the value to the system clipboard as plain text and fires onCopy with it.
+  - id: confirms
+    rule: After a successful copy the copied state is on and the message is announced politely.
+  - id: resets
+    rule: The copied state turns off after the timeout. A new copy during the timeout restarts it.
+  - id: failure
+    rule: When writing fails, copied stays off, onError fires and nothing claims success.
+    verifiedBy: review
+  - id: no-focus-move
+    rule: Copying does not move focus.
+
+mustNot:
+  - Report success before the clipboard write finished.
+  - Copy formatted content when plain text was asked for.
+  - Read the clipboard. This behavior only writes.
+
+fixture:
+  description: A button that copies a value.
+  parts:
+    trigger: Button whose press copies "npm run check".
+
+platforms:
+  react:
+    notes: navigator.clipboard.writeText; secure context required, otherwise onError.
+  swiftui:
+    implementation:
+      - { library: UIKit, api: "UIPasteboard.general.string" }
+  compose:
+    implementation:
+      - { library: Compose, api: "LocalClipboard / ClipboardManager.setText" }
+    notes: Android 13+ shows its own copy confirmation; the announcement is still made for older versions and consistency.
+  react-native:
+    notes: The Clipboard module of the app (React Native core no longer ships one); the target names the dependency.
+  figma:
+    notes: Has no effect in Figma.
+
+conformance:
+  - id: copy-confirms
+    title: A copy fires onCopy, turns on copied and is announced.
+    covers: [copies, confirms, no-focus-move]
+    given: { value: npm run check }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: trigger }
+      - { expect: event, name: onCopy, times: 1, with: { value: npm run check } }
+      - { expect: state, name: copied, active: true }
+      - { expect: announced, text: Copied, politeness: polite }
+
+  - id: resets
+    title: The copied state resets after the timeout.
+    covers: [resets]
+    given: { value: npm run check, timeout: 500 }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: trigger }
+      - { expect: state, name: copied, active: true }
+      - { do: wait, ms: 1000 }
+      - { expect: state, name: copied, active: false }

@@ -11,6 +11,33 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ## [Unreleased]
 
+### Added
+
+- Phase 1, session D1: tokens for FND-10 Z-index (`layer.*`), FND-11 Breakpoints (`breakpoint.*`, window size classes
+  compact to extraLarge), FND-12 Layout grid (`layout.<class>.columns / margin / gutter`, `layout.container.*`) and FND-14
+  Density (`density.mode`; control sizes by density already existed), plus `typography.prose.*` and `size.measure.prose`.
+- Specs and implementations on React, SwiftUI, Compose and React Native: PRI-05 Center, PRI-06 Spacer, TYP-03 Paragraph,
+  TYP-06 Code and TYP-07 Kbd.
+- Specs for BHV-12 LiveAnnouncer, BHV-22 Clipboard and BHV-23 MediaQuery. They are implemented with their first
+  components (CopyButton, Toast, AppShell), which verify them.
+
+### Changed
+
+- CATALOG: the 23 MVP foundations and behaviors are ☑ (all 57 MVP items are done); TYP-06 is named Code. Of the D1 items,
+  FND-10, 11, 12, 14, PRI-05, PRI-06 and TYP-03 are ☑; Code and Kbd wait for their Figma builders, the three behaviors
+  for their first components (◐).
+
+### Fixed
+
+- Compose, SwiftUI and React Native mapped a typography token to the first family in its list. A named font that is not
+  installed ("JetBrains Mono") fell back to the proportional system font, so code text was not monospaced. All three now
+  take the first available named font, otherwise the first generic name (monospace, serif, sans). React Native uses a
+  named font only after `registerFonts`.
+- SwiftUI: system fonts from typography tokens now scale with Dynamic Type (body font metrics); named fonts scale relative
+  to body.
+- React: Portal takes its z-index from the new layer tokens (`--mf-layer-*`), and Popover uses the `popover` layer, which
+  sits above `modal`, so a Popover opened inside a Dialog is no longer hidden behind it.
+
 ## [0.2.0] - 2026-12-13
 
 ### Changed

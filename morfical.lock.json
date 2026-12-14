@@ -64,6 +64,15 @@
       "via": null,
       "stamped": "2026-12-11"
     },
+    "packages/compose/morfical/src/main/kotlin/dev/morfical/components/Center.kt": {
+      "id": "PRI-05",
+      "version": "0.1.0",
+      "inputs": "a0cfc3dc110a74d5",
+      "output": "96c073aca5cd97c7",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
     "packages/compose/morfical/src/main/kotlin/dev/morfical/components/CloseButton.kt": {
       "id": "ACT-09",
       "version": "0.2.0",
@@ -72,6 +81,15 @@
       "model": null,
       "via": null,
       "stamped": "2026-12-11"
+    },
+    "packages/compose/morfical/src/main/kotlin/dev/morfical/components/Code.kt": {
+      "id": "TYP-06",
+      "version": "0.1.0",
+      "inputs": "4fa6eaa49feb6a2c",
+      "output": "ae840e9156a84eeb",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
     },
     "packages/compose/morfical/src/main/kotlin/dev/morfical/components/Collapsible.kt": {
       "id": "DAT-14",
@@ -172,6 +190,15 @@
       "via": null,
       "stamped": "2026-12-11"
     },
+    "packages/compose/morfical/src/main/kotlin/dev/morfical/components/Kbd.kt": {
+      "id": "TYP-07",
+      "version": "0.1.0",
+      "inputs": "ef1893fb9f092b43",
+      "output": "624cfb890354251d",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
     "packages/compose/morfical/src/main/kotlin/dev/morfical/components/Label.kt": {
       "id": "TYP-04",
       "version": "0.2.1",
@@ -208,6 +235,15 @@
       "via": null,
       "stamped": "2026-12-11"
     },
+    "packages/compose/morfical/src/main/kotlin/dev/morfical/components/Paragraph.kt": {
+      "id": "TYP-03",
+      "version": "0.1.0",
+      "inputs": "32c69cdcc0b9799b",
+      "output": "bb147086ab42b8e2",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
     "packages/compose/morfical/src/main/kotlin/dev/morfical/components/Popover.kt": {
       "id": "OVL-01",
       "version": "0.2.0",
@@ -215,7 +251,7 @@
       "output": "9ddd029ca83dde3a",
       "model": null,
       "via": null,
-      "stamped": "2026-12-11"
+      "stamped": "2026-12-14"
     },
     "packages/compose/morfical/src/main/kotlin/dev/morfical/components/Pressable.kt": {
       "id": "PRI-12",
@@ -243,6 +279,15 @@
       "model": null,
       "via": null,
       "stamped": "2026-12-11"
+    },
+    "packages/compose/morfical/src/main/kotlin/dev/morfical/components/Spacer.kt": {
+      "id": "PRI-06",
+      "version": "0.1.0",
+      "inputs": "f008384640571cb9",
+      "output": "5e05e1e5604e65e7",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
     },
     "packages/compose/morfical/src/main/kotlin/dev/morfical/components/Spinner.kt": {
       "id": "FBK-08",
@@ -352,6 +397,24 @@
       "via": null,
       "stamped": "2026-12-11"
     },
+    "packages/compose/morfical/src/test/kotlin/dev/morfical/conformance/fixtures/CenterFixture.kt": {
+      "id": "PRI-05",
+      "version": "0.1.0",
+      "inputs": "a0cfc3dc110a74d5",
+      "output": "59e8b0a8a3ccf7eb",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/compose/morfical/src/test/kotlin/dev/morfical/conformance/fixtures/CodeFixture.kt": {
+      "id": "TYP-06",
+      "version": "0.1.0",
+      "inputs": "4fa6eaa49feb6a2c",
+      "output": "ac60d5bfe02887e7",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
     "packages/compose/morfical/src/test/kotlin/dev/morfical/conformance/fixtures/CollapsibleFixture.kt": {
       "id": "DAT-14",
       "version": "0.2.0",
@@ -424,6 +487,15 @@
       "via": null,
       "stamped": "2026-12-11"
     },
+    "packages/compose/morfical/src/test/kotlin/dev/morfical/conformance/fixtures/KbdFixture.kt": {
+      "id": "TYP-07",
+      "version": "0.1.0",
+      "inputs": "ef1893fb9f092b43",
+      "output": "a16595decd2c9488",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
     "packages/compose/morfical/src/test/kotlin/dev/morfical/conformance/fixtures/LabelFixture.kt": {
       "id": "TYP-04",
       "version": "0.2.1",
@@ -451,6 +523,15 @@
       "via": null,
       "stamped": "2026-12-11"
     },
+    "packages/compose/morfical/src/test/kotlin/dev/morfical/conformance/fixtures/ParagraphFixture.kt": {
+      "id": "TYP-03",
+      "version": "0.1.0",
+      "inputs": "32c69cdcc0b9799b",
+      "output": "8e4c41cdb090e027",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
     "packages/compose/morfical/src/test/kotlin/dev/morfical/conformance/fixtures/PopoverFixture.kt": {
       "id": "OVL-01",
       "version": "0.2.0",
@@ -458,7 +539,7 @@
       "output": "5aa61e8ad1be70bb",
       "model": null,
       "via": null,
-      "stamped": "2026-12-11"
+      "stamped": "2026-12-14"
     },
     "packages/compose/morfical/src/test/kotlin/dev/morfical/conformance/fixtures/PressableFixture.kt": {
       "id": "PRI-12",
@@ -710,7 +791,7 @@
       "output": "a8bec073a1d6dc60",
       "model": null,
       "via": null,
-      "stamped": "2026-12-11"
+      "stamped": "2026-12-14"
     },
     "packages/figma/components/Select.js": {
       "id": "SEL-05",
@@ -847,6 +928,15 @@
       "via": null,
       "stamped": "2026-12-13"
     },
+    "packages/react-native/src/components/Center.tsx": {
+      "id": "PRI-05",
+      "version": "0.1.0",
+      "inputs": "a0cfc3dc110a74d5",
+      "output": "8af8577f33604628",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
     "packages/react-native/src/components/CloseButton.tsx": {
       "id": "ACT-09",
       "version": "0.2.0",
@@ -855,6 +945,15 @@
       "model": null,
       "via": null,
       "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/components/Code.tsx": {
+      "id": "TYP-06",
+      "version": "0.1.0",
+      "inputs": "4fa6eaa49feb6a2c",
+      "output": "c408c3ab46712a30",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
     },
     "packages/react-native/src/components/Collapsible.tsx": {
       "id": "DAT-14",
@@ -955,6 +1054,15 @@
       "via": "morfical-new-target",
       "stamped": "2026-12-13"
     },
+    "packages/react-native/src/components/Kbd.tsx": {
+      "id": "TYP-07",
+      "version": "0.1.0",
+      "inputs": "ef1893fb9f092b43",
+      "output": "581b193c65d89ddf",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
     "packages/react-native/src/components/Label.tsx": {
       "id": "TYP-04",
       "version": "0.2.1",
@@ -991,6 +1099,15 @@
       "via": null,
       "stamped": "2026-12-13"
     },
+    "packages/react-native/src/components/Paragraph.tsx": {
+      "id": "TYP-03",
+      "version": "0.1.0",
+      "inputs": "32c69cdcc0b9799b",
+      "output": "27499eb1bf15a88a",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
     "packages/react-native/src/components/Popover.tsx": {
       "id": "OVL-01",
       "version": "0.2.0",
@@ -998,7 +1115,7 @@
       "output": "3e676885a744ae7f",
       "model": null,
       "via": null,
-      "stamped": "2026-12-13"
+      "stamped": "2026-12-14"
     },
     "packages/react-native/src/components/Pressable.tsx": {
       "id": "PRI-12",
@@ -1026,6 +1143,15 @@
       "model": "claude-opus-5-5",
       "via": "morfical-new-target",
       "stamped": "2026-12-13"
+    },
+    "packages/react-native/src/components/Spacer.tsx": {
+      "id": "PRI-06",
+      "version": "0.1.0",
+      "inputs": "f008384640571cb9",
+      "output": "3bb6ff9217c187ba",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
     },
     "packages/react-native/src/components/Spinner.tsx": {
       "id": "FBK-08",
@@ -1135,6 +1261,24 @@
       "via": null,
       "stamped": "2026-12-13"
     },
+    "packages/react-native/src/fixtures/Center.fixture.tsx": {
+      "id": "PRI-05",
+      "version": "0.1.0",
+      "inputs": "a0cfc3dc110a74d5",
+      "output": "a338cda10c463947",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/Code.fixture.tsx": {
+      "id": "TYP-06",
+      "version": "0.1.0",
+      "inputs": "4fa6eaa49feb6a2c",
+      "output": "bff45788aacd9507",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
     "packages/react-native/src/fixtures/Collapsible.fixture.tsx": {
       "id": "DAT-14",
       "version": "0.2.0",
@@ -1207,6 +1351,15 @@
       "via": null,
       "stamped": "2026-12-13"
     },
+    "packages/react-native/src/fixtures/Kbd.fixture.tsx": {
+      "id": "TYP-07",
+      "version": "0.1.0",
+      "inputs": "ef1893fb9f092b43",
+      "output": "cc1741eb8c00037d",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
     "packages/react-native/src/fixtures/Label.fixture.tsx": {
       "id": "TYP-04",
       "version": "0.2.1",
@@ -1234,6 +1387,15 @@
       "via": null,
       "stamped": "2026-12-13"
     },
+    "packages/react-native/src/fixtures/Paragraph.fixture.tsx": {
+      "id": "TYP-03",
+      "version": "0.1.0",
+      "inputs": "32c69cdcc0b9799b",
+      "output": "5f19df3fcc8cfc28",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
     "packages/react-native/src/fixtures/Popover.fixture.tsx": {
       "id": "OVL-01",
       "version": "0.2.0",
@@ -1241,7 +1403,7 @@
       "output": "20ca3a7a7212e572",
       "model": null,
       "via": null,
-      "stamped": "2026-12-13"
+      "stamped": "2026-12-14"
     },
     "packages/react-native/src/fixtures/Pressable.fixture.tsx": {
       "id": "PRI-12",
@@ -1373,10 +1535,10 @@
       "id": "BHV-03",
       "version": "0.2.0",
       "inputs": "c26ba6ae60fe4dc0",
-      "output": "5e963a1e815d51f3",
+      "output": "df33438fd5c3c5d7",
       "model": null,
       "via": null,
-      "stamped": "2026-12-11"
+      "stamped": "2026-12-14"
     },
     "packages/react/src/behaviors/positioning.ts": {
       "id": "BHV-04",
@@ -1477,6 +1639,15 @@
       "via": null,
       "stamped": "2026-12-11"
     },
+    "packages/react/src/components/Center.tsx": {
+      "id": "PRI-05",
+      "version": "0.1.0",
+      "inputs": "a0cfc3dc110a74d5",
+      "output": "7c284505aa9ee772",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
     "packages/react/src/components/CloseButton.tsx": {
       "id": "ACT-09",
       "version": "0.2.0",
@@ -1485,6 +1656,24 @@
       "model": null,
       "via": null,
       "stamped": "2026-12-11"
+    },
+    "packages/react/src/components/Code.css": {
+      "id": "TYP-06",
+      "version": "0.1.0",
+      "inputs": "4fa6eaa49feb6a2c",
+      "output": "f9ccc7d6e0025b88",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Code.tsx": {
+      "id": "TYP-06",
+      "version": "0.1.0",
+      "inputs": "4fa6eaa49feb6a2c",
+      "output": "3cdaf633afd7a2a9",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
     },
     "packages/react/src/components/Collapsible.css": {
       "id": "DAT-14",
@@ -1639,6 +1828,15 @@
       "via": null,
       "stamped": "2026-12-11"
     },
+    "packages/react/src/components/Kbd.tsx": {
+      "id": "TYP-07",
+      "version": "0.1.0",
+      "inputs": "ef1893fb9f092b43",
+      "output": "52d532ce1949048f",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
     "packages/react/src/components/Label.tsx": {
       "id": "TYP-04",
       "version": "0.2.1",
@@ -1693,6 +1891,24 @@
       "via": null,
       "stamped": "2026-12-11"
     },
+    "packages/react/src/components/Paragraph.css": {
+      "id": "TYP-03",
+      "version": "0.1.0",
+      "inputs": "32c69cdcc0b9799b",
+      "output": "956518737fbca198",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Paragraph.tsx": {
+      "id": "TYP-03",
+      "version": "0.1.0",
+      "inputs": "32c69cdcc0b9799b",
+      "output": "bc6b24e7e104fc4b",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
     "packages/react/src/components/Popover.css": {
       "id": "OVL-01",
       "version": "0.2.0",
@@ -1700,16 +1916,16 @@
       "output": "271cacf23b9ef365",
       "model": null,
       "via": null,
-      "stamped": "2026-12-11"
+      "stamped": "2026-12-14"
     },
     "packages/react/src/components/Popover.tsx": {
       "id": "OVL-01",
       "version": "0.2.0",
       "inputs": "babec56e8e933cf7",
-      "output": "c74b19562732bf98",
+      "output": "5116bbf4a94e29eb",
       "model": null,
       "via": null,
-      "stamped": "2026-12-11"
+      "stamped": "2026-12-14"
     },
     "packages/react/src/components/Pressable.tsx": {
       "id": "PRI-12",
@@ -1737,6 +1953,24 @@
       "model": null,
       "via": null,
       "stamped": "2026-12-11"
+    },
+    "packages/react/src/components/Spacer.css": {
+      "id": "PRI-06",
+      "version": "0.1.0",
+      "inputs": "f008384640571cb9",
+      "output": "6bc94320fffcd4ee",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Spacer.tsx": {
+      "id": "PRI-06",
+      "version": "0.1.0",
+      "inputs": "f008384640571cb9",
+      "output": "d6844e3763a50376",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
     },
     "packages/react/src/components/Spinner.css": {
       "id": "FBK-08",
@@ -1900,6 +2134,24 @@
       "via": null,
       "stamped": "2026-12-11"
     },
+    "packages/react/src/fixtures/Center.fixture.tsx": {
+      "id": "PRI-05",
+      "version": "0.1.0",
+      "inputs": "a0cfc3dc110a74d5",
+      "output": "3099b8843ed834de",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/Code.fixture.tsx": {
+      "id": "TYP-06",
+      "version": "0.1.0",
+      "inputs": "4fa6eaa49feb6a2c",
+      "output": "67dd50f70a8b74cc",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
     "packages/react/src/fixtures/Collapsible.fixture.tsx": {
       "id": "DAT-14",
       "version": "0.2.0",
@@ -1972,6 +2224,15 @@
       "via": null,
       "stamped": "2026-12-11"
     },
+    "packages/react/src/fixtures/Kbd.fixture.tsx": {
+      "id": "TYP-07",
+      "version": "0.1.0",
+      "inputs": "ef1893fb9f092b43",
+      "output": "62413cc25de8e93c",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
     "packages/react/src/fixtures/Label.fixture.tsx": {
       "id": "TYP-04",
       "version": "0.2.1",
@@ -1999,6 +2260,15 @@
       "via": null,
       "stamped": "2026-12-11"
     },
+    "packages/react/src/fixtures/Paragraph.fixture.tsx": {
+      "id": "TYP-03",
+      "version": "0.1.0",
+      "inputs": "32c69cdcc0b9799b",
+      "output": "173f3fb4573bcf03",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
     "packages/react/src/fixtures/Popover.fixture.tsx": {
       "id": "OVL-01",
       "version": "0.2.0",
@@ -2006,7 +2276,7 @@
       "output": "c2b9f103a5dd230b",
       "model": null,
       "via": null,
-      "stamped": "2026-12-11"
+      "stamped": "2026-12-14"
     },
     "packages/react/src/fixtures/Pressable.fixture.tsx": {
       "id": "PRI-12",
@@ -2116,6 +2386,24 @@
       "via": null,
       "stamped": "2026-12-11"
     },
+    "packages/swiftui/Conformance/Host/Fixtures/CenterFixture.swift": {
+      "id": "PRI-05",
+      "version": "0.1.0",
+      "inputs": "a0cfc3dc110a74d5",
+      "output": "ffab41b58f1af168",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/swiftui/Conformance/Host/Fixtures/CodeFixture.swift": {
+      "id": "TYP-06",
+      "version": "0.1.0",
+      "inputs": "4fa6eaa49feb6a2c",
+      "output": "474d97c973523c72",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
     "packages/swiftui/Conformance/Host/Fixtures/CollapsibleFixture.swift": {
       "id": "DAT-14",
       "version": "0.2.0",
@@ -2188,6 +2476,15 @@
       "via": null,
       "stamped": "2026-12-11"
     },
+    "packages/swiftui/Conformance/Host/Fixtures/KbdFixture.swift": {
+      "id": "TYP-07",
+      "version": "0.1.0",
+      "inputs": "ef1893fb9f092b43",
+      "output": "29d78c13199b309c",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
     "packages/swiftui/Conformance/Host/Fixtures/LabelFixture.swift": {
       "id": "TYP-04",
       "version": "0.2.1",
@@ -2215,6 +2512,15 @@
       "via": null,
       "stamped": "2026-12-11"
     },
+    "packages/swiftui/Conformance/Host/Fixtures/ParagraphFixture.swift": {
+      "id": "TYP-03",
+      "version": "0.1.0",
+      "inputs": "32c69cdcc0b9799b",
+      "output": "ad9ba6af15bc492a",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
     "packages/swiftui/Conformance/Host/Fixtures/PopoverFixture.swift": {
       "id": "OVL-01",
       "version": "0.2.0",
@@ -2222,7 +2528,7 @@
       "output": "dbab3ff50c681f4c",
       "model": null,
       "via": null,
-      "stamped": "2026-12-11"
+      "stamped": "2026-12-14"
     },
     "packages/swiftui/Conformance/Host/Fixtures/PressableFixture.swift": {
       "id": "PRI-12",
@@ -2241,6 +2547,15 @@
       "model": null,
       "via": null,
       "stamped": "2026-12-11"
+    },
+    "packages/swiftui/Conformance/Host/Fixtures/SpacerFixture.swift": {
+      "id": "PRI-06",
+      "version": "0.1.0",
+      "inputs": "f008384640571cb9",
+      "output": "c1102068b8fbb960",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
     },
     "packages/swiftui/Conformance/Host/Fixtures/TabsFixture.swift": {
       "id": "NAV-05",
@@ -2368,6 +2683,15 @@
       "via": null,
       "stamped": "2026-12-11"
     },
+    "packages/swiftui/Sources/Morfical/Components/Center.swift": {
+      "id": "PRI-05",
+      "version": "0.1.0",
+      "inputs": "a0cfc3dc110a74d5",
+      "output": "faf8475fdae7bfae",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
     "packages/swiftui/Sources/Morfical/Components/CloseButton.swift": {
       "id": "ACT-09",
       "version": "0.2.0",
@@ -2376,6 +2700,15 @@
       "model": null,
       "via": null,
       "stamped": "2026-12-11"
+    },
+    "packages/swiftui/Sources/Morfical/Components/Code.swift": {
+      "id": "TYP-06",
+      "version": "0.1.0",
+      "inputs": "4fa6eaa49feb6a2c",
+      "output": "c48531266431cc42",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
     },
     "packages/swiftui/Sources/Morfical/Components/Collapsible.swift": {
       "id": "DAT-14",
@@ -2476,6 +2809,15 @@
       "via": null,
       "stamped": "2026-12-11"
     },
+    "packages/swiftui/Sources/Morfical/Components/Kbd.swift": {
+      "id": "TYP-07",
+      "version": "0.1.0",
+      "inputs": "ef1893fb9f092b43",
+      "output": "177e9ddcfd306d5f",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
     "packages/swiftui/Sources/Morfical/Components/Label.swift": {
       "id": "TYP-04",
       "version": "0.2.1",
@@ -2512,6 +2854,15 @@
       "via": null,
       "stamped": "2026-12-11"
     },
+    "packages/swiftui/Sources/Morfical/Components/Paragraph.swift": {
+      "id": "TYP-03",
+      "version": "0.1.0",
+      "inputs": "32c69cdcc0b9799b",
+      "output": "20a186d0f751d2e4",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
+    },
     "packages/swiftui/Sources/Morfical/Components/Popover.swift": {
       "id": "OVL-01",
       "version": "0.2.0",
@@ -2519,7 +2870,7 @@
       "output": "867fb77c03a6f898",
       "model": null,
       "via": null,
-      "stamped": "2026-12-11"
+      "stamped": "2026-12-14"
     },
     "packages/swiftui/Sources/Morfical/Components/Pressable.swift": {
       "id": "PRI-12",
@@ -2547,6 +2898,15 @@
       "model": null,
       "via": null,
       "stamped": "2026-12-11"
+    },
+    "packages/swiftui/Sources/Morfical/Components/Spacer.swift": {
+      "id": "PRI-06",
+      "version": "0.1.0",
+      "inputs": "f008384640571cb9",
+      "output": "37374930c8ecf9a7",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-14"
     },
     "packages/swiftui/Sources/Morfical/Components/Spinner.swift": {
       "id": "FBK-08",
@@ -2641,6 +3001,6 @@
   },
   "contractVersion": "0.3.0",
   "generator": {
-    "morfical": "9154558"
+    "morfical": "7702f3b"
   }
 }

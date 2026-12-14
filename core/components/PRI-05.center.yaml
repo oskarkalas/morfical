@@ -1,0 +1,134 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: PRI-05
+name: Center
+kind: primitive
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Centers its content horizontally, vertically or both, filling the available space on the centered axes.
+description: >
+  For empty states, loaders and single elements in a free area. A row or column of several items with their own
+  distribution is a Stack (PRI-02). Builds on Box (PRI-01).
+rationale: Centering is the most common one-off layout, and without a primitive every screen invents it with different alignment and fill rules.
+
+dependsOn:
+  - PRI-01   # Box
+
+anatomy:
+  root:
+    role: container
+    composes: PRI-01
+    description: Container that centers its content.
+
+props:
+  children:
+    type: node
+    required: true
+  axis:
+    type: enum
+    values: [both, horizontal, vertical]
+    default: both
+    description: Which axis is centered. A centered axis fills the available space, the other one keeps the content's size.
+
+visual:
+  base:
+    root:
+      direction: vertical
+  variants:
+    - when: { axis: both }
+      parts:
+        root: { align: center, justify: center, width: fill, height: fill }
+    - when: { axis: horizontal }
+      parts:
+        root: { align: center, justify: start, width: fill }
+    - when: { axis: vertical }
+      parts:
+        root: { align: start, justify: center, height: fill }
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: Centering does not change the reading order or the semantics of the content.
+
+fixture:
+  description: One short element to center.
+  parts:
+    content: Text "No messages yet".
+
+invariants:
+  - id: centers-both
+    rule: Without props the content is centered on both axes and the Center fills the available width and height.
+  - id: axis-fill
+    rule: Only a centered axis fills the available space; the other axis keeps the content's size and starts at the start edge.
+  - id: no-semantics
+    rule: Center adds no role, name or focus stop.
+
+mustNot:
+  - Center with margins or padding computed from the content size.
+  - Change the reading order or add semantics.
+  - Distribute several items (between, gaps). That is a Stack.
+
+platforms:
+  react:
+    element: div
+    notes: display flex, flex-direction column, align-items and justify-content from the variant.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "frame(maxWidth: .infinity, maxHeight: .infinity) with alignment" }
+  figma:
+    notes: Auto layout vertical with center alignment; a centered axis is Fill container.
+
+conformance:
+  - id: defaults
+    title: The default Center centers both axes and fills the space (also applies to Figma).
+    covers: [centers-both]
+    given: { children: content }
+    steps:
+      - { do: render }
+      - { expect: style, property: align, value: center }
+      - { expect: style, property: justify, value: center }
+      - { expect: style, property: width, value: fill }
+      - { expect: style, property: height, value: fill }
+
+  - id: horizontal-only
+    title: A horizontal Center fills only the width.
+    covers: [axis-fill]
+    given: { children: content, axis: horizontal }
+    steps:
+      - { do: render }
+      - { expect: style, property: align, value: center }
+      - { expect: style, property: justify, value: start }
+      - { expect: style, property: width, value: fill }
+
+  - id: vertical-only
+    title: A vertical Center fills only the height.
+    covers: [axis-fill]
+    given: { children: content, axis: vertical }
+    steps:
+      - { do: render }
+      - { expect: style, property: justify, value: center }
+      - { expect: style, property: align, value: start }
+      - { expect: style, property: height, value: fill }
+
+  - id: no-semantics
+    title: Center is not a focus stop and has no role.
+    covers: [no-semantics]
+    given: { children: content }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: role, value: none }
+
+  - id: not-focusable
+    title: Center is not a focus stop.
+    covers: [no-semantics]
+    given: { children: content }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: focused, value: false }
