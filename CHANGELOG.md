@@ -43,6 +43,10 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
   the forwarded attributes onto its single child and fires `press` after the child's handlers. IconButton and
   CloseButton move to A3, after Tooltip (OVL-02), which IconButton depends on. Spinner exports the internal
   `span[mfSpinnerGlyph]` drawing for Button.
+- Angular (session A3, part 1): Tooltip, IconButton, CloseButton, Collapsible, Tabs (item components `[mfTab]`,
+  `[mfTabPanel]`) and Popover, with the behaviors Portal (`MfPortal` directive, hand-written instead of the CDK overlay),
+  Positioning, DismissableLayer, FocusScope and RovingFocus. 34 components, 156 scenarios (no partial, N/A or debt), both
+  idiom variants pass. `interactions.ts` exports `isFocusVisible()` for Tooltip.
 - **Stack idioms** (`idioms` in the platform profile, first on Angular): API-shape choices a project makes so the
   generated components fit its own architecture, without changing the DOM contract or the scenarios. Angular has
   `hostAttributes` (forward `class`, `id`, `aria-*`, `data-*` from the host to the root, or leave them on the host),

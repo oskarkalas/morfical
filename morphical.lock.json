@@ -10,11 +10,47 @@
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/behaviors/dismissableLayer.ts": {
+      "id": "BHV-05",
+      "version": "0.2.0",
+      "inputs": "5326b61074a5f2c3",
+      "output": "6d7ebeee72e98d5c",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/behaviors/focusScope.ts": {
+      "id": "BHV-06",
+      "version": "0.2.0",
+      "inputs": "11b98f73e579df33",
+      "output": "66c7a78fdca790a4",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/behaviors/interactions.ts": {
       "id": "BHV-01",
       "version": "0.2.0",
       "inputs": "765ec7017df0b977",
-      "output": "0f0c2c908782a063",
+      "output": "0c875850d4644e45",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/behaviors/portal.ts": {
+      "id": "BHV-03",
+      "version": "0.2.0",
+      "inputs": "c26ba6ae60fe4dc0",
+      "output": "720ad426dcd8255e",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/behaviors/positioning.ts": {
+      "id": "BHV-04",
+      "version": "0.3.0",
+      "inputs": "f758c02d1103922f",
+      "output": "ec77866aa0a412a0",
       "model": "claude-opus-5-5",
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
@@ -24,6 +60,15 @@
       "version": "0.2.0",
       "inputs": "4bde0a7489346f92",
       "output": "86b1ebc197976b4a",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/behaviors/rovingFocus.ts": {
+      "id": "BHV-07",
+      "version": "0.2.0",
+      "inputs": "a0c89f88015b683e",
+      "output": "1c653302c74c17a0",
       "model": "claude-opus-5-5",
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
@@ -73,6 +118,15 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/components/CloseButton.ts": {
+      "id": "ACT-09",
+      "version": "0.2.0",
+      "inputs": "0ccc40817b819f0a",
+      "output": "dda7dca57de27efa",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/components/Code.css": {
       "id": "TYP-06",
       "version": "0.1.0",
@@ -88,6 +142,24 @@
       "inputs": "4fa6eaa49feb6a2c",
       "output": "cf382731609aea37",
       "model": "claude-sonnet-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Collapsible.css": {
+      "id": "DAT-14",
+      "version": "0.2.0",
+      "inputs": "a55b67f9ac890ad8",
+      "output": "adef9bc98943a94d",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Collapsible.ts": {
+      "id": "DAT-14",
+      "version": "0.2.0",
+      "inputs": "a55b67f9ac890ad8",
+      "output": "19ca8c90dbf02ce0",
+      "model": "claude-opus-5-5",
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
@@ -190,6 +262,15 @@
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/components/IconButton.ts": {
+      "id": "ACT-02",
+      "version": "0.2.0",
+      "inputs": "e66ae1d1e07ab924",
+      "output": "e3c34e9abe073775",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/components/Inline.ts": {
       "id": "PRI-03",
       "version": "0.2.0",
@@ -241,6 +322,24 @@
       "inputs": "79e77106fcfc9617",
       "output": "757a7b138df158df",
       "model": "claude-sonnet-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Popover.css": {
+      "id": "OVL-01",
+      "version": "0.2.0",
+      "inputs": "babec56e8e933cf7",
+      "output": "38c97e3edb7810c8",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Popover.ts": {
+      "id": "OVL-01",
+      "version": "0.2.0",
+      "inputs": "babec56e8e933cf7",
+      "output": "f3dea667cae9c8d9",
+      "model": "claude-opus-5-5",
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
@@ -316,6 +415,24 @@
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/components/Tabs.css": {
+      "id": "NAV-05",
+      "version": "0.2.0",
+      "inputs": "dbcd27ba8126b375",
+      "output": "46bc0ef35aca41de",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Tabs.ts": {
+      "id": "NAV-05",
+      "version": "0.2.0",
+      "inputs": "dbcd27ba8126b375",
+      "output": "8d2e0248bcd5f8ac",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/components/Text.css": {
       "id": "TYP-01",
       "version": "0.2.0",
@@ -359,6 +476,24 @@
       "output": "66f5ab422fe0bf55",
       "model": null,
       "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Tooltip.css": {
+      "id": "OVL-02",
+      "version": "0.2.0",
+      "inputs": "255d4984108f9c10",
+      "output": "f4b7fdc4bb2cd2af",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Tooltip.ts": {
+      "id": "OVL-02",
+      "version": "0.2.0",
+      "inputs": "255d4984108f9c10",
+      "output": "370f23fcc3b05052",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/components/Transition.css": {
@@ -415,6 +550,15 @@
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/fixtures/Collapsible.fixture.ts": {
+      "id": "DAT-14",
+      "version": "0.2.0",
+      "inputs": "a55b67f9ac890ad8",
+      "output": "504a5b7d395d4acf",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/fixtures/ErrorMessage.fixture.ts": {
       "id": "FRM-04",
       "version": "0.2.1",
@@ -460,6 +604,15 @@
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/fixtures/IconButton.fixture.ts": {
+      "id": "ACT-02",
+      "version": "0.2.0",
+      "inputs": "e66ae1d1e07ab924",
+      "output": "17315cb57f70cc5d",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/fixtures/Kbd.fixture.ts": {
       "id": "TYP-07",
       "version": "0.1.0",
@@ -496,6 +649,15 @@
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/fixtures/Popover.fixture.ts": {
+      "id": "OVL-01",
+      "version": "0.2.0",
+      "inputs": "babec56e8e933cf7",
+      "output": "04121946b3e57604",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
     "packages/angular/src/fixtures/Pressable.fixture.ts": {
       "id": "PRI-12",
       "version": "0.2.0",
@@ -510,6 +672,15 @@
       "version": "0.2.0",
       "inputs": "909d36fb0d1d665b",
       "output": "a011cc70d408f42c",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/fixtures/Tabs.fixture.ts": {
+      "id": "NAV-05",
+      "version": "0.2.0",
+      "inputs": "dbcd27ba8126b375",
+      "output": "13ba68959bae53e6",
       "model": "claude-opus-5-5",
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
@@ -539,6 +710,15 @@
       "output": "e9b490696e038779",
       "model": null,
       "via": null,
+      "stamped": "2026-12-14"
+    },
+    "packages/angular/src/fixtures/Tooltip.fixture.ts": {
+      "id": "OVL-02",
+      "version": "0.2.0",
+      "inputs": "255d4984108f9c10",
+      "output": "1ba0ffaeb16f37dc",
+      "model": "claude-opus-5-5",
+      "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
     "packages/angular/src/fixtures/Transition.fixture.ts": {
@@ -3559,6 +3739,6 @@
   },
   "contractVersion": "0.3.0",
   "generator": {
-    "morphical": "d680d9a"
+    "morphical": "0852985"
   }
 }

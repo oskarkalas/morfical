@@ -3,8 +3,8 @@
 Reference target for Angular 22 (profile `core/platforms/angular.yaml`). Angular is a **stack on the web**, not a
 platform of its own: the DOM contract, the token and component CSS and the WAI-ARIA semantics are the same as
 [React](react.md). The shared generator contract, input hash, platform profiles and conformance results are in
-[targets.md](../targets.md). Work in progress: 28 components are done (session A2) (Status table in
-[targets.md](../targets.md#status)); the overlays, Tooltip and IconButton / CloseButton (which need Tooltip) follow in A3.
+[targets.md](../targets.md). Work in progress: 34 components are done (session A3, part 1) (Status table in
+[targets.md](../targets.md#status)); Alert, Overlay, Dialog, Listbox and Select follow.
 
 ## Stack
 
@@ -132,8 +132,12 @@ scenarios do not observe (selector, host attributes) against the idioms the cont
   (`focusin`, `focusout` with `relatedTarget`).
 - **Icon, ErrorMessage:** the icon drawing is the internal `svg[mfIconGlyph]` component in `Icon.ts` (the 14 vendored lucide elements of `core/icons/lucide.json` are inlined, so the package needs no icon library); ErrorMessage draws its icon part with it instead of the `Icon` component, whose selector depends on the idiom.
 - **Spacer, Text:** their own CSS (`flex` for Spacer, truncation for Text) is the same file content as on React.
-- **Behaviors** are hand-written (no CDK so far: none of the first three needs an overlay, and the CDK a11y helpers do
-  not give the BHV-01 press model) in `src/behaviors/`, LLM files with a header like components:
+- **Behaviors** are hand-written with signals, without `@angular/cdk` (the package has no CDK dependency): the CDK a11y
+  helpers do not give the BHV-01 press model, and the CDK overlay does not fit the DOM contract (one shared
+  `.cdk-overlay-container` with its own z-index and stylesheet instead of a container per layer that inherits the theme).
+  They are LLM files in `src/behaviors/` with a header like components. Behaviors that need elements take getters
+  (`() => this.panel()?.nativeElement`, a view query or a projected trigger) and read them in an `effect` or
+  `afterRenderEffect`, so content mounted later (a portal) is picked up:
   - **Interactions (BHV-01)**, `behaviors/interactions.ts`: the directive `MfInteractions` on the interactive element
     (`<button mfInteractions [mfDisabled] [mfBlocked] (mfPress)="press.emit($event)" (mfInteraction)="interaction.set($event)">`).
     Pointer events give press start / end / press on release over the element (leaving cancels, returning restores,
@@ -148,6 +152,20 @@ scenarios do not observe (selector, host attributes) against the idioms the cont
     returns the displayed `value` signal and `set(next)`; the mode is fixed on the first read, because signal inputs are not
     set yet in the constructor. It works the same with both `controllableValues` idioms (`MfControl`). A controlled
     TextField resets the input's DOM value after typing, because the property binding does not change.
+  - **Portal (BHV-03)**, `behaviors/portal.ts`: the directive `MfPortal` on the floating element
+    (`<div mfPortal="tooltip">`). After the first render (`afterNextRender`, write phase: the view is inserted into the DOM
+    after the directive is created) the element moves into a `div[data-mf-layer]` container at the end of body
+    (`z-index: var(--mf-layer-<layer>)`) that copies `data-theme`, `data-brand`, `dir` and `lang` from where it was
+    rendered and tracks them; the container is removed with the directive. Bindings and listeners stay with the node.
+  - **Positioning (BHV-04)**, `behaviors/positioning.ts`: `positioning(options, anchor, floating, arrow?)`, the React
+    algorithm in an `afterRenderEffect` with `onCleanup` (scroll, resize, ResizeObserver).
+  - **DismissableLayer (BHV-05)**, `behaviors/dismissableLayer.ts`: `dismissableLayer(options, el, trigger?)`, one
+    module-level stack of layers; a layer joins while `active()` is true. Escape and outside presses as on React, blur via
+    a document `focusout` listener.
+  - **FocusScope (BHV-06)**, `behaviors/focusScope.ts`: `focusScope(options, container)` and `tabbables(root)`; autoFocus
+    and restoreFocus in one `afterRenderEffect` (restore in its cleanup when `active` turns false), contain in a second.
+  - **RovingFocus (BHV-07)**, `behaviors/rovingFocus.ts`: `rovingFocus(options, element)` returns `activeKey` (signal),
+    `tabIndex(key)`, `onFocus`, `onKeyDown`, `focusKey`; keys and disabled keys are getters.
   - **Presence (BHV-10)**, `behaviors/presence.ts`: `presence({ present: () => …, speed, appear, keepMounted, reducedMotion,
     element, onEnterComplete, onExitComplete })` returns signals (`status`, `mounted`, `shown`, `hidden`, `inert`,
     `reduced`); one `effect` reacts to `present`, timers from the duration token end the phases (as on React), the system
@@ -168,6 +186,30 @@ scenarios do not observe (selector, host attributes) against the idioms the cont
   "render a component as another element" an Angular project uses the `selector: attribute` idiom instead (`<a mfButton>`).
 - **Card (DAT-06):** the interactive title (button, or link with `href`) carries `MfInteractions`; its `::after` covers the
   card, so hover, press and focusVisible of the card are the title's (the footer sits above and is excluded).
+- **Projected trigger (Tooltip OVL-02, Popover OVL-01):** the trigger is the component's projected child. Angular
+  cannot clone it with extra props, so after render the component takes the first element child of its
+  layout-transparent host and attaches the listeners and ARIA attributes to it (Tooltip: hover, focus, press,
+  `aria-describedby`; Popover: click toggle, `aria-expanded`, `aria-haspopup`, `aria-controls`). The bubble / panel is in
+  the template after `<ng-content />` and moves to its layer with `MfPortal`.
+- **Tooltip, IconButton, CloseButton (OVL-02, ACT-02, ACT-09):** the tooltip logic is the function `tooltip()` exported
+  from `Tooltip.ts` (controllable open, delay, warm-up, grace period, presence, positioning, dismissable layer); Tooltip,
+  IconButton and CloseButton call it and draw the bubble markup (`mf-Tooltip`, plus `mf-IconButton__tooltip`) themselves.
+  CloseButton draws IconButton's markup with the classes `mf-IconButton mf-CloseButton` and without data-intent /
+  data-emphasis, as React's composed DOM. `isFocusVisible()` from `interactions.ts` tells Tooltip whether focus is from
+  the keyboard.
+- **Collapsible (DAT-14):** the content part is Transition's markup (`mf-Transition mf-Collapsible__content`,
+  `data-effect="collapse"`) on `presence()`, with `hidden="until-found"` while collapsed with keepMounted and a
+  `(beforematch)` listener that expands it.
+- **Tabs (NAV-05):** items are the project's elements with the item components `[mfTab]` (key; `disabled` turns it off)
+  and `[mfTabPanel]` (key), fixed selectors that do not follow the selector idiom: `<button mfTab="a">A</button>`,
+  `<div mfTabPanel="a">…</div>`. Projected items cannot reach Tabs through DI (a template rendered elsewhere keeps its own
+  injector), so they register in a module-level `WeakMap` keyed by their element; Tabs projects all content into the tab
+  list, finds the items among the list's children after render (a `MutationObserver` picks up added ones) and hands
+  itself to them as their owner. The tab element gets role tab, the roving tab index, aria-selected, aria-controls and
+  data-state from `tabsItemState()` and draws the indicator; `MfTab` has `MfInteractions` as a host directive
+  (`disabled` is its `mfDisabled`, the native `disabled` attribute is removed, so the tab keeps aria-disabled as on
+  React). Tabs moves the panels to its root after the list and keeps only the selected one in the DOM (all with
+  keepMounted, the others hidden); a panel without focusable content gets tabindex 0.
 - **Checkbox (SEL-01):** `checked` is an interaction state from ControllableState, merged with the pointer states into
   `interaction` by an `effect`.
 
@@ -226,6 +268,12 @@ elements a scenario targets carry `data-fixture="<name>"`. The fixture host is `
   of `OutputEmitterRef` (the long-press rule of BHV-01). Check it after an Angular upgrade.
 - A directive input named like a native property (`disabled`) captures the `[disabled]` binding of the element it sits on:
   behavior directive inputs carry the `mf` prefix (`mfDisabled`).
+- The unit-test builder runs Vitest with `isolate: false`: all test files share one page and module state (the
+  dismissable layer stack, the input modality tracker, document listeners). A behavior with module-level state must
+  leave nothing behind on destroy (leave the stack, remove listeners and portal containers).
+- Moving a node Angular rendered is safe (the DOM renderer removes nodes with `node.remove()` wherever they are), but
+  only after the view is inserted: a directive that moves its element in the constructor is moved back when the
+  embedded view's root nodes are inserted, so `MfPortal` moves it in `afterNextRender`.
 - `hidden-but-present` (PRI-14) passes even with `display: none`, because the name is computed from the DOM;
   `reachable-by-tab` is the scenario that catches it (same on React).
 
