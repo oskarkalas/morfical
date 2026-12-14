@@ -3,7 +3,7 @@ id: compose
 name: Jetpack Compose (Android)
 platform: android
 kind: code
-status: reference
+status: paused   # 2026-12-14: new components deferred until the catalog is done on React, React Native and Angular
 description: Reference target for Android. Semantics via Modifier.semantics, verification via Compose UI test on the JVM (Robolectric). Hardware keyboard and pointer are both tested (performKeyInput, performMouseInput).
 testTool: Compose UI test (androidx.compose.ui.test, Robolectric)
 conventions:

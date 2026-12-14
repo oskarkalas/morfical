@@ -3,7 +3,13 @@
 How the build (process B in [generation-flow.md](generation-flow.md)) produces code from tokens and specs.
 All targets are **reference targets** (D6): they verify that the context is enough, and they are not released. A
 project generates its own components following the same contract. Figma is optional (D7). All 34 MVP components and the
-first phase 1 components pass on React, SwiftUI, Compose and React Native without debt (Status table). This document describes the shared contract, the platforms are in [targets/](#platforms).
+first phase 1 components pass on React, SwiftUI, Compose and React Native without debt (Status table).
+
+**Paused targets.** A profile with `status: paused` (SwiftUI and Compose since 2026-12-14) stays a reference target: its
+existing components are generated, stamped and tested as before, but new components are not written for it yet. The
+generator lists them as *deferred*, not missing, and ☑ in the catalog counts only active targets. The author paused
+SwiftUI and Compose so the rest of the catalog reaches React, React Native and Angular first; both catch up in a block at
+the end, generated from the then-final specs. This document describes the shared contract, the platforms are in [targets/](#platforms).
 The generator is in `tools/generate/`, the output in `packages/`.
 
 ## What the template does and what the LLM does (D1)
@@ -249,7 +255,7 @@ Each platform document is also the source for the platform skill (D10). A new ta
 in `core/platforms/` and a new document in `docs/targets/`.
 
 **React Native** has all 34 MVP components (113 scenarios run, 53 untestable without a device: keyboard, focus,
-typing, layout; see [targets/react-native.md](targets/react-native.md)). **Next target: Angular.** Morphical grew out of an Angular component library whose specs set guardrails for AI
+typing, layout; see [targets/react-native.md](targets/react-native.md)). **Next target: Angular** (latest stable, 22.x; work started 2026-12-14). Morphical grew out of an Angular component library whose specs set guardrails for AI
 development, so Angular is the natural proof that the context works beyond the reference platforms. It follows
 `skills/morphical-new-target`: a profile `core/platforms/angular.yaml`, tokens reused from the web CSS, contracts and
 conformance tests (Angular component harness), then the 34 MVP components. Open point it will settle: whether the web

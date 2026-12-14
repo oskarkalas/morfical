@@ -3,7 +3,7 @@ id: swiftui
 name: SwiftUI (iOS)
 platform: ios
 kind: code
-status: reference
+status: paused   # 2026-12-14: new components deferred until the catalog is done on React, React Native and Angular
 description: Reference target for iOS 18+. Semantics via SwiftUI accessibility modifiers, verification via XCUITest.
 testTool: XCUITest (iOS simulator)
 capabilities:

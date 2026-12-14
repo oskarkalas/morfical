@@ -9,6 +9,13 @@ import { generateFigma } from './figma.mjs';
 import { generateCompose } from './compose.mjs';
 import { generateReactNative } from './react-native.mjs';
 import { statsLine } from './lib.mjs';
+import fs from 'node:fs';
+import YAML from 'yaml';
+
+// A paused target (core/platforms/<id>.yaml status: paused) keeps its components generated and tested; components it
+// does not have yet are deferred, not missing.
+const paused = (id) => YAML.parse(fs.readFileSync(new URL(`../../core/platforms/${id}.yaml`, import.meta.url), 'utf8')).status === 'paused';
+const missing = (id, r) => (paused(id) ? `${r.missing.length} deferred (paused target)` : `${r.missing.length} missing`);
 
 const ready = (c) => `${Object.values(c).filter((x) => x.ready).length}/${Object.keys(c).length} ready for ☑`;
 
@@ -27,11 +34,11 @@ try {
   for (const s of report.stale) console.log(`  ⚠ stale: ${s}`);
   const st = swift.stats;
   console.log(`swiftui     ${swift.written.length} files (contracts, registry, tests)`);
-  console.log(`implementations ${swift.report.ok.length} current, ${swift.report.stale.length} stale, ${swift.report.missing.length} missing`);
+  console.log(`implementations ${swift.report.ok.length} current, ${swift.report.stale.length} stale, ${missing('swiftui', swift.report)}`);
   console.log(`scenarios   ${statsLine(st)} (${ready(swift.conformance)})`);
   for (const s of swift.report.stale) console.log(`  ⚠ stale: ${s}`);
   console.log(`compose     ${compose.written.length} files (tokens, icons, contracts, tests)`);
-  console.log(`implementations ${compose.report.ok.length} current, ${compose.report.stale.length} stale, ${compose.report.missing.length} missing`);
+  console.log(`implementations ${compose.report.ok.length} current, ${compose.report.stale.length} stale, ${missing('compose', compose.report)}`);
   console.log(`scenarios   ${statsLine(compose.stats)} (${ready(compose.conformance)})`);
   for (const s of compose.report.stale) console.log(`  ⚠ stale: ${s}`);
   console.log(`react-native ${rn.written.length} files (tokens, icons, contracts, tests, index)`);

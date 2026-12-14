@@ -6,7 +6,7 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 **Legend**
 
 - **Phase:** `MVP` = vertical slice to validate the schema · `1` = core library · `2` = extended · `3` = specialized / domain-specific
-- **Status:** ☐ not started · ◐ in progress · ☑ done (spec + validation + conformance without debt on all targets that cover the item: React, SwiftUI, Compose, React Native, and Figma for appearance)
+- **Status:** ☐ not started · ◐ in progress · ☑ done (spec + validation + conformance without debt on all active targets that cover the item: React, React Native, Angular once it has caught up, and Figma for appearance; SwiftUI and Compose are paused since 2026-12-14 and catch up at the end, see docs/targets.md)
 - **Depends on:** components/behaviors the spec composes or requires (dependency graph → generation order). Only what the component cannot be specified without; an optional extension from a later phase does not belong here (see `docs/component-spec.md`)
 
 ## 0. Foundations: design tokens (FND)

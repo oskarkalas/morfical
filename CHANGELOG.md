@@ -13,6 +13,9 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Changed
 
+- **SwiftUI and Compose are paused** (`status: paused`, new in the platform schema): their existing components stay
+  generated and tested, new ones are deferred and listed as such by the generator, and ☑ in the catalog counts the active
+  targets. They catch up at the end of the catalog. Angular (22.x) is the next reference target.
 - **Renamed to Morphical** (was Morfical); the website moved to https://morphical.io (morfical.com redirects there) and the
   repository to `oskarkalas/morphical`. Everything that carried the name follows: the CLI (`bin/morphical.mjs`), the
   lockfile (`morphical.lock.json`), the header of LLM-written files (`@morphical-generated`), the skills

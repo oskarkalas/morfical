@@ -44,9 +44,10 @@
       ]
     },
     "status": {
-      "description": "reference = reference target in the repo (verifies the context), draft = profile without a generator.",
+      "description": "reference = reference target in the repo (verifies the context), paused = reference target whose new components are deferred (existing ones stay generated and tested, missing ones are listed as deferred and do not count against ☑), draft = profile without a generator.",
       "enum": [
         "reference",
+        "paused",
         "draft"
       ]
     },
