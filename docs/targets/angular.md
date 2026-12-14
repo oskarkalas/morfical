@@ -135,6 +135,10 @@ elements a scenario targets carry `data-fixture="<name>"`. The fixture host is `
 - TypeScript: Angular 22 accepts only TypeScript `>=6.0 <6.1`. Do not move the package into the root workspace.
 - npm 11 does not run install scripts unless approved (esbuild, lmdb warn); the builder works without them because
   esbuild ships its binary as an optional dependency.
+- The lockfile must be written on Linux: a lockfile written by npm on macOS lacks nested `@emnapi/*` entries of the wasm
+  fallbacks (oxc-parser, rolldown) and `npm ci` on the Linux CI rejects it. After a dependency change run
+  `docker run --rm -v "$PWD":/w -w /w node:22 npx -y npm@11 install --package-lock-only --ignore-scripts` in
+  `packages/angular`; the result installs on macOS as well.
 - Projecting into `ng-content` inside `@if` / `@switch` branches projects only into the first rendered branch: use the
   `ng-template` + `ngTemplateOutlet` pattern above.
 - `hidden-but-present` (PRI-14) passes even with `display: none`, because the name is computed from the DOM;
