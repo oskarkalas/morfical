@@ -98,6 +98,7 @@
     "test:compose": "node tools/test-compose.mjs",
     "test:react-native": "node tools/generate/index.mjs --strict && npm --prefix packages/react-native test",
     "test:angular": "node tools/generate/index.mjs --strict && npm --prefix packages/angular run typecheck && npm --prefix packages/angular test",
+    "test:one": "node tools/test-one.mjs",
     "test:angular:idioms": "node tools/test-angular-idioms.mjs",
     "icons:vendor": "node tools/vendor-icons.mjs"
   },

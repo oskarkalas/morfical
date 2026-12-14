@@ -11,6 +11,13 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ## [Unreleased]
 
+### Added
+
+- `npm run test:one -- <ID|Name>… [--target react,react-native,angular]` (`tools/test-one.mjs`): conformance tests of
+  selected components only, with a short report (one line per component and target, a failure as its test name and the
+  first lines of its message, type errors of the selected components first). For the write-test-fix loop of
+  generation sessions, where the full suites and their output cost time and LLM context. Documented in `docs/targets.md`.
+
 ### Changed
 
 - Angular contracts expose `<name>Selector`, `<name>Idioms`, `<name>Models`, `<name>Slots`, and `contract().rootClass` /

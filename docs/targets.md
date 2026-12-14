@@ -271,6 +271,12 @@ into tests, harness and pitfalls) is in separate documents:
 | Angular (web) | [targets/angular.md](targets/angular.md) | `angular` | `npm run test:angular` |
 | Figma | [targets/figma.md](targets/figma.md) | `figma` | scenario check in Figma |
 
+For work on a few components, `npm run test:one -- <ID|Name>… [--target react,react-native,angular]`
+(`tools/test-one.mjs`) generates, type checks and runs only the conformance tests of those components, through each
+runner's JSON reporter, and prints one line per component and target, and for a failure only the test name and the first
+lines of its message. It keeps the write-test-fix loop short (in time and in an LLM's context); the full suites above
+still run before a commit.
+
 Each platform document is also the source for the platform skill (D10). A new target = a new profile
 in `core/platforms/` and a new document in `docs/targets/`.
 
