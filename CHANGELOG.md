@@ -13,6 +13,7 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Added
 
+- Icons `eye` and `eyeOff` (lucide `eye`, `eye-off`) in the icon set and `core/icons/lucide.json`, for PasswordInput.
 - Specs for D4: SEL-02 CheckboxGroup, SEL-03 RadioGroup, ACT-05 ToggleGroup, SEL-10 SegmentedControl, FRM-07
   InputGroup, FRM-09 PasswordInput, FRM-11 SearchInput, SEL-13 Slider, DAT-05 RemovableChip (catalog name
   "RemovableChip / Chip (removable)"), PRI-11 ScrollArea and PRI-18 Show (one component for show and hide by size

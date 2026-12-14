@@ -6,7 +6,7 @@ import { ROOT } from './lib.mjs';
 export const ICONS = {
   check: 'check', close: 'x', chevronDown: 'chevron-down', chevronUp: 'chevron-up', chevronLeft: 'chevron-left',
   chevronRight: 'chevron-right', externalLink: 'external-link', info: 'info', alertCircle: 'circle-exclamation-point',
-  alertTriangle: 'triangle-exclamation-point', checkCircle: 'circle-check', minus: 'minus', plus: 'plus', search: 'search',
+  alertTriangle: 'triangle-exclamation-point', checkCircle: 'circle-check', minus: 'minus', plus: 'plus', search: 'search', eye: 'eye', eyeOff: 'eye-off',
 };
 
 // Icon elements: [[tag, attributes]], tags path, circle, line (viewBox 24×24, stroke 2, round caps). Read from the vendored
