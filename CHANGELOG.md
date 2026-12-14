@@ -65,6 +65,8 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Changed
 
+- `docs/cli.md` (published at morphical.io/docs/cli) lists only the active targets React, Angular and React Native
+  (plus Figma); SwiftUI and Compose stay in the repository, paused.
 - Angular contracts expose `<name>Selector`, `<name>Idioms`, `<name>Models`, `<name>Slots`, and `contract().rootClass` /
   `rootAttributes`; the seven Angular components use them instead of a literal selector and `classes.root` /
   `dataAttributes`.

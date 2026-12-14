@@ -21,7 +21,7 @@ Other options:
 | Situation | Command |
 |---|---|
 | Try it without installing | `npx github:oskarkalas/morphical#v0.2.0 <command>` |
-| Project without Node (Xcode, Gradle) | clone the repository once, then `node <checkout>/bin/morphical.mjs <command>` |
+| Project without Node | clone the repository once, then `node <checkout>/bin/morphical.mjs <command>` |
 | Update to a newer release | change the tag (`npm i -D github:oskarkalas/morphical#vX.Y.Z`), then `npx morphical upgrade` |
 | Latest development state (not pinned) | `npm i -D github:oskarkalas/morphical` |
 
@@ -40,7 +40,7 @@ npx morphical generate --target react --into ui  # 4. tokens, contracts and test
 ```
 
 5. Let your AI tool write the components listed as **missing**, following the manifests in `morphical/` and the
-   generated contracts. The skill `morphical-react` (or `-swiftui`, `-compose`) guides it.
+   generated contracts. The skill `morphical-react` (or `-angular`, `-react-native`) guides it.
 6. Stamp the reviewed files and check them:
 
 ```bash
@@ -94,7 +94,7 @@ Copies the manifests of the given components **and all their dependencies** into
 platform profiles, token recipes and a default seed. Without IDs it copies everything. It **never overwrites** a file
 that is already there, so you can run it again to add more components.
 
-`--target` picks the platforms you generate for: `react`, `angular`, `react-native`, `swiftui`, `compose`, `figma` (comma
+`--target` picks the platforms you generate for: `react`, `angular`, `react-native`, `figma` (comma
 separated).
 
 A catalog item without a manifest cannot be exported. The command says so; write it as your own manifest instead
@@ -119,12 +119,12 @@ deliberate departure needs a `deviations` entry with a reason. Run `check` after
 ### generate
 
 ```bash
-npx morphical generate --target <react|angular|react-native|swiftui|compose> [--into <folder>] [--strict]
+npx morphical generate --target <react|angular|react-native> [--into <folder>] [--strict]
 ```
 
 Runs `check`, derives tokens from your `seed.yaml` and writes the template part into the package folder: platform
 tokens, a contract per component, conformance tests, runtime support and the test harness. The first run also writes
-the package configuration (Vitest, Angular workspace, Jest, Swift package, Gradle), which then belongs to you.
+the package configuration (Vitest, Angular workspace, Jest), which then belongs to you.
 
 It reports each component as **current**, **stale** (its manifest, or the interface of a dependency, changed) or
 **missing**, and prints the test command. `--into` is remembered, so later runs do not need it. `--strict` fails on stale
