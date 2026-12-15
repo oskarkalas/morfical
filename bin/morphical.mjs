@@ -26,6 +26,8 @@ Usage: morphical <command> [project folder] [options]      (project folder defau
   upgrade [ID…] [--apply] [--accept ID…]     newer Morphical manifests as proposals for review (D13)
   tokens --seed <seed.yaml> [--recipes <file>] [--specs <dir>] --out <dir>
                                              derive tokens from a seed and check contrast
+  badge [--stack <s>] [--shape <s>] [--size <s>] [--theme <t>] [--svg] [--list]
+                                             print a "Built with Morphical" badge snippet (docs/brand.md)
 
 Guide: ${path.join(ROOT, 'docs/guide.md')}
 Docs:  https://morphical.com/docs/`;
@@ -42,6 +44,8 @@ if (!cmd || cmd === 'help' || cmd === '--help' || cmd === '-h') {
 } else if (cmd === 'tokens') {
   process.argv = [process.argv[0], path.join(ROOT, 'tools/derive-tokens.mjs'), ...rest];
   await import(pathToFileURL(path.join(ROOT, 'tools/derive-tokens.mjs')).href);
+} else if (cmd === 'badge') {
+  await import(pathToFileURL(path.join(ROOT, 'tools/badge/cli.mjs')).href);
 } else {
   console.error(`✗ unknown command ${cmd}\n\n${HELP}`);
   process.exit(1);

@@ -10,11 +10,12 @@ All repository content (code, specs, docs, changelog, commit messages) is in Eng
 - `core/behaviors/<ID>.<kebab-name>.yaml` – headless behaviors (BHV)
 - `core/tokens/recipes.yaml` – recipes deriving tokens from the seed
 - `brand/seed.yaml` – brand input
-- `bin/morphical.mjs` – CLI of the installable package (`npm i -D github:oskarkalas/morphical`, `npx morphical <command>`): project commands, `catalog`, `tokens`; `files` in `package.json` decides what ships (no reference implementations)
+- `bin/morphical.mjs` – CLI of the installable package (`npm i -D github:oskarkalas/morphical`, `npx morphical <command>`): project commands, `catalog`, `tokens`, `badge`; `files` in `package.json` decides what ships (no reference implementations)
 - `core/icons/lucide.json` – vendored icon data (`npm run icons:vendor`), so an installed Morphical needs no lucide-react
 - `tools/validate.mjs`, `tools/derive-tokens.mjs` – validator and token derivation
 - `tools/project.mjs` – manifests in the project (D9): `export` into `<project>/morphical/` (overwrites nothing), `check` of the local set, `generate` template parts from the local set (React, SwiftUI, Compose; through `configure` in `tools/generate/lib.mjs`), `stamp` hashes and lockfile in the project, `verify`, `upgrade` (proposals from the core into `morphical/upgrade/`)
 - `tools/docs-data.mjs` – data export for the documentation website (`npm run docs:data`)
+- `tools/badge/` – "Built with Morphical" badge (`docs/brand.md`): `badge.mjs` options and renderers per stack (no Node imports, the website can import it), `mark.mjs` the butterfly outline (generated, `--import-mark`), `build.mjs` (`npm run badge` → `build/badge/`), `cli.mjs` behind `morphical badge`
 - `tools/generate/` – target generator (tokens → CSS/Swift, spec → CSS, contracts and tests for React)
 - `packages/react/` – React package: `src/components/` (LLM, committed, header with the input hash), `src/generated/` and `test/conformance/` (template, gitignored), `test/harness.tsx`
 - `packages/swiftui/` – Swift Package (iOS 18), components, host and XCUITests in `Conformance/`
@@ -34,7 +35,7 @@ All repository content (code, specs, docs, changelog, commit messages) is in Eng
   `morphical-react|swiftui|compose|react-native|angular` (based on `docs/targets/<platform>.md`), `morphical-new-target`; update them when the source changes
 - `.claude-plugin/` (Claude Code plugin and marketplace, icon) and `hooks/` (plugin hook: `check` after a change in
   `<project>/morphical/`); check with `claude plugin validate .`. The maintainer's local development hook is separate in `.claude/hooks/`
-- `docs/` – `cli.md` (installing and using the CLI, also published at morphical.io/docs/cli), `guide.md` (guide from input to components in the project, D10), `generation-flow.md` (decisions D1–D10, processes), `component-spec.md` (how to write a spec), `tokens.md`, `targets.md` (shared generator contract, profiles, status) and `targets/<platform>.md` (React, Angular, SwiftUI, Compose, React Native, Figma; source of the platform skills), `review-mvp.md` (findings from generation for review)
+- `docs/` – `brand.md` (trademark use and the badge), `cli.md` (installing and using the CLI, also published at morphical.io/docs/cli), `guide.md` (guide from input to components in the project, D10), `generation-flow.md` (decisions D1–D10, processes), `component-spec.md` (how to write a spec), `tokens.md`, `targets.md` (shared generator contract, profiles, status) and `targets/<platform>.md` (React, Angular, SwiftUI, Compose, React Native, Figma; source of the platform skills), `review-mvp.md` (findings from generation for review)
 
 ## Commands
 
@@ -44,6 +45,7 @@ All repository content (code, specs, docs, changelog, commit messages) is in Eng
 - `npm run check` – validation, tokens, generation and `verify`; run before every commit
 - `npm run stamp [-- --reviewed ID…] [--model <id>] [--via <skill>]` / `npm run verify` – input and output hashes in LLM file headers and `morphical.lock.json` / check that nothing was edited after stamping and nothing is stale (D12)
 - `npm run project -- export --to <project> [ID…]` / `check <project>` / `generate <project> --into <folder>` / `stamp <project>` / `verify <project>` / `upgrade <project>` – manifests in the project (D9): transfer, check with guardrails (D11), generation (`--target react|swiftui|compose`), hash and lockfile, verification (D12), core upgrade proposals (D13)
+- `npm run badge` – badge SVGs, `badges.json` with every snippet and `preview.html` into `build/badge/` (contrast check)
 - `npm run docs:data` – one JSON with specs, catalog and conformance results for the documentation website (`build/docs/morphical-docs.json`, read by `../morphical_web`); run `npm run generate` first
 - `npm run test:react` – conformance tests in Chromium (generation with `--strict`, typecheck, Vitest browser mode)
 - `npm run check:swift` – type check of the Swift output

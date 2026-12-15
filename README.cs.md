@@ -144,6 +144,7 @@ npm run check          # validace spec, odvození tokenů, generování targetů
 | `npm run project -- verify <složka>` | pro CI a pre-commit: selže na ručně upraveném, neorazítkovaném nebo zastaralém kódu |
 | `npm run project -- upgrade <složka>` | porovná manifesty projektu s aktuálním jádrem: nezměněné aktualizuje (`--apply`), u upravených navrhne změny k review |
 | `npm run docs:data` | export spec, katalogu a výsledků conformance do jednoho JSON pro dokumentaci na webu (`build/docs/`) |
+| `npm run badge` | sestaví badge „Built with Morphical“: SVG pro web, všechny snippety v JSON a náhled (`build/badge/`); projekty použijí `npx morphical badge` |
 
 Výstup generování jde do `build/`, výsledky conformance po targetech do `build/conformance/<target>.json`.
 
@@ -207,6 +208,7 @@ v projektu najde nové specifikace v `node_modules/morphical` a v CLI. Projekty 
 - [`docs/tokens.md`](docs/tokens.md): seed, recepty a režimy tokenů
 - [`docs/targets.md`](docs/targets.md): kontrakt generátoru, profily platforem, stav; po platformách v [`docs/targets/`](docs/targets/) (React, Angular, SwiftUI, Compose, React Native, Figma)
 - [`docs/review-mvp.md`](docs/review-mvp.md): nálezy z review spec MVP
+- [`docs/brand.md`](docs/brand.md): použití názvu a značky, badge „Built with Morphical“
 
 Projekt je zatím ve vývoji (verze `0.0.0`, spec ve stavu `draft`).
 

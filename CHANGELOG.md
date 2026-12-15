@@ -13,6 +13,12 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Added
 
+- "Built with Morphical" badge for projects that want to credit Morphical: shapes `full`, `compact` and `mark`, sizes
+  `sm`, `md` and `lg`, themes `light`, `dark`, `brand`, `mono` and `tokens` (the project's own tokens), snippets for
+  `html`, `markdown`, `react`, `angular`, `react-native`, `swiftui` and `compose`. Web snippets are inline SVG with no
+  external request; fixed themes are checked for WCAG AA. `npx morphical badge` prints a snippet, `npm run badge`
+  builds the hosted SVGs, `badges.json` and a preview for the website (`tools/badge/`). Rules and variants are in the new
+  `docs/brand.md`; `NOTICE` now allows the unchanged official badge.
 - D4 on React, Angular and React Native: CheckboxGroup, RadioGroup, ToggleGroup, SegmentedControl, InputGroup, PasswordInput,
   SearchInput, Slider, RemovableChip, ScrollArea and Show (72 components per target); BHV-23 MediaQuery implemented on React,
   React Native and Angular. React and Angular 380 scenarios full, React Native 231 full, 15 partial, 2 N/A, 132 untestable.

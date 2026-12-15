@@ -144,6 +144,7 @@ npm run check          # validate specs, derive tokens, generate targets, verify
 | `npm run project -- verify <dir>` | for CI and pre-commit: fails on generated code edited by hand, unstamped or stale |
 | `npm run project -- upgrade <dir>` | compares the project's manifests with the current core: updates unchanged ones (`--apply`), proposes changes to modified ones for review |
 | `npm run docs:data` | exports specs, catalog and conformance results as one JSON for the documentation website (`build/docs/`) |
+| `npm run badge` | builds the "Built with Morphical" badges: hosted SVGs, every snippet as JSON and a preview (`build/badge/`); projects use `npx morphical badge` |
 
 Generated output goes to `build/`, conformance results per target to `build/conformance/<target>.json`.
 
@@ -209,6 +210,7 @@ an AI tool in your project finds new specs in `node_modules/morphical` and the C
 - [`docs/tokens.md`](docs/tokens.md): seed, recipes and token modes
 - [`docs/targets.md`](docs/targets.md): generator contract, platform profiles, status; per platform in [`docs/targets/`](docs/targets/) (React, Angular, SwiftUI, Compose, React Native, Figma)
 - [`docs/review-mvp.md`](docs/review-mvp.md): findings from the MVP spec review
+- [`docs/brand.md`](docs/brand.md): using the name and the mark, the "Built with Morphical" badge
 
 ## AI guide (optional)
 

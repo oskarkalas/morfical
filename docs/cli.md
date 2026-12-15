@@ -174,6 +174,22 @@ for you; use it on its own to try a brand.
 npx morphical tokens --seed morphical/seed.yaml --recipes morphical/tokens/recipes.yaml --specs morphical/components --out build/tokens
 ```
 
+### badge
+
+```bash
+npx morphical badge [--stack <stack>] [--shape full|compact|mark] [--size sm|md|lg] [--theme <theme>] [--svg] [--list]
+```
+
+Prints a "Built with Morphical" badge snippet to paste into a footer, a README or an About screen. Stacks: `html`
+(default), `markdown`, `react`, `angular`, `react-native`, `swiftui`, `compose`. Themes: `light`, `dark`, `brand`,
+`mono` and `tokens` (default: the project's own tokens). `--svg` prints a standalone SVG file instead, and `--list`
+describes every option. Rules for using the name and the mark are in [`docs/brand.md`](brand.md).
+
+```bash
+npx morphical badge --stack react --theme mono
+npx morphical badge --stack markdown --size sm --theme dark
+```
+
 ### help and version
 
 ```bash
