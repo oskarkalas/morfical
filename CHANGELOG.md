@@ -11,6 +11,14 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ## [Unreleased]
 
+### Added
+
+- Figma: `build/figma/cover.js` builds the library's cover, a "Cover" page first in the file with a 1920 × 960 frame:
+  the library name from the seed in its display typeface, "Component library", the Morphical butterfly in Figma colors
+  and "Built with Morphical" linked to morphical.io (the badge's `platform` theme for `figma`, at cover size). Without
+  a thumbnail set by hand, Figma shows it as the file thumbnail; the script also tries `setFileThumbnailNodeAsync`,
+  which the Figma MCP host refuses. `docs/brand.md` lists the cover among the allowed uses of the mark.
+
 ## [0.3.1] - 2026-12-15
 
 ### Fixed

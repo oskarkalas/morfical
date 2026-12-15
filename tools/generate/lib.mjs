@@ -33,6 +33,7 @@ export const CTX = {
   specDirs: [path.join(ROOT, 'core/components'), path.join(ROOT, 'core/behaviors')],
   platformsDir: path.join(ROOT, 'core/platforms'),
   tokensDir: path.join(ROOT, 'build/tokens', BRAND),
+  seedPath: path.join(ROOT, 'brand/seed.yaml'), // the brand name on the Figma cover
   outRoot: ROOT,
   contractVersion: CONTRACT_VERSION,
   pkg: { react: 'packages/react', swiftui: 'packages/swiftui', compose: 'packages/compose/morphical', 'react-native': 'packages/react-native', angular: 'packages/angular' },

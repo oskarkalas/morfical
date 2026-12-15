@@ -11,6 +11,7 @@ is pasted unchanged. The limit for one script is 50,000 characters, the generato
 | Script | Content |
 |---|---|
 | `tokens.js` | variable collections Primitives, Theme (Light, Dark, High contrast) and Dimension, text styles and effect styles |
+| `cover.js` | the library's cover: the "Cover" page, first in the file (see Cover below); independent of the other scripts |
 | `1-zaklad.js` | icons (lucide, `Icon/<name>`), `_Slot`, PRI-15, FBK-08, PRI-07, PRI-10, TYP-04, FRM-03, FRM-04, OVL-06 |
 | `2-akce.js` | ACT-01, ACT-02, ACT-09, TYP-05 |
 | `3-formulare.js` | SEL-01, FRM-02, FRM-06, SEL-08, SEL-05 |
@@ -25,6 +26,18 @@ run as well.
 A change only in tokens (a new token, a different value) needs only `tokens.js`: the script updates variables and styles in place
 (by name), creates missing ones, and component bindings stay. Groups are rebuilt only when a spec, a builder
 or the runtime layer changes. Check after an update: the number of sets and of bindings to nonexistent variables (0).
+
+## Cover
+
+`cover.js` puts a "Cover" page first in the file with one 1920 × 960 frame (Figma's thumbnail size): the library name
+from the seed (`brand.name`) in its display typeface (`typography.fontFamily.display`, Inter when Figma does not have
+it), "Component library" under it, then the Morphical butterfly in Figma colors and "Built with Morphical", linked to
+morphical.io. It is the `platform` theme of the badge for `figma` ([brand.md](../brand.md)) at cover size, in fixed colors
+(paper on ink), so the attribution looks the same in every library. A run replaces the frame, it duplicates nothing.
+
+The script also tries to make the frame the file thumbnail (`setFileThumbnailNodeAsync`). The Figma MCP host refuses
+that API, and the script goes on without it: a file with no thumbnail set by hand takes its thumbnail from the first
+page, which is the cover. If the file already has a thumbnail chosen by hand, right-click the frame → Set as thumbnail.
 
 ## Template and LLM
 

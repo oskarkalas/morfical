@@ -3,8 +3,11 @@
 // by name and updates them, it duplicates nothing. Nothing is edited by hand in Figma (D3).
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, MODES, loadTokens, loadSpecs, inputHash, cssVar, writeFile, GENERATED_HEADER } from './lib.mjs';
+import { ROOT, CTX, MODES, loadTokens, loadSpecs, inputHash, cssVar, writeFile, GENERATED_HEADER } from './lib.mjs';
 import { ICONS, lucideSvg } from './icons.mjs';
+import YAML from 'yaml';
+import { MARK } from '../badge/mark.mjs';
+import { LABEL, PLATFORMS, THEMES } from '../badge/badge.mjs';
 import { swiftName } from './tokens.mjs';
 
 
@@ -263,9 +266,91 @@ export function figmaTokensImportScript() {
 export async function generateFigma() {
   const tokens = writeFile('build/figma/tokens.js', figmaTokensScript());
   const tokensImport = writeFile('build/figma/import/tokens.js', figmaTokensImportScript());
+  const cover = writeFile('build/figma/cover.js', figmaCoverScript());
   const { written, report } = await generateFigmaComponents();
-  return { written: [tokens, tokensImport, ...written], report };
+  return { written: [tokens, tokensImport, cover, ...written], report };
 }
+
+// --- cover -----------------------------------------------------------------------------------------------------------
+
+// The library's cover: a "Cover" page, first in the file, with one 1920 × 960 frame (Figma's thumbnail size) that the
+// script sets as the file thumbnail. The library name from the seed, under it the Morphical butterfly in Figma colors
+// and "Built with Morphical": the badge's platform theme for figma (docs/brand.md), at cover size. Fixed colors, not
+// the project's tokens, so the attribution looks the same in every library. Rebuilt in place on every run.
+export function figmaCoverScript() {
+  const seed = YAML.parse(fs.readFileSync(CTX.seedPath, 'utf8'));
+  const theme = THEMES.platform.colors;
+  const stops = PLATFORMS.figma.color.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('');
+  const mark = `<svg width="${MARK.width}" height="${MARK.height}" viewBox="0 0 ${MARK.width} ${MARK.height}" xmlns="http://www.w3.org/2000/svg">` +
+    `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">${stops}</linearGradient></defs><path d="${MARK.d}" fill="url(#g)"/></svg>`;
+  const families = seed.typography?.fontFamily ?? {};
+  const titleFont = (families.display ?? families.sans ?? ['Inter'])[0];
+  const cover = { title: seed.brand?.name ?? 'Component library', titleFont, subtitle: 'Component library', label: LABEL, bg: theme.bg, fg: theme.fg, mark, markHeight: 120 };
+  return `// ${GENERATED_HEADER('Figma: cover page and file thumbnail')}\nconst COVER = ${JSON.stringify(cover)};\n${COVER_RUNTIME}`;
+}
+
+const COVER_RUNTIME = String.raw`
+const W = 1920, H = 960;
+const rgb = (h) => ({ r: parseInt(h.slice(1, 3), 16) / 255, g: parseInt(h.slice(3, 5), 16) / 255, b: parseInt(h.slice(5, 7), 16) / 255 });
+for (const style of ['Regular', 'Semi Bold', 'Bold']) await figma.loadFontAsync({ family: 'Inter', style });
+// The title in the brand's display typeface when Figma has it, Inter otherwise.
+let titleFont = { family: COVER.titleFont, style: 'Bold' };
+try { await figma.loadFontAsync(titleFont); } catch { titleFont = { family: 'Inter', style: 'Bold' }; }
+
+let page = figma.root.children.find((p) => p.name === 'Cover');
+if (!page) { page = figma.createPage(); page.name = 'Cover'; }
+if (figma.root.children[0] !== page) figma.root.insertChild(0, page);
+await page.loadAsync();
+for (const n of page.children.filter((n) => n.name === 'Cover')) n.remove();
+
+const frame = figma.createFrame();
+page.appendChild(frame);
+frame.name = 'Cover';
+frame.resize(W, H);
+frame.fills = [{ type: 'SOLID', color: rgb(COVER.bg) }];
+frame.layoutMode = 'VERTICAL';
+frame.primaryAxisSizingMode = 'FIXED';
+frame.counterAxisSizingMode = 'FIXED';
+frame.primaryAxisAlignItems = 'CENTER';
+frame.counterAxisAlignItems = 'CENTER';
+frame.itemSpacing = 0;
+
+function text(chars, size, font, opacity = 1) {
+  const t = figma.createText();
+  t.fontName = typeof font === 'string' ? { family: 'Inter', style: font } : font;
+  t.characters = chars;
+  t.fontSize = size;
+  t.fills = [{ type: 'SOLID', color: rgb(COVER.fg), opacity }];
+  t.textAlignHorizontal = 'CENTER';
+  frame.appendChild(t);
+  return t;
+}
+const gap = (h) => { const s = figma.createFrame(); s.name = 'Gap'; s.fills = []; s.resize(1, h); frame.appendChild(s); };
+
+const title = text(COVER.title, 144, titleFont);
+title.name = 'Title';
+title.letterSpacing = { unit: 'PERCENT', value: -2 };
+gap(16);
+text(COVER.subtitle, 40, 'Regular', 0.64).name = 'Subtitle';
+gap(120);
+const mark = figma.createNodeFromSvg(COVER.mark);
+mark.name = 'Morphical mark';
+mark.fills = [];
+mark.rescale(COVER.markHeight / mark.height);
+frame.appendChild(mark);
+gap(28);
+const label = text(COVER.label, 36, 'Regular', 0.88);
+label.name = 'Built with Morphical';
+const at = COVER.label.indexOf('Morphical');
+label.setRangeFontName(at, COVER.label.length, { family: 'Inter', style: 'Semi Bold' });
+label.hyperlink = { type: 'URL', value: 'https://morphical.io/?ref=badge' };
+
+// File thumbnail. The Figma MCP host (use_figma) refuses this API; without a thumbnail set by hand, Figma draws the
+// thumbnail from the first page, which is this cover. Otherwise: right-click the frame → Set as thumbnail.
+let thumbnail = false;
+try { await figma.setFileThumbnailNodeAsync(frame); thumbnail = true; } catch { /* not supported by this host */ }
+return { page: page.id, frame: frame.id, created: [frame.id, title.id, mark.id, label.id], thumbnail, title: COVER.title, titleFont: titleFont.family };
+`;
 
 // --- components ------------------------------------------------------------------------------------------------------
 
