@@ -108,7 +108,10 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
   `MORPHICAL_*` environment variables. CSS keeps the `mf-` prefix.
 - **Migration for projects:** nothing breaks. The generators and `verify` still read `@morfical-generated` headers and
   `morfical.lock.json` (and `MORFICAL_MODEL` / `MORFICAL_VIA`); `stamp` renames the lockfile and rewrites the header of
-  every file it touches. Reinstall the Claude plugin under its new name.
+  every file it touches. Every CLI command moves a project's `morfical/` folder to `morphical/` and replaces the
+  `<!-- morfical:start -->` block in AGENTS.md / CLAUDE.md; `check` reads the project's schemas by their own `$id`, so
+  copies with `https://morfical.dev/…` ids still validate. Reinstall the Claude plugin under its new name, and rename
+  `morfical` to `morphical` in the project's package.json (dependency and scripts).
 
 - CATALOG: the 23 MVP foundations and behaviors are ☑ (all 57 MVP items are done); TYP-06 is named Code. Of the D1 items,
   FND-10, 11, 12, 14, PRI-05, PRI-06 and TYP-03 are ☑; Code and Kbd wait for their Figma builders, the three behaviors

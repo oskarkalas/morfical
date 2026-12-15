@@ -155,8 +155,10 @@ function check() {
 
   const ajv = new Ajv2020({ allErrors: true, strict: true, strictRequired: false, allowUnionTypes: true });
   const schema = (n) => JSON.parse(fs.readFileSync(path.join(base, 'schema', n), 'utf8'));
-  ajv.addSchema(schema('component.schema.json'));
-  const validate = { component: ajv.getSchema('https://morphical.dev/schema/component.schema.json'), behavior: ajv.compile(schema('behavior.schema.json')) };
+  // By the schema's own $id: a project set up before the rename (0.3.0) has schemas with https://morfical.dev/… ids.
+  const componentSchema = schema('component.schema.json');
+  ajv.addSchema(componentSchema);
+  const validate = { component: ajv.getSchema(componentSchema.$id), behavior: ajv.compile(schema('behavior.schema.json')) };
 
   const specs = new Map();
   for (const dir of ['components', 'behaviors']) {
@@ -324,7 +326,10 @@ function catalog() {
 // Block in the project's AGENTS.md and CLAUDE.md that points AI tools to the local manifests and the CLI.
 // Only the part between the markers is written; the rest of the file is never touched.
 const AGENTS_START = '<!-- morphical:start -->', AGENTS_END = '<!-- morphical:end -->';
-function agentFiles(root) {
+// Before the rename to Morphical (0.3.0) the markers said morfical; such a block is replaced in place, not added twice.
+const LEGACY_AGENTS_START = '<!-- morfical:start -->', LEGACY_AGENTS_END = '<!-- morfical:end -->';
+const legacyAgents = (s) => s.replace(LEGACY_AGENTS_START, AGENTS_START).replace(LEGACY_AGENTS_END, AGENTS_END);
+function agentFiles(root, { onlyLegacy = false } = {}) {
   const block = `${AGENTS_START}
 ## Morphical (UI components)
 
@@ -340,12 +345,14 @@ ${AGENTS_END}`;
   const out = [];
   for (const name of ['AGENTS.md', 'CLAUDE.md']) {
     const p = path.join(root, name);
-    const cur = fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null;
+    const raw = fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null;
+    if (onlyLegacy && !(raw ?? '').includes(LEGACY_AGENTS_START)) continue;
+    const cur = raw === null ? null : legacyAgents(raw);
     let next;
     if (cur === null) next = `${block}\n`;
     else if (cur.includes(AGENTS_START) && cur.includes(AGENTS_END)) next = cur.slice(0, cur.indexOf(AGENTS_START)) + block + cur.slice(cur.indexOf(AGENTS_END) + AGENTS_END.length);
     else next = `${cur.replace(/\n*$/, '\n\n')}${block}\n`;
-    if (next !== cur) { fs.writeFileSync(p, next); out.push(`${cur === null || !cur.includes(AGENTS_START) ? '+' : '~'}${name}`); }
+    if (next !== raw) { fs.writeFileSync(p, next); out.push(`${cur === null || !cur.includes(AGENTS_START) ? '+' : '~'}${name}`); }
   }
   return out;
 }
@@ -711,7 +718,25 @@ async function stampProject() {
   stamp(t.llm.map((d) => path.posix.join(into, d)), reviewed, { lockPath: path.join(root, LOCK), model: opt('model') ?? process.env.MORPHICAL_MODEL ?? process.env.MORFICAL_MODEL, via: opt('via') ?? process.env.MORPHICAL_VIA ?? process.env.MORFICAL_VIA });
 }
 
+// ── migration from Morfical (before 0.3.0) ──────────────────────
+// A project set up before the rename keeps its manifests in morfical/ and a morfical block in AGENTS.md / CLAUDE.md.
+// Every command moves them once: morfical/ → morphical/ (git sees a rename) and the block to the current text.
+// The lockfile (morfical.lock.json) and @morfical-generated headers are renamed by stamp.
+const LEGACY_DIR = 'morfical';
+function migrateLegacy(root) {
+  const from = path.join(root, LEGACY_DIR), to = path.join(root, DIR);
+  if (fs.existsSync(path.join(from, 'manifest.json'))) {
+    if (fs.existsSync(to)) console.warn(`⚠ both ${LEGACY_DIR}/ and ${DIR}/ exist in ${root}: Morphical reads ${DIR}/ only, merge ${LEGACY_DIR}/ into it and delete it`);
+    else { fs.renameSync(from, to); console.log(`  moved ${LEGACY_DIR}/ → ${DIR}/ (Morfical was renamed to Morphical)`); }
+  }
+  for (const f of agentFiles(root, { onlyLegacy: true })) console.log(`  ${f.slice(1)}: Morfical block replaced by the Morphical block`);
+}
+
 // ── run (at the end, once the module constants are defined) ─────
+{
+  const root = here(cmd === 'export' ? (opt('to') ?? '.') : PROJECT);
+  if (fs.existsSync(root)) migrateLegacy(root);
+}
 if (cmd === 'export') exportTo();
 else if (cmd === 'check') check();
 else if (cmd === 'generate') await generate();

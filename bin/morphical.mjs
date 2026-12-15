@@ -33,7 +33,7 @@ Usage: morphical <command> [project folder] [options]      (project folder defau
                                              print a "Built with Morphical" badge snippet (docs/brand.md)
 
 Guide: ${path.join(ROOT, 'docs/guide.md')}
-Docs:  https://morphical.com/docs/`;
+Docs:  https://morphical.io/docs/`;
 
 const PROJECT_COMMANDS = new Set(['catalog', 'export', 'check', 'generate', 'stamp', 'verify', 'upgrade']);
 
