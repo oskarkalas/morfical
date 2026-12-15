@@ -264,7 +264,8 @@ Besides targets, the manifests can be exported to formats other tools read. An e
 no generated code and no conformance, and the manifests stay the source of truth.
 
 - **OpenUI** (`tools/openui.mjs`, `npx morphical openui`, `npm run openui`): the [OpenUI specification](https://openuispec.org)
-  (draft-01), one `openui.yaml` or `openui.json` with the library's components and their props. Mapping: `summary` →
+  (draft-01), one `openui.yaml` or `openui.json` with the library's components and their props. Not to be confused
+  with OpenUI by Thesys (openui.com), a runtime for generative UI. Mapping: `summary` →
   `description` (with the ID and spec version), props → props (`enum` → `string` + `enum`, `integer` → `number`, `icon` →
   `string`, `node` → `node`), `events` → props of type `function` (payload in the description), required props →
   `example`. Everything else is dropped because the format has no place for it. YAML is written in 1.1 style so values

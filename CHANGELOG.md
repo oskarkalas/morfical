@@ -17,7 +17,8 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
   (or `openui.json`) from the project's manifests, `npm run openui` from the core (`build/openui/`). Lossy by design:
   props (type, description, default, enum, required), events as `function` props and an example with the required
   props; anatomy, states, accessibility, invariants and conformance stay in the manifests (`tools/openui.mjs`,
-  documented in `docs/cli.md` and `docs/targets.md`, Export formats).
+  documented in `docs/cli.md` and `docs/targets.md`, Export formats). It is the openuispec.org format, not OpenUI by
+  Thesys (openui.com), and the docs say so.
 
 - "Built with Morphical" badge for projects that want to credit Morphical: shapes `full`, `compact` and `mark`, sizes
   `sm`, `md` and `lg`, themes `light`, `dark`, `platform` (the butterfly in a platform's color, as on morphical.io), `mono` and `tokens` (the project's own tokens), snippets for

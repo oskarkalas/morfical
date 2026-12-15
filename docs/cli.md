@@ -182,7 +182,8 @@ npx morphical openui [ID…] [--out <file>] [--name <name>] [--version <version>
 
 Writes your components to an [OpenUI](https://openuispec.org) specification file (`openui.yaml`, draft-01) in the
 project root, for tools that read that format. It reads the manifests in `morphical/components/`; outside a project it
-exports the Morphical reference components. The name and version come from your `package.json` unless you pass
+exports the Morphical reference components. This is the openuispec.org format, not OpenUI by Thesys
+([openui.com](https://www.openui.com), a runtime for generative UI with its own language). The name and version come from your `package.json` unless you pass
 `--name` and `--version`; an `--out` ending in `.json` writes `openui.json`.
 
 The export is **lossy**: OpenUI describes only components and their props. Each prop keeps its type, description,
