@@ -43,6 +43,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -143,6 +144,7 @@ class MorphicalPartStyle {
     var transition: MorphicalTransitionToken? = null
     var distance: Dp? = null
     var textDecoration: String? = null
+    var textAlign: String? = null
     var direction: MorphicalAxis? = null
     var align: MorphicalAlign? = null
     var justify: MorphicalAlign? = null
@@ -243,6 +245,13 @@ fun MorphicalProvide(s: MorphicalPartStyle, content: @Composable () -> Unit) {
         when (s.textDecoration) {
             "underline" -> t.copy(textDecoration = TextDecoration.Underline)
             "none" -> t.copy(textDecoration = TextDecoration.None)
+            else -> t
+        }
+    }.let { t ->
+        when (s.textAlign) {
+            "start" -> t.copy(textAlign = TextAlign.Start)
+            "center" -> t.copy(textAlign = TextAlign.Center)
+            "end" -> t.copy(textAlign = TextAlign.End)
             else -> t
         }
     }

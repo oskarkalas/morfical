@@ -42,11 +42,14 @@ semantics:
     separator: separator
     group: group
     article: article
+    navigation: navigation
+    region: region
     none: [none, presentation, text]
   states:
     disabled: disabled
     selected: selected
     checked: checked
+    current: selected   # React Native has no current state; the current item carries selected
     pressed: checked   # React Native has no pressed state; a toggle button carries checked (as with role togglebutton)
     expanded: expanded
     busy: busy

@@ -6,10 +6,10 @@ import { ROOT } from './lib.mjs';
 export const ICONS = {
   check: 'check', close: 'x', chevronDown: 'chevron-down', chevronUp: 'chevron-up', chevronLeft: 'chevron-left',
   chevronRight: 'chevron-right', externalLink: 'external-link', info: 'info', alertCircle: 'circle-exclamation-point',
-  alertTriangle: 'triangle-exclamation-point', checkCircle: 'circle-check', minus: 'minus', plus: 'plus', search: 'search', eye: 'eye', eyeOff: 'eye-off',
+  alertTriangle: 'triangle-exclamation-point', checkCircle: 'circle-check', minus: 'minus', plus: 'plus', search: 'search', eye: 'eye', eyeOff: 'eye-off', copy: 'copy', inbox: 'inbox',
 };
 
-// Icon elements: [[tag, attributes]], tags path, circle, line (viewBox 24×24, stroke 2, round caps). Read from the vendored
+// Icon elements: [[tag, attributes]], tags path, circle, line, rect, polyline, polygon, ellipse (viewBox 24×24, stroke 2, round caps). Read from the vendored
 // core/icons/lucide.json (an installed Morphical has no lucide-react); npm run icons:vendor refreshes it from lucide-react.
 const VENDORED = path.join(ROOT, 'core/icons/lucide.json');
 let vendored;
@@ -39,6 +39,21 @@ export function nodePath([tag, a]) {
     case 'path': return a.d;
     case 'line': return `M${a.x1} ${a.y1}L${a.x2} ${a.y2}`;
     case 'circle': { const r = Number(a.r), cx = Number(a.cx), cy = Number(a.cy); return `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`; }
+    case 'ellipse': { const rx = Number(a.rx), ry = Number(a.ry), cx = Number(a.cx), cy = Number(a.cy); return `M${cx - rx} ${cy}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0`; }
+    case 'polyline':
+    case 'polygon': {
+      const p = String(a.points).trim().split(/[\s,]+/);
+      let d = `M${p[0]} ${p[1]}`;
+      for (let i = 2; i < p.length; i += 2) d += `L${p[i]} ${p[i + 1]}`;
+      return tag === 'polygon' ? `${d}Z` : d;
+    }
+    case 'rect': {
+      const x = Number(a.x ?? 0), y = Number(a.y ?? 0), w = Number(a.width), h = Number(a.height);
+      const rx = Math.min(Number(a.rx ?? a.ry ?? 0), w / 2), ry = Math.min(Number(a.ry ?? a.rx ?? 0), h / 2);
+      if (!rx || !ry) return `M${x} ${y}h${w}v${h}h${-w}Z`;
+      return `M${x + rx} ${y}h${w - 2 * rx}a${rx} ${ry} 0 0 1 ${rx} ${ry}v${h - 2 * ry}a${rx} ${ry} 0 0 1 ${-rx} ${ry}`
+        + `h${-(w - 2 * rx)}a${rx} ${ry} 0 0 1 ${-rx} ${-ry}v${-(h - 2 * ry)}a${rx} ${ry} 0 0 1 ${rx} ${-ry}Z`;
+    }
     default: throw new Error(`Icon element ${tag} has no conversion to a path.`);
   }
 }

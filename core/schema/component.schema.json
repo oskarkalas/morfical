@@ -321,8 +321,12 @@
       "additionalProperties": false,
       "properties": {
         "type": {
-          "description": "boolean, string, number, integer, enum (requires values), node = nested content, icon = reference to an icon from the set (FND-13).",
-          "enum": ["boolean", "string", "number", "integer", "enum", "node", "icon"]
+          "description": "boolean, string, number, integer, enum (requires values), list (requires items) = ordered list of values, node = nested content, icon = reference to an icon from the set (FND-13).",
+          "enum": ["boolean", "string", "number", "integer", "enum", "list", "node", "icon"]
+        },
+        "items": {
+          "description": "Type of the values in a list prop: string (keys, values) or integer.",
+          "enum": ["string", "integer"]
         },
         "values": {
           "type": "array",
@@ -330,7 +334,7 @@
           "uniqueItems": true,
           "items": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" }
         },
-        "default": { "$ref": "#/$defs/scalar" },
+        "default": { "oneOf": [{ "$ref": "#/$defs/scalar" }, { "type": "array", "items": { "type": ["string", "integer"] } }] },
         "required": { "type": "boolean", "default": false },
         "description": { "type": "string" },
         "controllable": {
@@ -358,6 +362,11 @@
           "if": { "properties": { "type": { "const": "enum" } } },
           "then": { "required": ["values"] },
           "else": { "not": { "required": ["values"] } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "list" } } },
+          "then": { "required": ["items"] },
+          "else": { "not": { "required": ["items"] } }
         }
       ]
     },
@@ -451,8 +460,12 @@
           "description": "Motion distance during a transition (content slide), token motion.distance.*.",
           "$ref": "#/$defs/styleValue"
         },
+        "textAlign": {
+          "description": "Alignment of lines of text within the part (start and end follow the text direction).",
+          "anyOf": [{ "enum": ["start", "center", "end"] }, { "$ref": "#/$defs/propKeyword" }]
+        },
         "textDecoration": {
-          "description": "Dekorace textu (odkazy).",
+          "description": "Text decoration (links).",
           "anyOf": [{ "enum": ["underline", "none"] }, { "$ref": "#/$defs/propKeyword" }]
         },
         "direction": {
@@ -604,6 +617,8 @@
         "separator",
         "group",
         "article",
+        "navigation",
+        "region",
         "none"
       ]
     },
@@ -612,6 +627,7 @@
       "enum": [
         "busy",
         "checked",
+        "current",
         "disabled",
         "expanded",
         "hidden",
@@ -820,7 +836,7 @@
             "target": { "$ref": "#/$defs/target" },
             "property": { "type": "string" },
             "value": {
-              "description": "Token, fill/hug/none, or a property keyword (direction, align, justify, wrap, textDecoration).",
+              "description": "Token, fill/hug/none, or a property keyword (direction, align, justify, wrap, textAlign, textDecoration).",
               "anyOf": [{ "$ref": "#/$defs/styleValue" }, { "type": "string", "pattern": "^[a-z]+$" }]
             }
           },

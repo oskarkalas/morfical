@@ -1,0 +1,308 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: FBK-11
+name: EmptyState
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Placeholder for a place with nothing to show yet (empty list, no search results, first use), with a picture, a title, a description and an action.
+description: >
+  For a list, table, inbox or page that has no content: nothing created yet, a search or filter with no results, a
+  cleared queue. It stands in the place of the missing content, centered in a column: a `media` slot (an icon by
+  default, illustrations follow in phase 2 with FND-17), a heading, a short description and the next step as a primary
+  Button (or the project's own actions). A failed load is an ErrorState (FBK-12), which builds on this component; a
+  whole-page result (403, 404, success) is a ResultPage (FBK-13).
+rationale: >
+  An empty place should tell people why it is empty and what to do next, the same way on every screen. One component
+  fixes that order (picture, heading, explanation, action), keeps the picture decorative, and puts the heading into the
+  page outline so screen reader users find the empty state like any other section.
+
+dependsOn:
+  - TYP-02   # Heading – title
+  - ACT-01   # Button – primary action
+  - PRI-15   # Icon – default picture
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-04   # Sizing
+
+anatomy:
+  root:
+    role: container
+    description: Centered column with the picture, the text and the actions.
+  media:
+    role: slot
+    a11yHidden: true
+    description: The picture above the text. Holds the default icon, or the project's own picture (media prop). Decoration.
+    change: fixed
+    rationale: The picture only supports the text; the heading and the description carry the meaning.
+  icon:
+    parent: media
+    role: icon
+    composes: PRI-15
+    a11yHidden: true
+    presentWhen: { media: null }
+    description: Default picture, the icon from the icon prop.
+  content:
+    role: container
+    description: Column with the title and the description, centered.
+  title:
+    parent: content
+    role: text
+    composes: TYP-02
+    description: Heading with the semantic level from level and the size from size.
+  description:
+    parent: content
+    role: text
+    presentWhen: { description: { not: null } }
+    description: One or two sentences on why the place is empty or what happens next. Lines are centered.
+  actions:
+    role: container
+    description: Row with the primary action and the project's own actions. Rendered only when it holds at least one of them.
+  action:
+    parent: actions
+    role: control
+    composes: ACT-01
+    presentWhen: { actionLabel: { not: null } }
+    description: Primary solid Button with actionLabel.
+  extraActions:
+    parent: actions
+    role: slot
+    presentWhen: { actions: { not: null } }
+    description: The project's own actions (a secondary Button, a Link) after the primary action.
+
+props:
+  title:
+    type: string
+    required: true
+    change: fixed
+    rationale: The heading names the empty state and puts it in the page outline.
+    description: Short statement of what is empty ("No orders yet", "No results for lamp").
+  description:
+    type: string
+    default: null
+    description: Why it is empty or what to do next.
+  level:
+    type: integer
+    default: 2
+    description: Semantic heading level 1–6 of the title, by where the empty state sits in the page outline.
+    change: fixed
+    rationale: The level belongs to the document structure, the look comes from size.
+  size:
+    type: enum
+    values: [sm, md]
+    default: md
+    description: md for a page or a large region, sm inside a card, a table or a panel.
+  icon:
+    type: icon
+    default: inbox
+    description: Default picture. Choose one that fits the reason (search for no results).
+  media:
+    type: node
+    default: null
+    description: The project's own picture in place of the icon (an illustration). Always decorative.
+  actionLabel:
+    type: string
+    default: null
+    description: Label of the primary action ("Create order"). Without it there is no primary Button.
+  actions:
+    type: node
+    default: null
+    description: Further actions after the primary one (a secondary Button, a Link).
+
+events:
+  onAction:
+    description: The primary action was pressed.
+    payload: { pointerType: pointerType }
+    change: fixed
+
+variants:
+  axes: [size]
+
+visual:
+  base:
+    root:
+      direction: vertical
+      align: center
+      gap: "{space.stack.md}"
+      paddingX: "{space.inset.lg}"
+      paddingY: "{space.inset.lg}"
+      width: fill
+    icon:
+      iconSize: "{size.icon.lg}"
+      foreground: "{color.fg.muted}"
+    content:
+      direction: vertical
+      align: center
+      textAlign: center
+      gap: "{space.2}"
+      maxWidth: "{size.measure.prose}"
+    title:
+      typography: "{typography.heading.md}"
+      foreground: "{color.fg.default}"
+    description:
+      typography: "{typography.body.md}"
+      foreground: "{color.fg.muted}"
+    actions:
+      direction: horizontal
+      align: center
+      justify: center
+      wrap: wrap
+      gap: "{space.inline.md}"
+  variants:
+    - when: { size: sm }
+      parts:
+        root:
+          gap: "{space.stack.sm}"
+          paddingX: "{space.inset.md}"
+          paddingY: "{space.inset.md}"
+        icon:
+          iconSize: "{size.icon.md}"
+        title:
+          typography: "{typography.heading.sm}"
+        description:
+          typography: "{typography.body.sm}"
+
+a11y:
+  role: group
+  accessibleName:
+    required: true
+    sources: [title]
+  focus:
+    focusable: false
+  attributes:
+    - name: level
+      value: $level
+      target: title
+  notes: >
+    The root is a group named by the title; the title is a heading with the level from level, so the empty state shows
+    up in the heading outline. The picture is hidden from assistive technology. The empty state is not announced on its
+    own: it appears in place of content the user is looking at, and a change caused by a search or filter is announced
+    by the screen that ran it (a result count through the LiveAnnouncer, BHV-12). Text lines are centered under the
+    picture.
+
+invariants:
+  - id: named-group
+    rule: The root is a group named by the title, and the title is a heading with the level from level.
+  - id: decorative-media
+    rule: The picture (the default icon or the media slot) is hidden from assistive technology.
+  - id: media-replaces-icon
+    rule: When media is set it is shown in place of the default icon, never next to it.
+  - id: action-on-request
+    rule: The primary Button is present only with actionLabel, and pressing it calls onAction once.
+  - id: size-tokens
+    rule: The size sets the icon size, the title size and the spacing from tokens (md = large icon and medium heading, sm = medium icon and small heading).
+  - id: centered-column
+    rule: The picture, the text and the actions are stacked and centered, and text lines are centered too.
+    rationale: The scenario language has no text alignment assertion.
+
+mustNot:
+  - Show an empty table header, an empty list frame or a spinner in place of the empty state once loading is done.
+  - Give the picture an accessible name or make it carry information the text does not state.
+  - Fake the title with large Text; it must be a heading in the outline.
+  - Announce the empty state on its own when it appears; the screen that changed the content announces the result.
+  - Use EmptyState for a failed load; that is ErrorState (FBK-12).
+
+fixture:
+  description: A picture of the project and a secondary action.
+  parts:
+    illustration: A decorative picture (an image hidden from assistive technology).
+    secondary: Link "Learn about orders".
+
+platforms:
+  react:
+    element: div
+    notes: role group with aria-labelledby on the title (h1–h6 from level); the media wrapper is aria-hidden; text-align center on the content.
+  angular:
+    notes: Host with role group named by the title; the media slot through named content projection; text-align center on the content.
+  react-native:
+    notes: View with accessibilityRole none (group in the profile where available) and the title as a header; the media wrapper is hidden (importantForAccessibility no-hide-descendants, accessibilityElementsHidden); textAlign center on the texts.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "VStack with .accessibilityElement(children: .contain) and .accessibilityLabel from the title; ContentUnavailableView is not used, its layout differs from the tokens" }
+  compose:
+    notes: Column with horizontalAlignment CenterHorizontally, the title with Modifier.semantics { heading() }, the media with clearAndSetSemantics {}; TextAlign.Center on the texts.
+  figma:
+    componentSetName: EmptyState
+    textProps: [title, description, actionLabel]
+    instanceSwapProps: [icon]
+    unsupportedProps: [level, media, actions]
+
+conformance:
+  - id: semantics
+    title: The root is a group named by the title, the title is a heading of the given level, the picture is hidden.
+    covers: [named-group, decorative-media]
+    given: { title: No orders yet, level: 3 }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, value: group }
+      - { expect: accessibleName, value: No orders yet }
+      - { expect: role, target: title, value: heading }
+      - { expect: attribute, target: title, name: level, value: 3 }
+      - { expect: attribute, target: media, name: hidden, value: true }
+      - { expect: present, target: icon, value: true }
+
+  - id: media-replaces-icon
+    title: A project picture replaces the default icon.
+    covers: [media-replaces-icon, decorative-media]
+    given: { title: No orders yet, media: illustration }
+    platforms: { exclude: [figma], reason: Slot content. }
+    steps:
+      - { do: render }
+      - { expect: present, target: illustration, value: true }
+      - { expect: present, target: icon, value: false }
+      - { expect: attribute, target: media, name: hidden, value: true }
+
+  - id: no-action-by-default
+    title: Without actionLabel there is no primary Button.
+    covers: [action-on-request]
+    given: { title: No orders yet }
+    platforms: { exclude: [figma], reason: Runtime structure. }
+    steps:
+      - { do: render }
+      - { expect: present, target: action, value: false }
+
+  - id: primary-action
+    title: The primary action is a Button named by actionLabel and calls onAction once.
+    covers: [action-on-request]
+    given: { title: No orders yet, actionLabel: Create order, actions: secondary }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: role, target: action, value: button }
+      - { expect: accessibleName, target: action, value: Create order }
+      - { expect: present, target: secondary, value: true }
+      - { do: press, target: action }
+      - { expect: event, name: onAction, times: 1 }
+
+  - id: md-tokens
+    title: The md size has a large muted icon and a medium heading (applies to Figma too).
+    covers: [size-tokens]
+    given: { title: No orders yet, description: Orders you create appear here., size: md }
+    steps:
+      - { do: render }
+      - { expect: style, target: icon, property: iconSize, value: "{size.icon.lg}" }
+      - { expect: style, target: icon, property: foreground, value: "{color.fg.muted}" }
+      - { expect: style, target: title, property: typography, value: "{typography.heading.md}" }
+      - { expect: style, target: description, property: foreground, value: "{color.fg.muted}" }
+
+  - id: sm-tokens
+    title: The sm size has a medium icon and a small heading (applies to Figma too).
+    covers: [size-tokens]
+    given: { title: No orders yet, size: sm }
+    steps:
+      - { do: render }
+      - { expect: style, target: icon, property: iconSize, value: "{size.icon.md}" }
+      - { expect: style, target: title, property: typography, value: "{typography.heading.sm}" }
+
+  - id: centered-column
+    title: The parts are stacked in a centered column and text lines are centered (applies to Figma too).
+    covers: [centered-column]
+    given: { title: No orders yet }
+    steps:
+      - { do: render }
+      - { expect: style, property: direction, value: vertical }
+      - { expect: style, property: align, value: center }
+      - { expect: style, target: content, property: textAlign, value: center }

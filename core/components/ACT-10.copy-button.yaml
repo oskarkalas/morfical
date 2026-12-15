@@ -1,0 +1,293 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: ACT-10
+name: CopyButton
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: An icon button that copies a value to the clipboard and confirms it with a check icon and a polite announcement.
+description: >
+  For copying a value the user would otherwise select by hand: an install command, an API key, a link, an ID. It is an
+  IconButton (ACT-02) with the copy icon and the name "Copy", wired to the Clipboard behavior (BHV-22). After a successful
+  copy the icon turns into a check for the timeout and the confirmation ("Copied") is announced politely; the name stays
+  "Copy", so the button is never renamed under the user's focus. A code block with a built-in copy button is CodeBlock
+  (TYP-12, phase 2), which composes this one. Copying formatted content or files is out of scope.
+rationale: Copying succeeds silently on most platforms, so one component fixes the confirmation (icon, announcement, timing) and the failure path, and keeps the name and focus stable while it confirms.
+
+dependsOn:
+  - ACT-02   # IconButton – look, sizes, tooltip with the name
+  - BHV-22   # Clipboard – write, copied state, announcement
+  - OVL-02   # Tooltip – the name on hover and focus (through IconButton)
+  - PRI-15   # Icon – copy and check
+  - FND-01   # Color
+  - FND-04   # Sizing
+  - FND-09   # Motion
+
+anatomy:
+  root:
+    role: control
+    composes: ACT-02
+    description: The IconButton (emphasis ghost by default, intent neutral) with the label as its name and tooltip.
+    change: fixed
+    rationale: The name, tooltip, sizes and focus handling stay IconButton's.
+  icon:
+    role: icon
+    composes: PRI-15
+    a11yHidden: true
+    description: The copy icon; the check icon while copied. Decoration, the announcement carries the confirmation.
+    change: fixed
+    rationale: The icon swap is the visible confirmation; it never replaces the announcement.
+
+props:
+  value:
+    type: string
+    required: true
+    description: Text written to the clipboard as plain text.
+  label:
+    type: string
+    default: null
+    description: Accessible name and tooltip text. Without it the localized "Copy". Refine it when several copy buttons sit on one screen ("Copy API key").
+    change: fixed
+    rationale: The name says what the button does and never changes with the copied state.
+  copiedMessage:
+    type: string
+    default: null
+    description: Confirmation announced after a successful copy. Without it the localized "Copied".
+  timeout:
+    type: number
+    default: 2000
+    description: How long the copied state lasts, in milliseconds (BHV-22 timeout).
+  emphasis:
+    type: enum
+    values: [ghost, soft, outline]
+    default: ghost
+    description: IconButton emphasis. Solid is left out on purpose; copying is never the primary action of a screen.
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+  disabled:
+    type: boolean
+    default: false
+
+events:
+  onCopy:
+    description: The value was written to the clipboard.
+    payload: { value: string }
+    suppressedWhen: { disabled: true }
+    change: fixed
+  onError:
+    description: Writing to the clipboard failed (no permission, unsupported). Nothing claims success.
+    change: fixed
+
+variants:
+  axes: [emphasis, size]
+
+states:
+  hover:
+    from: PRI-12
+    priority: 10
+  focusVisible:
+    from: PRI-12
+    priority: 15
+  pressed:
+    from: PRI-12
+    priority: 20
+  copied:
+    from: BHV-22
+    priority: 30
+    change: fixed
+    description: The value was copied and the timeout has not passed; the icon is the check.
+  disabled:
+    when: { disabled: true }
+    priority: 40
+    suppresses: [hover, pressed, focusVisible, copied]
+    change: fixed
+
+behaviors:
+  - id: BHV-22
+    description: Writes the value, keeps the copied state for the timeout and announces the confirmation.
+    config: { value: $value, timeout: $timeout, message: $copiedMessage }
+  - id: BHV-01
+    description: Press, hover and focus through IconButton (Pressable).
+
+visual:
+  base:
+    root:
+      background: "{color.intent.neutral.$emphasis.bg}"
+      foreground: "{color.intent.neutral.$emphasis.fg}"
+      borderColor: "{color.intent.neutral.$emphasis.border}"
+      width: "{size.control.$size.height}"
+      height: "{size.control.$size.height}"
+    icon:
+      iconSize: "{size.icon.$size}"
+      transition: "{motion.transition.fast}"
+  states:
+    copied:
+      icon:
+        foreground: "{color.intent.success.ghost.fg}"
+
+a11y:
+  role: button
+  accessibleName:
+    required: false   # the localized default name is always present
+    sources: [label]
+  focus:
+    focusable: true
+    skipWhen: { disabled: true }
+    indicator: "{focus.ring.default}"
+  keyboard:
+    - keys: [Enter, Space]
+      action: Copies the value.
+      when: { disabled: false }
+  minTargetSize: "{size.target.min}"
+  notes: >
+    The name is the label (localized "Copy") in both states. The confirmation is announced politely through the
+    LiveAnnouncer (BHV-12, via BHV-22); the check icon is its visible counterpart and is hidden from screen readers.
+    Focus stays on the button after copying. Pressing again during the timeout copies again, restarts the timeout and
+    announces again.
+
+invariants:
+  - id: name-stable
+    rule: The role is button and the accessible name is the label (or the localized Copy) before, during and after the copied state.
+    rationale: Renaming a focused button makes screen readers repeat it and confuses voice control.
+  - id: copies-value
+    rule: A press, Enter or Space writes the value to the clipboard and calls onCopy once with it.
+  - id: confirms
+    rule: After a successful copy the copied state is on, the icon is the check in the success color and the confirmation is announced politely.
+  - id: resets
+    rule: The copied state turns off after the timeout and the icon returns to copy.
+  - id: focus-stays
+    rule: Copying never moves focus.
+  - id: failure-silent-success
+    rule: When the clipboard write fails, onError fires, the copied state stays off and nothing is announced as copied.
+    verifiedBy: review
+  - id: disabled-inert
+    rule: A disabled copy button does not copy and is skipped in the focus order.
+
+mustNot:
+  - Change the accessible name or the tooltip text to "Copied"; the announcement and the check icon confirm.
+  - Report success (icon, announcement, onCopy) before the clipboard write finished.
+  - Copy formatted or rich content; the value is plain text.
+  - Read from the clipboard.
+  - Show a toast in addition to the announcement for every copy; the button confirms itself.
+  - Write durations, colors or sizes into the code; timeout is a prop and the look comes from tokens.
+
+fixture:
+  description: A copy button and a focusable element after it. The copied state resets after the timeout; scenarios wait 1000 ms with a timeout of 500.
+  parts:
+    after: Focusable element after the button.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "IconButton (ACT-02) + the Clipboard behavior (navigator.clipboard.writeText) + announce" }
+    element: button
+    notes: Not in a secure context or without permission the write rejects and onError fires.
+  angular:
+    notes: The IconButton component with the Clipboard behavior (CDK Clipboard or navigator.clipboard.writeText) and the LiveAnnouncer (CDK LiveAnnouncer).
+  react-native:
+    notes: The Clipboard module of the app through the Clipboard behavior; AccessibilityInfo.announceForAccessibility for the confirmation.
+  swiftui:
+    implementation:
+      - { library: UIKit, api: "UIPasteboard.general.string + AccessibilityNotification.Announcement" }
+    notes: The button keeps its accessibilityLabel; the icon swap is .contentTransition(.symbolEffect(.replace)) when motion is allowed.
+  compose:
+    implementation:
+      - { library: Compose, api: "LocalClipboard.setClipEntry / ClipboardManager.setText" }
+    notes: Android 13+ shows its own copy confirmation; the announcement is still made for consistency.
+  figma:
+    componentSetName: CopyButton
+    stateAxis: [hover, pressed, focusVisible, copied, disabled]
+    unsupportedProps: [value, label, copiedMessage, timeout]
+
+conformance:
+  - id: role-and-name
+    title: The copy button is a button named Copy, with a hidden icon.
+    covers: [name-stable]
+    given: { value: npm run check }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, value: button }
+      - { expect: accessibleName, value: Copy }
+      - { expect: attribute, target: icon, name: hidden, value: true }
+
+  - id: copy-confirms
+    title: A press copies, turns on copied, announces the confirmation and keeps the name and focus.
+    covers: [copies-value, confirms, focus-stays, name-stable]
+    given: { value: npm run check, label: Copy command }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus }
+      - { do: keyDown, key: Enter }
+      - { expect: event, name: onCopy, times: 1, with: { value: npm run check } }
+      - { expect: state, name: copied, active: true }
+      - { expect: announced, text: Copied, politeness: polite }
+      - { expect: accessibleName, value: Copy command }
+      - { expect: focused }
+
+  - id: press-copies
+    title: A pointer press copies the value once.
+    covers: [copies-value]
+    given: { value: npm run check }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press }
+      - { expect: event, name: onCopy, times: 1, with: { value: npm run check } }
+
+  - id: custom-message
+    title: The confirmation text comes from copiedMessage.
+    covers: [confirms]
+    given: { value: sk-123, label: Copy API key, copiedMessage: API key copied }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press }
+      - { expect: announced, text: API key copied, politeness: polite }
+
+  - id: resets
+    title: The copied state resets after the timeout.
+    covers: [resets]
+    given: { value: npm run check, timeout: 500 }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press }
+      - { expect: state, name: copied, active: true }
+      - { do: wait, ms: 1000 }
+      - { expect: state, name: copied, active: false }
+
+  - id: disabled
+    title: A disabled copy button does not copy and Tab skips it.
+    covers: [disabled-inert]
+    given: { value: npm run check, disabled: true }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press }
+      - { expect: event, name: onCopy, times: 0 }
+      - { do: tab }
+      - { expect: focused, target: after }
+
+  - id: copied-tokens
+    title: While copied the icon has the success color.
+    covers: [confirms]
+    given: { value: npm run check }
+    platforms: { exclude: [figma], reason: The copied state needs a press; Figma checks the variant below. }
+    steps:
+      - { do: render }
+      - { do: press }
+      - { expect: style, target: icon, property: foreground, value: "{color.intent.success.ghost.fg}" }
+
+  - id: tokens
+    title: The default copy button is a square ghost neutral icon button (also applies to Figma).
+    given: { value: npm run check, size: md }
+    steps:
+      - { do: render }
+      - { expect: style, property: background, value: "{color.intent.neutral.ghost.bg}" }
+      - { expect: style, property: width, value: "{size.control.md.height}" }
+      - { expect: style, property: height, value: "{size.control.md.height}" }

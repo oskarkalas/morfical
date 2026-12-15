@@ -54,13 +54,14 @@ const selected = [...specs.values()].map((s) => s.spec).filter((s) => !ids.lengt
 
 // Morphical prop type → OpenUI prop type. OpenUI does not restrict type names; node and function follow the
 // convention of component libraries described in it (React-style children and callbacks).
-const TYPES = { string: 'string', boolean: 'boolean', number: 'number', integer: 'number', enum: 'string', node: 'node', icon: 'string' };
+const TYPES = { string: 'string', boolean: 'boolean', number: 'number', integer: 'number', enum: 'string', list: 'array', node: 'node', icon: 'string' };
 
 function prop(p) {
   const o = { type: TYPES[p.type] ?? p.type };
   const desc = [p.description?.trim(), p.type === 'icon' ? 'Icon name from the Morphical icon set.' : undefined, p.type === 'integer' ? 'Integer.' : undefined].filter(Boolean).join(' ');
   if (desc) o.description = desc;
   if (p.type === 'enum' && p.values) o.enum = [...p.values];
+  if (p.type === 'list') o.items = { type: p.items === 'integer' ? 'number' : 'string' };
   if (p.default !== undefined && p.default !== null) o.default = p.default;
   if (p.required) o.required = true;
   return o;

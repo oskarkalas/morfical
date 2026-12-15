@@ -3,7 +3,7 @@ specVersion: "0.3"
 id: SEL-08
 name: Listbox
 kind: component
-version: 0.2.0
+version: 0.3.0
 phase: MVP
 status: draft
 summary: List of selectable items with single or multiple selection, arrow key navigation and typeahead.
@@ -64,11 +64,13 @@ props:
     rationale: Select and Combobox depend on these exact modes.
     description: none = list of actions (onAction), single, multiple.
   selectedKeys:
-    type: string
+    type: list
+    items: string
     description: Controlled selection – a list of keys.
     controllable: { defaultProp: defaultSelectedKeys, changeEvent: onSelectionChange }
   defaultSelectedKeys:
-    type: string
+    type: list
+    items: string
   disallowEmptySelection:
     type: boolean
     default: false

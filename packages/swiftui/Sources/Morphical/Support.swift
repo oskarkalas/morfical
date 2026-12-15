@@ -126,6 +126,8 @@ public struct MorphicalPartStyle: Sendable {
     /// Transition movement distance (motion.distance.*), used by Transition for slide*.
     public var distance: CGFloat?
     public var textDecoration: String?
+    /// Alignment of text lines (start, center, end); components apply it with multilineTextAlignment.
+    public var textAlign: String?
     public var direction: MorphicalAxis?
     public var align: MorphicalAlign?
     public var justify: MorphicalAlign?

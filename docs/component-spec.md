@@ -42,6 +42,13 @@ Context: [generation-flow.md](generation-flow.md).
 
 **Names.** Component in PascalCase, parts, props and states in camelCase, events `onXxx`.
 
+**Prop types.** `boolean`, `string`, `number`, `integer`, `enum` (with `values`), `list` (with `items: string | integer`),
+`node` (nested content) and `icon` (a name from the icon set). A `list` is an ordered list of values: selected keys
+(Listbox, SEL-08), checked values (CheckboxGroup, SEL-02; ToggleGroup, ACT-05) or offered page sizes (Pagination, NAV-07).
+Its `default` and values in `given` are YAML lists (`value: [email, sms]`); a condition can only test it for `null`.
+Contracts type it as a read-only array (`readonly string[]`, Kotlin `List<String>`, Swift `[String]`), never as a
+joined string.
+
 **Conditions** (`presentWhen`, `when`, `suppressedWhen`, `skipWhen`, `exclude`): an object in which all keys must hold.
 
 ```yaml
@@ -102,6 +109,7 @@ The value is a token or a layout keyword (`fill`, `hug`, `none`).
 | `align` | `start`, `center`, `end`, `stretch`, `baseline` | alignment on the cross axis |
 | `justify` | `start`, `center`, `end`, `between` | distribution on the main axis |
 | `wrap` | `wrap`, `nowrap` | Inline |
+| `textAlign` | `start`, `center`, `end` | lines of text in a part (EmptyState); start and end follow the text direction |
 | `textDecoration` | `underline`, `none` | Link |
 
 The value can also be `$prop` (e.g. `align: $align`): the value of the enum prop is used. The validator checks that all prop values are allowed words for the property. The `style` assertion in a scenario also accepts these words (`expect: style, property: direction, value: horizontal`).
@@ -123,8 +131,8 @@ not the web vocabulary:
 
 - **roles** (`a11y.role`, `{ expect: role }`): `a11yRole` in the schema: `button`, `link`, `image`, `progressBar`,
   `checkbox`, `switch`, `radio`, `radioGroup`, `slider`, `textField`, `heading`, `tab`, `tabList`, `tabPanel`, `dialog`, `tooltip`, `listBox`, `option`,
-  `comboBox`, `list`, `listItem`, `separator`, `group`, `article`, `none` (no role);
-- **states** (`a11y.attributes[].name`, `{ expect: attribute, name }`): `a11yState`: `busy`, `checked`, `disabled`,
+  `comboBox`, `list`, `listItem`, `separator`, `group`, `article`, `navigation`, `region`, `none` (no role);
+- **states** (`a11y.attributes[].name`, `{ expect: attribute, name }`): `a11yState`: `busy`, `checked`, `current`, `disabled`,
   `expanded`, `hidden`, `invalid`, `level`, `live`, `modal`, `multiSelectable`, `orientation`, `pressed`, `readOnly`,
   `required`, `selected`, `valueNow`.
 
@@ -132,6 +140,10 @@ not the web vocabulary:
 as a switch. `radio` is one option of a `radioGroup` (RadioGroup, SEL-03) and carries `checked`; the group is one tab stop with arrow
 keys. `slider` (Slider, SEL-13) carries its value as `valueNow`. `pressed` is the on state of a toggle button (ToggleButton, ACT-04; FilterChip, SEL-11), which keeps the
 `button` role; platforms without a pressed state carry it as selected (iOS) or checked (Android, React Native).
+`navigation` is a landmark around a set of navigation links (Pagination, NAV-07; later Breadcrumbs and side navigation), `region`
+a landmark for a section named by its heading (Section, LAY-03); both have no counterpart on iOS and Android, where the items and
+the heading carry the structure. `current` marks the item that stands for where the user is (the current page in Pagination, the
+active NavItem, NAV-10, the current step in Stepper, NAV-08); platforms without it carry it as selected.
 
 The platform profile translates them for the target (`core/platforms/<id>.yaml`, see [targets.md](targets.md)): web `expanded` →
 `aria-expanded`, iOS `disabled` → `isEnabled`. A new word in the vocabulary = a schema extension and a translation in all profiles

@@ -1,0 +1,231 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: NAV-18
+name: BackButton
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: A ghost button with a leading back chevron and the text "Back" (or the previous screen's title) that asks the app to go back.
+description: >
+  For going one step up or back in a flow: a detail screen back to its list, a wizard step back, a settings sub-page
+  back to settings. It is a Button (ACT-01), neutral and ghost, with the chevronLeft icon before the text; the icon
+  points to the start side and is mirrored in right-to-left layouts. The text is "Back" by default or the title of the
+  screen it returns to ("Orders"), as iOS does. The component never navigates by itself: it calls onPress and the app
+  (its router or navigation stack) decides where back is. The system back (the Android back gesture, the browser back
+  button, Escape in a dialog) is handled by the app or the overlay, not here. In a top app bar the back control is part
+  of TopBar (NAV-01), which places this component.
+rationale: Back is the most used navigation and every platform draws it differently, so one component fixes the name, the icon direction and the rule that the app owns the navigation, and the platform notes keep the native look.
+
+dependsOn:
+  - ACT-01   # Button – look, sizes, press handling
+  - PRI-15   # Icon – chevronLeft
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-04   # Sizing
+  - FND-16   # Focus ring
+
+anatomy:
+  root:
+    role: control
+    composes: ACT-01
+    description: The Button (intent neutral, emphasis ghost) with the leading icon and the label.
+    change: fixed
+    rationale: Press handling, focus and states stay Button's.
+  icon:
+    role: icon
+    composes: PRI-15
+    a11yHidden: true
+    description: The chevronLeft icon before the text, mirrored in right-to-left layouts. Decoration, the text carries the name.
+    change: fixed
+    rationale: Back always points to the start side; the direction comes from the layout, never from a prop.
+  label:
+    role: text
+    description: The text, "Back" or the previous screen's title.
+
+props:
+  label:
+    type: string
+    default: null
+    description: >
+      Visible text and accessible name. Without it the localized "Back". Use the title of the screen it returns to
+      when the app knows it ("Orders"); keep it short.
+    change: fixed
+    rationale: The name must say that it goes back or where; an icon alone is not enough for this component.
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+
+events:
+  onPress:
+    description: The user asked to go back. The app navigates; the component does nothing else.
+    payload: { pointerType: pointerType }
+    change: fixed
+
+variants:
+  axes: [size]
+
+states:
+  hover:
+    from: PRI-12
+    priority: 10
+  focusVisible:
+    from: PRI-12
+    priority: 15
+  pressed:
+    from: PRI-12
+    priority: 20
+
+behaviors:
+  - id: BHV-01
+    description: Press, hover and focus through Button (Pressable).
+
+visual:
+  base:
+    root:
+      background: "{color.intent.neutral.ghost.bg}"
+      foreground: "{color.intent.neutral.ghost.fg}"
+      borderColor: "{color.intent.neutral.ghost.border}"
+      radius: "{radius.control.$size}"
+      height: "{size.control.$size.height}"
+      paddingX: "{space.control.$size.paddingX}"
+      gap: "{space.control.$size.gap}"
+      typography: "{typography.label.$size}"
+      direction: horizontal
+      align: center
+      width: hug
+    icon:
+      iconSize: "{size.icon.$size}"
+  states:
+    hover:
+      root:
+        background: "{color.intent.neutral.ghost.bgHover}"
+    pressed:
+      root:
+        background: "{color.intent.neutral.ghost.bgPressed}"
+    focusVisible:
+      root:
+        focusRing: "{focus.ring.default}"
+
+a11y:
+  role: button
+  accessibleName:
+    required: false   # the localized default name is always present
+    sources: [label]
+  focus:
+    focusable: true
+    indicator: "{focus.ring.default}"
+  keyboard:
+    - keys: [Enter, Space]
+      action: Calls onPress.
+  minTargetSize: "{size.target.min}"
+  notes: >
+    A button, not a link: going back is a request to the app's navigation stack, which may not be a URL (a wizard step,
+    a sheet). The name is the label (localized "Back") or the previous screen's title; the chevron is hidden. Where the
+    platform has a system back, both lead to the same place; the component does not intercept it.
+
+invariants:
+  - id: button-named-back
+    rule: The role is button and the accessible name is the label, or the localized Back without one; the icon is hidden.
+  - id: press-once
+    rule: A press, Enter or Space calls onPress exactly once.
+  - id: never-navigates
+    rule: The component never changes the location, history or navigation stack itself; only onPress reports the request.
+    rationale: Only the app knows where back is (a list with its filters, the previous wizard step).
+    verifiedBy: review
+  - id: icon-to-start
+    rule: The icon is chevronLeft before the text and is mirrored in right-to-left layouts, so it always points to the start side.
+    verifiedBy: review
+  - id: ghost-neutral
+    rule: The button is neutral and ghost; it never competes with the screen's primary action.
+
+mustNot:
+  - Navigate on its own (history back, router pop, a hard-coded href).
+  - Render it as a link with a fixed href to the previous page.
+  - Expose intent or emphasis as props.
+  - Use an arrow that points right in left-to-right layouts or does not mirror in right-to-left ones.
+  - Intercept the system back (Android back gesture, browser back, Escape).
+  - Drop the text; an icon-only back belongs to the TopBar (NAV-01) navigation icon with its own name.
+
+fixture:
+  description: A back button and a focusable element after it.
+  parts:
+    after: Focusable element after the button.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "Button (ACT-01) with leadingIcon chevronLeft" }
+    element: button
+    notes: The icon mirrors with a CSS transform under dir rtl. The router call (navigate(-1), a route) belongs to the app's onPress.
+  angular:
+    notes: The Button component; the app calls Location.back() or its router in (press).
+  react-native:
+    notes: Pressable button; the app calls navigation.goBack() in onPress. On iOS the label may be the previous screen's title.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Button with Label(title, systemImage: chevron.backward) styled as the ghost Button" }
+    notes: >
+      chevron.backward mirrors automatically. Inside a NavigationStack the system back button is preferred and this
+      component is used only where the stack has none (a custom header, a sheet with steps).
+  compose:
+    implementation:
+      - { library: Compose, api: "The Button (ACT-01) with the chevronLeft icon (autoMirrored)" }
+    notes: The system back is BackHandler in the app; the TopBar navigation icon (arrow) is NAV-01.
+  figma:
+    componentSetName: BackButton
+    stateAxis: [hover, pressed, focusVisible]
+    textProps: [label]
+
+conformance:
+  - id: role-and-name
+    title: The back button is a button named Back with a hidden icon.
+    covers: [button-named-back]
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, value: button }
+      - { expect: accessibleName, value: Back }
+      - { expect: attribute, target: icon, name: hidden, value: true }
+
+  - id: previous-title
+    title: The label names where back goes.
+    covers: [button-named-back]
+    given: { label: Orders }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, value: Orders }
+
+  - id: press
+    title: A press calls onPress once.
+    covers: [press-once]
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press }
+      - { expect: event, name: onPress, times: 1 }
+
+  - id: keyboard
+    title: Enter and Space call onPress.
+    covers: [press-once]
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus }
+      - { do: keyDown, key: Enter }
+      - { do: keyDown, key: Space }
+      - { expect: event, name: onPress, times: 2 }
+
+  - id: tokens
+    title: The back button is a neutral ghost button with the control height (also applies to Figma).
+    covers: [ghost-neutral]
+    given: { size: md }
+    steps:
+      - { do: render }
+      - { expect: style, property: background, value: "{color.intent.neutral.ghost.bg}" }
+      - { expect: style, property: foreground, value: "{color.intent.neutral.ghost.fg}" }
+      - { expect: style, property: height, value: "{size.control.md.height}" }
+      - { expect: style, target: icon, property: iconSize, value: "{size.icon.md}" }

@@ -1,0 +1,199 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: NAV-16
+name: SkipLink
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: A "Skip to main content" link that is the first tab stop of a page, visible only while focused, and moves focus to the main content.
+description: >
+  For keyboard and switch users who would otherwise tab through the whole header and navigation on every page
+  (WCAG 2.4.1 Bypass Blocks). It is a Link (TYP-05) inside a VisuallyHidden (PRI-14) with revealOnFocus: hidden until it
+  receives focus, then drawn above the page at its top start corner. Activating it moves focus to the target (the main
+  content, usually the Page or AppShell main region) and scrolls it into view. A page can have more than one (to the
+  search, to the footer), each with its own label and target. Native apps have no skip links; screen reader users jump
+  by headings and landmarks there, so the component is web only.
+rationale: A bypass link only helps if it is the first stop, shows itself when focused and really moves focus, not only the scroll position; one component fixes all three so pages do not get it half right.
+
+dependsOn:
+  - TYP-05   # Link – the link itself
+  - PRI-14   # VisuallyHidden – hidden until focused (revealOnFocus)
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-05   # Radius
+  - FND-07   # Elevation
+  - FND-16   # Focus ring
+
+anatomy:
+  root:
+    role: container
+    composes: PRI-14
+    description: VisuallyHidden with revealOnFocus; hides the link until focus is inside.
+    change: fixed
+    rationale: Hiding visually (not removing) keeps the link the first tab stop.
+  link:
+    role: control
+    composes: TYP-05
+    description: The link to the target, the first focusable element of the page.
+    change: fixed
+
+props:
+  target:
+    type: string
+    required: true
+    description: Identifier of the element that receives focus (the main content region, "main"). On the web the element id; the link points to it.
+    change: fixed
+    rationale: The target is what makes the link a bypass; it must be the region that follows the repeated blocks.
+  label:
+    type: string
+    default: null
+    description: Link text and accessible name. Without it the localized "Skip to main content".
+
+events:
+  onSkip:
+    description: Focus moved to the target (for analytics or a router that must not treat it as navigation).
+    change: fixed
+
+states:
+  focusVisible:
+    from: PRI-12
+    priority: 15
+
+visual:
+  base:
+    link:
+      background: "{color.bg.default}"
+      foreground: "{color.intent.primary.ghost.fg}"
+      typography: "{typography.label.md}"
+      paddingX: "{space.inset.md}"
+      paddingY: "{space.inset.sm}"
+      radius: "{radius.md}"
+      shadow: "{shadow.md}"
+      width: hug
+  states:
+    focusVisible:
+      link:
+        focusRing: "{focus.ring.default}"
+
+a11y:
+  role: link
+  accessibleName:
+    required: false   # the localized default name is always present
+    sources: [label]
+  focus:
+    focusable: true
+    indicator: "{focus.ring.default}"
+  keyboard:
+    - keys: [Enter]
+      action: Moves focus to the target and scrolls it into view.
+  notes: >
+    The skip link is rendered first in the document so it is the first tab stop. While hidden it stays in the
+    accessibility tree (never removed or hidden from it). The target does not need to be focusable by Tab: the component
+    makes it focusable by script only, so it does not add a tab stop to the page. After activation the next Tab continues
+    from inside the target. Revealed, it is drawn above the page content (layer.overlay) at the top start corner of the
+    viewport, mirrored in right-to-left layouts.
+
+invariants:
+  - id: link-role-and-name
+    rule: The link has the link role and the label (or the localized Skip to main content) as its name.
+  - id: hidden-until-focused
+    rule: The link is not visible until it receives focus, stays in the accessibility tree while hidden and is hidden again when focus leaves it.
+  - id: revealed-in-view
+    rule: While focused the link is visible inside the viewport.
+  - id: moves-focus
+    rule: Activating the link moves focus to the target (not only the scroll position) and calls onSkip once.
+    rationale: Scrolling without moving focus sends the next Tab back to the header.
+  - id: no-extra-tab-stop
+    rule: Making the target focusable never adds it to the tab order.
+    verifiedBy: review
+  - id: first-tab-stop
+    rule: The skip link is the first focusable element of the page.
+    verifiedBy: review
+
+mustNot:
+  - Hide the link with display none, hidden from the accessibility tree or off-screen without revealing on focus.
+  - Only scroll to the target without moving focus to it.
+  - Give the target a place in the tab order to make it focusable.
+  - Place the skip link after the header or navigation it is meant to bypass.
+  - Point it at anything other than the start of the main content (or another landmark its label names).
+
+fixture:
+  description: A page with the skip link first, a header link after it and a main content region with a heading and a link.
+  parts:
+    headerLink: Link "Home" in the header after the skip link.
+    main: Main content region with the identifier "main" (not focusable by Tab on its own) and the heading "Orders".
+    mainLink: Link "New order" inside the main content.
+
+platforms:
+  react:
+    element: a
+    notes: href "#target"; on activation the target gets tabindex -1 (only if it has none) and focus({ preventScroll false }). Rendered as the first child of body or the app root.
+  angular:
+    notes: An anchor with href "#target" and a click handler that focuses the target (tabindex -1); works with the router's fragment handling disabled for this link.
+  react-native:
+    notes: Not used on iOS and Android. On React Native for Web it is the web link above.
+  swiftui:
+    notes: Not used; VoiceOver users jump by headings (rotor) and the AppShell carries the structure.
+  compose:
+    notes: Not used; TalkBack users jump by headings and the AppShell carries the structure.
+  figma:
+    componentSetName: SkipLink
+    stateAxis: [focusVisible]
+    textProps: [label]
+    unsupportedProps: [target]
+    notes: Drawn only in its revealed (focused) state.
+
+conformance:
+  - id: hidden-until-focused
+    title: The link is hidden but present until Tab reaches it, then visible inside the viewport.
+    covers: [link-role-and-name, hidden-until-focused, revealed-in-view]
+    given: { target: main }
+    platforms: { exclude: [figma, swiftui, compose, react-native], reason: Skip links are a web pattern; native apps jump by headings. }
+    steps:
+      - { do: render }
+      - { expect: present, target: link, value: true }
+      - { expect: visible, target: link, value: false }
+      - { expect: role, target: link, value: link }
+      - { expect: accessibleName, target: link, value: Skip to main content }
+      - { do: tab }
+      - { expect: focused, target: link }
+      - { expect: visible, target: link, value: true }
+      - { expect: geometry, target: link, relation: inside, of: viewport }
+
+  - id: hides-on-leave
+    title: The link hides again when focus moves on.
+    covers: [hidden-until-focused]
+    given: { target: main }
+    platforms: { exclude: [figma, swiftui, compose, react-native], reason: Web pattern. }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { do: tab }
+      - { expect: focused, target: headerLink }
+      - { expect: visible, target: link, value: false }
+
+  - id: moves-focus
+    title: Enter moves focus to the main content and the next Tab continues inside it.
+    covers: [moves-focus]
+    given: { target: main, label: Skip to orders }
+    platforms: { exclude: [figma, swiftui, compose, react-native], reason: Web pattern. }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: accessibleName, target: link, value: Skip to orders }
+      - { do: keyDown, key: Enter }
+      - { expect: event, name: onSkip, times: 1 }
+      - { expect: focused, target: main }
+      - { do: tab }
+      - { expect: focused, target: mainLink }
+
+  - id: tokens
+    title: The revealed link has the default background, the link color and the focus ring (also applies to Figma).
+    given: { target: main }
+    platforms: { exclude: [swiftui, compose, react-native], reason: Web pattern. }
+    steps:
+      - { do: render }
+      - { expect: style, target: link, property: background, value: "{color.bg.default}" }
+      - { expect: style, target: link, property: foreground, value: "{color.intent.primary.ghost.fg}" }

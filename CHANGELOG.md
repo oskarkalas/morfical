@@ -11,6 +11,29 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ## [Unreleased]
 
+### Added
+
+- Specs for D5: ACT-10 CopyButton, FBK-02 Banner, FBK-11 EmptyState, FBK-12 ErrorState, NAV-16 SkipLink, NAV-18
+  BackButton, NAV-10 NavItem, NAV-08 Stepper, NAV-07 Pagination, LAY-03 Section and SYS-03 ErrorBoundary, all with
+  guardrails (◐ in the catalog). New abstract roles `navigation` and `region` and the state `current` in the schema
+  vocabulary, translated in every code profile and described in `docs/component-spec.md`. New abstract icons `copy`
+  (CopyButton) and `inbox` (EmptyState's default picture) in the vendored set.
+- Prop type `list` with `items: string | integer` in the component schema: an ordered list of values, typed as a
+  read-only array in every contract (`readonly string[]`, Kotlin `List<String>`, Swift `[String]`, OpenUI `array`).
+  The validator checks list defaults and `given` values and allows only a null test in conditions. Described in
+  `docs/component-spec.md` (Prop types). Author's decision 2026-12-15.
+- Keyword property `textAlign` (`start`, `center`, `end`) for lines of text in a part, mapped to `text-align` on the
+  web, `textAlign` on React Native (end as right, mirrored in RTL), `TextAlign` in Compose and a style field in SwiftUI.
+
+### Changed
+
+- SEL-08 Listbox 0.3.0 (`selectedKeys`, `defaultSelectedKeys`), SEL-02 CheckboxGroup 0.2.0 and ACT-05 ToggleGroup
+  0.2.0 (`value`, `defaultValue`) and BHV-09 CollectionSelection 0.3.0 (`selectedKeys`, `defaultSelectedKeys`,
+  `disabledKeys`) type their lists as `list` instead of `string`. Angular drops its space-separated keys; the
+  implementations on every target are regenerated against the new contracts.
+- Icon paths for Compose (`nodePath` in `tools/generate/icons.mjs`) also convert `rect` (with rounded corners),
+  `polyline`, `polygon` and `ellipse`, which the new icons use.
+
 ## [0.3.2] - 2026-12-15
 
 ### Added

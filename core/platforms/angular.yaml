@@ -35,10 +35,13 @@ semantics:
     separator: separator
     group: group
     article: article
+    navigation: navigation
+    region: region
     none: generic
   states:
     busy: aria-busy
     checked: aria-checked
+    current: aria-current
     disabled: aria-disabled
     expanded: aria-expanded
     hidden: aria-hidden

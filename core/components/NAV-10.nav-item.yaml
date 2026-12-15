@@ -1,0 +1,374 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: NAV-10
+name: NavItem
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: A navigation link in a top bar or a side navigation, with a current state, an optional icon and a count badge.
+description: >
+  One destination in app navigation (TopBar, SideNav, BottomNav and NavigationMenu compose it later). It is a Link
+  (TYP-05): it navigates to href, Enter activates it and Space does not. The item that stands for where the user is
+  carries the current state, shown by an indicator (an underline in a row, a bar at the start in a column) besides
+  color. The orientation says where it sits: horizontal in a bar, vertical in a side list, where it fills the width.
+  A count (unread messages) is a Badge (DAT-03) after the label. Links in running text are Link; switching views
+  inside one page is Tabs (NAV-05).
+rationale: Every navigation surface announces the current destination the same way and never relies on color for it, so the item owns the current state, its indicator and the link contract instead of each bar inventing them.
+
+dependsOn:
+  - TYP-05   # Link – link role, Enter only, href
+  - PRI-15   # Icon – leading icon
+  - DAT-03   # Badge – count
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-04   # Sizing
+  - FND-05   # Radius
+  - FND-06   # Border
+  - FND-08   # Opacity
+  - FND-09   # Motion
+  - FND-16   # Focus ring
+
+anatomy:
+  root:
+    role: control
+    composes: TYP-05
+    description: The link to the destination.
+    change: fixed
+    rationale: The item is a link; its role and Enter-only activation come from Link.
+  icon:
+    role: icon
+    composes: PRI-15
+    a11yHidden: true
+    description: Leading icon. Decorative, the label carries the meaning.
+    presentWhen: { icon: { not: null } }
+  label:
+    role: text
+    description: The destination name.
+  badge:
+    role: text
+    composes: DAT-03
+    description: Count after the label (unread items), read as part of the name.
+    presentWhen: { count: { not: null } }
+  indicator:
+    role: decoration
+    description: Marks the current item besides color, an underline in a row and a bar at the start edge in a column.
+    presentWhen: { current: true }
+    change: fixed
+    rationale: The current state must not be told by color alone (WCAG 1.4.1).
+
+props:
+  label:
+    type: string
+    required: true
+    change: fixed
+    rationale: The label is the accessible name; an icon-only item would need its own name contract.
+    description: Destination name, visible and the accessible name.
+  href:
+    type: string
+    required: true
+    description: Destination (URL or a path in the app).
+  current:
+    type: boolean
+    default: false
+    change: fixed
+    rationale: The current state is part of the navigation accessibility contract.
+    description: This item is where the user is. The parent (router or navigation surface) decides it; the item never sets it itself.
+  icon:
+    type: icon
+    default: null
+  count:
+    type: integer
+    default: null
+    description: A count shown as a Badge after the label (capped like Badge, 99+).
+  orientation:
+    type: enum
+    values: [horizontal, vertical]
+    default: horizontal
+    description: horizontal = in a bar (hugs its content, underline indicator), vertical = in a side list (fills the width, bar indicator at the start).
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+  disabled:
+    type: boolean
+    default: false
+    description: The destination is not available. The item stays visible, cannot be activated and drops out of the tab order.
+
+events:
+  onPress:
+    description: The item was activated. Navigation to href happens as with Link (the router may take it over).
+    payload: { pointerType: pointerType }
+    suppressedWhen: { disabled: true }
+    change: fixed
+
+variants:
+  axes: [orientation, size]
+
+states:
+  hover:
+    from: PRI-12
+    priority: 10
+  focusVisible:
+    from: PRI-12
+    priority: 15
+  pressed:
+    from: PRI-12
+    priority: 20
+  current:
+    when: { current: true }
+    priority: 30
+    change: fixed
+  currentVertical:
+    when: { $state: current, orientation: vertical }
+    priority: 31
+  disabled:
+    when: { disabled: true }
+    priority: 40
+    suppresses: [hover, pressed, focusVisible]
+    change: fixed
+
+visual:
+  base:
+    root:
+      foreground: "{color.fg.muted}"
+      background: "{color.intent.neutral.ghost.bg}"
+      typography: "{typography.label.$size}"
+      height: "{size.control.$size.height}"
+      paddingX: "{space.control.$size.paddingX}"
+      gap: "{space.control.$size.gap}"
+      radius: "{radius.control.$size}"
+      textDecoration: none
+      transition: "{motion.transition.fast}"
+      direction: horizontal
+      align: center
+      width: hug
+    icon:
+      iconSize: "{size.icon.$size}"
+    badge:
+      typography: "{typography.label.sm}"
+    indicator:
+      background: "{color.intent.primary.solid.bg}"
+      height: "{border.width.thick}"
+      width: fill
+  variants:
+    - when: { orientation: vertical }
+      parts:
+        root:
+          width: fill
+          justify: start
+        indicator:
+          width: "{border.width.thick}"
+          height: fill
+  states:
+    hover:
+      root:
+        foreground: "{color.fg.default}"
+        background: "{color.intent.neutral.ghost.bgHover}"
+    pressed:
+      root:
+        background: "{color.intent.neutral.ghost.bgPressed}"
+    focusVisible:
+      root:
+        focusRing: "{focus.ring.default}"
+    current:
+      root:
+        foreground: "{color.fg.default}"
+    currentVertical:
+      root:
+        background: "{color.intent.primary.soft.bg}"
+        foreground: "{color.intent.primary.soft.fg}"
+    disabled:
+      root:
+        opacity: "{opacity.disabled}"
+
+behaviors:
+  - id: BHV-01
+    description: Press, hover and focus through Link (Pressable).
+
+a11y:
+  role: link
+  accessibleName:
+    required: true
+    sources: [label, count]
+  focus:
+    focusable: true
+    skipWhen: { disabled: true }
+    indicator: "{focus.ring.default}"
+  keyboard:
+    - keys: [Enter]
+      action: Follows the link (onPress). Space does not activate a link.
+      when: { disabled: false }
+  attributes:
+    - name: current
+      value: true
+      when: { current: true }
+    - name: disabled
+      value: true
+      when: { disabled: true }
+  minTargetSize: "{size.target.min}"
+  notes: >
+    The accessible name is the label followed by the badge text ("Inbox 3"); the icon is decorative. The current item
+    carries the current state (announced as the current page), the others carry none. The indicator is the non-color
+    cue for sighted users. A disabled item is announced as unavailable and does not navigate.
+
+invariants:
+  - id: link-role-and-name
+    rule: The role is link and the accessible name is the label, followed by the badge text when a count is set.
+  - id: enter-only
+    rule: Enter activates the item, Space does not.
+  - id: current-announced
+    rule: Only an item with current set carries the current state; others carry none.
+  - id: current-not-color-only
+    rule: The current item shows the indicator, so the state is never told by color alone.
+    rationale: WCAG 1.4.1, and a muted versus default foreground is too weak a cue.
+  - id: parent-decides-current
+    rule: Activating an item never sets current on it; the parent moves current when the destination changes.
+    rationale: Only the router knows where the user ended up (a guard may cancel navigation).
+  - id: disabled
+    rule: A disabled item does not fire onPress, does not navigate and is skipped by Tab.
+  - id: orientation-layout
+    rule: A vertical item fills the width of its list and its indicator is a bar at the start edge; a horizontal item hugs its content with an underline.
+
+mustNot:
+  - Set current on the item from inside after a press; the parent decides it.
+  - Mark the current item by color alone or drop the indicator.
+  - Use NavItem for an action that does not navigate. That is a Button (ACT-01).
+  - Put the icon into the accessible name or render an icon-only item without a label.
+  - Use NavItem inside running text (that is Link) or to switch views within one page (that is Tabs).
+
+fixture:
+  description: A NavItem and a focusable element after it.
+  parts:
+    after: Focusable element after the item.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: useLink }
+    element: a
+    notes: current → aria-current="page". disabled → aria-disabled="true", no href, tabIndex -1. Router through RouterProvider like Link.
+  angular:
+    notes: Attribute selector on an a element (routerLink works on the host). current → aria-current="page"; the router's active-link state may feed current from the parent.
+  react-native:
+    notes: Pressable with role link; current is carried as selected (profile). Navigation through the app's router in onPress.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Button / NavigationLink with .accessibilityAddTraits([.isLink]) and .isSelected when current" }
+    notes: In a sidebar List the system selection highlight may draw the current row; the indicator bar still shows.
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "Row with Modifier.clickable + semantics { selected = current }" }
+    notes: Compose has no link role (profile); current is carried as selected.
+  figma:
+    componentSetName: NavItem
+    stateAxis: [hover, pressed, focusVisible, current, disabled]
+    textProps: [label]
+    instanceSwapProps: [icon]
+    unsupportedProps: [href, count]
+
+conformance:
+  - id: role-and-name
+    title: The item is a link named by its label.
+    covers: [link-role-and-name, current-announced]
+    given: { label: Projects, href: /projects }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, value: link }
+      - { expect: accessibleName, value: Projects }
+      - { expect: state, name: current, active: false }
+      - { expect: present, target: indicator, value: false }
+
+  - id: name-with-count
+    title: The badge count is part of the accessible name, the icon is not.
+    covers: [link-role-and-name]
+    given: { label: Inbox, href: /inbox, icon: info, count: 3 }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: present, target: badge, value: true }
+      - { expect: present, target: icon, value: true }
+      - { expect: accessibleName, value: Inbox 3 }
+
+  - id: current
+    title: The current item carries the current state and shows the indicator.
+    covers: [current-announced, current-not-color-only]
+    given: { label: Projects, href: /projects, current: true }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: attribute, name: current, value: true }
+      - { expect: state, name: current, active: true }
+      - { expect: present, target: indicator, value: true }
+
+  - id: press-keeps-current
+    title: A press fires onPress once and does not make the item current.
+    covers: [parent-decides-current]
+    given: { label: Projects, href: /projects }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press }
+      - { expect: event, name: onPress, times: 1 }
+      - { expect: state, name: current, active: false }
+      - { do: setProps, props: { current: true } }
+      - { expect: attribute, name: current, value: true }
+
+  - id: enter-not-space
+    title: Enter activates the item, Space does not.
+    covers: [enter-only]
+    given: { label: Projects, href: /projects }
+    platforms: { exclude: [figma, swiftui], reason: On iOS Space also activates a link from the keyboard (system behavior). }
+    steps:
+      - { do: render }
+      - { do: focus }
+      - { do: keyDown, key: Space }
+      - { expect: event, name: onPress, times: 0 }
+      - { do: keyDown, key: Enter }
+      - { expect: event, name: onPress, times: 1 }
+
+  - id: disabled
+    title: A disabled item cannot be activated and Tab skips it.
+    covers: [disabled]
+    given: { label: Projects, href: /projects, disabled: true }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: attribute, name: disabled, value: true }
+      - { do: press }
+      - { expect: event, name: onPress, times: 0 }
+      - { do: tab }
+      - { expect: focused, value: false }
+
+  - id: focus-ring
+    title: Keyboard focus shows the focus ring.
+    given: { label: Projects, href: /projects }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: state, name: focusVisible, active: true }
+      - { expect: style, property: focusRing, value: "{focus.ring.default}" }
+
+  - id: vertical-current-tokens
+    title: A current vertical item fills the width with the primary soft surface (also applies to Figma).
+    covers: [orientation-layout]
+    given: { label: Projects, href: /projects, current: true, orientation: vertical }
+    steps:
+      - { do: render }
+      - { expect: style, property: width, value: fill }
+      - { expect: style, property: background, value: "{color.intent.primary.soft.bg}" }
+      - { expect: style, target: indicator, property: height, value: fill }
+
+  - id: horizontal-tokens
+    title: A horizontal item hugs its content with the label typography and an underline indicator (also applies to Figma).
+    covers: [orientation-layout]
+    given: { label: Projects, href: /projects, current: true, size: md }
+    steps:
+      - { do: render }
+      - { expect: style, property: width, value: hug }
+      - { expect: style, property: typography, value: "{typography.label.md}" }
+      - { expect: style, target: indicator, property: height, value: "{border.width.thick}" }
+      - { expect: style, target: indicator, property: background, value: "{color.intent.primary.solid.bg}" }

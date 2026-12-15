@@ -192,7 +192,7 @@ exports the Morphical reference components. This is the openuispec.org format, n
 `--name` and `--version`; an `--out` ending in `.json` writes `openui.json`.
 
 The export is **lossy**: OpenUI describes only components and their props. Each prop keeps its type, description,
-default, allowed values and whether it is required (`enum` becomes `string` with `enum`, `integer` becomes `number`,
+default, allowed values and whether it is required (`enum` becomes `string` with `enum`, `integer` becomes `number`, `list` an `array` with `items`,
 `icon` an icon name string, slots `node`), events become props of type `function`, and `example` shows the component
 with its required props. Anatomy, states, variants, accessibility, invariants, visual and conformance scenarios stay
 only in the manifests, which remain the source of truth. The file is regenerated each time: do not edit it by hand.

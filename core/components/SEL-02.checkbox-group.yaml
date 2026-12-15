@@ -3,7 +3,7 @@ specVersion: "0.3"
 id: SEL-02
 name: CheckboxGroup
 kind: component
-version: 0.1.0
+version: 0.2.0
 phase: "1"
 status: draft
 summary: A named group of Checkboxes whose checked values form one list value, with a legend, helper text and a group error.
@@ -49,11 +49,13 @@ props:
     required: true
     description: The Checkboxes (SEL-01), each with a value. Other content does not belong in the group.
   value:
-    type: string
+    type: list
+    items: string
     description: Controlled list of checked values, in the order of the children.
     controllable: { defaultProp: defaultValue, changeEvent: onValueChange }
   defaultValue:
-    type: string
+    type: list
+    items: string
     description: Initially checked values (a list). Without it nothing is checked.
   orientation:
     type: enum

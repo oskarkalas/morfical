@@ -2,7 +2,7 @@
 specVersion: "0.3"
 id: BHV-09
 name: CollectionSelection
-version: 0.2.0
+version: 0.3.0
 phase: MVP
 status: draft
 summary: A collection model with keys and selection of one, several or a range of items, including disabled keys.
@@ -21,14 +21,17 @@ options:
     default: single
     change: fixed
   selectedKeys:
-    type: string
+    type: list
+    items: string
     description: Controlled selection, a list of keys.
     controllable: { defaultProp: defaultSelectedKeys, changeEvent: onSelectionChange }
   defaultSelectedKeys:
-    type: string
+    type: list
+    items: string
     description: Initial selection, a list of keys.
   disabledKeys:
-    type: string
+    type: list
+    items: string
     description: A list of keys that cannot be selected or navigated to.
   disallowEmptySelection:
     type: boolean

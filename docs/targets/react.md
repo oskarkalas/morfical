@@ -74,6 +74,7 @@ with `adapters: [name]` plugs them in.
 | `opacity`, `shadow` | `opacity`, `box-shadow` |
 | `focusRing` | `outline` (style, color, width) + `outline-offset` |
 | `transition` | `transition-*` for colors, opacity and shadow |
+| `textAlign` | `text-align` |
 | `textDecoration` | `text-decoration-line` |
 | `direction`, `align`, `justify`, `wrap` | `flex-direction`, `align-items`, `justify-content`, `flex-wrap` |
 

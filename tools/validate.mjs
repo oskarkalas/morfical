@@ -153,6 +153,7 @@ function checkInternal(f, s, kind) {
     if (t === 'enum') return props[p].values.includes(v);
     if (t === 'boolean') return typeof v === 'boolean';
     if (t === 'number' || t === 'integer') return typeof v === 'number';
+    if (t === 'list') return Array.isArray(v) && v.every((x) => (props[p].items === 'integer' ? Number.isInteger(x) : typeof x === 'string'));
     if (t === 'node') return !isBhv && (typeof v !== 'string' || isTarget(v) || true);
     return true;
   };
@@ -161,6 +162,7 @@ function checkInternal(f, s, kind) {
     for (const [k, v] of Object.entries(c)) {
       if (k === '$state') { for (const st of [].concat(v)) if (!isState(st)) err(f, `${where}: unknown state ${st}`); continue; }
       if (!isProp(k)) { err(f, `${where}: unknown ${isBhv ? 'option' : 'prop'} ${k}`); continue; }
+      if (props[k].type === 'list' && !(v === null || (v && typeof v === 'object' && 'not' in v && v.not === null))) { err(f, `${where}: a list prop ${k} can only be tested for null`); continue; }
       for (const x of v && typeof v === 'object' ? [].concat(v.in ?? v.not) : [v]) if (!propValueOk(k, x)) err(f, `${where}: ${k} cannot have the value ${JSON.stringify(x)}`);
     }
   };

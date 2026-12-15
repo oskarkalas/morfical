@@ -36,11 +36,14 @@ semantics:
     separator: { na: "A separator in Compose is purely visual." }
     group: { na: "Android has no group role, semantics are merged (mergeDescendants)." }
     article: { na: "Android has no article role." }
+    navigation: { na: "Android has no navigation landmark; the items are links or buttons in a regular container." }
+    region: { na: "Android has no region landmark; the heading of the section carries the structure (heading navigation)." }
     none: NoRole
   states:
     disabled: Disabled
     selected: Selected
     checked: ToggleableState
+    current: Selected   # Android has no current state; the current item carries selected
     pressed: ToggleableState   # a toggleable button (Modifier.toggleable with Role.Button)
     expanded: Expanded
     hidden: HideFromAccessibility

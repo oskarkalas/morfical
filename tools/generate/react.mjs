@@ -93,6 +93,8 @@ export function styleDecls(prop, value, { forTest = false } = {}) {
       return tok ? [['--mf-motion-distance', v()]] : [];
     case 'textDecoration':
       return [['text-decoration-line', value]];
+    case 'textAlign':
+      return [['text-align', value]];
     case 'direction':
       return [['flex-direction', value === 'vertical' ? 'column' : 'row']];
     case 'align':
@@ -296,6 +298,7 @@ function propTsBase(p) {
     case 'boolean': return 'boolean';
     case 'string': return 'string';
     case 'number': case 'integer': return 'number';
+    case 'list': return `readonly ${p.items === 'integer' ? 'number' : 'string'}[]`;
     case 'node': return 'ReactNode';
     case 'icon': return p.required ? 'IconName' : 'IconName | null';
     default: return 'unknown';

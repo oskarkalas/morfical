@@ -1,0 +1,419 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: NAV-07
+name: Pagination
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Navigation between pages of a result set, with previous and next buttons, page numbers with gaps and an optional page size select.
+description: >
+  For lists and tables split into pages. The app gives the page count and holds the current page (controlled or not);
+  the component shows previous and next buttons, the first and last pages (boundaryCount), the pages around the
+  current one (siblingCount) and an ellipsis for every gap. The current page carries the current state. Previous is
+  disabled on the first page and next on the last one. An optional Select (SEL-05) changes the page size; the app
+  recomputes the page count. In this version the page items are buttons that report the page; pages as links (a URL
+  per page, for search engines) come as a minor version. Loading more on scroll is infinite loading (BHV-21, phase 2).
+rationale: Paging has to be one landmark with the same names, the same current-page announcement and the same gap rule on every platform, so long result sets are navigable without a pointer and without counting buttons.
+
+dependsOn:
+  - ACT-01   # Button – previous, next and page items
+  - SEL-05   # Select – page size
+  - PRI-15   # Icon – chevrons in previous and next
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-04   # Sizing
+  - FND-05   # Radius
+
+anatomy:
+  root:
+    role: container
+    description: The navigation landmark around the controls.
+    change: fixed
+    rationale: Paging is a navigation landmark named by label.
+  previous:
+    role: control
+    composes: ACT-01
+    description: Button "Previous" with a chevronLeft leading icon.
+  pages:
+    role: container
+    description: Row of page items and gaps.
+  page:
+    parent: pages
+    role: control
+    composes: ACT-01
+    repeat: true
+    description: >
+      A page number button: the visible text is the number, the accessible name comes from pageLabel ("Page 3"). The
+      first and last pages are always shown.
+    change: fixed
+    rationale: >
+      Each page item is a button that carries the current state when it is the current page. Its name is wider than
+      Button's label rule (name = text) on purpose: a bare "3" says nothing out of context, and the visible number is
+      still part of the name.
+  ellipsis:
+    parent: pages
+    role: decoration
+    repeat: true
+    a11yHidden: true
+    description: The text "…" in place of a gap of hidden pages. Not focusable, hidden from screen readers.
+  next:
+    role: control
+    composes: ACT-01
+    description: Button "Next" with a chevronRight trailing icon.
+  pageSize:
+    role: control
+    composes: SEL-05
+    description: Select of the page size, after the page items.
+    presentWhen: { pageSizeOptions: { not: null } }
+
+props:
+  pageCount:
+    type: integer
+    required: true
+    description: Number of pages (at least 1). The app computes it from the item count and the page size.
+  page:
+    type: integer
+    description: Current page, counted from 1 (controlled state).
+    controllable: { defaultProp: defaultPage, changeEvent: onPageChange }
+  defaultPage:
+    type: integer
+    default: 1
+    description: Initial page when uncontrolled.
+  siblingCount:
+    type: integer
+    default: 1
+    description: Pages shown on each side of the current page.
+  boundaryCount:
+    type: integer
+    default: 1
+    description: Pages always shown at the start and at the end.
+  label:
+    type: string
+    default: Pagination
+    description: Accessible name of the navigation landmark (localized by the app; name it by content when a page has several).
+  pageLabel:
+    type: string
+    default: Page {page}
+    description: >
+      Accessible name of a page item (localized by the app); {page} is replaced with the page number, which must stay
+      in the name.
+    change: fixed
+    rationale: Speech input users say the visible number, so the name always contains it.
+  previousLabel:
+    type: string
+    default: Previous
+    description: Text and name of the previous button (localized by the app).
+  nextLabel:
+    type: string
+    default: Next
+    description: Text and name of the next button (localized by the app).
+  pageSize:
+    type: integer
+    description: Current page size (controlled state), shown in the page size select.
+    controllable: { defaultProp: defaultPageSize, changeEvent: onPageSizeChange }
+  defaultPageSize:
+    type: integer
+    description: Initial page size when uncontrolled. Without it, the first of pageSizeOptions.
+  pageSizeOptions:
+    type: list
+    items: integer
+    default: null
+    description: >
+      The page sizes offered, in order (10, 20, 50). Without it there is no page size select.
+  pageSizeLabel:
+    type: string
+    default: Items per page
+    description: Label of the page size select (localized by the app).
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+    description: Passed to every button and to the select.
+  disabled:
+    type: boolean
+    default: false
+    description: Disables every control (while the next page loads, for example).
+
+events:
+  onPageChange:
+    description: The user asked for another page (previous, next or a page item). Not fired for the current page.
+    payload: { page: integer }
+    suppressedWhen: { disabled: true }
+    change: fixed
+  onPageSizeChange:
+    description: The user chose another page size. The app recomputes pageCount and usually returns to page 1.
+    payload: { pageSize: integer }
+    suppressedWhen: { disabled: true }
+
+variants:
+  axes: [size]
+
+states:
+  current:
+    from: NAV-07
+    priority: 30
+    description: The page item is the current page.
+    change: fixed
+  disabled:
+    when: { disabled: true }
+    priority: 40
+
+visual:
+  base:
+    root:
+      direction: horizontal
+      gap: "{space.inline.md}"
+      align: center
+      wrap: wrap
+      width: hug
+    pages:
+      direction: horizontal
+      gap: "{space.1}"
+      align: center
+    page:
+      minWidth: "{size.control.$size.height}"
+      background: "{color.intent.neutral.ghost.bg}"
+      foreground: "{color.intent.neutral.ghost.fg}"
+      typography: "{typography.label.$size}"
+      justify: center
+    ellipsis:
+      foreground: "{color.fg.muted}"
+      typography: "{typography.label.$size}"
+      minWidth: "{size.control.$size.height}"
+      justify: center
+  states:
+    current:
+      page:
+        background: "{color.intent.primary.soft.bg}"
+        foreground: "{color.intent.primary.soft.fg}"
+    disabled:
+      root:
+        opacity: "{opacity.disabled}"
+
+a11y:
+  role: navigation
+  accessibleName:
+    required: false   # label defaults to the localized "Pagination", like CloseButton
+    sources: [label]
+  focus:
+    focusable: true
+    skipWhen: { disabled: true }
+    indicator: "{focus.ring.default}"
+  keyboard:
+    - keys: [Tab]
+      action: Moves through previous, the page items, next and the page size select in order; a disabled button is skipped.
+    - keys: [Enter, Space]
+      action: Activates the focused button (Button contract).
+  attributes:
+    - name: current
+      value: true
+      target: page
+      when: { $state: current }
+  notes: >
+    The root is a navigation landmark named by label. Each page item is a button named by pageLabel ("Page 3") and the
+    current page carries the current state, so it is announced as "Page 3, current page" inside the "Pagination" navigation. The
+    ellipsis is hidden. Previous and next keep their names when disabled. After a press, focus stays on the pressed
+    control; when it becomes disabled (next on the last page) focus moves to the current page item instead of being lost.
+
+invariants:
+  - id: landmark
+    rule: The root is a navigation landmark named by label; previous, next and the page items are buttons.
+  - id: page-name
+    rule: A page item shows its number and is named by pageLabel with the number in it ("Page 3").
+  - id: one-current
+    rule: Exactly the page item of the current page carries the current state.
+  - id: edges-disabled
+    rule: Previous is disabled on the first page and next on the last page; a press on them then fires nothing.
+  - id: page-change
+    rule: Previous, next and a page item fire onPageChange with the requested page; the current page item fires nothing.
+  - id: gaps
+    rule: >
+      The first and last boundaryCount pages and siblingCount pages on each side of the current page are shown; a gap
+      of hidden pages is shown as one ellipsis; when every page fits (pageCount at most 2 × boundaryCount + 2 ×
+      siblingCount + 3) there is no ellipsis.
+    rationale: The item count stays constant while paging, so the controls do not jump under the pointer.
+  - id: ellipsis-hidden
+    rule: The ellipsis is hidden from screen readers and is not a focus stop.
+  - id: controlled-from-outside
+    rule: A controlled page only reports onPageChange and changes only when page changes from outside.
+  - id: page-size-optional
+    rule: The page size select is present only with pageSizeOptions.
+  - id: page-size-select
+    rule: The page size select is a Select labeled by pageSizeLabel, offering pageSizeOptions in order, and a choice reports onPageSizeChange without changing the page itself.
+    verifiedBy: review
+  - id: focus-kept
+    rule: After a press focus stays on the pressed control, or moves to the current page item when that control became disabled.
+    verifiedBy: review
+  - id: disabled
+    rule: A disabled pagination fires no events.
+
+mustNot:
+  - Compute the page count or slice the data; the app owns the data and passes pageCount.
+  - Make the ellipsis focusable or pressable.
+  - Hide previous or next on the edges instead of disabling them; the layout must not jump.
+  - Announce the current page by color alone; it carries the current state.
+  - Use Pagination for steps of a process (that is Stepper) or for loading more on scroll.
+
+fixture:
+  description: Pagination with a focusable element after it.
+  parts:
+    after: Focusable element after the pagination.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useButton for the items (through Button), Select (SEL-05) for the page size" }
+    element: nav
+    notes: nav with aria-label from label; pages in a ul/li list; current → aria-current="page"; ellipsis aria-hidden.
+  angular:
+    notes: Host is a nav element (attribute selector or host role navigation); pageSizeOptions as an input array.
+  react-native:
+    notes: View with role navigation (profile) and the label; current is carried as selected. pageSizeOptions as a number array.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "HStack of Buttons (ACT-01) with .isSelected on the current page and a Picker for the page size" }
+    notes: "iOS has no navigation landmark (profile); the container gets the label with .accessibilityElement(children: .contain)."
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "Row of Buttons (ACT-01), semantics { selected = true } on the current page" }
+  figma:
+    componentSetName: Pagination
+    unsupportedProps: [page, defaultPage, pageSize, defaultPageSize, pageSizeOptions, label, pageLabel, siblingCount, boundaryCount]
+    notes: A composed frame of Button instances (previous, pages 1 2 3 … 10, next); the current page item uses the current state style.
+
+conformance:
+  - id: landmark-and-first-page
+    title: The navigation is named, page 1 is current and previous is disabled.
+    covers: [landmark, page-name, one-current, edges-disabled]
+    given: { pageCount: 5 }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, value: navigation }
+      - { expect: accessibleName, value: Pagination }
+      - { expect: role, target: page, value: button }
+      - { expect: accessibleName, target: page, value: Page 1 }
+      - { expect: attribute, target: page, name: current, value: true }
+      - { expect: attribute, target: previous, name: disabled, value: true }
+      - { do: press, target: previous }
+      - { expect: event, name: onPageChange, times: 0 }
+
+  - id: next
+    title: Next moves to page 2 and enables previous.
+    covers: [page-change, one-current]
+    given: { pageCount: 5 }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: next }
+      - { expect: event, name: onPageChange, times: 1, with: { page: 2 } }
+      - { expect: state, target: page, name: current, active: false }
+      - { expect: attribute, target: previous, name: disabled, value: false }
+      - { do: press, target: previous }
+      - { expect: event, name: onPageChange, times: 2, with: { page: 1 } }
+      - { expect: attribute, target: page, name: current, value: true }
+
+  - id: page-item
+    title: A page item requests its page, the current page item requests nothing.
+    covers: [page-change]
+    given: { pageCount: 5, defaultPage: 3 }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: page }
+      - { expect: event, name: onPageChange, times: 1, with: { page: 1 } }
+      - { expect: attribute, target: page, name: current, value: true }
+      - { do: press, target: page }
+      - { expect: event, name: onPageChange, times: 1 }
+
+  - id: keyboard
+    title: Enter on the focused next button changes the page and keeps focus on it.
+    covers: [page-change]
+    given: { pageCount: 5 }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: next }
+      - { do: keyDown, key: Enter }
+      - { expect: event, name: onPageChange, times: 1, with: { page: 2 } }
+      - { expect: focused, target: next }
+
+  - id: last-page
+    title: On the last page next is disabled and fires nothing.
+    covers: [edges-disabled]
+    given: { pageCount: 5, page: 5 }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: attribute, target: next, name: disabled, value: true }
+      - { do: press, target: next }
+      - { expect: event, name: onPageChange, times: 0 }
+
+  - id: controlled
+    title: A controlled page changes only from outside.
+    covers: [controlled-from-outside]
+    given: { pageCount: 5, page: 1 }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: next }
+      - { expect: event, name: onPageChange, times: 1, with: { page: 2 } }
+      - { expect: attribute, target: page, name: current, value: true }
+      - { do: setProps, props: { page: 2 } }
+      - { expect: state, target: page, name: current, active: false }
+
+  - id: gaps
+    title: A gap shows an ellipsis that is hidden from screen readers; when all pages fit there is none.
+    covers: [gaps, ellipsis-hidden]
+    given: { pageCount: 10 }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: present, target: ellipsis, value: true }
+      - { expect: attribute, target: ellipsis, name: hidden, value: true }
+      - { do: setProps, props: { pageCount: 7 } }
+      - { expect: present, target: ellipsis, value: false }
+
+  - id: sibling-count
+    title: More siblings make room for every page of a short range.
+    covers: [gaps]
+    given: { pageCount: 8 }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: present, target: ellipsis, value: true }
+      - { do: setProps, props: { siblingCount: 2 } }
+      - { expect: present, target: ellipsis, value: false }
+
+  - id: page-size
+    title: The page size select is present only with options.
+    covers: [page-size-optional]
+    given: { pageCount: 5 }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: present, target: pageSize, value: false }
+      - { do: setProps, props: { pageSizeOptions: [10, 20, 50] } }
+      - { expect: present, target: pageSize, value: true }
+
+  - id: disabled
+    title: A disabled pagination fires no events.
+    covers: [disabled]
+    given: { pageCount: 5, disabled: true }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: next }
+      - { do: press, target: page }
+      - { expect: event, name: onPageChange, times: 0 }
+
+  - id: tokens
+    title: The current page uses the primary soft surface (also applies to Figma).
+    given: { pageCount: 5, size: md }
+    steps:
+      - { do: render }
+      - { expect: style, target: page, property: background, value: "{color.intent.primary.soft.bg}" }
+      - { expect: style, target: page, property: minWidth, value: "{size.control.md.height}" }
+      - { expect: style, target: pages, property: gap, value: "{space.1}" }

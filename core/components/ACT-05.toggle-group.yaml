@@ -3,7 +3,7 @@ specVersion: "0.3"
 id: ACT-05
 name: ToggleGroup
 kind: component
-version: 0.1.0
+version: 0.2.0
 phase: "1"
 status: draft
 summary: A set of ToggleButtons with single or multiple selection by value, one tab stop and arrow keys between the buttons.
@@ -50,11 +50,13 @@ props:
     change: fixed
     rationale: Both modes are part of the selection contract the buttons announce.
   value:
-    type: string
+    type: list
+    items: string
     description: Controlled selection, a list of values (one at most in single mode).
     controllable: { defaultProp: defaultValue, changeEvent: onValueChange }
   defaultValue:
-    type: string
+    type: list
+    items: string
     description: Initial selection, a list of values. Without it nothing is selected.
   disallowEmptySelection:
     type: boolean

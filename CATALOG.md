@@ -119,7 +119,7 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | ACT-07 | MenuButton | Button that opens a menu | ACT-01, OVL-04 | 1 | ☐ |
 | ACT-08 | FAB | Floating action button (+ expandable variant) | ACT-01 | 2 | ☐ |
 | ACT-09 | CloseButton | Standardized close button | ACT-02 | MVP | ☑ |
-| ACT-10 | CopyButton | Copies a value with confirmation | ACT-02, BHV-22, OVL-02 | 1 | ☐ |
+| ACT-10 | CopyButton | Copies a value with confirmation | ACT-02, BHV-22, OVL-02 | 1 | ◐ |
 | ACT-11 | Toolbar | Toolbar with roving focus and overflow | ACT-*, BHV-07, BHV-20 | 2 | ☐ |
 | ACT-12 | ActionBar | Contextual action bar (e.g. during bulk selection) | ACT-11 | 2 | ☐ |
 | ACT-13 | ShareButton | Sharing (native share sheet / fallback menu) | ACT-01, OVL-04 | 3 | ☐ |
@@ -210,18 +210,18 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | NAV-04 | BottomNav / TabBar | Bottom navigation (mobile) | NAV-10, DAT-03 | 1 | ☐ |
 | NAV-05 | Tabs | Tabs (line/enclosed/pill), lazy panels (overflow via BHV-20 in phase 2) | BHV-07, BHV-09, PRI-12 | MVP | ☑ |
 | NAV-06 | Breadcrumbs | Breadcrumbs with collapsing | TYP-05, OVL-04 | 1 | ☐ |
-| NAV-07 | Pagination | Pagination (numbers, prev/next, page size) | ACT-01, SEL-05 | 1 | ☐ |
-| NAV-08 | Stepper | Process steps (horizontal/vertical, step state) | PRI-15, TYP-01 | 1 | ☐ |
+| NAV-07 | Pagination | Pagination (numbers, prev/next, page size) | ACT-01, SEL-05 | 1 | ◐ |
+| NAV-08 | Stepper | Process steps (horizontal/vertical, step state) | PRI-15, TYP-01, PRI-14 | 1 | ◐ |
 | NAV-09 | Wizard | Multi-step form with navigation and step validation | NAV-08, FRM-01, ACT-01 | 2 | ☐ |
-| NAV-10 | NavItem / NavLink | Navigation item with active state, icon, badge | TYP-05, PRI-15, DAT-03 | 1 | ☐ |
+| NAV-10 | NavItem / NavLink | Navigation item with active state, icon, badge | TYP-05, PRI-15, DAT-03 | 1 | ◐ |
 | NAV-11 | NavigationMenu | Horizontal menu with dropdown panels | NAV-10, OVL-01 | 2 | ☐ |
 | NAV-12 | MegaMenu | Large dropdown panel with multiple columns | NAV-11, PRI-04 | 3 | ☐ |
 | NAV-13 | Menubar | Desktop menu bar (File, Edit…) | OVL-04, BHV-07 | 3 | ☐ |
 | NAV-14 | TableOfContents | Page table of contents with active section highlighting | NAV-15, TYP-05 | 2 | ☐ |
 | NAV-15 | ScrollSpy / Anchor | Tracking the active section on scroll | – | 2 | ☐ |
-| NAV-16 | SkipLink | "Skip to content" link | TYP-05, PRI-14 | 1 | ☐ |
+| NAV-16 | SkipLink | "Skip to content" link | TYP-05, PRI-14 | 1 | ◐ |
 | NAV-17 | CommandPalette | Global command search (⌘K) | OVL-07, SEL-09, BHV-15 | 2 | ☐ |
-| NAV-18 | BackButton | Back that respects platform conventions | ACT-01 | 1 | ☐ |
+| NAV-18 | BackButton | Back that respects platform conventions | ACT-01 | 1 | ◐ |
 | NAV-19 | LinkList / FooterNav | Grouped links (footer, sitemap) | TYP-05, TYP-09 | 2 | ☐ |
 | NAV-20 | PageHeader | Page title, breadcrumbs, description, actions, tabs | TYP-02, NAV-06, NAV-05, ACT-03 | 1 | ☐ |
 
@@ -249,7 +249,7 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | ID | Component | Description | Depends on | Phase | Status |
 |---|---|---|---|---|---|
 | FBK-01 | Alert / Callout | Inline message (info/success/warning/danger), action, dismiss | PRI-10, PRI-15, ACT-09, TYP-01, FND-01, FND-02, FND-03, FND-05, FND-06 | MVP | ☑ |
-| FBK-02 | Banner | Page-wide announcement bar | FBK-01 | 1 | ☐ |
+| FBK-02 | Banner | Page-wide announcement bar | FBK-01 | 1 | ◐ |
 | FBK-03 | Toast | Temporary notification, queue, position, action, pause on hover | BHV-03, BHV-12, BHV-10, ACT-09 | 1 | ☐ |
 | FBK-04 | Snackbar | Mobile toast variant with a single action | FBK-03 | 2 | ☐ |
 | FBK-05 | ProgressBar | Linear progress (determinate/indeterminate) | FND-01 | 1 | ◐ |
@@ -258,8 +258,8 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | FBK-08 | Spinner | Loading indicator | FND-04, FND-09 | MVP | ☑ |
 | FBK-09 | Skeleton | Content shape placeholder while loading | FND-09 | 1 | ◐ |
 | FBK-10 | LoadingOverlay | Overlay of an area while loading | OVL-06, FBK-08 | 2 | ☐ |
-| FBK-11 | EmptyState | Empty state: `media` slot (default icon, illustration from phase 2), text and action | TYP-02, ACT-01, PRI-15 | 1 | ☐ |
-| FBK-12 | ErrorState | Error state with retry | FBK-11 | 1 | ☐ |
+| FBK-11 | EmptyState | Empty state: `media` slot (default icon, illustration from phase 2), text and action | TYP-02, ACT-01, PRI-15 | 1 | ◐ |
+| FBK-12 | ErrorState | Error state with retry | FBK-11 | 1 | ◐ |
 | FBK-13 | ResultPage | Operation result (success/failure/403/404/500) | FBK-11 | 2 | ☐ |
 | FBK-14 | StatusIndicator / Dot | Colored status dot (online, error, running) | FND-01, PRI-14 | 1 | ◐ |
 | FBK-15 | NotificationCenter | Notification panel/list, unread, actions | OVL-01, DAT-10, DAT-03 | 3 | ☐ |
@@ -338,7 +338,7 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 |---|---|---|---|---|---|
 | LAY-01 | AppShell | App shell: header, sidebar, main, aside, footer | NAV-01, NAV-02, PRI-09 | 1 | ☐ |
 | LAY-02 | Page | Page content with PageHeader and sections | NAV-20, PRI-02 | 1 | ☐ |
-| LAY-03 | Section | Section with title, description and actions | TYP-02, PRI-02 | 1 | ☐ |
+| LAY-03 | Section | Section with title, description and actions | TYP-02, PRI-02 | 1 | ◐ |
 | LAY-04 | SplitView / ResizablePanels | Split panels with resizable size | BHV-18 | 2 | ☐ |
 | LAY-05 | MasterDetail | List + detail (responsive stack on mobile) | LAY-04, DAT-07 | 2 | ☐ |
 | LAY-06 | Sticky | Sticky element (header, action bar) | – | 1 | ◐ |
@@ -400,7 +400,7 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 |---|---|---|---|---|---|
 | SYS-01 | ThemeProvider | Applies tokens and modes (light/dark/brand) | FND-01, FND-02, FND-15 | MVP | ☑ |
 | SYS-02 | LocaleProvider | Language, formats, text direction | BHV-14 | 1 | ☐ |
-| SYS-03 | ErrorBoundary | Error capture with fallback UI | FBK-12 | 1 | ☐ |
+| SYS-03 | ErrorBoundary | Error capture with fallback UI | FBK-12 | 1 | ◐ |
 | SYS-04 | SuspenseFallback | Unified loading state for async content | FBK-09, FBK-08 | 2 | ☐ |
 | SYS-05 | ToastProvider | Toast queue and region | FBK-03 | 1 | ☐ |
 | SYS-06 | OverlayProvider | Layer management, z-index, stack dismiss | BHV-03, BHV-05, FND-10 | 1 | ☐ |

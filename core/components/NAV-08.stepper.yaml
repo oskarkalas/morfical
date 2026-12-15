@@ -1,0 +1,340 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: NAV-08
+name: Stepper
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: The steps of a process in a row or a column, each complete, current, upcoming or in error, with a number or icon, a label and an optional description.
+description: >
+  Shows where the user is in a multi-step process (checkout, onboarding, a long form split into steps). The steps are
+  children with a key, a label, an optional description and an optional invalid flag; value is the key of the current
+  step. Steps before it are complete, steps after it upcoming, and an invalid step shows the error status whatever its
+  position. This version is a read-only progress display: the steps are not focusable and do not navigate. Moving
+  between steps with the steps themselves (a press on a complete step) comes as a minor version; until then the
+  process has its own Back and Next buttons. The whole wizard with content and validation is Wizard (NAV-09, phase 2).
+rationale: A process indicator must say the same thing to everyone, so each step's status is carried by its indicator icon and by hidden status text, the current step by the current state, never by color alone.
+
+dependsOn:
+  - PRI-15   # Icon – check for complete, alertCircle for error
+  - TYP-01   # Text – label, description, number
+  - PRI-14   # VisuallyHidden – status text for screen readers
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-04   # Sizing
+  - FND-05   # Radius
+  - FND-06   # Border
+
+anatomy:
+  root:
+    role: container
+    description: The list of steps in a row or a column.
+    change: fixed
+    rationale: The steps are a list, so screen readers announce their count and position.
+  step:
+    role: container
+    repeat: true
+    description: One step (list item), in the order of the children.
+  indicator:
+    parent: step
+    role: indicator
+    description: Circle with the step number (current, upcoming) or an icon (check when complete, alertCircle in error).
+  indicatorIcon:
+    parent: indicator
+    role: icon
+    composes: PRI-15
+    a11yHidden: true
+    description: check for a complete step, alertCircle for a step in error; absent otherwise (the number shows instead).
+  number:
+    parent: indicator
+    role: text
+    composes: TYP-01
+    a11yHidden: true
+    description: The step position (1, 2, 3). Hidden from screen readers, the list position carries it.
+  content:
+    parent: step
+    role: container
+    description: Column with the label and the description.
+  label:
+    parent: content
+    role: text
+    composes: TYP-01
+  description:
+    parent: content
+    role: text
+    composes: TYP-01
+    description: Optional secondary text of a step; absent when the step has none.
+  statusText:
+    parent: content
+    role: text
+    composes: PRI-14
+    description: Hidden status for screen readers ("completed", "error"); absent for current and upcoming steps.
+    change: fixed
+    rationale: The status must reach screen readers in words, the icon is decorative.
+  connector:
+    parent: step
+    role: decoration
+    description: Line from this step to the next one; absent after the last step.
+
+props:
+  children:
+    type: node
+    required: true
+    description: Steps, each with a key, a label, optionally a description and optionally invalid (the step has an error).
+  value:
+    type: string
+    required: true
+    description: Key of the current step. Steps before it are complete, steps after it upcoming.
+    change: fixed
+    rationale: Status follows from the order and the current key, so the steps never disagree with each other.
+  label:
+    type: string
+    description: Accessible name of the list ("Checkout progress"), when no heading nearby provides one.
+  orientation:
+    type: enum
+    values: [horizontal, vertical]
+    default: horizontal
+    description: horizontal = a row with connectors between steps, vertical = a column (narrow screens, side panels).
+  completedLabel:
+    type: string
+    default: completed
+    description: Hidden status text of a complete step (localized by the app).
+  errorLabel:
+    type: string
+    default: error
+    description: Hidden status text of a step in error (localized by the app).
+
+variants:
+  axes: [orientation]
+
+states:
+  complete:
+    from: NAV-08
+    priority: 10
+    description: The step is before the current one and not invalid.
+  current:
+    from: NAV-08
+    priority: 20
+    description: The step's key is the value.
+    change: fixed
+  upcoming:
+    from: NAV-08
+    priority: 5
+    description: The step is after the current one and not invalid.
+  error:
+    from: NAV-08
+    priority: 30
+    description: The step is invalid; it wins over complete and upcoming, the current step keeps current too.
+    change: fixed
+
+visual:
+  base:
+    root:
+      direction: $orientation
+      gap: "{space.2}"
+      align: start
+      width: fill
+    step:
+      direction: horizontal
+      gap: "{space.2}"
+      align: center
+      width: fill
+    indicator:
+      width: "{size.control.sm.height}"
+      height: "{size.control.sm.height}"
+      radius: "{radius.full}"
+      borderWidth: "{border.width.control}"
+      borderColor: "{color.border.default}"
+      background: "{color.bg.default}"
+      foreground: "{color.fg.muted}"
+      typography: "{typography.label.sm}"
+      justify: center
+      align: center
+    indicatorIcon:
+      iconSize: "{size.icon.sm}"
+    content:
+      direction: vertical
+      align: stretch
+      gap: "{space.1}"
+      width: hug
+    label:
+      typography: "{typography.label.md}"
+      foreground: "{color.fg.default}"
+    description:
+      typography: "{typography.body.sm}"
+      foreground: "{color.fg.muted}"
+    connector:
+      background: "{color.border.default}"
+      height: "{border.width.thin}"
+      width: fill
+  variants:
+    - when: { orientation: vertical }
+      parts:
+        step:
+          align: start
+        connector:
+          width: "{border.width.thin}"
+          height: "{space.6}"
+  states:
+    complete:
+      indicator:
+        background: "{color.intent.primary.solid.bg}"
+        foreground: "{color.intent.primary.solid.fg}"
+        borderColor: "{color.intent.primary.solid.border}"
+      connector:
+        background: "{color.intent.primary.solid.bg}"
+    current:
+      indicator:
+        borderColor: "{color.intent.primary.outline.border}"
+        foreground: "{color.intent.primary.outline.fg}"
+        borderWidth: "{border.width.thick}"
+    upcoming:
+      label:
+        foreground: "{color.fg.muted}"
+    error:
+      indicator:
+        background: "{color.intent.danger.solid.bg}"
+        foreground: "{color.intent.danger.solid.fg}"
+        borderColor: "{color.intent.danger.solid.border}"
+      label:
+        foreground: "{color.intent.danger.ghost.fg}"
+
+a11y:
+  role: list
+  accessibleName:
+    required: false
+    sources: [label]
+  focus:
+    focusable: false
+  attributes:
+    - name: current
+      value: true
+      target: step
+      when: { $state: current }
+  notes: >
+    Roles by part: root = list, step = listItem. A step is read as its label, then its description, then the hidden
+    status ("Shipping, error"); the current step carries the current state (announced as the current step). The
+    number and the icon are hidden, the list position gives "2 of 4". The stepper is not a focus stop.
+
+invariants:
+  - id: list-of-steps
+    rule: The root is a list and each step a listItem, in the order of the children.
+  - id: status-from-value
+    rule: Steps before the value are complete, the step with the value is current and the steps after it are upcoming; an invalid step is in error whatever its position.
+  - id: one-current
+    rule: Exactly the step whose key is the value carries the current state.
+  - id: status-not-color-only
+    rule: A complete step shows the check icon and a step in error the alertCircle icon, and both carry their status as hidden text; current and upcoming steps show their number.
+    rationale: WCAG 1.4.1; the status must be readable without color and heard without sight.
+  - id: not-interactive
+    rule: In this version the stepper and its steps are not focus stops and have no action.
+  - id: orientation
+    rule: horizontal lays the steps in a row, vertical in a column.
+
+mustNot:
+  - Make steps focusable or pressable in this version; step navigation is a later minor version.
+  - Tell the status by color alone or drop the hidden status text.
+  - Compute the current step inside the component; the app sets value.
+  - Use Stepper for page navigation (that is Tabs, Breadcrumbs or a navigation menu).
+
+fixture:
+  description: >
+    Four steps with keys account, shipping, payment and review, labeled Account, Shipping, Payment and Review. Shipping
+    is invalid and has the description "Address missing"; the others have no description.
+  parts:
+    items: The four steps.
+    stepA: Step Account (key account).
+    stepB: Step Shipping (key shipping), invalid, description "Address missing".
+    stepC: Step Payment (key payment).
+    stepD: Step Review (key review).
+
+platforms:
+  react:
+    element: ol
+    notes: Each step an li; current → aria-current="step". The number and icon aria-hidden, the status in a visually hidden span.
+  angular:
+    notes: Steps as projected items with a fixed selector (like Tabs) or an input array; the host is an ol with li items.
+  react-native:
+    notes: View with role list and items with role listitem; current is carried as selected (profile).
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "HStack / VStack of steps, each .accessibilityElement(children: .combine) with .isSelected when current" }
+  compose:
+    implementation:
+      - { library: Compose Foundation, api: "Row / Column with semantics { collectionInfo } and collectionItemInfo per step, selected when current" }
+  figma:
+    componentSetName: Stepper
+    unsupportedProps: [value, label, completedLabel, errorLabel]
+    notes: Generates a component set for one step (Step) with a status variant and a composed Stepper; orientation is a variant.
+
+conformance:
+  - id: list-and-statuses
+    title: The steps are a list with complete, error, current and upcoming statuses from the value.
+    covers: [list-of-steps, status-from-value, one-current]
+    given: { children: items, value: payment }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, value: list }
+      - { expect: role, target: stepA, value: listItem }
+      - { expect: state, target: stepA, name: complete, active: true }
+      - { expect: state, target: stepB, name: error, active: true }
+      - { expect: state, target: stepC, name: current, active: true }
+      - { expect: attribute, target: stepC, name: current, value: true }
+      - { expect: state, target: stepD, name: upcoming, active: true }
+      - { expect: state, target: stepA, name: current, active: false }
+
+  - id: value-moves
+    title: Changing the value moves the current step and completes the one before it.
+    covers: [status-from-value, one-current]
+    given: { children: items, value: payment }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { do: setProps, props: { value: review } }
+      - { expect: state, target: stepC, name: complete, active: true }
+      - { expect: state, target: stepD, name: current, active: true }
+      - { expect: attribute, target: stepD, name: current, value: true }
+      - { expect: state, target: stepC, name: current, active: false }
+
+  - id: status-cues
+    title: A complete step shows the icon and hidden status text instead of its number.
+    covers: [status-not-color-only]
+    given: { children: items, value: payment }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: present, target: indicatorIcon, value: true }
+      - { expect: present, target: statusText, value: true }
+      - { expect: visible, target: statusText, value: false }
+
+  - id: not-focusable
+    title: The stepper is not a focus stop.
+    covers: [not-interactive]
+    given: { children: items, value: payment }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: focused, value: false }
+      - { expect: focused, target: stepC, value: false }
+
+  - id: vertical
+    title: The vertical stepper is a column (also applies to Figma).
+    covers: [orientation]
+    given: { children: items, value: payment, orientation: vertical }
+    steps:
+      - { do: render }
+      - { expect: style, property: direction, value: vertical }
+
+  - id: tokens
+    title: The row layout and the complete indicator are bound to the tokens (also applies to Figma).
+    covers: [orientation]
+    given: { children: items, value: payment }
+    steps:
+      - { do: render }
+      - { expect: style, property: direction, value: horizontal }
+      - { expect: style, target: indicator, property: background, value: "{color.intent.primary.solid.bg}" }
+      - { expect: style, target: indicator, property: radius, value: "{radius.full}" }

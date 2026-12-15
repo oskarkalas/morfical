@@ -1,0 +1,222 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: FBK-02
+name: Banner
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Page-wide announcement bar across the top of the app or page, with an intent, an icon, text, an optional action and dismissal.
+description: >
+  For a message that concerns the whole app or page and stays until it is resolved or dismissed: planned maintenance,
+  an expiring trial, a read-only mode, a lost connection that affects everything. It runs edge to edge at the top of
+  the app or of the page content, in the normal flow (it pushes content down, it does not cover it). It is an Alert
+  (FBK-01) in a full-bleed frame: the same intents, icon, title, message, actions, close button and announcement
+  rules, only without the rounded border and with tighter vertical padding. A message about one section is an Alert;
+  a temporary confirmation is a Toast (FBK-03). Marketing announcements are AnnouncementBar (MKT-14), the connection
+  state is OfflineIndicator (FBK-16); both build on Banner.
+rationale: >
+  A page-wide message must be read and dismissed exactly like a section message, so Banner composes Alert instead of
+  copying its parts: the icon, the intent, the live region and the dismiss contract stay one implementation, and Banner
+  only changes the frame (edge to edge, no radius, no border) and its place at the top.
+
+dependsOn:
+  - FBK-01   # Alert – parts, intents, announcement, dismissal
+  - FND-01   # Color
+  - FND-03   # Spacing
+  - FND-05   # Radius
+  - FND-06   # Border
+
+anatomy:
+  root:
+    role: container
+    composes: FBK-01
+    description: The Alert in a full-bleed frame.
+    change: fixed
+    rationale: Intent, icon, announcement and dismissal stay Alert's.
+  icon:
+    role: icon
+    a11yHidden: true
+    description: Alert's intent icon.
+  content:
+    role: container
+    description: Alert's column with the title, the message and the actions.
+  title:
+    parent: content
+    role: text
+    presentWhen: { title: { not: null } }
+  message:
+    parent: content
+    role: text
+  actions:
+    parent: content
+    role: slot
+    presentWhen: { actions: { not: null } }
+    description: One action at most (a Link or a small Button).
+  close:
+    role: control
+    presentWhen: { dismissible: true }
+    description: Alert's CloseButton.
+
+props:
+  intent:
+    type: enum
+    values: [info, success, warning, danger]
+    default: info
+  title:
+    type: string
+    default: null
+  children:
+    type: node
+    required: true
+    description: Message text, one or two short sentences.
+  actions:
+    type: node
+    default: null
+    description: One action (Link "Learn more", Button "Upgrade").
+  dismissible:
+    type: boolean
+    default: false
+  live:
+    type: enum
+    values: ["off", polite, assertive]
+    default: "off"
+    description: >
+      As in Alert. off for a banner present when the page loads; polite when it appears later (maintenance starts);
+      assertive only for a failure that needs an immediate response.
+    change: fixed
+    rationale: Announcement politeness is part of the accessibility contract.
+
+events:
+  onDismiss:
+    description: The user dismissed the banner. The parent hides it and remembers the choice where that makes sense.
+    change: fixed
+
+variants:
+  axes: [intent]
+
+visual:
+  base:
+    root:
+      background: "{color.intent.$intent.soft.bg}"
+      foreground: "{color.intent.$intent.soft.fg}"
+      radius: "{radius.none}"
+      borderWidth: "{border.width.none}"
+      paddingX: "{space.inset.md}"
+      paddingY: "{space.inset.sm}"
+      width: fill
+
+a11y:
+  role: group
+  accessibleName:
+    required: false
+    sources: [title]
+  focus:
+    focusable: false
+  attributes:
+    - name: live
+      value: $live
+  notes: >
+    The same semantics as Alert: a group named by the title, a live region only on request. The banner is in the
+    reading order where it is shown, at the top, so it is found before the page content. Dismissing moves focus to the
+    next element after the banner, never to the top of the document.
+
+invariants:
+  - id: alert-contract
+    rule: The banner has Alert's semantics, named by the title, with the intent icon and the soft intent surface and foreground.
+  - id: full-bleed
+    rule: The frame has no radius and no border, and spans the full width of its container.
+    rationale: A page-wide bar must not look like a card inside the content.
+  - id: dismiss-delegates
+    rule: The close button calls onDismiss exactly once; the parent decides about hiding the banner.
+  - id: live-on-request
+    rule: The banner is announced only when live is polite or assertive. The default is off.
+  - id: in-flow
+    rule: The banner sits in the normal flow at the top of the app or the page and pushes the content down, it does not overlay it.
+    verifiedBy: review
+  - id: one-at-a-time
+    rule: A screen shows at most one banner; more page-wide messages are queued or merged by the app.
+    verifiedBy: review
+
+mustNot:
+  - Copy Alert's parts into a separate implementation; compose Alert.
+  - Position the banner over the content (fixed or absolute) or animate it in front of it.
+  - Hide itself on dismissal; the parent removes it in response to onDismiss.
+  - Use Banner for a message about one section (Alert) or a temporary confirmation (Toast).
+  - Add more than one action; a banner with several decisions is a Dialog or a page.
+
+fixture:
+  description: Message text and a link.
+  parts:
+    text: Text "Scheduled maintenance on Sunday from 2:00 to 4:00."
+    learnMore: Link "Learn more".
+
+platforms:
+  react:
+    element: div
+    notes: Renders Alert with the Banner class on the root; Banner tokens override the radius, the border and the padding. Placed by the app above the page content (not position fixed).
+  angular:
+    notes: Uses the Alert component inside; host class carries the Banner frame.
+  react-native:
+    notes: Renders Alert with the Banner frame; placed at the top inside the safe area by the app.
+  swiftui:
+    notes: Alert view with the Banner frame; placed with .safeAreaInset(edge top) by the app when it must stay visible while scrolling.
+  compose:
+    notes: Alert composable with the Banner frame; placed in the Scaffold top area by the app.
+  figma:
+    componentSetName: Banner
+    booleanProps: [dismissible]
+    textProps: [title]
+    unsupportedProps: [live]
+
+conformance:
+  - id: named-by-title
+    title: The banner is a group named by its title and not live by default.
+    covers: [alert-contract, live-on-request]
+    given: { title: Maintenance, children: text }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, value: group }
+      - { expect: accessibleName, value: Maintenance }
+      - { expect: attribute, name: live, value: "off" }
+      - { expect: attribute, target: icon, name: hidden, value: true }
+
+  - id: dismiss
+    title: The close button calls onDismiss once.
+    covers: [dismiss-delegates]
+    given: { children: text, dismissible: true }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: close }
+      - { expect: event, name: onDismiss, times: 1 }
+
+  - id: announced
+    title: A banner with live polite is announced after insertion.
+    covers: [live-on-request]
+    given: { children: text, live: polite }
+    platforms: { exclude: [figma], reason: Runtime announcement. }
+    steps:
+      - { do: render }
+      - { expect: announced, text: Scheduled maintenance on Sunday, politeness: polite }
+
+  - id: action
+    title: The action is shown in the banner.
+    given: { children: text, actions: learnMore }
+    platforms: { exclude: [figma], reason: Slot content. }
+    steps:
+      - { do: render }
+      - { expect: present, target: learnMore, value: true }
+
+  - id: full-bleed-tokens
+    title: The warning banner has the soft warning surface, no radius and no border (applies to Figma too).
+    covers: [full-bleed, alert-contract]
+    given: { children: text, intent: warning }
+    steps:
+      - { do: render }
+      - { expect: style, property: background, value: "{color.intent.warning.soft.bg}" }
+      - { expect: style, property: foreground, value: "{color.intent.warning.soft.fg}" }
+      - { expect: style, property: radius, value: "{radius.none}" }
+      - { expect: style, property: borderWidth, value: "{border.width.none}" }
+      - { expect: style, property: paddingY, value: "{space.inset.sm}" }

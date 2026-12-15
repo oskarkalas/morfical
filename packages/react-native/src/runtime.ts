@@ -190,6 +190,7 @@ export class PartStyle {
         Object.assign(s, textStyle(value as Typography));
         break;
       case 'textDecoration': s.textDecorationLine = value === 'underline' ? 'underline' : value === 'line-through' ? 'line-through' : 'none'; break;
+      case 'textAlign': s.textAlign = value === 'center' ? 'center' : value === 'end' ? 'right' : 'left'; break;
       case 'direction': s.flexDirection = value === 'vertical' ? 'column' : 'row'; break;
       case 'align': s.alignItems = FLEX[value as keyof typeof FLEX]; break;
       case 'justify': s.justifyContent = FLEX[value as keyof typeof FLEX]; break;
@@ -200,13 +201,13 @@ export class PartStyle {
 
   /** View part of the style (without text properties). */
   get view(): ViewStyle {
-    const { color, fontFamily, fontSize, fontWeight, lineHeight, letterSpacing, textDecorationLine, ...rest } = this.style;
+    const { color, fontFamily, fontSize, fontWeight, lineHeight, letterSpacing, textDecorationLine, textAlign, ...rest } = this.style;
     return rest;
   }
   /** Text part of the style. */
   get text(): TextStyle {
-    const { color, fontFamily, fontSize, fontWeight, lineHeight, letterSpacing, textDecorationLine } = this.style;
-    return Object.fromEntries(Object.entries({ color, fontFamily, fontSize, fontWeight, lineHeight, letterSpacing, textDecorationLine }).filter(([, v]) => v !== undefined));
+    const { color, fontFamily, fontSize, fontWeight, lineHeight, letterSpacing, textDecorationLine, textAlign } = this.style;
+    return Object.fromEntries(Object.entries({ color, fontFamily, fontSize, fontWeight, lineHeight, letterSpacing, textDecorationLine, textAlign }).filter(([, v]) => v !== undefined));
   }
   /** Focus ring as an outline (React Native 0.77+), for the focusVisible state. */
   get outline(): ViewStyle {

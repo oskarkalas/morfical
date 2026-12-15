@@ -1,0 +1,239 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: SYS-03
+name: ErrorBoundary
+kind: provider
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Catches errors thrown while rendering its children and shows a fallback (an ErrorState by default) with a retry that renders the children again.
+description: >
+  Wraps a region of the app (a route, a panel, a widget) so that a rendering error in it does not take down the whole
+  screen. When a child throws while rendering, the boundary reports the error once (onError) and shows a fallback in
+  its place: the project's own (fallback) or an ErrorState (FBK-12) with a localized title and a retry. Retry, or a
+  change of resetKey, clears the error and renders the children again. Errors in event handlers, timers and
+  asynchronous code are not rendering errors and are handled where they happen (the screen shows an ErrorState or an
+  Alert itself). Applies to runtimes where rendering can throw (React, React Native, Angular); declarative native UI
+  (SwiftUI, Compose) has no rendering exceptions and does not generate it.
+rationale: >
+  One broken widget should not blank the whole app, and a blank screen tells users nothing. The boundary fixes the
+  scope of a failure, how it is reported and how users recover, while the look of the fallback stays the standard
+  ErrorState.
+
+dependsOn:
+  - FBK-12   # ErrorState – default fallback
+
+anatomy:
+  root:
+    role: container
+    description: Transparent wrapper of the children. Adds no layout or look of its own.
+    change: fixed
+    rationale: A boundary must not change the layout of what it wraps.
+  fallback:
+    role: container
+    composes: FBK-12
+    presentWhen: { $state: failed, fallback: null }
+    description: The default fallback, an ErrorState with the localized title and the retry Button.
+  retry:
+    parent: fallback
+    role: control
+    presentWhen: { $state: failed, fallback: null }
+    description: The retry Button of the default fallback.
+  customFallback:
+    role: slot
+    presentWhen: { $state: failed, fallback: { not: null } }
+    description: The project's own fallback in place of the ErrorState.
+
+props:
+  children:
+    type: node
+    required: true
+    description: The guarded region.
+  fallback:
+    type: node
+    default: null
+    description: The project's own fallback. Without it an ErrorState.
+  title:
+    type: string
+    default: null
+    description: Title of the default fallback. Without it the localized "Something went wrong".
+  description:
+    type: string
+    default: null
+    description: Description of the default fallback.
+  size:
+    type: enum
+    values: [sm, md]
+    default: md
+    description: Size of the default fallback (sm for a widget or a panel).
+  resetKey:
+    type: string
+    default: null
+    description: >
+      When it changes while the boundary shows the fallback, the error is cleared and the children render again (for
+      example the route or the id of the shown record). Without it only retry resets.
+
+events:
+  onError:
+    description: A child threw while rendering. Fires once per failure, with the error message, for logging.
+    payload: { message: string }
+    change: fixed
+  onReset:
+    description: The error was cleared by retry or by a resetKey change, just before the children render again.
+    change: fixed
+
+states:
+  failed:
+    from: SYS-03
+    priority: 10
+    description: A rendering error was caught and the fallback is shown. Set by the boundary itself.
+    change: fixed
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: >
+    The boundary itself has no role and no look. The default fallback is an ErrorState, announced politely when it
+    replaces the content. If focus was inside the failed region it is not lost to the window: the boundary moves it to
+    the fallback's retry Button. After a successful retry focus goes to the restored content's first focusable element
+    or stays on the boundary root.
+
+invariants:
+  - id: transparent
+    rule: Without an error the children render unchanged and nothing of the boundary is visible or announced.
+  - id: catches-render-errors
+    rule: An error thrown while rendering a child shows the fallback in place of the children and fires onError once with the message.
+  - id: default-fallback
+    rule: Without fallback the fallback is an ErrorState with the localized "Something went wrong" and a retry Button, announced politely.
+  - id: custom-fallback
+    rule: With fallback set it is shown instead of the ErrorState.
+  - id: retry-renders-again
+    rule: Retry fires onReset once and renders the children again; a child that throws again shows the fallback again and fires onError again.
+  - id: reset-key
+    rule: A change of resetKey while failed clears the error, fires onReset and renders the children again.
+  - id: scope
+    rule: Only errors thrown while rendering the children are caught; errors in event handlers, timers and asynchronous code are not.
+    verifiedBy: review
+    rationale: Those errors leave the UI intact; the screen that runs the action shows its own error state.
+  - id: focus-not-lost
+    rule: When the failed region had focus, focus moves to the retry Button instead of being lost.
+    verifiedBy: review
+    rationale: The scenario language cannot focus an element inside the region that then fails.
+
+mustNot:
+  - Swallow the error silently; onError fires for every caught failure.
+  - Show the raw error message or a stack trace in the fallback.
+  - Retry automatically in a loop.
+  - Add layout, padding or a role to the wrapped region.
+  - Catch errors from event handlers or promises by wrapping them; that hides bugs the screen should handle.
+
+fixture:
+  description: >
+    Children for the guarded region. Errors are thrown with the message "Orders failed". The flaky child throws on its
+    first render only, so a retry recovers.
+  parts:
+    content: Text "Orders loaded" that renders without error.
+    broken: A child that always throws "Orders failed" while rendering.
+    flaky: A child that throws "Orders failed" on its first render and renders text "Orders loaded" afterwards.
+    ownFallback: Text "Widget unavailable" used as the project's own fallback.
+
+platforms:
+  react:
+    implementation:
+      - { library: React, api: "class component with static getDerivedStateFromError and componentDidCatch" }
+    notes: Rendering of the root adds no element when not failed (a fragment), or a wrapper with display contents. Retry clears the error state and remounts the children with a new key.
+  react-native:
+    implementation:
+      - { library: React, api: "class component with static getDerivedStateFromError and componentDidCatch" }
+  angular:
+    notes: >
+      Angular has no built-in boundary. A hint: render the guarded content as a template (ng-template or a component
+      type) through a ViewContainerRef, catch errors from creating it and from its change detection (try/catch around
+      creation and detectChanges, or an ErrorHandler provided at the boundary's injector), and swap in the fallback.
+      Retry destroys and recreates the view.
+  swiftui:
+    notes: SwiftUI views do not throw while rendering; the component is not generated. Failed loads are ErrorState (FBK-12) in the screen.
+  compose:
+    notes: Composables do not have rendering exceptions to catch (try/catch around composable calls is not supported); the component is not generated. Failed loads are ErrorState (FBK-12) in the screen.
+  figma:
+    notes: No presence in Figma; the fallback is the ErrorState component.
+
+conformance:
+  - id: transparent
+    title: Without an error the children render and no fallback is shown.
+    covers: [transparent]
+    given: { children: content }
+    platforms: { exclude: [figma, swiftui, compose], reason: "Rendering errors exist only in React, React Native and Angular." }
+    steps:
+      - { do: render }
+      - { expect: present, target: content, value: true }
+      - { expect: present, target: fallback, value: false }
+      - { expect: state, name: failed, active: false }
+      - { expect: event, name: onError, times: 0 }
+
+  - id: catches
+    title: A child that throws while rendering is replaced by the default ErrorState and onError fires once.
+    covers: [catches-render-errors, default-fallback]
+    given: { children: broken }
+    platforms: { exclude: [figma, swiftui, compose], reason: "Rendering errors exist only in React, React Native and Angular." }
+    steps:
+      - { do: render }
+      - { expect: state, name: failed, active: true }
+      - { expect: present, target: fallback, value: true }
+      - { expect: accessibleName, target: fallback, value: Something went wrong }
+      - { expect: accessibleName, target: retry, value: Try again }
+      - { expect: event, name: onError, times: 1, with: { message: Orders failed } }
+      - { expect: announced, text: Something went wrong, politeness: polite }
+
+  - id: custom-fallback
+    title: The project's own fallback replaces the ErrorState.
+    covers: [custom-fallback]
+    given: { children: broken, fallback: ownFallback }
+    platforms: { exclude: [figma, swiftui, compose], reason: "Rendering errors exist only in React, React Native and Angular." }
+    steps:
+      - { do: render }
+      - { expect: present, target: ownFallback, value: true }
+      - { expect: present, target: fallback, value: false }
+      - { expect: event, name: onError, times: 1 }
+
+  - id: retry-recovers
+    title: Retry renders the children again and a child that recovers is shown.
+    covers: [retry-renders-again]
+    given: { children: flaky }
+    platforms: { exclude: [figma, swiftui, compose], reason: "Rendering errors exist only in React, React Native and Angular." }
+    steps:
+      - { do: render }
+      - { expect: present, target: fallback, value: true }
+      - { do: press, target: retry }
+      - { expect: event, name: onReset, times: 1 }
+      - { expect: present, target: flaky, value: true }
+      - { expect: present, target: fallback, value: false }
+      - { expect: state, name: failed, active: false }
+
+  - id: retry-fails-again
+    title: A child that throws again after retry shows the fallback again and reports again.
+    covers: [retry-renders-again]
+    given: { children: broken }
+    platforms: { exclude: [figma, swiftui, compose], reason: "Rendering errors exist only in React, React Native and Angular." }
+    steps:
+      - { do: render }
+      - { do: press, target: retry }
+      - { expect: event, name: onReset, times: 1 }
+      - { expect: present, target: fallback, value: true }
+      - { expect: event, name: onError, times: 2 }
+
+  - id: reset-key
+    title: A new resetKey clears the error and renders the children again.
+    covers: [reset-key]
+    given: { children: flaky, resetKey: order-1 }
+    platforms: { exclude: [figma, swiftui, compose], reason: "Rendering errors exist only in React, React Native and Angular." }
+    steps:
+      - { do: render }
+      - { expect: state, name: failed, active: true }
+      - { do: setProps, props: { resetKey: order-2 } }
+      - { expect: event, name: onReset, times: 1 }
+      - { expect: present, target: flaky, value: true }
+      - { expect: state, name: failed, active: false }

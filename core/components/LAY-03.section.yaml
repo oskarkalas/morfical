@@ -1,0 +1,233 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: LAY-03
+name: Section
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: A titled part of a page (heading, optional description and actions, then content) that is a region landmark named by its heading.
+description: >
+  For splitting a page into named parts: "Billing details", "Team members", "Danger zone". The header has the title as a
+  Heading (TYP-02) at the level the page outline needs, an optional description below it and optional actions (Button,
+  Link) at its end; the content follows in a vertical Stack (PRI-02). The section is a region landmark named by its
+  heading, so screen reader users can jump to it. It has no surface of its own: a framed group is a Card (DAT-06), a
+  page title with breadcrumbs and page actions is PageHeader (NAV-20), a collapsible part is Collapsible (DAT-14) or
+  Accordion (DAT-13).
+rationale: Pages are read by their headings and landmarks; one section component ties the heading level, the landmark name and the spacing together, so every page gets the same outline and rhythm.
+
+dependsOn:
+  - TYP-02   # Heading – title
+  - PRI-02   # Stack – vertical layout of header and content
+  - TYP-01   # Text – description
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+
+anatomy:
+  root:
+    role: container
+    composes: PRI-02
+    description: Vertical stack of the header and the content.
+  header:
+    role: container
+    description: Row with the heading group at the start and the actions at the end.
+  headingGroup:
+    parent: header
+    role: container
+    description: Column with the title and the description.
+  title:
+    parent: headingGroup
+    role: text
+    composes: TYP-02
+    description: The section heading; it names the region.
+    change: fixed
+    rationale: The heading is both the outline entry and the landmark name.
+  description:
+    parent: headingGroup
+    role: text
+    composes: TYP-01
+    presentWhen: { description: { not: null } }
+  actions:
+    parent: header
+    role: slot
+    description: Actions for the whole section (Button, Link), at the end of the header.
+    presentWhen: { actions: { not: null } }
+  content:
+    role: slot
+    description: The section content.
+    presentWhen: { children: { not: null } }
+
+props:
+  title:
+    type: string
+    required: true
+    description: Section heading and the name of the region.
+    change: fixed
+    rationale: A region without a name is not a landmark; the visible heading is that name.
+  headingLevel:
+    type: integer
+    default: 2
+    description: Semantic heading level 1–6 by the section's place in the page outline (2 under the page title, 3 for a nested section). The visual size follows it (Heading).
+    change: fixed
+    rationale: The level is the document structure for screen readers.
+  description:
+    type: string
+    default: null
+    description: One or two sentences below the title.
+  actions:
+    type: node
+    default: null
+  children:
+    type: node
+    default: null
+  spacing:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+    description: Space between the header and the content (space.stack.*).
+
+variants:
+  axes: [spacing]
+
+visual:
+  base:
+    root:
+      direction: vertical
+      align: stretch
+      gap: "{space.stack.$spacing}"
+      width: fill
+    header:
+      direction: horizontal
+      align: start
+      justify: between
+      gap: "{space.inline.lg}"
+      width: fill
+    headingGroup:
+      direction: vertical
+      align: stretch
+      gap: "{space.1}"
+      width: fill
+    title:
+      foreground: "{color.fg.default}"
+    description:
+      typography: "{typography.body.sm}"
+      foreground: "{color.fg.muted}"
+    actions:
+      direction: horizontal
+      align: center
+      gap: "{space.inline.md}"
+    content:
+      direction: vertical
+      align: stretch
+      width: fill
+
+a11y:
+  role: region
+  accessibleName:
+    required: true
+    sources: [title]
+  focus:
+    focusable: false
+  notes: >
+    The region is named by the visible heading (the heading is linked as its name), never by a separate hidden text.
+    The description is not part of the name. The actions are ordinary focusable controls in reading order after the
+    heading. On iOS and Android the region has no landmark; the heading carries the structure there.
+
+invariants:
+  - id: region-named-by-heading
+    rule: The section is a region whose accessible name is the title.
+  - id: heading-level
+    rule: The title is a heading with the level from headingLevel; the visual size follows the level.
+  - id: header-before-content
+    rule: The header (title, description, actions) comes before the content in reading and focus order.
+  - id: spacing-tokens
+    rule: The space between header and content is space.stack at the chosen spacing, the description uses the muted foreground.
+  - id: outline-order
+    rule: Section levels follow the page outline without skipping levels.
+    verifiedBy: review
+
+mustNot:
+  - Choose the heading level by the desired look; it follows the page outline.
+  - Name the region with hidden text instead of the visible heading.
+  - Draw a surface, border or shadow; a framed group is a Card (DAT-06).
+  - Use Section for the page title; that is PageHeader (NAV-20).
+  - Put actions inside the heading.
+
+fixture:
+  description: Section content and an action.
+  parts:
+    body: Text "Your plan renews on 1 March."
+    manage: Button "Manage plan".
+
+platforms:
+  react:
+    element: section
+    notes: section with aria-labelledby pointing to the heading id (a named section is the region landmark); heading element h1–h6 from headingLevel.
+  angular:
+    notes: section element with aria-labelledby to the heading.
+  react-native:
+    notes: View with role region and accessibilityLabelledBy / the heading's text as the label; the heading has role header.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "VStack with the Heading (.accessibilityAddTraits(.isHeader)) and content; .accessibilityElement(children: .contain)" }
+  compose:
+    implementation:
+      - { library: Compose, api: "Column with the Heading (semantics heading()) and content" }
+  figma:
+    componentSetName: Section
+    textProps: [title, description]
+    unsupportedProps: [headingLevel]
+
+conformance:
+  - id: region-and-heading
+    title: The section is a region named by its title and the title is a level 2 heading.
+    covers: [region-named-by-heading, heading-level]
+    given: { title: Billing, children: body }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, value: region }
+      - { expect: accessibleName, value: Billing }
+      - { expect: role, target: title, value: heading }
+      - { expect: attribute, target: title, name: level, value: 2 }
+      - { expect: present, target: content, value: true }
+
+  - id: nested-level
+    title: A nested section has a level 3 heading with the matching size.
+    covers: [heading-level]
+    given: { title: Payment method, headingLevel: 3 }
+    steps:
+      - { do: render }
+      - { expect: style, target: title, property: typography, value: "{typography.heading.md}" }
+
+  - id: header-parts
+    title: The description and the actions are shown in the header, the actions before the content.
+    covers: [header-before-content]
+    given: { title: Billing, description: Plan and invoices., actions: manage, children: body }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: present, target: description, value: true }
+      - { expect: present, target: actions, value: true }
+      - { expect: geometry, target: header, relation: above, of: content }
+      - { do: tab }
+      - { expect: focused, target: manage }
+
+  - id: optional-parts
+    title: Without description and actions those parts are absent.
+    given: { title: Billing }
+    platforms: { exclude: [figma], reason: Runtime structure. }
+    steps:
+      - { do: render }
+      - { expect: present, target: description, value: false }
+      - { expect: present, target: actions, value: false }
+
+  - id: tokens
+    title: The default spacing and the muted description (also applies to Figma).
+    covers: [spacing-tokens]
+    given: { title: Billing, description: Plan and invoices. }
+    steps:
+      - { do: render }
+      - { expect: style, property: gap, value: "{space.stack.md}" }
+      - { expect: style, target: description, property: foreground, value: "{color.fg.muted}" }

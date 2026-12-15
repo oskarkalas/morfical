@@ -37,11 +37,14 @@ semantics:
     separator: other
     group: other
     article: { na: "iOS has no article role, the content is a regular container." }
+    navigation: { na: "iOS has no navigation landmark; the items are links or buttons in a regular container." }
+    region: { na: "iOS has no region landmark; the heading of the section carries the structure (rotor by headings)." }
     none: [other, staticText]
   states:
     disabled: isEnabled
     selected: isSelected
     checked: value
+    current: isSelected   # iOS marks the current item with the selected trait
     pressed: isSelected   # iOS marks an on toggle button with the selected trait
     valueNow: value
     busy: { na: "iOS has no busy state, it is carried by the accessibility value or name." }

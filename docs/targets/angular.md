@@ -54,7 +54,8 @@ layout-transparent, and the root stays inside it, so Text's `as` keeps working.
 `<name>Parents`, `<name>States`, `<name>DataProps`, `<Name>Interaction`, `<name>ItemState` for repeated parts) plus:
 
 - `<Name>Props`: the inputs with the spec types (`children` excluded). A node prop other than `children` is `MfContent`
-  (`TemplateRef | string`), an icon is `IconName`, `default: null` adds `| null`.
+  (`TemplateRef | string`), an icon is `IconName`, a list `readonly string[]` (`readonly number[]` for integer items),
+  `default: null` adds `| null`.
 - `<name>Idioms` (the idioms the contract was generated with) and `<name>Selector` (the component selector).
 - `<name>Inputs` (input names), `<name>Outputs` (spec event → output name), `<name>Models` (spec events emitted by a
   `model()` with the bare value → payload key) and `<name>Slots` (named content → marker attribute) for the harness.

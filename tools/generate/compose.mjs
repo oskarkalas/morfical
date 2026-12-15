@@ -125,6 +125,7 @@ function propType(k, p) {
     case 'string': case 'icon': case 'key': return 'String';
     case 'number': return 'Double';
     case 'integer': return 'Int';
+    case 'list': return p.items === 'integer' ? 'List<Int>' : 'List<String>';
     default: return null; // node is a slot
   }
 }
@@ -135,6 +136,7 @@ const literal = (spec, k, p, v, qualified = false) => {
   if (p.type === 'boolean') return v ? 'true' : 'false';
   if (p.type === 'number') return Number.isInteger(v) ? `${v}.0` : String(v);
   if (p.type === 'integer') return String(v);
+  if (p.type === 'list') return `listOf(${v.map((x) => (p.items === 'integer' ? String(x) : str(x))).join(', ')})`;
   return str(v);
 };
 const unsupported = (spec, k) => (spec.platforms?.compose?.unsupportedProps ?? []).includes(k);
@@ -183,7 +185,7 @@ function styleAssign(spec, prop, value) {
     case 'opacity': v = tok ? expr : '1f'; break;
     case 'shadow': case 'focusRing': case 'transition': v = tok ? expr : 'null'; break;
     case 'typography': v = tok ? expr : null; break;
-    case 'textDecoration': v = str(value); break;
+    case 'textDecoration': case 'textAlign': v = str(value); break;
     case 'direction': v = value === 'vertical' ? 'MorphicalAxis.vertical' : 'MorphicalAxis.horizontal'; break;
     case 'align': case 'justify': v = `MorphicalAlign.${value}`; break;
     case 'wrap': v = value === 'wrap' ? 'true' : 'false'; break;
