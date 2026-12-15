@@ -1,0 +1,20 @@
+/* @morphical-generated NAV-08 Stepper 0.1.0 inputs:7c12c247352362fd output:a4c0b58a3d856941 */
+/* The list has no browser markers or indent; a step is positioned so its connector runs from the indicator to the next step. */
+@layer mf-reset {
+  .mf-Stepper {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+}
+@layer mf-base {
+  .mf-Stepper .mf-Stepper__step {
+    position: relative;
+  }
+  .mf-Stepper .mf-Stepper__indicator {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+}

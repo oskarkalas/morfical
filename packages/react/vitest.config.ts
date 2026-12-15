@@ -13,7 +13,8 @@ export default defineConfig({
       viewport: { width: 1280, height: 800 },
       enabled: true,
       headless: true,
-      provider: playwright(),
+      // Clipboard write for CopyButton (BHV-22): headless Chromium grants it only with the permission.
+      provider: playwright({ contextOptions: { permissions: ['clipboard-read', 'clipboard-write'] } }),
       instances: [{ browser: 'chromium' }],
     },
   },

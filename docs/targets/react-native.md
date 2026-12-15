@@ -5,7 +5,7 @@ code base for iOS and Android, so React Native is its own platform with its own 
 native one of the device (VoiceOver, TalkBack), not ARIA in a browser. The shared generator contract, input hash,
 platform profiles and conformance results are in [targets.md](../targets.md).
 
-Status: 72 components (34 MVP plus phase 1 up to session D4), 231 scenarios full, 15 partial, 2 N/A and 132 untestable in Node. The MVP had all 34 components, with the behaviors BHV-02 controllable state, BHV-04 positioning, BHV-05 dismissable
+Status: 83 components (34 MVP plus phase 1 up to session D5), 287 scenarios full, 18 partial, 2 N/A and 142 untestable in Node, 0 debt. The MVP had all 34 components, with the behaviors BHV-02 controllable state, BHV-04 positioning, BHV-05 dismissable
 layer, BHV-09 collection selection and BHV-10 presence. 113 scenarios run (10 of them partly, where a step is
 untestable or a state is N/A), 53 are untestable in Node: keyboard, focus, typing and layout need a device runner.
 
@@ -98,6 +98,24 @@ PasswordInput's toggle reports checked. ToggleGroup takes each button's value fr
 prop), and a fixture finds the child through its `mfInspect.testID`. Of the D4 scenarios most keyboard, Tab, resize and layout
 ones are untestable in Node (34 of the new ones), 2 are partial.
 
+**D5.** List props (`selectedKeys`, a group's `value`, `pageSizeOptions`) are read-only arrays in the contracts
+(`readonly string[]`, `readonly number[]`); components take them as they are, never as joined strings.
+`behaviors/liveAnnouncer.ts` (BHV-12) is the one announcement channel of the app: `announce(message, politeness)` calls
+`AccessibilityInfo.announceForAccessibilityWithOptions` (polite queues, assertive interrupts), so a repeated message is
+read again. React Native core no longer ships a clipboard module, so `behaviors/clipboard.ts` (BHV-22) writes through a
+writer the app plugs in once near its root: `setClipboardWriter((text) => Clipboard.setString(text))` with
+`@react-native-clipboard/clipboard`, or `setClipboardWriter(Clipboard.setStringAsync)` with `expo-clipboard`. Without a
+writer every copy fails and fires `onError`; the package has no clipboard dependency. The CopyButton fixture plugs in an
+in-memory writer. Composition by part identity: EmptyState exports `EmptyStateLayout`, which ErrorState fills with its
+own part reports, icon style and retry Button; ErrorState takes an internal `mfRetry` report so ErrorBoundary can claim
+the retry Button; Banner draws Alert's parts with Alert's tokens under its own identity. ErrorBoundary is a class
+`Catcher` inside a function wrapper with `display: 'contents'`; React may retry a failed render synchronously, so the
+fixture's flaky child fails for the whole first task of a test. SkipLink renders nothing on iOS and Android (all its
+scenarios exclude react-native) and is the web link on React Native for Web. Pagination's page items are pressables with
+Button's tokens and the name from `pageLabel` ("Page 3"); `current` on NavItem, the page item and the Stepper step is
+carried as selected (the profile). Section, EmptyState and ErrorState draw the title as a Text with the heading role;
+React Native has no heading level, so the level scenarios are N/A.
+
 `behaviors/collection.ts` (BHV-09) collects `Tab`, `TabPanel` and `Option` marker elements and holds the selection by
 key. Roving focus and typeahead (BHV-07, BHV-08) are not ported: React Native does not route hardware keys to
 components, so arrow keys, Home, End and typed letters have nothing to act on, and those scenarios are untestable. On
@@ -173,6 +191,8 @@ so these scenarios count as passed for ☑ but are not verified. They are the ga
   Native Testing Library could type into a TextInput. Splitting text entry out of `keyboard` in
   `core/platforms/_capabilities.yaml` would change the other profiles too; it is an open point.
 - A new LLM file starts with `inputs:HASH`: stamp it before `npm run generate`, the generator rejects the placeholder.
+- `npm run test:react-native` generates every target with `--strict`, so it fails while another target has stale files
+  (parallel agents). `npm run test:one -- <ID…> --target react-native` regenerates only this package.
 
 - In React Native 0.89 `View` is a function component: type refs as `ComponentRef<typeof View>`, not `View`.
 - `stamp --reviewed <ID>` restamps the files of that ID in every target (and records the given model on them).

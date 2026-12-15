@@ -197,6 +197,7 @@ conformance:
     title: A nested section has a level 3 heading with the matching size.
     covers: [heading-level]
     given: { title: Payment method, headingLevel: 3 }
+    platforms: { exclude: [figma], reason: The heading level is not a Figma property; the library shows level 2. }
     steps:
       - { do: render }
       - { expect: style, target: title, property: typography, value: "{typography.heading.md}" }

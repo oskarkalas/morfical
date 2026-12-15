@@ -9,7 +9,9 @@ the first phase 1 components without debt.
 
 **Paused targets.** A profile with `status: paused` (SwiftUI and Compose since 2026-12-14) stays a reference target: its
 existing components are generated, stamped and tested as before, but new components are not written for it yet. The
-generator lists them as *deferred*, not missing, and ☑ in the catalog counts only active targets. The author paused
+generator lists them as *deferred*, not missing, and ☑ in the catalog counts only active targets. A change to an
+existing spec does not reach a paused target either: its implementations that become stale are reported by `generate`
+and `verify` as *stale (deferred)*, which does not fail `npm run check`, and are regenerated in the catch-up block. The author paused
 SwiftUI and Compose so the rest of the catalog reaches React, React Native and Angular first; both catch up in a block at
 the end, generated from the then-final specs. This document describes the shared contract, the platforms are in [targets/](#platforms).
 The generator is in `tools/generate/`, the output in `packages/`.
@@ -79,7 +81,10 @@ output hash. After a manifest change the affected files are regenerated as a pat
 manifest diff, so the diff stays minimal), reviewed and tested, then `npm run stamp -- --reviewed ID…` rewrites the version
 in the header from the spec and fills in both hashes. It also covers a contract or dependency interface change that does not
 change the code. `--reviewed` warns when a file outside the impact set was regenerated. It is not used without review: the
-hash is the only safeguard that the implementation matches the spec.
+hash is the only safeguard that the implementation matches the spec. `--target react,angular` limits stamping to the
+folders of these targets, so agents working on one target each do not stamp each other's unfinished files.
+`--reviewed` never marks files of a paused target unless `--target` names it: their stale files stay deferred until the
+catch-up block.
 
 **Lockfile.** `stamp` records every LLM file in `morphical.lock.json` (repository or project root): ID, spec version,
 input and output hash, the model (`--model` or `MORPHICAL_MODEL`) and the skill or prompt (`--via` or `MORPHICAL_VIA`)
@@ -306,7 +311,7 @@ A1 added the target and the layout and text primitives (Box, Stack, Inline, Cent
 brought it to 28 components with the first behaviors (Interactions, ControllableState, Presence: 118 scenarios, no debt);
 A3 adds Tooltip, IconButton, CloseButton, Collapsible, Tabs and Popover with Portal, Positioning, DismissableLayer,
 FocusScope and RovingFocus, then Listbox, Overlay, Alert, Dialog and Select with Typeahead, CollectionSelection and
-ScrollLock: the MVP is complete on Angular. Session D4 (2026-12-22) brought the three active targets to 72 components: React 72/72 components with 380 scenarios full, Angular 72/72 with 380 full, React Native 72/72 with 231 full, 15 partial, 2 N/A and 132 untestable in Node. SwiftUI and Compose are paused at 39 components (33 deferred to the S block); the table below lists their deferred rows as such. Still open: whether the web profile splits into a platform (web semantics, shared by React and
+ScrollLock: the MVP is complete on Angular. Session D4 (2026-12-22) brought the three active targets to 72 components: React 72/72 components with 380 scenarios full, Angular 72/72 with 380 full, React Native 72/72 with 231 full, 15 partial, 2 N/A and 132 untestable in Node. Session D5 (2026-12-15) brought them to 83 components: React 83/83 with 453 scenarios full, Angular 83/83 with 453 full, React Native 83/83 with 287 full, 18 partial, 2 N/A and 142 untestable in Node; the D5 Figma builders are ready and go into the library in D11 with D2–D4. SwiftUI and Compose are paused at 39 components (44 deferred to the S block, plus Listbox, Select, Tabs and the collection behavior stale after the list prop type); the table below lists their deferred rows as such. Still open: whether the web profile splits into a platform (web semantics, shared by React and
 Angular) and stacks, instead of two profiles with the same semantics.
 
 ## Status
@@ -377,6 +382,28 @@ Scenarios run out of those applicable on the target (counts from `build/conforma
 | FRM-05 Fieldset | ✓ 6/6 | ✓ 6/6 | deferred (paused) | deferred (paused) | ✓ 4/6 (2 untest.) | planned (D11) |
 | FRM-08 TextArea | ✓ 9/9 | ✓ 9/9 | deferred (paused) | deferred (paused) | ✓ 3/9 (6 untest.) | planned (D11) |
 | SEL-06 NativeSelect | ✓ 5/5 | ✓ 5/5 | deferred (paused) | deferred (paused) | ✓ 3/5 (1 partial, 1 untest., 1 N/A) | planned (D11) |
+| SEL-02 CheckboxGroup | ✓ 8/8 | ✓ 8/8 | deferred (paused) | deferred (paused) | ✓ 6/8 (1 partial, 2 untest.) | planned (D11) |
+| SEL-03 RadioGroup | ✓ 9/9 | ✓ 9/9 | deferred (paused) | deferred (paused) | ✓ 5/9 (4 untest.) | planned (D11) |
+| ACT-05 ToggleGroup | ✓ 9/9 | ✓ 9/9 | deferred (paused) | deferred (paused) | ✓ 6/9 (3 untest.) | planned (D11) |
+| SEL-10 SegmentedControl | ✓ 5/5 | ✓ 5/5 | deferred (paused) | deferred (paused) | ✓ 4/5 (1 untest.) | planned (D11) |
+| FRM-07 InputGroup | ✓ 6/6 | ✓ 6/6 | deferred (paused) | deferred (paused) | ✓ 2/6 (4 untest.) | planned (D11) |
+| FRM-09 PasswordInput | ✓ 8/8 | ✓ 8/8 | deferred (paused) | deferred (paused) | ✓ 6/8 (2 untest.) | planned (D11) |
+| FRM-11 SearchInput | ✓ 7/7 | ✓ 7/7 | deferred (paused) | deferred (paused) | ✓ 4/7 (1 partial, 3 untest.) | planned (D11) |
+| SEL-13 Slider | ✓ 7/7 | ✓ 7/7 | deferred (paused) | deferred (paused) | ✓ 2/7 (5 untest.) | planned (D11) |
+| DAT-05 RemovableChip | ✓ 6/6 | ✓ 6/6 | deferred (paused) | deferred (paused) | ✓ 3/6 (3 untest.) | planned (D11) |
+| PRI-11 ScrollArea | ✓ 4/4 | ✓ 4/4 | deferred (paused) | deferred (paused) | ✓ 1/4 (3 untest.) | planned (D11) |
+| PRI-18 Show | ✓ 4/4 | ✓ 4/4 | deferred (paused) | deferred (paused) | ✓ 0/4 (4 untest.) | planned (D11) |
+| ACT-10 CopyButton | ✓ 8/8 | ✓ 8/8 | deferred (paused) | deferred (paused) | ✓ 6/8 (2 untest.) | builder ready (push in D11) |
+| FBK-02 Banner | ✓ 5/5 | ✓ 5/5 | deferred (paused) | deferred (paused) | ✓ 5/5 | builder ready (push in D11) |
+| FBK-11 EmptyState | ✓ 7/7 | ✓ 7/7 | deferred (paused) | deferred (paused) | ✓ 7/7 (1 partial) | builder ready (push in D11) |
+| FBK-12 ErrorState | ✓ 7/7 | ✓ 7/7 | deferred (paused) | deferred (paused) | ✓ 6/7 (1 partial, 1 untest.) | builder ready (push in D11) |
+| SYS-03 ErrorBoundary | ✓ 6/6 | ✓ 6/6 | deferred (paused) | deferred (paused) | ✓ 6/6 | – (no appearance) |
+| NAV-16 SkipLink | ✓ 4/4 | ✓ 4/4 | deferred (paused) | deferred (paused) | – (web only) | builder ready (push in D11) |
+| NAV-18 BackButton | ✓ 5/5 | ✓ 5/5 | deferred (paused) | deferred (paused) | ✓ 4/5 (1 untest.) | builder ready (push in D11) |
+| NAV-10 NavItem | ✓ 9/9 | ✓ 9/9 | deferred (paused) | deferred (paused) | ✓ 6/9 (3 untest.) | builder ready (push in D11) |
+| NAV-08 Stepper | ✓ 6/6 | ✓ 6/6 | deferred (paused) | deferred (paused) | ✓ 5/6 (1 untest.) | builder ready (push in D11) |
+| NAV-07 Pagination | ✓ 11/11 | ✓ 11/11 | deferred (paused) | deferred (paused) | ✓ 10/11 (1 untest.) | builder ready (push in D11) |
+| LAY-03 Section | ✓ 5/5 | ✓ 5/5 | deferred (paused) | deferred (paused) | ✓ 4/5 (1 partial, 1 untest.) | builder ready (push in D11) |
 
 Figma: all five groups are rebuilt from the current spec versions (2026-12-09, in the order 1 → 5). All scenarios passed
 and the part tree check (`structure`) is empty for all sets. PRI-10 `padding` is neither an axis nor a property, the scenario is skipped (see [review-mvp.md](review-mvp.md)).

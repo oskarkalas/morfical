@@ -366,6 +366,9 @@ export const FIGMA_GROUPS = [
   { file: '3-formulare', section: 'Forms', ids: ['SEL-01', 'FRM-02', 'FRM-06', 'SEL-08', 'SEL-05'] },
   { file: '4-navigace-data', section: 'Navigation and data', ids: ['NAV-05', 'DAT-06', 'DAT-14'] },
   { file: '5-overlaye', section: 'Feedback and overlays', ids: ['FBK-01', 'OVL-01', 'OVL-02', 'OVL-07'] },
+  // Phase 1 groups are appended after the MVP ones, so building them leaves groups 1–5 (and their instances) untouched.
+  { file: '6-states-layout', section: 'States and layout', ids: ['FBK-02', 'FBK-11', 'FBK-12', 'LAY-03'] },
+  { file: '7-navigation', section: 'Navigation and actions', ids: ['ACT-10', 'NAV-18', 'NAV-16', 'NAV-10', 'NAV-08', 'NAV-07'] },
 ];
 
 

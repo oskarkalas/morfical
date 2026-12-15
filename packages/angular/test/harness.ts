@@ -44,6 +44,17 @@ interface ComponentUnderTest {
   fixture?: Type<unknown> & { adapters?: AdapterImplementations };
 }
 
+// Test clipboard (BHV-22): the headless test page has no clipboard permission, so writeText goes to a page-local buffer.
+// The scenarios check the copy through onCopy and the copied state; the system clipboard is never touched.
+export const testClipboard = { text: '' };
+Object.defineProperty(navigator, 'clipboard', {
+  configurable: true,
+  value: {
+    writeText: async (text: string) => void (testClipboard.text = String(text)),
+    readText: async () => testClipboard.text,
+  },
+});
+
 type Target = { part: string } | { fixture: string } | undefined;
 type Pointer = 'mouse' | 'touch' | 'pen' | 'keyboard' | 'virtual';
 
@@ -365,6 +376,12 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
     },
     async expectAttribute(t: Target, name: string, value: unknown) {
       const expected = value === null ? null : String(value);
+      // current (aria-current) is a token: page, step, location, date and time all mean true; false or missing mean false.
+      if (name === 'aria-current' && (expected === 'true' || expected === 'false')) {
+        const on = () => { const v = el(t).getAttribute(name); return v !== null && v !== 'false'; };
+        await expect.poll(on, { message: `attribute ${name}` }).toBe(expected === 'true');
+        return;
+      }
       await expect.poll(() => el(t).getAttribute(name), { message: `attribute ${name}` }).toBe(expected);
     },
     async expectPresent(t: Target, value: boolean) {
@@ -405,7 +422,23 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
       for (const [k, v] of decls) probe.style.setProperty(k, v);
       target.parentElement!.appendChild(probe);
       try {
-        for (const [k] of decls) {
+        for (const [k, v] of decls) {
+          // hug (fit-content): an empty probe has no content to fit, so the target is compared with a clone of itself
+          // sized to fit its content in the same parent.
+          if (v === 'fit-content') {
+            const fit = () => {
+              const clone = target.cloneNode(true) as HTMLElement;
+              clone.style.setProperty('position', 'absolute');
+              clone.style.setProperty('visibility', 'hidden');
+              clone.style.setProperty(k, 'fit-content');
+              target.parentElement!.appendChild(clone);
+              const size = getComputedStyle(clone).getPropertyValue(k);
+              clone.remove();
+              return size;
+            };
+            await expect.poll(() => getComputedStyle(target).getPropertyValue(k), { message: `style ${k} (hug)` }).toBe(fit());
+            continue;
+          }
           const want = getComputedStyle(probe).getPropertyValue(k);
           await expect.poll(() => getComputedStyle(target).getPropertyValue(k), { message: `style ${k}` }).toBe(want);
         }

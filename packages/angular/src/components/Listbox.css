@@ -1,4 +1,4 @@
-/* @morphical-generated SEL-08 Listbox 0.2.0 inputs:f546df1ccc80bdf7 output:ddab7e4060792a0f */
+/* @morphical-generated SEL-08 Listbox 0.3.0 inputs:07e25d767be4af05 output:077df6d1a31a90c7 */
 /* An item is a row with text and a selection mark at the end. The focused state draws focus (native outline removed). */
 @layer mf-base {
   .mf-Listbox {

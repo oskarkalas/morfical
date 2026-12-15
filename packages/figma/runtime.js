@@ -147,6 +147,8 @@ function mfSize(node, axis, v) {
   }
 }
 
+const MF_TEXT_ALIGN = { start: 'LEFT', center: 'CENTER', end: 'RIGHT' };
+
 /** Part style onto a node. inh = inherited foreground and typography (CSS inherits them, Figma does not). Returns the new inherited values. */
 function mfApply(node, st, inh) {
   inh = inh || {};
@@ -185,13 +187,15 @@ function mfApply(node, st, inh) {
         break;
       case 'typography': if (node.type === 'TEXT' && mfIsTok(v)) node.textStyleId = MF.text[mfTok(v).split('.').slice(1).join('/')].id; break;
       case 'textDecoration': if (node.type === 'TEXT') node.textDecoration = v === 'underline' ? 'UNDERLINE' : 'NONE'; break;
+      case 'textAlign': break; // inherited by the text layers (below)
       case 'foreground': case 'iconSize': case 'transition': case 'distance': break;
       default: throw new Error('Property ' + k + ' has no Figma mapping.');
     }
   }
   if (effects.length) node.effects = effects;
-  const out = { fg: mfIsTok(st.foreground) ? st.foreground : inh.fg, type: mfIsTok(st.typography) ? st.typography : inh.type };
+  const out = { fg: mfIsTok(st.foreground) ? st.foreground : inh.fg, type: mfIsTok(st.typography) ? st.typography : inh.type, align: st.textAlign || inh.align };
   if (node.type === 'TEXT') {
+    if (out.align) node.textAlignHorizontal = MF_TEXT_ALIGN[out.align];
     if (out.fg) node.fills = [mfSolid(mfTok(out.fg))];
     if (out.type && !mfIsTok(st.typography)) node.textStyleId = MF.text[mfTok(out.type).split('.').slice(1).join('/')].id;
   }
@@ -498,6 +502,9 @@ function mfPaintVar(paints) {
   return id ? Object.values(MF.vars).find((v) => v.id === id) : null;
 }
 
+const mfIsRoot = (node) => node.type === 'COMPONENT' || !node.parent || ['PAGE', 'SECTION', 'COMPONENT_SET'].includes(node.parent.type);
+const mfStretched = (node, axis) => node.layoutPositioning === 'ABSOLUTE' && node.constraints && node.constraints[axis] === 'STRETCH';
+
 /** Property value on a node as a token ("{…}") or "none". */
 function mfRead(node, prop) {
   const tok = (v) => (v ? '{' + v.name.replace(/\//g, '.') + '}' : 'none');
@@ -526,8 +533,16 @@ function mfRead(node, prop) {
     case 'paddingX': return tok(mfBound(node, 'paddingLeft'));
     case 'paddingY': return tok(mfBound(node, 'paddingTop'));
     case 'gap': return tok(mfBound(node, 'itemSpacing'));
-    case 'width': return mfBound(node, 'width') ? tok(mfBound(node, 'width')) : node.layoutSizingHorizontal === 'FILL' ? 'fill' : node.layoutSizingHorizontal === 'HUG' ? 'hug' : 'none';
-    case 'height': return mfBound(node, 'height') ? tok(mfBound(node, 'height')) : node.layoutSizingVertical === 'FILL' ? 'fill' : node.layoutSizingVertical === 'HUG' ? 'hug' : 'none';
+    // fill: FILL in auto layout, an absolute layer stretched by its constraints (an indicator bar), or a root layer (a
+    // variant, or its virtual rebuild in mfImport) with a fixed width no token binds: it has no parent to fill, so
+    // mfSize gives it the preview width.
+    case 'width': return mfBound(node, 'width') ? tok(mfBound(node, 'width')) : node.layoutSizingHorizontal === 'FILL' || mfStretched(node, 'horizontal') || (mfIsRoot(node) && node.layoutSizingHorizontal === 'FIXED') ? 'fill' : node.layoutSizingHorizontal === 'HUG' ? 'hug' : 'none';
+    case 'height': return mfBound(node, 'height') ? tok(mfBound(node, 'height')) : node.layoutSizingVertical === 'FILL' || mfStretched(node, 'vertical') ? 'fill' : node.layoutSizingVertical === 'HUG' ? 'hug' : 'none';
+    case 'textAlign': {
+      const t = node.type === 'TEXT' ? node : 'findAllWithCriteria' in node ? node.findAllWithCriteria({ types: ['TEXT'] })[0] : null;
+      const a = t && Object.keys(MF_TEXT_ALIGN).find((k) => MF_TEXT_ALIGN[k] === t.textAlignHorizontal);
+      return a || 'none';
+    }
     case 'iconSize': return tok(mfBound(node, 'width'));
     case 'maxWidth': return tok(mfBound(node, 'maxWidth'));
     case 'opacity': return tok(mfBound(node, 'opacity'));

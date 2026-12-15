@@ -255,6 +255,12 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
     },
     async expectAttribute(t: Target, name: string, value: unknown) {
       const expected = value === null ? null : String(value);
+      // current (aria-current) is a token: page, step, location, date and time all mean true; false or missing mean false.
+      if (name === 'aria-current' && (expected === 'true' || expected === 'false')) {
+        const on = () => { const v = el(t).getAttribute(name); return v !== null && v !== 'false'; };
+        await expect.poll(on, { message: `attribute ${name}` }).toBe(expected === 'true');
+        return;
+      }
       await expect.poll(() => el(t).getAttribute(name), { message: `attribute ${name}` }).toBe(expected);
     },
     async expectPresent(t: Target, value: boolean) {
@@ -290,6 +296,28 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
     // Style: declarations from the generator are applied to a helper element next to the target and the computed values are compared.
     async expectStyle(t: Target, decls: Array<[string, string]>) {
       const target = el(t);
+      // hug (inline-size fit-content, block-size auto) has no value of its own to compare: the target hugs when its size
+      // does not change when it is set to hug inline.
+      const hug = decls.filter(([k, v]) => (k === 'inline-size' && v === 'fit-content') || (k === 'block-size' && v === 'auto'));
+      for (const [k, v] of hug) {
+        const size = () => {
+          const r = target.getBoundingClientRect();
+          return k === 'inline-size' ? r.width : r.height;
+        };
+        const hugs = () => {
+          const before = size();
+          const prev = target.style.getPropertyValue(k);
+          const prio = target.style.getPropertyPriority(k);
+          target.style.setProperty(k, v, 'important');
+          const after = size();
+          if (prev) target.style.setProperty(k, prev, prio);
+          else target.style.removeProperty(k);
+          return Math.abs(before - after) <= 1;
+        };
+        await expect.poll(hugs, { message: `style ${k} hug` }).toBe(true);
+      }
+      decls = decls.filter((d) => !hug.includes(d));
+      if (!decls.length) return;
       const probe = document.createElement('div');
       probe.style.cssText = 'position:absolute;visibility:hidden;display:block;transition:none;';
       for (const [k, v] of decls) probe.style.setProperty(k, v);

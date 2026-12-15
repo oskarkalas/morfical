@@ -17,11 +17,14 @@ is pasted unchanged. The limit for one script is 50,000 characters, the generato
 | `3-formulare.js` | SEL-01, FRM-02, FRM-06, SEL-08, SEL-05 |
 | `4-navigace-data.js` | NAV-05, DAT-06, DAT-14 |
 | `5-overlaye.js` | FBK-01, OVL-01, OVL-02, OVL-07 |
+| `6-states-layout.js` | FBK-02, FBK-11, FBK-12, LAY-03 |
+| `7-navigation.js` | ACT-10, NAV-18, NAV-16, NAV-10, NAV-08, NAV-07 |
 
 Each group is one section on the "Components" page. **The order is binding:** later groups insert instances
 from earlier ones (icons, Label, CloseButton, Option). Rebuilding a group deletes and recreates its components, so
 instances in later groups would point to deleted components. After regenerating group N, all groups after it are
-run as well.
+run as well. Phase 1 components go into new groups appended after the MVP ones (6 onward), so building them leaves
+groups 1–5 and their instances untouched.
 
 A change only in tokens (a new token, a different value) needs only `tokens.js`: the script updates variables and styles in place
 (by name), creates missing ones, and component bindings stay. Groups are rebuilt only when a spec, a builder
@@ -51,6 +54,13 @@ page, which is the cover. If the file already has a thumbnail chosen by hand, ri
   `npm run stamp`): they compose the layer tree of one variant. Options `preview` (sample values), `axes`, `previewWidth`,
   `setName` and `rootPart` (a set for a repeated part, Option and Tab), `composite` (a composite component from instances of a set),
   `verifyState`. `npm run generate` reports stale and missing builders as for the other targets.
+- **Item states without a set:** when a repeated part's state (a step's status in Stepper, the current page in Pagination)
+  has no state axis in the spec, the builder draws each item with its own helper,
+  `mfHelper(h.spec, builder, { props: h.props, axes: {}, state, active: [state] }, [])`, so the item gets that state's style.
+- **Composed components:** a part that `composes` another component takes the composed component's look where the
+  spec's own `visual` does not restyle it. In the same script the builder reads it with `mfStyle(SPECS[id], …)` (ErrorState
+  from EmptyState); otherwise it binds the composed spec's tokens itself (CopyButton from IconButton, Banner from Alert).
+  A composed component without a Figma builder yet (Badge in NavItem) is drawn from the part's own tokens.
 
 ## Mapping
 
@@ -70,6 +80,10 @@ After assembly, `mfVerify` goes through scenarios with `style` and `present` exp
 or a behavior state, e.g. `checked: true` → `state=checked`) and reads the bound variables and styles back as `{token}`.
 A scenario is skipped only when `given` contains a prop that changes appearance and is not an axis, a state or a component property.
 A part hidden behind a BOOLEAN property counts as present when the scenario expects `true`.
+`textAlign` is read from the first text layer of the part (`textAlignHorizontal`; a container passes it down to its
+text layers like the foreground). `fill` is read from FILL in auto layout, from an absolute layer stretched by its
+constraints (an indicator bar) and from a root layer with a fixed width that no token binds (a variant has no parent to
+fill, `mfSize` gives it the preview width).
 `mfStructure` additionally verifies the part tree in each variant by `anatomy.parent` (result `structure`, empty = OK).
 Layers inside nested instances and parts the builder does not draw are skipped.
 

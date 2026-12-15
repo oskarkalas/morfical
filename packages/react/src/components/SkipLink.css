@@ -1,0 +1,14 @@
+/* @morphical-generated NAV-16 SkipLink 0.1.0 inputs:96d90c3ff1cb6ca0 output:8bb4e6fc401abca6 */
+/* Revealed (focus inside), the skip link is drawn above the page at the top start corner of the viewport
+   (start follows the text direction); hidden, VisuallyHidden's inline clipping applies. */
+@layer mf-base {
+  .mf-SkipLink:focus-within {
+    position: fixed;
+    inset-block-start: var(--mf-space-inset-sm);
+    inset-inline-start: var(--mf-space-inset-sm);
+    z-index: var(--mf-layer-overlay);
+  }
+  .mf-SkipLink .mf-SkipLink__link {
+    display: inline-block;
+  }
+}

@@ -101,8 +101,15 @@ the logic. It is LLM output with a header and hash.
 - **Controlled state (BHV-02, `useControllableState`):** the mode is decided at the first render, `onChange` only when the value changes.
 - **Collections (BHV-07 to 09):** `useRovingFocus` (tab stop, arrows, Home/End, loop, memory), `useTypeahead`, `useSelection`
   and `collectItems`. Items are elements that carry data: `<Tab id>`, `<TabPanel id>` (Tabs), `<Option id>` (Listbox).
-  Extra attributes (`data-fixture`) go to the rendered item element. The spec does not have a key list type yet,
-  so Listbox takes `selectedKeys` as a list or a single key and reports `{ keys: string[] }`.
+  Extra attributes (`data-fixture`) go to the rendered item element. Key lists (`selectedKeys`, a group's `value`) are
+  `list` props, `readonly string[]` in the contract; Listbox reports `{ keys: string[] }`, Select passes its single key
+  as a one-item list.
+- **Live announcer (BHV-12, `src/behaviors/liveAnnouncer.ts`):** `announce(message, politeness)` writes into one pair of
+  visually hidden live regions (polite, assertive) at the end of `body`, one frame after clearing them, so a repeated
+  message is read again. The container carries `data-mf-layer`, so a modal Dialog does not make it inert.
+- **Clipboard (BHV-22, `useClipboard`):** `navigator.clipboard.writeText`; only after the write resolves it turns on
+  `copied` for the timeout, fires `onCopy` and announces the message politely; a rejected write fires `onError` only.
+  The test browser grants the clipboard permission (`contextOptions` in `vitest.config.ts`).
 - **Portal (BHV-03, `Portal`):** a `data-mf-layer` container at the end of `body` with the z-index of its layer token (`--mf-layer-*`, FND-10:
   dropdown < sticky < overlay < modal < popover < toast < tooltip; Popover uses `popover`, so it shows above a Dialog). It takes over `data-theme`, `data-brand`, `dir` and `lang` from the nearest
   ancestor of the place where the portal stands (a hidden marker element) and follows their changes.
@@ -130,6 +137,18 @@ the logic. It is LLM output with a header and hash.
   `buttonProps`, IconButton `buttonProps`, TextField slots, `rootData` and `inputRef`. PasswordInput's input has an explicit
   `role="textbox"` (a password input has no implicit role). RemovableChip restates the remove button size in its own CSS, because
   IconButton's size variant otherwise wins.
+- **Composition (D5):** a composing component passes its part classes and states to the composed one: IconButton
+  `iconClassName` and `extraStates` (CopyButton `copied`), Button `leadingIconClassName`, `labelClassName`,
+  `buttonProps` and `extraStates` (BackButton, Pagination `current`), Alert `partClassNames` and `rootProps` (Banner),
+  EmptyState `partClassNames`, `rootProps`, `contentProps`, `live` and `actionLoading` (ErrorState), ErrorState
+  `retryClassName` (ErrorBoundary), VisuallyHidden `rootProps` (SkipLink), Heading `id` (Section, EmptyState). The
+  composed component is imported before the composer's generated CSS, so the composer's rules win at equal
+  specificity (Banner over Alert, ErrorState over EmptyState).
+- **Navigation (D5):** NavItem, Pagination and Stepper carry `current` as `aria-current` with the specific token (`page`
+  for a link or page item, `step` for a step). SkipLink is a Link inside VisuallyHidden with `revealOnFocus`; the
+  target gets `tabindex="-1"` only when it has none. ErrorBoundary is a function around an internal class
+  (`getDerivedStateFromError`, `componentDidCatch`) with a `display: contents` root; every reset (retry, new `resetKey`)
+  remounts the children with a new key and fires `onReset`.
 - **Icons:** abstract name → lucide through a map in `Icon.tsx` (`close` → X, `alertCircle` → CircleExclamationPoint,
   `alertTriangle`, `checkCircle`), others PascalCase.
 - **Fill in a scenario:** a `width` or `height` `fill` check compares with an absolutely positioned probe, which sizes against the
@@ -176,10 +195,10 @@ The component still sees an uncanceled `click` on the link.
 |---|---|
 | `event` | call count and payload of the last call (subset) |
 | `role`, `accessibleName` | role translated through `semantics.roles` of the `react` profile (none → `generic`); `dom-accessibility-api` (implicit roles, name computation per the specification); an element without an implicit role (`div`, `span`) has the role `generic`. An element with the role `generic` must not have a name, so the text the screen reader reads from the content is compared instead (without `aria-hidden` and hidden elements) |
-| `focused`, `attribute`, `present` | `document.activeElement`; `getAttribute` of the `aria-*` attribute from `semantics.states` of the `react` profile (`null` = missing); existence (also of the root, `present: false` after unmount) |
+| `focused`, `attribute`, `present` | `document.activeElement`; `getAttribute` of the `aria-*` attribute from `semantics.states` of the `react` profile (`null` = missing; for `current` any token other than `false` means true); existence (also of the root, `present: false` after unmount) |
 | `visible` | `checkVisibility` (display, visibility, opacity) and more than 1×1 px remains after clipping by ancestors (`overflow`, `clip-path`, `clip`), so visually hidden content (VisuallyHidden) is not visible |
 | `state` | `data-state` on the target (boolean state), otherwise `data-<name>` |
-| `style` | declarations from the same mapping as the CSS are set on a helper element next to the target and the computed values are compared (`none` for `gap` = `normal`, the default of a flex container) |
+| `style` | declarations from the same mapping as the CSS are set on a helper element next to the target and the computed values are compared (`none` for `gap` = `normal`, the default of a flex container); `hug` has no value of its own, so the target hugs when its size does not change when it is set to hug inline |
 | `geometry` | rectangles with a 1 px tolerance: `inside`, `above`, `below`, `before`, `after` (fully on the given side), `sameWidth`, `centeredOn` (matching centers on the axis where the elements do not overlap). `of` is a part, a fixture part or `viewport` |
 | `announced` | a live region (`aria-live`, or role `status` = polite, `alert` = assertive) with the given urgency contains the text |
 

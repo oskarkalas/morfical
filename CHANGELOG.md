@@ -25,12 +25,33 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 - Keyword property `textAlign` (`start`, `center`, `end`) for lines of text in a part, mapped to `text-align` on the
   web, `textAlign` on React Native (end as right, mirrored in RTL), `TextAlign` in Compose and a style field in SwiftUI.
 
+- D5 on React, Angular and React Native: CopyButton, Banner, EmptyState, ErrorState, ErrorBoundary, SkipLink, BackButton,
+  NavItem, Stepper, Pagination and Section, with the behaviors BHV-12 LiveAnnouncer and BHV-22 Clipboard (☑ for both and
+  for ErrorBoundary; the components with an appearance stay ◐ until the Figma library gets them in D11). 83 components:
+  React and Angular 453 scenarios full, React Native 287 full, 18 partial, 2 N/A, 142 untestable in Node, 0 debt on
+  all three. React Native takes the clipboard from the app (`setClipboardWriter`), Angular's ErrorBoundary guards an
+  `<ng-template mfGuarded>`, Angular's Icon draws rect, polyline, polygon and ellipse. The React and Angular harnesses
+  read any `aria-current` token but `false` as current and measure `hug` against the element sized to its content.
+  The status table in `docs/targets.md` now also lists the D4 components.
+- Figma builders for D5 in two new library groups after the existing five: `6-states-layout.js` (Banner, EmptyState,
+  ErrorState, Section) and `7-navigation.js` (CopyButton, BackButton, SkipLink, NavItem, Stepper, Pagination). The Figma
+  runtime passes `textAlign` to text layers and reads a stretched bar or an unbound fixed-width root as `fill`.
+  Described in `docs/targets/figma.md`; pushing into the library file happens in D11.
+
 ### Changed
 
 - SEL-08 Listbox 0.3.0 (`selectedKeys`, `defaultSelectedKeys`), SEL-02 CheckboxGroup 0.2.0 and ACT-05 ToggleGroup
   0.2.0 (`value`, `defaultValue`) and BHV-09 CollectionSelection 0.3.0 (`selectedKeys`, `defaultSelectedKeys`,
   `disabledKeys`) type their lists as `list` instead of `string`. Angular drops its space-separated keys; the
-  implementations on every target are regenerated against the new contracts.
+  implementations on the active targets are regenerated against the new contracts (SwiftUI and Compose in their
+  catch-up block).
+- `verify` (and `npm run check`) defers stale implementations of a paused target (`status: paused`, today SwiftUI and
+  Compose): they are listed as stale on a paused target and do not fail; `generate` labels them the same way and `--strict`
+  (the first step of the test commands) ignores them. Spec
+  changes reach paused targets only in their catch-up block (author's decision 2026-12-15).
+- `stamp --target <ids>` stamps only the folders of the named targets (react, angular, react-native, swiftui, compose,
+  figma), for agents working one target each; `--reviewed` skips files of a paused target unless `--target` names it,
+  so a review on the active targets cannot mark an unchanged paused implementation as current.
 - Icon paths for Compose (`nodePath` in `tools/generate/icons.mjs`) also convert `rect` (with rounded corners),
   `polyline`, `polygon` and `ellipse`, which the new icons use.
 

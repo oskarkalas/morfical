@@ -39,7 +39,9 @@ Work in the dependency order printed by `check .`.
    (`conventions.pressFocus` is N/A).
 4. A label names a field through `aria-labelledby` to a `nativeID` (Android) and `accessibilityLabel` (iOS). Layers
    (Popover, Dialog, Select's list) are transparent `Modal`s with a full-screen backdrop marked `mfBackdrop`; iOS has no
-   live regions, so announce with `AccessibilityInfo`.
+   live regions, so announce with `AccessibilityInfo` (through the LiveAnnouncer behavior when the manifest uses BHV-12).
+   List props are read-only arrays. A clipboard write goes through `setClipboardWriter` (React Native core has no
+   clipboard module); the app plugs in its own module once, a fixture an in-memory writer.
 5. Type refs to views as `ComponentRef<typeof View>` (in React Native 0.89 `View` is a function component).
 6. First line: `// @morphical-generated <ID> <Name> <manifest version> inputs:HASH`, then
    `project.mjs stamp . --target react-native --model <your model id> --via morphical-react-native`. Stamp before

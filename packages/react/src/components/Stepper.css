@@ -1,0 +1,21 @@
+/* @morphical-generated NAV-08 Stepper 0.1.0 inputs:7c12c247352362fd output:970c2fe69a7befae */
+/* A list without markers or indent; the indicator keeps its circle and the connector takes the rest of the step. */
+@layer mf-base {
+  .mf-Stepper {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .mf-Stepper .mf-Stepper__indicator {
+    display: inline-flex;
+    flex-shrink: 0;
+    box-sizing: border-box;
+  }
+  .mf-Stepper .mf-Stepper__content {
+    flex-shrink: 0;
+  }
+  .mf-Stepper[data-orientation='horizontal'] .mf-Stepper__connector {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+}

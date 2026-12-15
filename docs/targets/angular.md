@@ -4,7 +4,7 @@ Reference target for Angular 22 (profile `core/platforms/angular.yaml`). Angular
 platform of its own: the DOM contract, the token and component CSS and the WAI-ARIA semantics are the same as
 [React](react.md). The shared generator contract, input hash, platform profiles and conformance results are in
 [targets.md](../targets.md). The MVP is complete on Angular: all 34 MVP components plus the first phase 1 components
-(72 components after session D4, 380 scenarios, all full, no debt; Status table in [targets.md](../targets.md#status)).
+(83 components after session D5, 453 scenarios, all full, no debt; Status table in [targets.md](../targets.md#status)).
 
 ## Stack
 
@@ -136,7 +136,7 @@ scenarios do not observe (selector, host attributes) against the idioms the cont
 - **VisuallyHidden (PRI-14):** the same clipping declarations as react-aria `useVisuallyHidden` as an inline style on the
   root (no `display: none`, `visibility` or `aria-hidden`), removed while focus is inside when `revealOnFocus` is set
   (`focusin`, `focusout` with `relatedTarget`).
-- **Icon, ErrorMessage:** the icon drawing is the internal `svg[mfIconGlyph]` component in `Icon.ts` (the 14 vendored lucide elements of `core/icons/lucide.json` are inlined, so the package needs no icon library); ErrorMessage draws its icon part with it instead of the `Icon` component, whose selector depends on the idiom.
+- **Icon, ErrorMessage:** the icon drawing is the internal `svg[mfIconGlyph]` component in `Icon.ts` (the vendored lucide icons of `core/icons/lucide.json` are inlined as path, circle, line, rect, polyline, polygon and ellipse elements, so the package needs no icon library); ErrorMessage draws its icon part with it instead of the `Icon` component, whose selector depends on the idiom.
 - **Spacer, Text:** their own CSS (`flex` for Spacer, truncation for Text) is the same file content as on React.
 - **Media query (BHV-23, `src/behaviors/mediaQuery.ts`):** reads the breakpoint token custom properties and `matchMedia`; compact until
   measured. Used by Show.
@@ -182,7 +182,8 @@ scenarios do not observe (selector, host attributes) against the idioms the cont
     (true when it consumed the key); items are a getter of `{ key, textValue, disabled }`.
   - **CollectionSelection (BHV-09)**, `behaviors/collection.ts`: `selection(options, control, defaultKeys)` on a control
     whose value is a set of keys (none / single / multiple, disallowEmptySelection, Shift range, select all), plus
-    `parseKeys` / `joinKeys` for the string form of the keys.
+    `keySet` / `keyList` between the spec's key list (`readonly string[]`, the `list` prop type) and the set, the list
+    in the order of the items.
   - **ScrollLock (BHV-11)**, `behaviors/scrollLock.ts`: `scrollLock(active)`, counted module-level locks released in the
     effect cleanup (also on destroy).
   - **Presence (BHV-10)**, `behaviors/presence.ts`: `presence({ present: () => …, speed, appear, keepMounted, reducedMotion,
@@ -237,8 +238,8 @@ scenarios do not observe (selector, host attributes) against the idioms the cont
   `WeakMap` and the list finds them among its children after render (a `MutationObserver` picks up added ones), as Tabs
   does. The option element gets role option, the roving tab index, aria-selected, aria-disabled and data-state and draws
   the label and check indicator parts. The list logic is `listboxCore()` (exported from `Listbox.ts`), shared with Select.
-  `selectedKeys` has the spec type string: one key, or space-separated keys in multiple mode (`parseKeys` / `joinKeys`);
-  React takes a key list. A key list type in the spec would remove the difference.
+  `selectedKeys` is a key list (`readonly string[]`, the spec's `list` type), as on React; CheckboxGroup and ToggleGroup
+  take their `value` the same way.
 - **Select (SEL-05):** FormField's, Popover's and Listbox's markup drawn by Select itself (trigger `role="combobox"` with
   the field attributes, panel `mf-Popover mf-Select__popover` in the popover layer, list `mf-Listbox mf-Select__listbox`).
   The `[mfOption]` items wait in a hidden holder after the root (so the trigger shows the selected item's text and
@@ -248,6 +249,38 @@ scenarios do not observe (selector, host attributes) against the idioms the cont
   presence and puts the scrim and the positioner into one `display: contents` element with `mfPortal="modal"`. The page
   outside the layers is inert while open (an `afterRenderEffect` registered before the focus scope, so on close the page
   is live again before focus returns to it).
+- **LiveAnnouncer (BHV-12)**, `behaviors/liveAnnouncer.ts`: `announce(message, politeness)` writes into one of two
+  module-level visually hidden live regions on `body` (polite, assertive; `data-mf-announcer`), cleared first and set
+  after 50 ms so a repeated message is announced again, cleared again after 7 s. **Clipboard (BHV-22)**,
+  `behaviors/clipboard.ts`: `clipboard({ value, timeout, message, onCopy, onError })` returns `{ copied, copy }`
+  (`navigator.clipboard.writeText`, the confirmation announced politely, every copy restarts the timer).
+- **CopyButton (ACT-10), BackButton (NAV-18):** CopyButton is `mf-close-button-part` (`icon` copy / check, `iconClass`
+  for its icon part) with the classes `mf-IconButton mf-CopyButton`; BackButton is Button's markup with the chevronLeft
+  icon, mirrored in right-to-left by its own CSS.
+- **Banner (FBK-02), ErrorState (FBK-12):** composed by markup, like CloseButton: Banner draws Alert's root and parts
+  with both classes (`mf-Alert mf-Banner`), ErrorState draws EmptyState's (`mf-EmptyState mf-ErrorState`) and Button's
+  retry markup with the loading spinner. The live content gets its text a frame after mount, as Alert does.
+- **EmptyState (FBK-11):** the default icon shows only without media; media is named content or projected `[mfMedia]`
+  content, detected after render.
+- **SkipLink (NAV-16):** VisuallyHidden's clipping until focus is inside; activation focuses the target (tabindex -1
+  when it has none) and fires `skip`. The contract output is `skip`, so the text constant is not named `skip`.
+- **Section (LAY-03):** a `section` named by its title (`aria-labelledby`), the title drawn with Heading's markup and CSS.
+- **NavItem (NAV-10):** Link's markup (Enter only); current is `aria-current="page"` (Pagination `page`, Stepper `step`,
+  as React; the harness reads any token but `false` as current), a disabled item drops `href` and keeps role link.
+- **Stepper (NAV-08):** steps are `li[mfStep]` items (`mfStep` key, `label`, `description`, `invalid`), a fixed selector
+  like `[mfTab]`, found in the list with the `projectedItems` helper (`CheckboxGroup.ts`); the step draws its indicator,
+  hidden status text and connector.
+- **Pagination (NAV-07):** previous, page items and next are Button's markup; the page size Select and its `[mfOption]`
+  items are created with `createComponent` (independent of the selector idiom) and get the `pageSize` part class. Page
+  and page size are controllable; when the pressed button becomes disabled, focus moves to the current page item.
+- **ErrorBoundary (SYS-03):** Angular has no error boundary and renders projected content outside the component's
+  control, so **the guarded content is a template**: `<mf-error-boundary><ng-template mfGuarded>…</ng-template>`
+  (`MfGuarded`, a fixed selector). The boundary renders it through a `ViewContainerRef` inside try/catch around its
+  creation and first change detection; an error destroys the view, fires `error` once and shows the fallback: the
+  project's own (named content `fallback` or `[mfFallback]`) or an ErrorState created with `createComponent`. Retry and a
+  `resetKey` change fire `reset` and render the template again. Errors in event handlers, timers and later change
+  detection runs are not caught (Angular reports them to its `ErrorHandler`); a template projected from another view is
+  found by its anchor comment in a module-level `WeakMap`.
 - **Alert (FBK-01):** a live region gets its content a frame after it is mounted (`requestAnimationFrame` after the first
   render), so the insertion is announced; with live off the content is there from the start.
 - **Checkbox (SEL-01):** `checked` is an interaction state from ControllableState, merged with the pointer states into
@@ -296,6 +329,9 @@ property: the component passes them to its own CSS as an inline custom property 
 Named test sources in `given` (`test-image-ok`, `test-image-missing`) are resolved by the harness to a local data URL
 (a 4 × 3 PNG, and one that fails to decode). `type` first moves the caret of a focused text field to the end of its
 text, as a person continues typing (programmatic focus leaves a textarea's caret at the start).
+`navigator.clipboard` is a test stub in the harness (`testClipboard`): headless Chromium denies clipboard writes without a
+permission. A `width: hug` check compares the target with a copy of itself sized `fit-content` in the same parent (an
+empty probe has nothing to fit).
 
 ## Pitfalls
 
@@ -309,6 +345,8 @@ text, as a person continues typing (programmatic focus leaves a textarea's caret
   `docker run --rm -v "$PWD":/w -w /w node:22 npx -y npm@11 install --package-lock-only --ignore-scripts` in
   `packages/angular`; the result installs on macOS as well.
 - A component member must not share a name with a contract input (`level`, `label`, `mode`): TS2416. Helper signals of the template get a distinct name (`headingLevel`, `lineLabel`, `themeMode`).
+- A `computed` that `ownValues()` reads must not read `contract()` (the contract reads `ownValues`): "Detected cycle in
+  computations". Read the inputs directly (Pagination's page count).
 - A fixture without a `Scene` still needs an `<ng-content />`: the harness inserts the component before the projected anchor.
 - Projecting into `ng-content` inside `@if` / `@switch` branches projects only into the first rendered branch: use the
   `ng-template` + `ngTemplateOutlet` pattern above.

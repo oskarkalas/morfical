@@ -7,7 +7,9 @@
 //       Fills inputs:HASH in new files and the output hash of every file it touches, and records them in the lockfile
 //       (morphical.lock.json). --reviewed: files of these IDs get the current spec version and hashes, only after the file was
 //       reviewed or regenerated and matches the manifest (the tool does not check the content). --model and --via record
-//       which model and which skill or prompt wrote the code (also MORPHICAL_MODEL, MORPHICAL_VIA).
+//       which model and which skill or prompt wrote the code (also MORPHICAL_MODEL, MORPHICAL_VIA). --target react,angular:
+//       only the folders of these targets (parallel agents, one per target). --reviewed never marks files of a paused
+//       target as reviewed unless --target names it (their stale files wait for the catch-up block).
 //   npm run verify
 //       Fails when a file was edited after stamping (output hash), is not in the lockfile, or is stale (manifest changed).
 // In a project (D9) the same over the local set: node tools/project.mjs stamp|verify <project>.
@@ -15,7 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
-import { CTX, inputHash, getSpec, morphicalSource } from './lib.mjs';
+import { CTX, ROOT, inputHash, getSpec, morphicalSource } from './lib.mjs';
 
 export const CORE_DIRS = [
   'packages/react/src/components', 'packages/react/src/fixtures', 'packages/react/src/behaviors',
@@ -61,7 +63,7 @@ const readLock = (lockPath) => fs.existsSync(lockPath) ? JSON.parse(fs.readFileS
 const generatorCommit = morphicalSource;
 
 // dirs: folders relative to CTX.outRoot. Returns the number of stamped files.
-export function stamp(dirs, reviewed = [], { lockPath = path.join(CTX.outRoot, LOCK), model = process.env.MORPHICAL_MODEL ?? process.env.MORFICAL_MODEL, via = process.env.MORPHICAL_VIA ?? process.env.MORFICAL_VIA } = {}) {
+export function stamp(dirs, reviewed = [], { lockPath = path.join(CTX.outRoot, LOCK), model = process.env.MORPHICAL_MODEL ?? process.env.MORFICAL_MODEL, via = process.env.MORPHICAL_VIA ?? process.env.MORFICAL_VIA, skipReviewed = [] } = {}) {
   const legacyLock = migrateLock(lockPath);
   const lock = readLock(legacyLock);
   const today = new Date().toISOString().slice(0, 10);
@@ -71,7 +73,7 @@ export function stamp(dirs, reviewed = [], { lockPath = path.join(CTX.outRoot, L
     const hm = s.match(HEADER);
     if (!hm) throw new Error(`${rel}: malformed @morphical-generated header (expected <ID> <Name> <version> inputs:<hash>).`);
     const id = hm[1];
-    const isReviewed = reviewed.includes(id);
+    const isReviewed = reviewed.includes(id) && !skipReviewed.some((x) => rel.startsWith(x));
     // A touched legacy header is rewritten to the new prefix.
     if (s.includes('@morfical-generated')) s = s.replace('@morfical-generated', '@morphical-generated');
     if (isReviewed) {
@@ -106,10 +108,23 @@ export function stamp(dirs, reviewed = [], { lockPath = path.join(CTX.outRoot, L
   return n;
 }
 
-// Returns { edited, unstamped, unlocked, stale, missing }; prints them. Edited = changed after stamping (by hand or outside the flow).
+// A paused target (core/platforms/<id>.yaml status: paused) catches up later from the final specs: its stale files are
+// deferred (listed, not a failure). Only in the core repository, where packages/<target> exist.
+const TARGET_DIRS = { swiftui: 'packages/swiftui/', compose: 'packages/compose/', react: 'packages/react/', 'react-native': 'packages/react-native/', angular: 'packages/angular/' };
+function pausedPrefixes() {
+  const dir = path.join(ROOT, 'core/platforms');
+  return Object.entries(TARGET_DIRS).filter(([id]) => {
+    const f = path.join(dir, `${id}.yaml`);
+    return fs.existsSync(f) && /^status:\s*paused\b/m.test(fs.readFileSync(f, 'utf8'));
+  }).map(([, prefix]) => prefix);
+}
+
+// Returns { edited, unstamped, unlocked, stale, missing, deferred }; prints them. Edited = changed after stamping (by hand or
+// outside the flow). deferred = stale files of a paused target; they do not fail verify.
 export function verify(dirs, { lockPath = path.join(CTX.outRoot, LOCK), quiet = false } = {}) {
   const lock = readLock(migrateLock(lockPath));
-  const r = { edited: [], unstamped: [], unlocked: [], stale: [], missing: [] };
+  const r = { edited: [], unstamped: [], unlocked: [], stale: [], missing: [], deferred: [] };
+  const paused = pausedPrefixes();
   const seen = new Set();
   for (const { rel, text } of headerFiles(dirs)) {
     seen.add(rel);
@@ -120,13 +135,13 @@ export function verify(dirs, { lockPath = path.join(CTX.outRoot, LOCK), quiet = 
     if (!e || e.output !== hm[5] || e.inputs !== hm[4]) r.unlocked.push(rel);
     let current;
     try { current = inputHash(hm[1]); } catch { current = null; }
-    if (current !== hm[4]) r.stale.push(`${rel} ${hm[1]} (${hm[4]} → ${current ?? 'no manifest'})`);
+    if (current !== hm[4]) (paused.some((x) => rel.startsWith(x)) ? r.deferred : r.stale).push(`${rel} ${hm[1]} (${hm[4]} → ${current ?? 'no manifest'})`);
   }
   for (const rel of Object.keys(lock.files)) if (dirs.some((d) => rel.startsWith(`${d}/`)) && !seen.has(rel)) r.missing.push(rel);
   if (!quiet) {
     const total = seen.size;
     const bad = r.edited.length + r.unstamped.length + r.unlocked.length + r.stale.length + r.missing.length;
-    console.log(`verify      ${total} LLM files: ${r.edited.length} edited after stamp, ${r.unstamped.length} unstamped, ${r.unlocked.length} not in the lockfile, ${r.stale.length} stale, ${r.missing.length} missing`);
+    console.log(`verify      ${total} LLM files: ${r.edited.length} edited after stamp, ${r.unstamped.length} unstamped, ${r.unlocked.length} not in the lockfile, ${r.stale.length} stale, ${r.missing.length} missing${r.deferred.length ? `, ${r.deferred.length} stale on a paused target (deferred)` : ''}`);
     for (const x of r.edited) console.log(`  ✗ edited: ${x} (change the manifest and regenerate, do not edit generated code; after review: stamp --reviewed <ID>)`);
     for (const x of r.unstamped) console.log(`  ✗ unstamped: ${x} (run stamp)`);
     for (const x of r.unlocked) console.log(`  ✗ not in the lockfile: ${x} (run stamp)`);
@@ -136,7 +151,7 @@ export function verify(dirs, { lockPath = path.join(CTX.outRoot, LOCK), quiet = 
   }
   return r;
 }
-export const verifyFailed = (r) => Object.values(r).some((x) => x.length);
+export const verifyFailed = ({ deferred, ...r }) => Object.values(r).some((x) => x.length);
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const argv = process.argv.slice(2);
@@ -145,7 +160,11 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     if (verifyFailed(verify(CORE_DIRS))) process.exit(1);
   } else {
     const ri = argv.indexOf('--reviewed');
-    const reviewed = ri < 0 ? [] : argv.slice(ri + 1).filter((a, i, all) => !a.startsWith('--') && !['--model', '--via'].includes(all[i - 1]));
-    stamp(CORE_DIRS, reviewed, { model: opt('model') ?? process.env.MORPHICAL_MODEL, via: opt('via') ?? process.env.MORPHICAL_VIA });
+    const reviewed = ri < 0 ? [] : argv.slice(ri + 1).filter((a, i, all) => !a.startsWith('--') && !['--model', '--via', '--target'].includes(all[i - 1]));
+    const targets = opt('target')?.split(',').map((t) => t.trim()).filter(Boolean);
+    const prefixes = targets?.map((t) => TARGET_DIRS[t] ?? (t === 'figma' ? 'packages/figma/' : null));
+    if (prefixes?.includes(null)) throw new Error(`--target: unknown target in ${opt('target')} (${[...Object.keys(TARGET_DIRS), 'figma'].join(', ')})`);
+    const dirs = prefixes ? CORE_DIRS.filter((d) => prefixes.some((x) => `${d}/`.startsWith(x))) : CORE_DIRS;
+    stamp(dirs, reviewed, { model: opt('model') ?? process.env.MORPHICAL_MODEL, via: opt('via') ?? process.env.MORPHICAL_VIA, skipReviewed: pausedPrefixes().filter((x) => !prefixes?.includes(x)) });
   }
 }

@@ -1,0 +1,7 @@
+/* @morphical-generated NAV-07 Pagination 0.1.0 inputs:f49495e58d82b69e output:47bc7fe4e1c5f4ad */
+/* A page item drops Button's horizontal padding so a single digit stays a square of the control height (min width). */
+@layer mf-variants {
+  .mf-Pagination .mf-Button.mf-Pagination__page {
+    padding-inline: var(--mf-space-1);
+  }
+}

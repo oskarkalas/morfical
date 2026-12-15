@@ -1,0 +1,21 @@
+/* @morphical-generated NAV-10 NavItem 0.1.0 inputs:3941bb6b9bde7c8c output:3d0a49564ffe78ee */
+/* The indicator sits on the item's edge: the bottom in a row, the start edge in a column (mirrored in right-to-left). */
+@layer mf-base {
+  .mf-NavItem {
+    position: relative;
+  }
+  .mf-NavItem .mf-NavItem__indicator {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+  }
+  .mf-NavItem[aria-disabled="true"] {
+    cursor: default;
+  }
+}
+@layer mf-variants {
+  .mf-NavItem[data-orientation="vertical"] .mf-NavItem__indicator {
+    inset-inline: 0 auto;
+    inset-block: 0;
+  }
+}

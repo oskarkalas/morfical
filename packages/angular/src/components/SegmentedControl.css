@@ -1,4 +1,4 @@
-/* @morphical-generated SEL-10 SegmentedControl 0.1.0 inputs:fe538a12dacbbecc output:32468cbdb3b4b153 */
+/* @morphical-generated SEL-10 SegmentedControl 0.1.0 inputs:a1d22afda13296bd output:788ebe8da8eec01d */
 /* The segments are plain buttons on the track: the native button look is reset, focus is shown by the token ring. */
 @layer mf-reset {
   .mf-SegmentedControl .mf-SegmentedControl__segment {

@@ -47,7 +47,7 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | BHV-09 | Collection & selection | Collection model, single/multi/range selection, disabled keys | – | MVP | ☑ |
 | BHV-10 | Presence / transition | Mount/unmount animation, respects reduced-motion | FND-09 | MVP | ☑ |
 | BHV-11 | Scroll lock | Locks page scroll under a modal | – | MVP | ☑ |
-| BHV-12 | Live announcer | Screen reader announcements (live region) | – | 1 | ◐ |
+| BHV-12 | Live announcer | Screen reader announcements (live region) | – | 1 | ☑ |
 | BHV-13 | Form validation model | Rules, async validation, field state (touched, dirty, error) | BHV-02 | 1 | ☐ |
 | BHV-14 | i18n / RTL | Localization, number/date formats, layout mirroring | – | 1 | ☐ |
 | BHV-15 | Hotkeys | Keyboard shortcuts, scope, conflicts | – | 2 | ☐ |
@@ -57,7 +57,7 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | BHV-19 | Virtualization | Rendering only the visible items of long lists | – | 2 | ☐ |
 | BHV-20 | Overflow detection | Overflow detection (priority+ menu, "+N") | – | 2 | ☐ |
 | BHV-21 | Infinite loading | Loading more data on scroll | BHV-19 | 2 | ☐ |
-| BHV-22 | Clipboard | Copy to clipboard with confirmation | BHV-12 | 1 | ◐ |
+| BHV-22 | Clipboard | Copy to clipboard with confirmation | BHV-12 | 1 | ☑ |
 | BHV-23 | Media query / responsive | Reacting to breakpoint, orientation, pointer, color-scheme | FND-11 | 1 | ◐ |
 | BHV-24 | Gestures | Swipe, pinch, pan (mobile platforms) | BHV-01 | 2 | ☐ |
 
@@ -400,7 +400,7 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 |---|---|---|---|---|---|
 | SYS-01 | ThemeProvider | Applies tokens and modes (light/dark/brand) | FND-01, FND-02, FND-15 | MVP | ☑ |
 | SYS-02 | LocaleProvider | Language, formats, text direction | BHV-14 | 1 | ☐ |
-| SYS-03 | ErrorBoundary | Error capture with fallback UI | FBK-12 | 1 | ◐ |
+| SYS-03 | ErrorBoundary | Error capture with fallback UI | FBK-12 | 1 | ☑ |
 | SYS-04 | SuspenseFallback | Unified loading state for async content | FBK-09, FBK-08 | 2 | ☐ |
 | SYS-05 | ToastProvider | Toast queue and region | FBK-03 | 1 | ☐ |
 | SYS-06 | OverlayProvider | Layer management, z-index, stack dismiss | BHV-03, BHV-05, FND-10 | 1 | ☐ |

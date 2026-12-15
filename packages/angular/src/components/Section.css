@@ -1,0 +1,7 @@
+/* @morphical-generated LAY-03 Section 0.1.0 inputs:de80f77dea2300f6 output:f4aebca517982e41 */
+/* The description is a paragraph without browser margins; spacing comes from the heading group's gap. */
+@layer mf-reset {
+  .mf-Section .mf-Section__description {
+    margin: 0;
+  }
+}

@@ -1,0 +1,8 @@
+/* @morphical-generated SYS-03 ErrorBoundary 0.1.0 inputs:8e40623a3b763ab9 output:594e2fa2e7e81eff */
+/* The boundary is transparent: its root takes part in no layout, the children (or the fallback) lay out as if it were not there. */
+@layer mf-base {
+  .mf-ErrorBoundary,
+  .mf-ErrorBoundary .mf-ErrorBoundary__customFallback {
+    display: contents;
+  }
+}

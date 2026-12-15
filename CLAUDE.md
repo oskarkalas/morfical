@@ -44,7 +44,7 @@ All repository content (code, specs, docs, changelog, commit messages) is in Eng
 - `npm run tokens` – token derivation + WCAG contrast check
 - `npm run generate` – tokens and the template part of targets, reports stale implementations (input hash)
 - `npm run check` – validation, tokens, generation and `verify`; run before every commit
-- `npm run stamp [-- --reviewed ID…] [--model <id>] [--via <skill>]` / `npm run verify` – input and output hashes in LLM file headers and `morphical.lock.json` / check that nothing was edited after stamping and nothing is stale (D12)
+- `npm run stamp [-- --reviewed ID…] [--target react,angular] [--model <id>] [--via <skill>]` / `npm run verify` – input and output hashes in LLM file headers and `morphical.lock.json` / check that nothing was edited after stamping and nothing is stale (D12)
 - `npm run project -- export --to <project> [ID…]` / `check <project>` / `generate <project> --into <folder>` / `stamp <project>` / `verify <project>` / `upgrade <project>` – manifests in the project (D9): transfer, check with guardrails (D11), generation (`--target react|swiftui|compose`), hash and lockfile, verification (D12), core upgrade proposals (D13)
 - `npm run openui [-- ID…] [--out <file>]` – OpenUI spec file from the core manifests into `build/openui/openui.yaml` (`npx morphical openui` in a project)
 - `npm run badge` – badge SVGs, `badges.json` with every snippet and `preview.html` into `build/badge/` (contrast check)

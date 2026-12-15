@@ -1,0 +1,13 @@
+/* @morphical-generated NAV-16 SkipLink 0.1.0 inputs:96d90c3ff1cb6ca0 output:482285cf0955afb7 */
+/* Revealed (focus inside): drawn above the page at the top start corner of the viewport, mirrored in right-to-left. */
+@layer mf-base {
+  .mf-SkipLink:focus-within {
+    position: fixed;
+    inset-block-start: var(--mf-space-inset-md);
+    inset-inline-start: var(--mf-space-inset-md);
+    z-index: var(--mf-layer-overlay);
+  }
+  .mf-SkipLink .mf-SkipLink__link {
+    display: inline-block;
+  }
+}
