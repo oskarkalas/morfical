@@ -14,7 +14,7 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 ### Added
 
 - "Built with Morphical" badge for projects that want to credit Morphical: shapes `full`, `compact` and `mark`, sizes
-  `sm`, `md` and `lg`, themes `light`, `dark`, `brand`, `mono` and `tokens` (the project's own tokens), snippets for
+  `sm`, `md` and `lg`, themes `light`, `dark`, `platform` (the butterfly in a platform's color, as on morphical.io), `mono` and `tokens` (the project's own tokens), snippets for
   `html`, `markdown`, `react`, `angular`, `react-native`, `swiftui` and `compose`. Web snippets are inline SVG with no
   external request; fixed themes are checked for WCAG AA. `npx morphical badge` prints a snippet, `npm run badge`
   builds the hosted SVGs, `badges.json` and a preview for the website (`tools/badge/`). Rules and variants are in the new

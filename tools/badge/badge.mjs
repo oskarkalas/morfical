@@ -20,43 +20,67 @@ export const SIZES = {
   lg: { height: 40, description: 'About pages and credits screens' },
 };
 
-// fg = text, mark = butterfly, bg/border = the pill. null = not drawn.
+// The butterfly in each platform's color, as on morphical.io (Platforms): a color or gradient stops [offset, color]
+// running from the top left to the bottom right. Used by the platform theme.
+export const PLATFORMS = {
+  react: { label: 'React blue', color: '#61DAFB' },
+  'react-native': { label: 'React blue fading to Android green', color: [[0.25, '#61DAFB'], [0.85, '#3DDC84']] },
+  angular: { label: 'Angular red', color: '#DD0031' },
+  vue: { label: 'Vue green', color: '#42B883' },
+  svelte: { label: 'Svelte orange', color: '#FF3E00' },
+  swiftui: { label: 'Swift orange', color: '#F05138' },
+  compose: { label: 'Android green', color: '#3DDC84' },
+  figma: { label: 'Figma colors', color: [[0.1, '#F24E1E'], [0.3, '#FF7262'], [0.5, '#A259FF'], [0.7, '#1ABCFE'], [0.9, '#0ACF83']] },
+};
+
+// fg = text, mark = butterfly, bg/border = the pill. null = not drawn. Colors follow morphical.io (ink and paper).
 export const THEMES = {
-  light: { description: 'Dark text on white', colors: { fg: '#111827', mark: '#4F46E5', bg: '#FFFFFF', border: '#D1D5DB' } },
-  dark: { description: 'Light text on near-black', colors: { fg: '#F9FAFB', mark: '#A5B4FC', bg: '#111827', border: '#374151' } },
-  brand: { description: 'White on Morphical indigo', colors: { fg: '#FFFFFF', mark: '#FFFFFF', bg: '#4F46E5', border: null } },
+  light: { description: 'Ink on white, the black butterfly of the logo', colors: { fg: '#111111', mark: '#111111', bg: '#FFFFFF', border: '#D9D7D1' } },
+  dark: { description: 'Paper on ink, the white butterfly', colors: { fg: '#EFEDE7', mark: '#EFEDE7', bg: '#121211', border: '#2C2C29' } },
+  platform: { description: "Paper on ink, the butterfly in the platform's color (--platform)", colors: { fg: '#F6F5F2', mark: null, bg: '#111111', border: '#2E2E2B' } },
   mono: { description: 'One color (currentColor): follows the link color around it, no background', colors: { fg: 'currentColor', mark: 'currentColor', bg: null, border: 'currentColor' } },
   tokens: {
     description: "The project's own Morphical tokens (CSS custom properties on the web, parameters on native), light theme as the fallback",
-    colors: { fg: '#111827', mark: '#4F46E5', bg: '#FFFFFF', border: '#D1D5DB' },
+    colors: { fg: '#111111', mark: '#111111', bg: '#FFFFFF', border: '#D9D7D1' },
     vars: {
       fg: '--mf-color-fg-default',
-      mark: '--mf-color-intent-accent-solid-bg',
+      mark: '--mf-color-fg-default',
       bg: '--mf-color-bg-default',
       border: '--mf-color-border-default',
     },
   },
 };
 
+// platform = the default --platform of the platform theme for that stack.
 export const STACKS = {
-  html: { description: 'Inline SVG in a link: any web page or template, no external request', themes: Object.keys(THEMES) },
-  markdown: { description: 'README image hosted on morphical.io', themes: ['light', 'dark', 'brand'] },
-  react: { description: 'React component (also Next.js, Remix, Vite)', themes: Object.keys(THEMES) },
-  angular: { description: 'Angular standalone component', themes: Object.keys(THEMES) },
-  'react-native': { description: 'React Native component (react-native-svg)', themes: Object.keys(THEMES) },
-  swiftui: { description: 'SwiftUI view for an About or credits screen', themes: Object.keys(THEMES) },
-  compose: { description: 'Jetpack Compose composable for an About or credits screen', themes: Object.keys(THEMES) },
+  html: { description: 'Inline SVG in a link: any web page or template, no external request', themes: Object.keys(THEMES), platform: 'react' },
+  markdown: { description: 'README image hosted on morphical.io', themes: ['light', 'dark', 'platform'], platform: 'react' },
+  react: { description: 'React component (also Next.js, Remix, Vite)', themes: Object.keys(THEMES), platform: 'react' },
+  angular: { description: 'Angular standalone component', themes: Object.keys(THEMES), platform: 'angular' },
+  'react-native': { description: 'React Native component (react-native-svg)', themes: Object.keys(THEMES), platform: 'react-native' },
+  swiftui: { description: 'SwiftUI view for an About or credits screen', themes: Object.keys(THEMES), platform: 'swiftui' },
+  compose: { description: 'Jetpack Compose composable for an About or credits screen', themes: Object.keys(THEMES), platform: 'compose' },
 };
 
-export const variantId = ({ shape, size, theme }) => `${shape}-${size}-${theme}`;
+/** Variant name, also the file name of the hosted SVG: <shape>-<size>-<theme>, the platform theme by its platform. */
+export const variantId = ({ shape, size, theme, platform }) => `${shape}-${size}-${theme === 'platform' ? platform : theme}`;
 
-function check({ shape = 'full', size = 'md', theme = 'light', stack = 'html' } = {}) {
+/** The colors of one variant: the theme's, with the platform's mark (a color or gradient stops) for the platform theme. */
+export function colorsOf({ theme, platform }) {
+  const t = THEMES[theme];
+  return theme === 'platform' ? { ...t.colors, mark: PLATFORMS[platform].color } : t.colors;
+}
+
+function check({ shape = 'full', size = 'md', theme = 'light', stack = 'html', platform } = {}) {
   if (!SHAPES[shape]) throw new Error(`Unknown shape "${shape}" (${Object.keys(SHAPES).join(', ')})`);
   if (!SIZES[size]) throw new Error(`Unknown size "${size}" (${Object.keys(SIZES).join(', ')})`);
   if (!THEMES[theme]) throw new Error(`Unknown theme "${theme}" (${Object.keys(THEMES).join(', ')})`);
   if (!STACKS[stack]) throw new Error(`Unknown stack "${stack}" (${Object.keys(STACKS).join(', ')})`);
   if (!STACKS[stack].themes.includes(theme)) throw new Error(`Stack "${stack}" offers the themes ${STACKS[stack].themes.join(', ')}`);
-  return { shape, size, theme, stack };
+  if (theme !== 'platform') return { shape, size, theme, stack };
+  platform ??= STACKS[stack].platform;
+  if (!PLATFORMS[platform]) throw new Error(`Unknown platform "${platform}" (${Object.keys(PLATFORMS).join(', ')})`);
+  return { shape, size, theme, stack, platform };
 }
 
 // ---- Geometry (px on the web, pt on iOS, dp on Android) ----
@@ -100,19 +124,22 @@ const el = (tag, attrs, children = []) => ({ tag, attrs, children });
 
 // Color of one role as an SVG presentation attribute, or as a style declaration for the tokens theme
 // (var() is reliable only in CSS, not in presentation attributes).
-function paint(theme, role, prop) {
-  const t = THEMES[theme];
-  const value = t.colors[role];
+const GRADIENT_ID = (platform) => `mf-badge-${platform}`;
+
+function paint(o, role, prop) {
+  const t = THEMES[o.theme];
+  const value = colorsOf(o)[role];
   if (value == null) return { attrs: { [prop]: 'none' } };
+  if (Array.isArray(value)) return { attrs: { [prop]: `url(#${GRADIENT_ID(o.platform)})` } };
   if (t.vars) return { style: `${prop}:var(${t.vars[role]},${value})` };
   return { attrs: { [prop]: value } };
 }
 
-function painted(theme, parts, attrs) {
+function painted(o, parts, attrs) {
   const out = { ...attrs };
   const styles = [];
   for (const [role, prop] of parts) {
-    const p = paint(theme, role, prop);
+    const p = paint(o, role, prop);
     Object.assign(out, p.attrs);
     if (p.style) styles.push(p.style);
   }
@@ -120,23 +147,29 @@ function painted(theme, parts, attrs) {
   return out;
 }
 
-export function svgTree({ shape, size, theme }, { standalone = false } = {}) {
+export function svgTree(o, { standalone = false } = {}) {
+  const { shape, size, theme } = o;
   const L = layout(shape, size);
+  const colors = colorsOf(o);
   const children = [];
   if (standalone) children.push(el('title', {}, [LABEL]));
+  if (Array.isArray(colors.mark)) {
+    // Same id for the same platform: two badges on one page define identical gradients.
+    children.push(el('defs', {}, [el('linearGradient', { id: GRADIENT_ID(o.platform), x1: 0, y1: 0, x2: 1, y2: 1 },
+      colors.mark.map(([offset, color]) => el('stop', { offset, 'stop-color': color })))]));
+  }
   const pill = { x: 0.5, y: 0.5, width: L.width - 1, height: L.height - 1, rx: L.radius };
-  const t = THEMES[theme];
-  if (t.colors.bg != null || t.colors.border != null) {
-    const attrs = painted(theme, [['bg', 'fill'], ['border', 'stroke']], pill);
+  if (colors.bg != null || colors.border != null) {
+    const attrs = painted(o, [['bg', 'fill'], ['border', 'stroke']], pill);
     if (theme === 'mono') attrs['stroke-opacity'] = '0.35';
     children.push(el('rect', attrs));
   }
   const scale = r1((L.markH / MARK.height) * 10000) / 10000;
-  children.push(el('path', painted(theme, [['mark', 'fill']], {
+  children.push(el('path', painted(o, [['mark', 'fill']], {
     transform: `translate(${L.markX} ${L.markY}) scale(${scale})`, d: MARK.d,
   })));
   if (L.runs) {
-    const textAttrs = painted(theme, [['fg', 'fill']], {
+    const textAttrs = painted(o, [['fg', 'fill']], {
       x: L.textX, y: L.textY, 'font-family': FONT, 'font-size': L.fontSize, 'font-weight': L.runs[0][1],
       textLength: L.textW, lengthAdjust: 'spacingAndGlyphs',
     });
@@ -192,7 +225,6 @@ function toJsx(node, indent = '', names = {}) {
   return `${indent}<${tag}${attrs}>\n${inner}\n${indent}</${tag}>`;
 }
 
-const reindent = (text, indent) => text.split('\n').map((l) => indent + l).join('\n');
 const header = (o, comment) => `${comment} ${LABEL} badge (${variantId(o)}): https://morphical.io/badge. Use it unchanged (NOTICE).`;
 
 // ---- Native colors ----
@@ -201,11 +233,12 @@ function hexParts(hex) {
   return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 }
 
-// Parameters of the native components: the theme's colors as defaults (mono = one color for everything).
-function nativeColors(theme) {
-  const c = THEMES[theme].colors;
-  if (theme === 'mono') return { mono: true, fg: '#111827' };
-  return { fg: c.fg, mark: c.mark, bg: c.bg, border: c.border };
+// Parameters of the native components: the theme's colors as defaults (mono = one color for everything). A gradient
+// mark (platform theme) is fixed artwork, not a parameter.
+function nativeColors(o) {
+  if (o.theme === 'mono') return { mono: true, fg: '#111111' };
+  const c = colorsOf(o);
+  return Array.isArray(c.mark) ? { ...c, gradient: c.mark, mark: null } : c;
 }
 
 // ---- Snippets per stack ----
@@ -252,11 +285,15 @@ export class BuiltWithMorphical {}
 
 function reactNativeSnippet(o) {
   const L = layout(o.shape, o.size);
-  const c = nativeColors(o.theme);
+  const c = nativeColors(o);
   const props = c.mono
     ? [['color', c.fg]]
     : [['color', c.fg], ['markColor', c.mark], ['backgroundColor', c.bg], ['borderColor', c.border]].filter(([, v]) => v != null);
   const v = (role) => (c.mono ? 'color' : role);
+  const markFill = c.gradient ? '"url(#mfMark)"' : `{${v('markColor')}}`;
+  const defs = c.gradient
+    ? `\n        <Defs>\n          <LinearGradient id="mfMark" x1="0" y1="0" x2="1" y2="1">\n${c.gradient.map(([offset, color]) => `            <Stop offset="${offset}" stopColor="${color}" />`).join('\n')}\n          </LinearGradient>\n        </Defs>`
+    : '';
   const scale = r1((L.markH / MARK.height) * 10000) / 10000;
   const pill = c.mono
     ? `\n        <Rect x={0.5} y={0.5} width={${L.width - 1}} height={${L.height - 1}} rx={${L.radius}} fill="none" stroke={color} strokeOpacity={0.35} />`
@@ -271,7 +308,7 @@ function reactNativeSnippet(o) {
   const tokensNote = o.theme === 'tokens' ? '\n// tokens: pass your own token values to the props; the defaults are the light theme.' : '';
   return `${header(o, '//')}${tokensNote}
 import { Linking, Pressable } from 'react-native';
-import Svg, { Path, Rect, Text as SvgText${L.runs?.length > 1 ? ', TSpan' : ''} } from 'react-native-svg';
+import Svg, { ${c.gradient ? 'Defs, LinearGradient, ' : ''}Path, Rect, ${c.gradient ? 'Stop, ' : ''}Text as SvgText${L.runs?.length > 1 ? ', TSpan' : ''} } from 'react-native-svg';
 
 const MARK = ${JSON.stringify(MARK.d)};
 
@@ -285,8 +322,8 @@ export function BuiltWithMorphical({ ${props.map(([k, val]) => `${k} = '${val}'`
       onPress={() => Linking.openURL('${URL}')}
       hitSlop={${Math.max(0, Math.ceil((44 - L.height) / 2))}}
     >
-      <Svg width={${L.width}} height={${L.height}} viewBox="0 0 ${L.width} ${L.height}">${pill}
-        <Path transform="translate(${L.markX} ${L.markY}) scale(${scale})" d={MARK} fill={${v('markColor')}} />${text}
+      <Svg width={${L.width}} height={${L.height}} viewBox="0 0 ${L.width} ${L.height}">${defs}${pill}
+        <Path transform="translate(${L.markX} ${L.markY}) scale(${scale})" d={MARK} fill=${markFill} />${text}
       </Svg>
     </Pressable>
   );
@@ -308,11 +345,14 @@ function chunked(points, perLine, indent) {
 
 function swiftuiSnippet(o) {
   const L = layout(o.shape, o.size);
-  const c = nativeColors(o.theme);
+  const c = nativeColors(o);
   const params = c.mono
     ? [['color', 'Color.primary']]
-    : [['foreground', swiftColor(c.fg)], ['mark', swiftColor(c.mark)], ...(c.bg ? [['background', swiftColor(c.bg)]] : []), ...(c.border ? [['border', swiftColor(c.border)]] : [])];
+    : [['foreground', swiftColor(c.fg)], ...(c.mark ? [['mark', swiftColor(c.mark)]] : []), ...(c.bg ? [['background', swiftColor(c.bg)]] : []), ...(c.border ? [['border', swiftColor(c.border)]] : [])];
   const v = (role) => (c.mono ? 'color' : role);
+  const markFill = c.gradient
+    ? `LinearGradient(\n                        stops: [${c.gradient.map(([offset, color]) => `.init(color: ${swiftColor(color)}, location: ${offset})`).join(', ')}],\n                        startPoint: .topLeading, endPoint: .bottomTrailing\n                    )`
+    : v('mark');
   const text = !L.runs ? '' : L.runs.length === 1
     ? `\n                Text("${L.runs[0][0]}").fontWeight(.semibold)`
     : `\n                Text("${L.runs[0][0]}\\(Text("${L.runs[1][0]}").fontWeight(.semibold))")`;
@@ -331,7 +371,7 @@ ${params.map(([k, val]) => `    var ${k}: Color = ${val}`).join('\n')}
         Link(destination: URL(string: "${URL}")!) {
             HStack(spacing: ${L.gap}) {
                 MorphicalMark()
-                    .fill(${v('mark')})
+                    .fill(${markFill})
                     .frame(width: ${L.markW}, height: ${L.markH})${text}${textMods}
             }
             .padding(.horizontal, ${L.padX})
@@ -367,11 +407,14 @@ ${chunked(MARK.points, 24, '        ')}
 
 function composeSnippet(o) {
   const L = layout(o.shape, o.size);
-  const c = nativeColors(o.theme);
+  const c = nativeColors(o);
   const params = c.mono
     ? [['color', kotlinColor(c.fg)]]
-    : [['foreground', kotlinColor(c.fg)], ['mark', kotlinColor(c.mark)], ...(c.bg ? [['background', kotlinColor(c.bg)]] : []), ...(c.border ? [['border', kotlinColor(c.border)]] : [])];
+    : [['foreground', kotlinColor(c.fg)], ...(c.mark ? [['mark', kotlinColor(c.mark)]] : []), ...(c.bg ? [['background', kotlinColor(c.bg)]] : []), ...(c.border ? [['border', kotlinColor(c.border)]] : [])];
   const v = (role) => (c.mono ? 'color' : role);
+  const markFill = c.gradient
+    ? `Brush.linearGradient(${c.gradient.map(([offset, color]) => `${offset}f to ${kotlinColor(color)}`).join(', ')}, start = Offset.Zero, end = Offset(size.width, size.height))`
+    : v('mark');
   const shape = `RoundedCornerShape(${L.radius}.dp)`;
   const mods = [
     `.height(${L.height}.dp)`,
@@ -409,8 +452,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
+${c.gradient ? 'import androidx.compose.ui.geometry.Offset\n' : ''}import androidx.compose.ui.geometry.Size
+${c.gradient ? 'import androidx.compose.ui.graphics.Brush\n' : ''}import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.contentDescription
@@ -435,7 +478,7 @@ ${mods.map((m) => `            ${m}`).join('\n')},
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(${L.gap}.dp),
     ) {
-        Canvas(Modifier.size(${L.markW}.dp, ${L.markH}.dp)) { drawPath(morphicalMarkPath(size), ${v('mark')}) }${text}
+        Canvas(Modifier.size(${L.markW}.dp, ${L.markH}.dp)) { drawPath(morphicalMarkPath(size), ${markFill}) }${text}
     }
 }
 
@@ -498,13 +541,19 @@ export function contrast(a, b) {
   return (x + 0.05) / (y + 0.05);
 }
 
-/** Text ≥ 4.5:1 and the mark ≥ 3:1 against the background, for every theme with a background. */
+/** Text ≥ 4.5:1 and the mark ≥ 3:1 (every gradient stop) against the background, for every theme and platform with a background. */
 export function contrastReport() {
   const rows = [];
-  for (const [name, t] of Object.entries(THEMES)) {
-    if (!t.colors.bg) continue;
-    const text = contrast(t.colors.fg, t.colors.bg);
-    const mark = contrast(t.colors.mark, t.colors.bg);
+  const variants = Object.keys(THEMES).flatMap((theme) => (theme === 'platform'
+    ? Object.keys(PLATFORMS).map((platform) => ({ theme, platform }))
+    : [{ theme }]));
+  for (const o of variants) {
+    const c = colorsOf(o);
+    if (!c.bg) continue;
+    const text = contrast(c.fg, c.bg);
+    const marks = Array.isArray(c.mark) ? c.mark.map(([, color]) => color) : [c.mark];
+    const mark = Math.min(...marks.map((m) => contrast(m, c.bg)));
+    const name = o.platform ? `platform ${o.platform}` : o.theme;
     rows.push({ theme: name, text: Math.round(text * 100) / 100, mark: Math.round(mark * 100) / 100, ok: text >= 4.5 && mark >= 3 });
   }
   return rows;

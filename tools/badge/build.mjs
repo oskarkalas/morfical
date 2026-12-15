@@ -2,7 +2,7 @@
 // Builds the "Built with Morphical" badge set for the website (docs/brand.md):
 //
 //   node tools/badge/build.mjs [--out build/badge]
-//     svg/<shape>-<size>-<theme>.svg  standalone images (light, dark, brand), served at morphical.io/badge/
+//     svg/<shape>-<size>-<theme>.svg  standalone images (light, dark, one per platform), served at morphical.io/badge/
 //     badges.json                     options, availability and every snippet per stack and variant
 //     preview.html                    all variants on light and dark backgrounds, for review
 //
@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  SHAPES, SIZES, THEMES, STACKS, URL, HOSTED, LABEL, variantId, snippet, svgFile, contrastReport,
+  SHAPES, SIZES, THEMES, STACKS, PLATFORMS, URL, HOSTED, LABEL, variantId, snippet, svgFile, contrastReport,
 } from './badge.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -42,7 +42,8 @@ fs.mkdirSync(path.join(OUT, 'svg'), { recursive: true });
 
 const variants = [];
 for (const shape of Object.keys(SHAPES)) for (const size of Object.keys(SIZES)) for (const theme of Object.keys(THEMES)) {
-  variants.push({ shape, size, theme });
+  if (theme === 'platform') for (const platform of Object.keys(PLATFORMS)) variants.push({ shape, size, theme, platform });
+  else variants.push({ shape, size, theme });
 }
 
 const hosted = STACKS.markdown.themes;
@@ -62,10 +63,11 @@ const describe = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k,
 fs.writeFileSync(path.join(OUT, 'badges.json'), `${JSON.stringify({
   label: LABEL,
   url: URL,
-  hosted: `${HOSTED}/<shape>-<size>-<theme>.svg`,
+  hosted: `${HOSTED}/<shape>-<size>-<theme or platform>.svg`,
   shapes: describe(SHAPES),
   sizes: SIZES,
   themes: THEMES,
+  platforms: PLATFORMS,
   stacks: STACKS,
   defaults: { shape: 'full', size: 'md', theme: 'tokens', stack: 'html' },
   contrast: report,
@@ -74,13 +76,16 @@ fs.writeFileSync(path.join(OUT, 'badges.json'), `${JSON.stringify({
 
 // Preview: the html snippets on a light and a dark background (mono follows the text color of each).
 const cell = (v) => snippet({ ...v, stack: 'html' });
-const rows = Object.keys(THEMES).map((theme) => `<tr><th>${theme}</th>${['light', 'dark'].map((bgName) => `<td class="${bgName}">${
-  Object.keys(SHAPES).map((shape) => Object.keys(SIZES).map((size) => cell({ shape, size, theme })).join(' ')).join('<br>')
+const rowsFor = Object.keys(THEMES).flatMap((theme) => (theme === 'platform'
+  ? Object.keys(PLATFORMS).map((platform) => ({ theme, platform, title: platform }))
+  : [{ theme, title: theme }]));
+const rows = rowsFor.map(({ theme, platform, title }) => `<tr><th>${title}</th>${['light', 'dark'].map((bgName) => `<td class="${bgName}">${
+  Object.keys(SHAPES).map((shape) => Object.keys(SIZES).map((size) => cell({ shape, size, theme, platform })).join(' ')).join('<br>')
 }</td>`).join('')}</tr>`).join('\n');
 fs.writeFileSync(path.join(OUT, 'preview.html'), `<!doctype html><meta charset="utf-8"><title>${LABEL}: badge preview</title>
 <style>body{font-family:system-ui;margin:24px}td{padding:16px;vertical-align:top}td a{display:inline-block;line-height:0;margin:4px}
 .light{background:#fff;color:#111827}.dark{background:#0b0f19;color:#e5e7eb}th{text-align:left;padding-right:16px}
-.dark{--mf-color-fg-default:#F9FAFB;--mf-color-bg-default:#0b0f19;--mf-color-border-default:#374151;--mf-color-intent-accent-solid-bg:#A5B4FC}</style>
+.dark{--mf-color-fg-default:#EFEDE7;--mf-color-bg-default:#0b0f19;--mf-color-border-default:#2C2C29}</style>
 <table>${rows}</table>
 `);
 

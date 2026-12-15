@@ -20,29 +20,36 @@ The name "Morphical", the logo and the butterfly mark are trademarks outside the
 |---|---|
 | Shape | `full` (mark and "Built with Morphical"), `compact` (mark and "Morphical"), `mark` (the butterfly alone) |
 | Size | `sm` 20 px (same height as shields.io badges, for READMEs and dense footers), `md` 28 px, `lg` 40 px (px on the web, pt on iOS, dp on Android) |
-| Theme | `light`, `dark`, `brand` (white on Morphical indigo), `mono` (`currentColor`, follows the link color around it, no background), `tokens` (the project's own tokens) |
+| Theme | `light` (ink on white, the black butterfly of the logo), `dark` (paper on ink), `platform` (paper on ink, the butterfly in the platform's color), `mono` (`currentColor`, follows the link color around it, no background), `tokens` (the project's own tokens) |
+| Platform | for `platform`: `react` (React blue), `react-native` (React blue fading to Android green), `angular` (Angular red), `vue`, `svelte`, `swiftui` (Swift orange), `compose` (Android green), `figma` (Figma colors); defaults to the stack (`html` and `markdown`: `react`) |
 | Stack | `html`, `markdown`, `react`, `angular`, `react-native`, `swiftui`, `compose` |
 
+The colors follow morphical.io: ink and paper, and the butterfly in platform colors as in its Platforms section.
+The `platform` theme draws Morphical's own butterfly in a platform's color; it never uses another project's logo.
+
 **`tokens`** reads the project's Morphical tokens, so the badge matches the project's design system. On the web it
-uses the CSS custom properties `--mf-color-fg-default`, `--mf-color-bg-default`, `--mf-color-border-default` and
-`--mf-color-intent-accent-solid-bg`, with the light theme as the fallback. On native platforms the colors are
+uses the CSS custom properties `--mf-color-fg-default` (text and butterfly), `--mf-color-bg-default` and
+`--mf-color-border-default`, with the light theme as the fallback. On native platforms the colors are
 parameters of the generated component: pass your token values; the defaults are the light theme.
 
-`markdown` offers only `light`, `dark` and `brand`: a README image cannot read CSS, so it is a hosted SVG.
+`markdown` offers only `light`, `dark` and `platform`: a README image cannot read CSS, so it is a hosted SVG.
 
 ## How the snippets are built
 
 - **Web (`html`, `react`, `angular`):** a link with an inline SVG, with no external request, no script and no
   tracking. Fixed colors are SVG presentation attributes, so a strict Content Security Policy without
   `'unsafe-inline'` still renders them. Only `tokens` uses `style` attributes, because `var()` is reliable only in CSS.
-- **`markdown`:** an image served from `https://morphical.io/badge/<shape>-<size>-<theme>.svg`, linked to morphical.io.
+- **`markdown`:** an image served from `https://morphical.io/badge/<shape>-<size>-<theme>.svg` (the `platform` theme
+  by its platform, for example `full-md-angular.svg`), linked to morphical.io.
+- **Gradients** (`react-native`, `figma`) are an SVG `linearGradient` on the web and in React Native, a
+  `LinearGradient` in SwiftUI and a `Brush.linearGradient` in Compose, from the top left to the bottom right.
 - **`react-native`:** a `Pressable` link with `react-native-svg` (already a dependency of Morphical's React Native
   components), with a hit slop up to 44 points.
 - **`swiftui` and `compose`:** apps have no footer, so the badge is meant for an About, Licenses or credits screen.
   The mark is a `Shape` in SwiftUI and a `Canvas` path in Compose, drawn from the same outline points.
 - **Accessibility:** the link's accessible name is "Built with Morphical" and the artwork is hidden from assistive
-  technology. The fixed themes are checked for WCAG AA: text 4.5:1 and the mark 3:1 against the background, and
-  the build fails below that. The badge has no animation.
+  technology. The fixed themes and every platform color are checked for WCAG AA: text 4.5:1 and the mark (every
+  gradient stop) 3:1 against the background, and the build fails below that. The badge has no animation.
 - **Link:** `https://morphical.io/?ref=badge`, with no other parameters.
 
 ## Getting a snippet
@@ -54,12 +61,13 @@ npx morphical badge                                   # html, full, md, tokens
 npx morphical badge --stack react --theme mono
 npx morphical badge --stack markdown --size sm --theme dark
 npx morphical badge --stack swiftui --shape compact --size lg
-npx morphical badge --svg --theme brand > built-with-morphical.svg
+npx morphical badge --stack markdown --theme platform --platform angular
+npx morphical badge --svg --theme dark > built-with-morphical.svg
 npx morphical badge --list                            # every option with a description
 ```
 
-On the website, a configurator at morphical.io/badge (planned) will show a live preview on light and dark
-backgrounds and copy the snippet.
+On the website, the configurator at [morphical.io/badge](https://morphical.io/badge/) shows a live preview on light
+and dark backgrounds and copies the snippet.
 
 ## For maintainers
 
@@ -67,6 +75,8 @@ backgrounds and copy the snippet.
   imports, so the website can import it and build snippets in the browser.
 - `tools/badge/mark.mjs` holds the butterfly outline (720×400 units, about 2.6 kB of path data). Regenerate it
   from the master artwork with `node tools/badge/build.mjs --import-mark <mark.svg>`; never edit it by hand.
+- The website (`morphical_web`, `docs-site/sync.mjs`) copies `badge.mjs`, `mark.mjs` and the hosted SVGs into
+  `site/badge/`; its configurator imports `badge.mjs` directly.
 - `npm run badge` writes `build/badge/`: `svg/` (the hosted images for the `markdown` stack, to publish at
   morphical.io/badge/), `badges.json` (options, availability, contrast results and every snippet) and `preview.html`
   (every variant on light and dark backgrounds, for review).
