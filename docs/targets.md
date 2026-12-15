@@ -258,6 +258,18 @@ is not run appears in tests as skipped with a reason (`test.skip`, `XCTSkip`, `a
 Use the exclusion `platforms.exclude` in a scenario only for intentionally different component behavior on a target.
 Common platform differences (keyboard, pointer, announcements) are handled by the profile.
 
+## Export formats
+
+Besides targets, the manifests can be exported to formats other tools read. An export is not a target: it has no profile,
+no generated code and no conformance, and the manifests stay the source of truth.
+
+- **OpenUI** (`tools/openui.mjs`, `npx morphical openui`, `npm run openui`): the [OpenUI specification](https://openuispec.org)
+  (draft-01), one `openui.yaml` or `openui.json` with the library's components and their props. Mapping: `summary` →
+  `description` (with the ID and spec version), props → props (`enum` → `string` + `enum`, `integer` → `number`, `icon` →
+  `string`, `node` → `node`), `events` → props of type `function` (payload in the description), required props →
+  `example`. Everything else is dropped because the format has no place for it. YAML is written in 1.1 style so values
+  like `off` stay strings. Details and options in [`cli.md`](cli.md#openui).
+
 ## Platforms
 
 The procedure for each target (tokens in the platform format, component contract, behaviors, translation of scenarios

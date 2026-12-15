@@ -95,6 +95,7 @@
     "project": "node tools/project.mjs",
     "docs:data": "node tools/docs-data.mjs",
     "badge": "node tools/badge/build.mjs",
+    "openui": "node tools/openui.mjs",
     "test:swift": "node tools/test-swift.mjs",
     "test:compose": "node tools/test-compose.mjs",
     "test:react-native": "node tools/generate/index.mjs --strict && npm --prefix packages/react-native test",

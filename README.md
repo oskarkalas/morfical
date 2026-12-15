@@ -144,6 +144,7 @@ npm run check          # validate specs, derive tokens, generate targets, verify
 | `npm run project -- verify <dir>` | for CI and pre-commit: fails on generated code edited by hand, unstamped or stale |
 | `npm run project -- upgrade <dir>` | compares the project's manifests with the current core: updates unchanged ones (`--apply`), proposes changes to modified ones for review |
 | `npm run docs:data` | exports specs, catalog and conformance results as one JSON for the documentation website (`build/docs/`) |
+| `npm run openui` | exports the component manifests to an OpenUI spec file (`build/openui/openui.yaml`, props and events only); projects use `npx morphical openui` |
 | `npm run badge` | builds the "Built with Morphical" badges: hosted SVGs, every snippet as JSON and a preview (`build/badge/`); projects use `npx morphical badge` |
 
 Generated output goes to `build/`, conformance results per target to `build/conformance/<target>.json`.

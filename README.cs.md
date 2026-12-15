@@ -144,6 +144,7 @@ npm run check          # validace spec, odvození tokenů, generování targetů
 | `npm run project -- verify <složka>` | pro CI a pre-commit: selže na ručně upraveném, neorazítkovaném nebo zastaralém kódu |
 | `npm run project -- upgrade <složka>` | porovná manifesty projektu s aktuálním jádrem: nezměněné aktualizuje (`--apply`), u upravených navrhne změny k review |
 | `npm run docs:data` | export spec, katalogu a výsledků conformance do jednoho JSON pro dokumentaci na webu (`build/docs/`) |
+| `npm run openui` | exportuje manifesty komponent do souboru specifikace OpenUI (`build/openui/openui.yaml`, jen props a události); projekty použijí `npx morphical openui` |
 | `npm run badge` | sestaví badge „Built with Morphical“: SVG pro web, všechny snippety v JSON a náhled (`build/badge/`); projekty použijí `npx morphical badge` |
 
 Výstup generování jde do `build/`, výsledky conformance po targetech do `build/conformance/<target>.json`.
