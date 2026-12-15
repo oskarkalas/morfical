@@ -11,6 +11,17 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ## [Unreleased]
 
+### Fixed
+
+- `upgrade` keeps the other files `export` copied current, not only the manifests: `schema/`, `platforms/`,
+  `tokens/recipes.yaml` and the folder's `README.md` (`seed.yaml` stays the project's). Before, an upgraded manifest could
+  need a newer schema than the project's copy, and `check` failed on it. `export` records what it copied in
+  `manifest.json` (`files`); an unchanged file is updated with `--apply`, a changed one gets a proposal in `upgrade/`,
+  accepted with `--accept <file>`. Projects exported before this version are recognised by the files of every released
+  version (`tools/released-support.json`, written by `tools/support-hashes.mjs` at each release).
+- `check` suggests `npx morphical export <ID>` for a missing dependency (was `node tools/project.mjs export …`), and the
+  folder's README names `npx morphical stamp` / `verify`.
+
 ## [0.3.0] - 2026-12-15
 
 ### Added

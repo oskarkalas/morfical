@@ -183,6 +183,7 @@ from the component's contract. Brand icons, the logo and image addresses (CDN, s
 The manifest in the Morphical core is never touched. Newer core versions come only as proposals:
 `upgrade .` lists them, `upgrade . --apply` updates manifests the project did not change, and for changed ones it writes
 the core version to `morphical/upgrade/`. Merge it into the local copy by review, run `check`, then `upgrade . --accept ID…`.
+The schemas, platform profiles, token recipes and README of the folder follow the same rules (`--accept <file>`).
 
 ## 7. Code generation ✓ React, SwiftUI, Compose / ✗ Figma
 

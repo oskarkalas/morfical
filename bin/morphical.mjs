@@ -23,7 +23,9 @@ Usage: morphical <command> [project folder] [options]      (project folder defau
   stamp [--target <t>] [--reviewed ID…] [--model <id>] [--via <skill>]
                                              input and output hashes into LLM-written files, morphical.lock.json (D12)
   verify                                     fail on generated code edited by hand, unstamped or stale (CI, pre-commit)
-  upgrade [ID…] [--apply] [--accept ID…]     newer Morphical manifests as proposals for review (D13)
+  upgrade [ID…] [--apply] [--accept ID…|file…]
+                                             newer Morphical manifests, schemas, profiles, recipes and README;
+                                             unchanged ones updated, changed ones as proposals for review (D13)
   openui [ID…] [--out <file>] [--name <n>] [--version <v>]
                                              export the manifests to an OpenUI spec file (openui.yaml, lossy: props and
                                              events only)

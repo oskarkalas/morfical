@@ -76,9 +76,11 @@ Projects pin a release: `npm i -D github:oskarkalas/morphical#v0.3.0`. Upgrading
    compare links at the bottom.
 4. Update the pinned version in `docs/cli.md`, both READMEs, `docs/guide.md`, `CONTRIBUTING.md` and the generated
    project README text in `tools/project.mjs` (`#vX.Y.Z`), and the version in `.claude-plugin/plugin.json`.
-5. Commit (`Release X.Y.Z`), tag `git tag -a vX.Y.Z -m "Morphical X.Y.Z"`, push with tags.
-6. `gh release create vX.Y.Z` with the changelog section as notes. CI must be green on the tag.
-7. Update the pinned version in the install snippet on morphical.io (`../morphical_web/site/index.html`) and the numbers there if they changed (scenarios, components); rebuild and deploy the docs.
+5. `node tools/support-hashes.mjs`: records the schemas, profiles, recipes and README that projects got from every
+   released version in `tools/released-support.json`, so `upgrade` recognises their unchanged copies.
+6. Commit (`Release X.Y.Z`), tag `git tag -a vX.Y.Z -m "Morphical X.Y.Z"`, push with tags.
+7. `gh release create vX.Y.Z` with the changelog section as notes. CI must be green on the tag.
+8. Update the pinned version in the install snippet on morphical.io (`../morphical_web/site/index.html`) and the numbers there if they changed (scenarios, components); rebuild and deploy the docs.
 
 ## Developer Certificate of Origin (DCO)
 

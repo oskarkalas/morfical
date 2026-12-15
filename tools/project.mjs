@@ -63,6 +63,21 @@ const PROJECT = positional[0] && isDir(positional[0]) ? positional[0] : '.';
 const REST = PROJECT === positional[0] ? positional.slice(1) : positional;
 
 
+// Files export copies besides the manifests and the seed, and upgrade keeps current: schemas, platform profiles of the
+// project's targets, token recipes and the README of the folder.
+function supportFiles(targets) {
+  const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+  const out = fs.readdirSync(path.join(ROOT, 'core/schema')).sort().map((f) => [`schema/${f}`, read(`core/schema/${f}`)]);
+  out.push(['platforms/_capabilities.yaml', read('core/platforms/_capabilities.yaml')]);
+  for (const t of [...new Set(targets)].sort()) if (fs.existsSync(path.join(ROOT, 'core/platforms', `${t}.yaml`))) out.push([`platforms/${t}.yaml`, read(`core/platforms/${t}.yaml`)]);
+  out.push(['tokens/recipes.yaml', read('core/tokens/recipes.yaml')]);
+  out.push(['README.md', readme()]);
+  return out;
+}
+// Hashes of the support files in every released version (tools/support-hashes.mjs): a project exported before 0.3.1
+// has no manifest.files, its copy counts as unchanged when it matches one of them.
+const RELEASED_SUPPORT = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/released-support.json'), 'utf8'));
+
 // ── export ──────────────────────────────────────────────────────
 function exportTo() {
   const to = opt('to') ?? '.';
@@ -104,14 +119,16 @@ function exportTo() {
     stats.added.push(rel);
     return true;
   };
-  const copy = (srcRel, rel) => place(rel, fs.readFileSync(path.join(ROOT, srcRel), 'utf8'));
 
-  for (const f of fs.readdirSync(path.join(ROOT, 'core/schema')).sort()) copy(`core/schema/${f}`, `schema/${f}`);
-  copy('core/platforms/_capabilities.yaml', 'platforms/_capabilities.yaml');
-  for (const t of targets) copy(`core/platforms/${t}.yaml`, `platforms/${t}.yaml`);
-  copy('core/tokens/recipes.yaml', 'tokens/recipes.yaml');
-  copy('brand/seed.yaml', 'seed.yaml');
-  place('README.md', readme());
+  // Support files: the hash of what was copied goes into manifest.files, so upgrade can tell an unchanged copy from
+  // a local change. A file kept with local changes records nothing.
+  manifest.files ??= {};
+  for (const [rel, content] of supportFiles(targets)) {
+    place(rel, content);
+    if (fs.readFileSync(path.join(dest, rel), 'utf8') === content) manifest.files[rel] = sha(content);
+  }
+  manifest.files = Object.fromEntries(Object.entries(manifest.files).sort());
+  place('seed.yaml', fs.readFileSync(path.join(ROOT, 'brand/seed.yaml'), 'utf8')); // the project's brand: never upgraded
 
   const added = [];
   for (const id of [...picked].sort()) {
@@ -191,7 +208,7 @@ function check() {
   const covered = new Set(Object.keys(fs.existsSync(recipes) ? readYaml(recipes).covers ?? {} : {}));
   for (const [id, { spec, file }] of specs) {
     for (const d of spec.dependsOn ?? []) {
-      if (!specs.has(d) && !covered.has(d)) err(file, `depends on ${d}, which is not in the project (add it: node tools/project.mjs export --to ${project} ${d})`);
+      if (!specs.has(d) && !covered.has(d)) err(file, `depends on ${d}, which is not in the project (add it: npx morphical export ${d}${project === '.' ? '' : ` --to ${project}`})`);
     }
   }
 
@@ -435,7 +452,15 @@ function upgrade() {
   const write = (p, c) => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, c); };
   const diffStat = (a, b) => { try { execFileSync('git', ['diff', '--no-index', '--stat', a, b], { encoding: 'utf8' }); return ''; } catch (e) { return (e.stdout ?? '').trim().split('\n').slice(0, -1).join(' ').replace(/\s+/g, ' '); } };
 
-  for (const id of accept) {
+  const isFile = (a) => a.includes('/') || /\.(md|json|ya?ml)$/.test(a);
+  for (const rel of accept.filter(isFile)) {
+    const prop = path.join(base, UPGRADE, rel);
+    if (!fs.existsSync(prop)) die(`no proposal for ${rel} in ${DIR}/${UPGRADE}/`);
+    (manifest.files ??= {})[rel] = sha(fs.readFileSync(prop, 'utf8'));
+    fs.rmSync(prop);
+    console.log(`accepted: ${rel}, your copy stays; the next core change to it comes as a proposal again unless the copy equals the core`);
+  }
+  for (const id of accept.filter((a) => !isFile(a))) {
     const it = manifest.items?.[id] ?? die(`${id} is not an adopted manifest`);
     const prop = path.join(base, UPGRADE, it.file);
     if (!fs.existsSync(prop)) die(`no proposal for ${id} in ${DIR}/${UPGRADE}/`);
@@ -472,11 +497,33 @@ function upgrade() {
       rows.proposed.push(`${id} ${it.origin.version} → ${c.spec.version}  core changes: ${fs.existsSync(snap) ? diffStat(snap, prop) || 'none' : 'unknown (no origin snapshot)'}`);
     }
   }
+  // Support files (schemas, platform profiles, recipes, README): the same rules as manifests. Updated manifests can need
+  // the newer schema, so they are part of every upgrade that is not limited to IDs.
+  if (!only.length) {
+    manifest.files ??= {};
+    for (const [rel, content] of supportFiles(manifest.targets ?? [])) {
+      const local = path.join(base, rel), h = sha(content);
+      const localRaw = fs.existsSync(local) ? fs.readFileSync(local, 'utf8') : null;
+      // current: the copy is the core's, or the core has not changed since the version adopted or accepted (local
+      // changes stay); otherwise an unchanged (or missing) copy is updated and a changed one gets a proposal.
+      if (localRaw !== null && (sha(localRaw) === h || manifest.files[rel] === h)) { rows.current.push(rel); manifest.files[rel] = h; continue; }
+      const unchanged = localRaw === null || sha(localRaw) === manifest.files[rel] || (!manifest.files[rel] && (RELEASED_SUPPORT[rel] ?? []).includes(sha(localRaw)));
+      if (unchanged) {
+        if (apply) { write(local, content); manifest.files[rel] = h; }
+        rows.updated.push(`${rel}${localRaw === null ? ' (new)' : ''}`);
+      } else {
+        const prop = path.join(base, UPGRADE, rel);
+        write(prop, content);
+        rows.proposed.push(`${rel}  core changes: ${diffStat(local, prop) || 'none'}`);
+      }
+    }
+    manifest.files = Object.fromEntries(Object.entries(manifest.files).sort());
+  }
   if (apply) fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
   console.log(`upgrade against Morphical ${commit}: ${rows.current.length} current, ${rows.updated.length} ${apply ? 'updated' : 'can be updated (--apply)'}, ${rows.proposed.length} proposals, ${rows.removed.length} not in the core`);
   for (const x of rows.updated) console.log(`  ${apply ? 'updated ' : 'adopted '} ${x}`);
   for (const x of rows.proposed) console.log(`  proposal ${x}`);
-  if (rows.proposed.length) console.log(`  proposals are in ${DIR}/${UPGRADE}/. Merge the core changes into your copy by review (diff origin/ → upgrade/), keep your own changes,\n  run check, then: upgrade . --accept <ID>…`);
+  if (rows.proposed.length) console.log(`  proposals are in ${DIR}/${UPGRADE}/. Merge the core changes into your copy by review (manifests: diff origin/ → upgrade/; other files: your copy → upgrade/), keep your own changes,\n  run check, then: upgrade --accept <ID or file>…`);
   for (const x of rows.removed) console.log(`  ⚠ ${x} is no longer in the Morphical core, the local copy stays yours`);
   if (newDeps.size) console.log(`  new dependencies in the core: ${[...newDeps].sort().join(', ')} (export --to . ${[...newDeps].sort().join(' ')})`);
   if (apply && rows.updated.length) console.log('  updated manifests change input hashes: regenerate the affected components, then stamp --reviewed');
@@ -531,13 +578,13 @@ Morphical the manifests came from. Outside Node projects, \`node <morphical chec
 derives the tokens from \`seed.yaml\` and writes the template part (tokens, component contracts and CSS, conformance
 tests, runtime and test harness) into the package folder. Component logic goes to \`<package folder>/src/components/\`,
 written from the manifest and the contract. Every such file starts with a
-\`@morphical-generated <ID> <Name> <version> inputs:HASH\` header and \`project.mjs stamp .\` fills in the hash.
+\`@morphical-generated <ID> <Name> <version> inputs:HASH\` header and \`npx morphical stamp\` fills in the hash.
 After a manifest change, \`generate --strict\` fails until the affected files are reviewed and stamped with
 \`stamp . --reviewed <ID>…\`. Targets: react, swiftui, compose, react-native, angular (\`--target\`).
 
 **Generated code is a build output (D12): never edit it by hand.** \`stamp\` also writes the hash of each reviewed file into
 its header and into \`morphical.lock.json\` in the project root, together with the model and skill that wrote it
-(\`--model\`, \`--via\`). \`project.mjs verify .\` fails on a file edited after stamping, a missing or unstamped file and a
+(\`--model\`, \`--via\`). \`npx morphical verify\` fails on a file edited after stamping, a missing or unstamped file and a
 stale one; run it in CI and in a pre-commit hook. Only the components whose manifest, or the interface of a direct
 dependency, changed become stale; regenerate just those, from the existing file and the manifest diff.
 
@@ -553,9 +600,10 @@ recurring ones are candidates for the manifest.
 
 ## Upgrading from Morphical
 
-\`npx morphical upgrade\` compares your manifests with the current Morphical. Unchanged ones are
-updated with \`--apply\`; for the ones you changed it writes a proposal to \`upgrade/\` and never merges silently. Merge it into
-your copy by review, run \`check\`, then \`upgrade . --accept <ID>…\`.
+\`npx morphical upgrade\` compares your manifests, schemas, platform profiles, token recipes and this README with the current
+Morphical (\`seed.yaml\` stays yours). Unchanged ones are updated with \`--apply\`; for the ones you changed it writes a proposal
+to \`upgrade/\` and never merges silently. Merge it into your copy by review, run \`check\`, then
+\`npx morphical upgrade --accept <ID or file>…\`.
 
 ## Adding more components from Morphical
 

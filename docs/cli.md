@@ -154,12 +154,17 @@ Run it in CI and in a pre-commit hook (see below).
 ### upgrade
 
 ```bash
-npx morphical upgrade [ID…] [--apply] [--accept ID…]
+npx morphical upgrade [ID…] [--apply] [--accept ID… | file…]
 ```
 
 Compares your manifests with the installed Morphical. Manifests you did not change are updated with `--apply`. For
 manifests you changed it writes the new Morphical version to `morphical/upgrade/` as a **proposal**: merge it into your
 copy, run `check`, then `--accept <ID…>`. Your changes are never overwritten.
+
+Without IDs it does the same for the other files `export` copied: `schema/`, `platforms/`, `tokens/recipes.yaml` and
+`README.md` (`seed.yaml` is your brand and never touched). `manifest.json` (`files`) records what was copied, so an
+unchanged file is updated and a changed one gets a proposal, accepted with `--accept <file>` (e.g.
+`--accept tokens/recipes.yaml`). Updated manifests can need the newer schema, so upgrade both in one run.
 
 ### tokens
 
