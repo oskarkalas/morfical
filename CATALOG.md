@@ -48,8 +48,8 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | BHV-10 | Presence / transition | Mount/unmount animation, respects reduced-motion | FND-09 | MVP | ☑ |
 | BHV-11 | Scroll lock | Locks page scroll under a modal | – | MVP | ☑ |
 | BHV-12 | Live announcer | Screen reader announcements (live region) | – | 1 | ☑ |
-| BHV-13 | Form validation model | Rules, async validation, field state (touched, dirty, error) | BHV-02 | 1 | ☐ |
-| BHV-14 | i18n / RTL | Localization, number/date formats, layout mirroring | – | 1 | ☐ |
+| BHV-13 | FormValidation | Field state (touched, dirty, invalid), error timing, submit gate; async per-field validators later | BHV-02 | 1 | ◐ |
+| BHV-14 | I18n / RTL | Locale and direction resolution, number/date formats, layout mirroring | – | 1 | ◐ |
 | BHV-15 | Hotkeys | Keyboard shortcuts, scope, conflicts | – | 2 | ☐ |
 | BHV-16 | Drag & drop | Dragging, drop targets, keyboard alternative | BHV-12 | 2 | ☐ |
 | BHV-17 | Sortable | Reordering items (DnD + keyboard) | BHV-16, BHV-09 | 2 | ☐ |
@@ -100,8 +100,8 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | TYP-10 | Mark / Highlight | Highlighting part of a text (e.g. a search match) | TYP-01 | 2 | ☐ |
 | TYP-11 | Truncate / LineClamp | Clamping to N lines with "more" | TYP-01 | 1 | ◐ |
 | TYP-12 | Prose / RichText | Styling arbitrary HTML/Markdown content | TYP-01–10 | 2 | ☐ |
-| TYP-13 | FormattedNumber | Localized number, currency, percent, units | BHV-14 | 1 | ☐ |
-| TYP-14 | FormattedDate | Localized date/time | BHV-14 | 1 | ☐ |
+| TYP-13 | FormattedNumber | Localized number, currency, percent, units | BHV-14 | 1 | ◐ |
+| TYP-14 | FormattedDate | Localized date/time | BHV-14 | 1 | ◐ |
 | TYP-15 | RelativeTime | "5 minutes ago", auto-updating | TYP-14 | 2 | ☐ |
 | TYP-16 | Abbreviation | Abbreviation with explanation | TYP-01, OVL-02 | 3 | ☐ |
 | TYP-17 | Markdown renderer | Renders Markdown into library components | TYP-12, DAT-17 | 2 | ☐ |
@@ -129,7 +129,7 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 
 | ID | Component | Description | Depends on | Phase | Status |
 |---|---|---|---|---|---|
-| FRM-01 | Form | Form, submission, validation, submitting state | BHV-13 | 1 | ☐ |
+| FRM-01 | Form | Form, submission, validation, submitting state | BHV-13, FRM-02 | 1 | ◐ |
 | FRM-02 | FormField | Field wrapper: label, description, error, required, accessible linking | TYP-04, FRM-03, FRM-04, FND-03 | MVP | ☑ |
 | FRM-03 | HelperText | Helper text below a field | TYP-01, FND-01, FND-02 | MVP | ☑ |
 | FRM-04 | ErrorMessage | Field error message | TYP-01, PRI-15, FND-01, FND-02, FND-03, FND-04 | MVP | ☑ |
@@ -138,7 +138,7 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | FRM-07 | InputGroup | Input with prefix/suffix/addons (icon, button, text) | FRM-06, ACT-02 | 1 | ◐ |
 | FRM-08 | TextArea | Multi-line input, auto-resize, character counter | FRM-02, BHV-01, BHV-02 | 1 | ◐ |
 | FRM-09 | PasswordInput | Password with show/hide, password strength | FRM-07, ACT-02 | 1 | ◐ |
-| FRM-10 | NumberInput | Number with stepping, min/max, format | FRM-07, TYP-13 | 1 | ☐ |
+| FRM-10 | NumberInput | Number with stepping, min/max, format | FRM-07, TYP-13, ACT-02 | 1 | ◐ |
 | FRM-11 | SearchInput | Search field with clear and loading | FRM-07, FBK-08, ACT-02, PRI-15 | 1 | ◐ |
 | FRM-12 | PinInput / OTP | Per-character code, paste from clipboard, auto-fill | FRM-06 | 2 | ☐ |
 | FRM-13 | MaskedInput | Masked input (IBAN, postal code, card) | FRM-06 | 2 | ☐ |
@@ -150,7 +150,7 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | FRM-19 | RichTextEditor | WYSIWYG editor with a toolbar | ACT-11, TYP-12 | 3 | ☐ |
 | FRM-20 | MarkdownEditor | Markdown editor with preview | FRM-08, TYP-17, NAV-05 | 3 | ☐ |
 | FRM-21 | CodeEditor | Code editor (highlighting, line numbers) | DAT-17 | 3 | ☐ |
-| FRM-22 | FileUpload / Dropzone | File upload, dragging files from the computer (native file drop), progress, validation | ACT-01, FBK-05 | 1 | ☐ |
+| FRM-22 | FileUpload / Dropzone | File upload, dragging files from the computer (native file drop), validation; file list with progress (FBK-05) as a minor version | FRM-02, ACT-01 | 1 | ◐ |
 | FRM-23 | ImageUpload / AvatarUpload | Image upload with preview (cropping from phase 3 via MED-11) | FRM-22 | 2 | ☐ |
 | FRM-24 | SignaturePad | Signature drawing | PRI-01 | 3 | ☐ |
 | FRM-25 | AddressInput | Structured address with autocomplete | FRM-06, SEL-09 | 3 | ☐ |
@@ -399,7 +399,7 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | ID | Component | Description | Depends on | Phase | Status |
 |---|---|---|---|---|---|
 | SYS-01 | ThemeProvider | Applies tokens and modes (light/dark/brand) | FND-01, FND-02, FND-15 | MVP | ☑ |
-| SYS-02 | LocaleProvider | Language, formats, text direction | BHV-14 | 1 | ☐ |
+| SYS-02 | LocaleProvider | Language, formats, text direction | BHV-14 | 1 | ◐ |
 | SYS-03 | ErrorBoundary | Error capture with fallback UI | FBK-12 | 1 | ☑ |
 | SYS-04 | SuspenseFallback | Unified loading state for async content | FBK-09, FBK-08 | 2 | ☐ |
 | SYS-05 | ToastProvider | Toast queue and region | FBK-03 | 1 | ☐ |

@@ -24,7 +24,7 @@ const J = (v) => JSON.stringify(v);
 
 // --- contract (TS) --------------------------------------------------------
 
-const PAYLOAD_TS = { boolean: 'boolean', string: 'string', number: 'number', integer: 'number', pointerType: 'PointerType', key: 'string', value: 'unknown' };
+const PAYLOAD_TS = { boolean: 'boolean', string: 'string', number: 'number', integer: 'number', pointerType: 'PointerType', key: 'string', value: 'unknown', files: 'readonly File[]' };
 
 function propTsBase(p) {
   switch (p.type) {

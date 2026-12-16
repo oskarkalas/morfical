@@ -1,0 +1,385 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: FRM-10
+name: NumberInput
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: A field for an exact number, formatted for the locale, with step buttons, arrow keys, min, max and step, committed on blur or Enter.
+description: >
+  For an exact number: a quantity, an amount, a percentage, a measurement. It is an InputGroup (FRM-07) whose input is
+  a spin button with the label as its name, and whose frame holds a decrease and an increase button at the end. The
+  value is a number (or empty). While typing, the field accepts the characters of a number in the locale; the value is
+  parsed, clamped to min and max, snapped to the step and re-formatted when the field is left or Enter is pressed, and
+  only then onChange fires. Arrow Up and Down step by one step, Page Up and Page Down by ten, Home and End go to min and
+  max; each fires onChange at once. The display follows FormattedNumber (TYP-13) formats for the locale of the nearest
+  LocaleProvider or the locale prop. An approximate value is a Slider (SEL-13); a currency with a currency picker is
+  CurrencyInput (FRM-15); a quantity stepper without a field is QuantityStepper (MKT-11).
+rationale: Typed numbers are ambiguous across locales (1.234 or 1,234) and easy to push out of range, so one component parses and formats with the locale, commits only finished input and keeps the value inside min, max and step.
+
+dependsOn:
+  - FRM-07   # InputGroup – the field frame, label, states
+  - TYP-13   # FormattedNumber – format and locale
+  - ACT-02   # IconButton – decrease and increase
+  - PRI-15   # Icon – minus and plus
+  - BHV-02   # ControllableState
+  - FND-01   # Color
+  - FND-03   # Spacing
+  - FND-04   # Sizing
+
+anatomy:
+  root:
+    role: container
+    composes: FRM-07
+    description: The InputGroup with its label, field frame, error and helper text.
+    change: fixed
+    rationale: The label, the states, the error and the description stay the field's.
+  inputWrapper:
+    role: container
+    description: The field frame; the input and the step buttons in a row.
+  input:
+    parent: inputWrapper
+    role: control
+    description: "The spin button: the formatted value, editable as text."
+    change: fixed
+    rationale: One element carries the role, the name and the value.
+  stepper:
+    parent: inputWrapper
+    role: container
+    description: The decrease and increase buttons at the end of the frame.
+  decrement:
+    parent: stepper
+    role: control
+    composes: ACT-02
+    description: IconButton with the minus icon, named Decrease (localized). Not a tab stop.
+  increment:
+    parent: stepper
+    role: control
+    composes: ACT-02
+    description: IconButton with the plus icon, named Increase (localized). Not a tab stop.
+
+props:
+  label:
+    type: string
+    required: true
+    change: fixed
+    rationale: The label is the accessible name of the spin button.
+  value:
+    type: number
+    description: Controlled value. null = empty.
+    controllable: { defaultProp: defaultValue, changeEvent: onChange }
+  defaultValue:
+    type: number
+    default: null
+  min:
+    type: number
+    default: null
+  max:
+    type: number
+    default: null
+  step:
+    type: number
+    default: 1
+    description: Step of the buttons and the arrow keys; a committed value snaps to min (or 0) plus a whole number of steps.
+  format:
+    type: enum
+    values: [decimal, integer, percent, currency, unit]
+    default: decimal
+    description: How the value is shown (TYP-13). percent takes a fraction (0.25 shows 25 %).
+  currency:
+    type: string
+    default: null
+    description: ISO 4217 code with format currency.
+  unit:
+    type: string
+    default: null
+    description: Unit identifier with format unit (kilogram, percent of the platform formatter).
+  maximumFractionDigits:
+    type: integer
+    default: null
+  locale:
+    type: string
+    default: null
+    description: BCP 47 tag that overrides the nearest LocaleProvider.
+  placeholder:
+    type: string
+  description:
+    type: string
+    default: null
+  errorMessage:
+    type: string
+    default: null
+  invalid:
+    type: boolean
+    default: false
+  required:
+    type: boolean
+    default: false
+  disabled:
+    type: boolean
+    default: false
+  readOnly:
+    type: boolean
+    default: false
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+
+events:
+  onChange:
+    payload: { value: number }
+    description: A committed value (blur, Enter, a step); null when the field was cleared. Never on each keystroke.
+    suppressedWhen: { $state: [disabled, readOnly] }
+    change: fixed
+
+variants:
+  axes: [size]
+
+states:
+  hover:
+    from: BHV-01
+    priority: 10
+  focused:
+    from: BHV-01
+    priority: 20
+  readOnly:
+    when: { readOnly: true }
+    priority: 25
+  invalid:
+    when: { invalid: true }
+    priority: 30
+  disabled:
+    when: { disabled: true }
+    priority: 40
+    suppresses: [hover, focused]
+
+behaviors:
+  - id: BHV-02
+    description: value / defaultValue / onChange with committed numbers.
+  - id: BHV-14
+    description: Parsing and formatting in the resolved locale (through FormattedNumber).
+    config: { locale: $locale }
+
+visual:
+  base:
+    stepper:
+      direction: horizontal
+      gap: "{space.1}"
+      align: center
+    decrement:
+      iconSize: "{size.icon.$size}"
+    increment:
+      iconSize: "{size.icon.$size}"
+
+a11y:
+  role: spinButton
+  accessibleName:
+    required: true
+    sources: [label]
+  focus:
+    focusable: true
+    skipWhen: { disabled: true }
+    indicator: "{focus.ring.default}"
+  keyboard:
+    - keys: [ArrowUp, ArrowDown]
+      action: Increases or decreases the value by one step and commits it.
+    - keys: [PageUp, PageDown]
+      action: Increases or decreases the value by ten steps.
+    - keys: [Home, End]
+      action: Sets min or max, when set.
+    - keys: [Enter]
+      action: Commits the typed value (and submits the form, FRM-01).
+  attributes:
+    - name: valueNow
+      value: $value
+      target: input
+    - name: invalid
+      value: true
+      target: input
+      when: { invalid: true }
+    - name: required
+      value: true
+      target: input
+      when: { required: true }
+    - name: readOnly
+      value: true
+      target: input
+      when: { readOnly: true }
+    - name: disabled
+      value: true
+      target: decrement
+      when: { disabled: true }
+  minTargetSize: "{size.target.min}"
+  notes: >
+    The input is the spin button: named by the label, with the value as valueNow and the formatted text as the value
+    text, so "25 %" or "$1,234.50" is announced. The step buttons are not tab stops (the arrow keys do the same) and
+    keep focus in the input when pressed; a button is disabled at its limit. On touch screen readers swiping up and down
+    steps the value. The mobile keyboard is numeric (decimal when fractions are allowed).
+
+invariants:
+  - id: spin-button-named
+    rule: The input has the spinButton role, the label as its accessible name and the current value as valueNow.
+  - id: commit-not-keystroke
+    rule: Typing does not call onChange; leaving the field or Enter commits the parsed value and calls onChange once.
+  - id: clamp-and-snap
+    rule: A committed value lies between min and max and on min (or 0) plus a whole number of steps; at a limit the step in that direction does nothing.
+  - id: arrow-steps
+    rule: Arrow Up and Down change the value by one step and call onChange once each.
+  - id: buttons-step
+    rule: The increase and decrease buttons step the value, are not tab stops and are disabled at their limit.
+  - id: controlled-from-outside
+    rule: A controlled field shows only the value from outside.
+  - id: disabled-inert
+    rule: A disabled field cannot be changed and is skipped in the focus order with its buttons.
+  - id: locale-format
+    rule: The shown text is the value formatted for the locale and format; typed text is parsed in the same locale.
+    verifiedBy: review
+
+mustNot:
+  - Use the platform's native number input (type number), which ignores the locale and changes on scroll.
+  - Call onChange on every keystroke or with a value outside min and max.
+  - Make the step buttons tab stops.
+  - Parse with a fixed decimal separator; parse in the locale.
+  - Use NumberInput for codes, phone numbers or card numbers; those are text (TextField, MaskedInput).
+
+fixture:
+  description: A number field and a focusable element after it.
+  parts:
+    after: Focusable element after the field.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useNumberField (react-stately useNumberFieldState)" }
+    element: input
+    notes: input type text with inputMode decimal or numeric and role spinbutton; the step buttons with excludeFromTabOrder.
+  angular:
+    notes: An input with role spinbutton and the value attributes; Intl.NumberFormat for formatting, a locale-aware parser from formatToParts.
+  react-native:
+    notes: TextInput with keyboardType decimal-pad or number-pad, accessibilityRole adjustable with increment and decrement actions and accessibilityValue { min, max, now, text }.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "TextField(value:format:) + Stepper-like buttons, .accessibilityAdjustableAction" }
+  compose:
+    implementation:
+      - { library: Compose, api: "BasicTextField with KeyboardType.Decimal, icu NumberFormatter, onKeyEvent for arrows" }
+  figma:
+    componentSetName: NumberInput
+    stateAxis: [hover, focused, readOnly, invalid, disabled]
+    textProps: [label, placeholder, description, errorMessage]
+    unsupportedProps: [value, defaultValue, min, max, step, format, currency, unit, maximumFractionDigits, locale]
+
+conformance:
+  - id: role-name-value
+    title: The input is a spin button named by the label with the value.
+    covers: [spin-button-named]
+    given: { label: Quantity, defaultValue: 3 }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, target: input, value: spinButton }
+      - { expect: accessibleName, target: input, value: Quantity }
+      - { expect: attribute, target: input, name: valueNow, value: 3 }
+
+  - id: arrows
+    title: Arrow keys step the value and commit it.
+    covers: [arrow-steps]
+    given: { label: Quantity, defaultValue: 3 }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: input }
+      - { do: keyDown, key: ArrowUp }
+      - { expect: event, name: onChange, times: 1, with: { value: 4 } }
+      - { expect: attribute, target: input, name: valueNow, value: 4 }
+      - { do: keyDown, key: ArrowDown }
+      - { expect: event, name: onChange, times: 2, with: { value: 3 } }
+
+  - id: buttons
+    title: The buttons step the value and are not tab stops.
+    covers: [buttons-step]
+    given: { label: Quantity, defaultValue: 3 }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: increment }
+      - { expect: event, name: onChange, times: 1, with: { value: 4 } }
+      - { do: press, target: decrement }
+      - { expect: event, name: onChange, times: 2, with: { value: 3 } }
+      - { do: focus, target: input }
+      - { do: tab }
+      - { expect: focused, target: after }
+
+  - id: limits
+    title: At max the increase button is disabled and Arrow Up does nothing.
+    covers: [clamp-and-snap, buttons-step]
+    given: { label: Quantity, defaultValue: 5, max: 5 }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: attribute, target: increment, name: disabled, value: true }
+      - { do: focus, target: input }
+      - { do: keyDown, key: ArrowUp }
+      - { expect: event, name: onChange, times: 0 }
+
+  - id: commit-on-blur
+    title: Typing commits only on leaving the field, clamped to max.
+    covers: [commit-not-keystroke, clamp-and-snap]
+    given: { label: Quantity, max: 10 }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: input }
+      - { do: type, text: "25" }
+      - { expect: event, name: onChange, times: 0 }
+      - { do: blur, target: input }
+      - { expect: event, name: onChange, times: 1, with: { value: 10 } }
+      - { expect: attribute, target: input, name: valueNow, value: 10 }
+
+  - id: commit-on-enter
+    title: Enter commits the typed value.
+    covers: [commit-not-keystroke]
+    given: { label: Quantity }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: input }
+      - { do: type, text: "12" }
+      - { do: keyDown, key: Enter }
+      - { expect: event, name: onChange, times: 1, with: { value: 12 } }
+
+  - id: controlled
+    title: A controlled field shows only the value from outside.
+    covers: [controlled-from-outside]
+    given: { label: Quantity, value: 3 }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: increment }
+      - { expect: event, name: onChange, times: 1, with: { value: 4 } }
+      - { expect: attribute, target: input, name: valueNow, value: 3 }
+      - { do: setProps, props: { value: 4 } }
+      - { expect: attribute, target: input, name: valueNow, value: 4 }
+
+  - id: disabled
+    title: A disabled field and its buttons are skipped and cannot change.
+    covers: [disabled-inert]
+    given: { label: Quantity, defaultValue: 3, disabled: true }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: tab }
+      - { expect: focused, target: after }
+      - { do: press, target: increment }
+      - { expect: event, name: onChange, times: 0 }
+      - { expect: attribute, target: decrement, name: disabled, value: true }
+
+  - id: tokens
+    title: The step buttons sit in a row with the icon size of the field (also applies to Figma).
+    given: { label: Quantity, size: md }
+    steps:
+      - { do: render }
+      - { expect: style, target: stepper, property: direction, value: horizontal }
+      - { expect: style, target: increment, property: iconSize, value: "{size.icon.md}" }

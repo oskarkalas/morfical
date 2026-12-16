@@ -1,0 +1,124 @@
+# yaml-language-server: $schema=../schema/behavior.schema.json
+specVersion: "0.3"
+id: BHV-14
+name: I18n
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Resolves the locale and the text direction for a subtree and formats numbers and dates with the platform's locale data.
+description: >
+  For LocaleProvider (SYS-02), FormattedNumber (TYP-13), FormattedDate (TYP-14), NumberInput (FRM-10) and later the
+  date components (DTM-*). The locale is a BCP 47 tag (cs-CZ, en-US, ar-EG). The nearest LocaleProvider gives it to its
+  subtree; without one the device locale applies. The direction (left to right or right to left) follows from the
+  locale's script unless it is set explicitly. Layout uses logical sides (start, end), so a right-to-left subtree
+  mirrors on its own; directional icons (back, forward, chevrons in a reading direction) mirror with it. Numbers, dates,
+  currencies and units are always formatted by the platform's locale data (ICU / Intl), never by hand-built strings.
+  Translating texts is the app's job; this behavior only supplies the locale the app and the components agree on.
+rationale: >
+  Formatting rules (separators, currency position, calendar, digits) differ per locale and change with locale data
+  updates, so one behavior resolves the locale once and every component formats through the platform instead of
+  guessing.
+
+dependsOn: []
+
+options:
+  locale:
+    type: string
+    default: system
+    description: >
+      BCP 47 locale tag. system = the nearest LocaleProvider's locale, or the device locale without one. An unknown or
+      malformed tag falls back to the parent locale.
+  direction:
+    type: enum
+    values: [auto, ltr, rtl]
+    default: auto
+    description: Text direction. auto = from the locale's script (Arabic, Hebrew, Persian, Urdu… are rtl).
+
+state:
+  locale: { type: string, description: The resolved BCP 47 tag the subtree formats with. }
+  direction: { type: string, description: "ltr or rtl, resolved." }
+
+rules:
+  - id: nearest-wins
+    rule: An explicit locale applies to its subtree; without one the nearest provider's locale applies, and at the root the device locale.
+  - id: direction-from-locale
+    rule: With direction auto the direction is rtl for a locale written right to left and ltr otherwise; an explicit direction wins over the locale.
+  - id: platform-formatting
+    rule: Numbers, currencies, units and dates are formatted by the platform's locale data for the resolved locale, never by concatenating separators or symbols.
+  - id: logical-layout
+    rule: Layout uses start and end, never left and right, so a right-to-left subtree is mirrored without component changes; directional icons mirror with it, other icons do not.
+    verifiedBy: review
+  - id: fallback
+    rule: A malformed or unsupported locale tag falls back to the parent locale and never throws.
+  - id: updates
+    rule: Changing the locale or the direction at runtime re-formats the subtree without remounting it or moving focus.
+    verifiedBy: review
+
+mustNot:
+  - Format numbers or dates by hand (inserting separators, symbols or month names from a table of the component's own).
+  - Use left and right for layout, padding or alignment; use start and end.
+  - Mirror icons that have no reading direction (search, settings, check).
+  - Read the locale from the user agent string or guess it from the time zone.
+  - Translate texts; the app owns translations and passes them as props.
+
+fixture:
+  description: A component that formats the number 1234.5 and shows the resolved locale and direction.
+  parts:
+    host: Component with the I18n behavior.
+
+platforms:
+  react:
+    notes: Intl.NumberFormat / Intl.DateTimeFormat; the direction from Intl.Locale (getTextInfo where available, otherwise the script list); lang and dir on the provider's element. React Aria I18nProvider fits.
+  angular:
+    notes: Intl directly (not Angular's registerLocaleData pipes, which need locale data per bundle); lang and dir on the provider element; CDK Directionality reads dir.
+  react-native:
+    notes: Intl in Hermes (number and date formatting); the direction for the subtree through style direction; I18nManager only for the whole app.
+  swiftui:
+    implementation:
+      - { library: Foundation, api: "Locale, FormatStyle (.number, .currency, .measurement, Date.FormatStyle)" }
+      - { library: SwiftUI, api: "\\.locale and \\.layoutDirection environment values" }
+  compose:
+    implementation:
+      - { library: Android, api: "android.icu.text.NumberFormatter / DateTimeFormatter with Locale" }
+      - { library: Compose, api: "LocalLayoutDirection, LocalConfiguration locales" }
+  figma:
+    notes: Has no effect in Figma; a right-to-left variant is a separate frame with mirrored auto layout.
+
+conformance:
+  - id: explicit-locale
+    title: An explicit locale applies and formats with its separators.
+    covers: [nearest-wins, platform-formatting]
+    given: { locale: de-DE }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: state, name: locale, value: de-DE }
+      - { expect: state, name: direction, value: ltr }
+      - { expect: accessibleName, target: host, value: "1.234,5" }
+
+  - id: rtl-from-locale
+    title: A right-to-left locale resolves the rtl direction.
+    covers: [direction-from-locale]
+    given: { locale: he-IL }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: state, name: direction, value: rtl }
+
+  - id: explicit-direction
+    title: An explicit direction wins over the locale.
+    covers: [direction-from-locale]
+    given: { locale: en-US, direction: rtl }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: state, name: direction, value: rtl }
+
+  - id: fallback
+    title: A malformed locale tag falls back instead of failing.
+    covers: [fallback]
+    given: { locale: "not a locale" }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: present, target: host, value: true }

@@ -284,15 +284,18 @@ export const statsLine = (s) =>
 
 /**
  * TypeScript interface of a component's adapters (D13) for the web and React Native contracts. nodeType is the
- * platform's type for returns: node (ReactNode, an Angular component Type). Every adapter is optional: without an
- * implementation the component uses the fallback from the spec.
+ * platform's type for returns: node (ReactNode, an Angular component Type); filesType for returns: files (picked files, a
+ * promise: pickers are asynchronous). Every adapter is optional: without an implementation the component uses the
+ * fallback from the spec.
  */
-export function adaptersTs(spec, nodeType) {
+export function adaptersTs(spec, nodeType, filesType = 'readonly File[]') {
   const entries = Object.entries(spec.adapters ?? {});
   if (!entries.length) return '';
   const param = (d) => (d.type === 'enum' ? d.values.map((v) => JSON.stringify(v)).join(' | ') : d.type === 'icon' ? 'IconName'
+    : d.type === 'list' ? `readonly ${d.items === 'integer' ? 'number' : 'string'}[]`
     : d.type === 'integer' ? 'number' : ['string', 'number', 'boolean'].includes(d.type) ? d.type : 'unknown');
-  const ret = (r) => (r === 'node' ? nodeType : ['string', 'number', 'boolean', 'void'].includes(r) ? r : 'unknown');
+  const ret = (r) => (r === 'node' ? nodeType : r === 'files' ? `Promise<${filesType}>`
+    : ['string', 'number', 'boolean', 'void'].includes(r) ? r : 'unknown');
   const doc = (t) => t.trim().replace(/\*\//g, '* /').replace(/\s*\n\s*/g, ' ');
   let s = `/** Adapters (D13): extension points the project fills with its own code (runtime: MorphicalAdapters). */\n`;
   s += `export interface ${spec.name}Adapters {\n`;

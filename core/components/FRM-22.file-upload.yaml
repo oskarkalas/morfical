@@ -1,0 +1,384 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: FRM-22
+name: FileUpload
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: A labelled drop zone with a Choose files button that accepts files from the picker or dropped from the system, checks type, size and count, and reports accepted and rejected files.
+description: >
+  For attaching files to a form or a record: documents, images, imports. It is a FormField (FRM-02) whose control is a
+  drop zone with an upload icon, short instructions and a Button (ACT-01) that opens the platform's file picker. Files
+  dropped from the operating system on the zone, or picked in the picker, are checked against accept (types), maxSize
+  and maxFiles (with multiple); accepted files go out with onFilesAdd, the others with onFilesReject and a reason, and
+  the rejection is shown as the field's error and announced politely. The component does not upload or keep a list:
+  the app uploads the files and shows them. A file list with progress (ProgressBar, FBK-05) and removal follows as a
+  minor version; image previews and avatar cropping are ImageUpload (FRM-23). On platforms without dropping files from
+  the system the drop instructions are not shown and the button alone picks files.
+rationale: Uploading must work with the keyboard and a screen reader and must explain a refused file, so the zone always has a real button, the checks happen before the app sees a file, and a rejection is shown and announced instead of silently ignored.
+
+dependsOn:
+  - FRM-02   # FormField – label, description, error
+  - FRM-04   # ErrorMessage – the rejection message
+  - ACT-01   # Button – Choose files
+  - PRI-15   # Icon – upload
+  - BHV-12   # LiveAnnouncer – added and rejected files
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-04   # Sizing
+  - FND-05   # Radius
+  - FND-06   # Border
+  - FND-08   # Opacity
+  - FND-09   # Motion
+
+anatomy:
+  root:
+    role: container
+    composes: FRM-02
+    description: The FormField with the label above, the drop zone, the error and the helper text.
+    change: fixed
+    rationale: The label names the zone, the description says what is accepted, the error explains a rejection.
+  dropzone:
+    role: container
+    description: The drop target; a group named by the label, with the icon, the instructions and the button centered.
+    change: fixed
+    rationale: The zone is the drop target and the named group; the button inside is the keyboard path.
+  icon:
+    parent: dropzone
+    role: icon
+    composes: PRI-15
+    a11yHidden: true
+    description: The upload icon.
+  instructions:
+    parent: dropzone
+    role: text
+    presentWhen: { disabled: false }
+    description: Short instructions ("Drag files here or"), shown only where files can be dropped from the system.
+  button:
+    parent: dropzone
+    role: control
+    composes: ACT-01
+    description: The Button (emphasis outline, size sm) that opens the file picker; "Choose files", or "Choose file" without multiple.
+  error:
+    role: text
+    composes: FRM-04
+    description: The FormField's error; errorMessage with invalid, or the message of the last rejection.
+
+props:
+  label:
+    type: string
+    required: true
+    change: fixed
+    rationale: The label names the zone; "Choose files" alone does not say for what.
+  accept:
+    type: list
+    items: string
+    default: null
+    description: Accepted MIME types and extensions (image/*, application/pdf, .csv). Without it any file.
+  multiple:
+    type: boolean
+    default: false
+    description: Several files at once. Without it exactly one file per pick or drop.
+  maxSize:
+    type: number
+    default: null
+    description: Largest accepted file in bytes. Say the limit in description ("PDF up to 5 MB").
+  maxFiles:
+    type: integer
+    default: null
+    description: Most files in one pick or drop, with multiple.
+  buttonLabel:
+    type: string
+    default: null
+    description: Button text. Without it the localized "Choose files" ("Choose file" without multiple).
+  instructions:
+    type: string
+    default: null
+    description: Instruction text before the button. Without it the localized "Drag files here or".
+  description:
+    type: string
+    default: null
+    description: Helper text, typically the accepted types and the size limit.
+  errorMessage:
+    type: string
+    default: null
+  invalid:
+    type: boolean
+    default: false
+  required:
+    type: boolean
+    default: false
+  disabled:
+    type: boolean
+    default: false
+
+events:
+  onFilesAdd:
+    payload: { files: files }
+    description: The accepted files of one pick or drop, in their order.
+    suppressedWhen: { disabled: true }
+    change: fixed
+  onFilesReject:
+    payload: { files: files, reason: string }
+    description: The refused files of one pick or drop and why (type, size or count).
+    suppressedWhen: { disabled: true }
+
+states:
+  dragOver:
+    from: FRM-22
+    priority: 20
+    description: Files are dragged over the zone.
+  rejected:
+    from: FRM-22
+    priority: 28
+    description: The last pick or drop refused files; cleared by the next accepted one.
+  invalid:
+    when: { invalid: true }
+    priority: 30
+  disabled:
+    when: { disabled: true }
+    priority: 40
+    suppresses: [dragOver]
+
+behaviors:
+  - id: BHV-12
+    description: Announces the number of added files and the rejection message politely.
+
+visual:
+  base:
+    dropzone:
+      direction: vertical
+      align: center
+      gap: "{space.2}"
+      paddingX: "{space.inset.lg}"
+      paddingY: "{space.inset.lg}"
+      radius: "{radius.control.md}"
+      borderWidth: "{border.width.control}"
+      borderColor: "{color.border.strong}"
+      background: "{color.bg.subtle}"
+      transition: "{motion.transition.fast}"
+      width: fill
+    icon:
+      iconSize: "{size.icon.lg}"
+      foreground: "{color.fg.muted}"
+    instructions:
+      typography: "{typography.body.md}"
+      foreground: "{color.fg.muted}"
+      textAlign: center
+  states:
+    dragOver:
+      dropzone:
+        borderColor: "{color.intent.primary.solid.bg}"
+        background: "{color.intent.primary.soft.bg}"
+    rejected:
+      dropzone:
+        borderColor: "{color.intent.danger.solid.bg}"
+    invalid:
+      dropzone:
+        borderColor: "{color.intent.danger.solid.bg}"
+    disabled:
+      dropzone:
+        opacity: "{opacity.disabled}"
+
+a11y:
+  role: group
+  accessibleName:
+    required: true
+    sources: [label]
+  focus:
+    focusable: false
+  attributes:
+    - name: disabled
+      value: true
+      target: button
+      when: { disabled: true }
+  minTargetSize: "{size.target.min}"
+  notes: >
+    The zone is a group named by the label and described by the helper text and the error; it is not a tab stop. The
+    button inside is the only tab stop and opens the picker with Enter or Space. After an add "1 file added" or
+    "3 files added" is announced politely (localized); after a rejection its message is shown as the error and
+    announced politely. Focus stays on the button after the picker closes. Dropping is a pointer shortcut only; every
+    file can be picked with the button.
+
+invariants:
+  - id: named-zone
+    rule: The zone is a group named by the label, and the button inside is a button named Choose files (Choose file without multiple) or buttonLabel.
+  - id: picker-and-drop
+    rule: Files from the picker and files dropped on the zone go through the same checks and the same events.
+  - id: checks
+    rule: A file outside accept is refused with reason type, a file over maxSize with reason size; more files than one (without multiple) or than maxFiles refuse the whole pick with reason count.
+  - id: partial
+    rule: In one pick or drop the accepted files go to onFilesAdd and the refused ones to onFilesReject; each event fires at most once.
+  - id: rejection-shown
+    rule: A rejection turns on the rejected state, shows its message as the error and announces it politely; the next accepted pick clears it.
+  - id: added-announced
+    rule: Accepted files are announced politely with their count.
+  - id: disabled-inert
+    rule: A disabled upload ignores drops, its button is disabled and Tab skips it.
+  - id: drop-only-where-possible
+    rule: The drop instructions are shown only where the platform can drop files from the system.
+    verifiedBy: review
+
+mustNot:
+  - Make the zone itself a tab stop or a fake button; the Button is the keyboard path.
+  - Upload files, keep a file list or read file contents; the app does that.
+  - Ignore a refused file silently or only log it.
+  - Show drop instructions where files cannot be dropped.
+  - Write sizes or colors as numbers; the look comes from tokens.
+
+fixture:
+  description: >
+    The upload and a focusable element after it. Test files come from the harness (test-file-text 2 KB text/plain,
+    test-file-image 200 KB image/png, test-file-large 5 MB video/mp4). Where the picker is the filePicker adapter (React
+    Native), chooseFiles plugs in the harness's test picker that returns the named files.
+  parts:
+    after: Focusable element after the upload.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useDrop (DropZone) + FileTrigger with Button (ACT-01)" }
+    element: div
+    notes: A hidden input type file behind the button (accept, multiple); the zone role group with aria-labelledby the label. onDragEnter/Leave drive dragOver.
+  angular:
+    notes: A hidden input type file opened by the Button; dragenter, dragover, drop on the zone; CDK LiveAnnouncer.
+  react-native:
+    notes: No drop from the system; the button calls the filePicker adapter (a document picker module of the app), which returns the picked files.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: ".fileImporter(allowedContentTypes:allowsMultipleSelection:) + .dropDestination(for: URL.self)" }
+  compose:
+    implementation:
+      - { library: Android, api: "ActivityResultContracts.OpenDocument / OpenMultipleDocuments + Modifier.dragAndDropTarget" }
+  figma:
+    componentSetName: FileUpload
+    stateAxis: [dragOver, rejected, invalid, disabled]
+    textProps: [label, instructions, buttonLabel, description, errorMessage]
+    unsupportedProps: [accept, multiple, maxSize, maxFiles]
+
+adapters:
+  filePicker:
+    description: Opens the platform's file picker and returns the picked files (empty when cancelled).
+    params:
+      accept: { type: list, items: string }
+      multiple: { type: boolean }
+    returns: files
+    fallback: The platform's built-in picker (web input type file, iOS fileImporter, Android OpenDocument). React Native has none, the button stays disabled without the adapter.
+
+conformance:
+  - id: role-and-name
+    title: The zone is a group named by the label and the button is named Choose files.
+    covers: [named-zone]
+    given: { label: Attachments, multiple: true }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, target: dropzone, value: group }
+      - { expect: accessibleName, target: dropzone, value: Attachments }
+      - { expect: role, target: button, value: button }
+      - { expect: accessibleName, target: button, value: Choose files }
+
+  - id: single-name
+    title: Without multiple the button is named Choose file.
+    covers: [named-zone]
+    given: { label: Contract }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, target: button, value: Choose file }
+
+  - id: picker
+    title: A picked file is added and announced.
+    covers: [picker-and-drop, added-announced]
+    given: { label: Attachments }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: chooseFiles, target: button, files: [test-file-text] }
+      - { expect: event, name: onFilesAdd, times: 1 }
+      - { expect: event, name: onFilesReject, times: 0 }
+      - { expect: announced, text: 1 file added, politeness: polite }
+
+  - id: drop
+    title: Files dropped on the zone are added and announced.
+    covers: [picker-and-drop, added-announced]
+    given: { label: Attachments, multiple: true }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: drop, target: dropzone, files: [test-file-text, test-file-image] }
+      - { expect: event, name: onFilesAdd, times: 1 }
+      - { expect: announced, text: 2 files added, politeness: polite }
+
+  - id: reject-type
+    title: A file outside accept is refused, shown and announced.
+    covers: [checks, rejection-shown]
+    given: { label: Photo, accept: [image/*] }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: chooseFiles, target: button, files: [test-file-text] }
+      - { expect: event, name: onFilesAdd, times: 0 }
+      - { expect: event, name: onFilesReject, times: 1, with: { reason: type } }
+      - { expect: state, name: rejected, active: true }
+      - { expect: present, target: error, value: true }
+      - { do: chooseFiles, target: button, files: [test-file-image] }
+      - { expect: event, name: onFilesAdd, times: 1 }
+      - { expect: state, name: rejected, active: false }
+
+  - id: reject-size
+    title: A file over maxSize is refused with reason size.
+    covers: [checks]
+    given: { label: Attachments, maxSize: 1048576 }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: chooseFiles, target: button, files: [test-file-large] }
+      - { expect: event, name: onFilesReject, times: 1, with: { reason: size } }
+      - { expect: event, name: onFilesAdd, times: 0 }
+
+  - id: reject-count
+    title: Without multiple, dropping two files refuses both with reason count.
+    covers: [checks]
+    given: { label: Contract }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: drop, target: dropzone, files: [test-file-text, test-file-image] }
+      - { expect: event, name: onFilesReject, times: 1, with: { reason: count } }
+      - { expect: event, name: onFilesAdd, times: 0 }
+
+  - id: partial
+    title: A mixed drop adds the accepted files and refuses the others.
+    covers: [partial]
+    given: { label: Photos, multiple: true, accept: [image/*] }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: drop, target: dropzone, files: [test-file-image, test-file-text] }
+      - { expect: event, name: onFilesAdd, times: 1 }
+      - { expect: event, name: onFilesReject, times: 1, with: { reason: type } }
+
+  - id: disabled
+    title: A disabled upload ignores drops and Tab skips its button.
+    covers: [disabled-inert]
+    given: { label: Attachments, disabled: true }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: drop, target: dropzone, files: [test-file-text] }
+      - { expect: event, name: onFilesAdd, times: 0 }
+      - { expect: attribute, target: button, name: disabled, value: true }
+      - { do: tab }
+      - { expect: focused, target: after }
+
+  - id: tokens
+    title: The zone is a subtle surface with a strong border (also applies to Figma).
+    given: { label: Attachments }
+    steps:
+      - { do: render }
+      - { expect: style, target: dropzone, property: background, value: "{color.bg.subtle}" }
+      - { expect: style, target: dropzone, property: borderColor, value: "{color.border.strong}" }
+      - { expect: style, target: icon, property: iconSize, value: "{size.icon.lg}" }

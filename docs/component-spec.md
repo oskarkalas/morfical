@@ -116,7 +116,7 @@ The value can also be `$prop` (e.g. `align: $align`): the value of the enum prop
 
 **A conformance scenario** is a list of steps. A step is either an action (`do`) or an expectation (`expect`):
 
-- actions: `render`, `unmount`, `setProps`, `press`, `longPress`, `pointerDown`, `pointerUp`, `pointerLeave`, `pointerCancel`, `pressOutside`, `keyDown`, `type`, `focus`, `blur`, `tab`, `hover`, `unhover`, `wait`, `scroll` (`target` + `to`: `intoView`, `outOfView`, `nearTop`, `nearBottom`, `nearStart`, `nearEnd`), `resize` (`width`: `narrow` 360 px, `medium` 768 px, `wide` 1280 px); optionally `pointer` (input type) and `modifiers` (`shift`, `ctrl` = the platform's primary modifier, `alt`, `meta`)
+- actions: `render`, `unmount`, `setProps`, `press`, `longPress`, `pointerDown`, `pointerUp`, `pointerLeave`, `pointerCancel`, `pressOutside`, `keyDown`, `type`, `focus`, `blur`, `tab`, `hover`, `unhover`, `wait`, `scroll` (`target` + `to`: `intoView`, `outOfView`, `nearTop`, `nearBottom`, `nearStart`, `nearEnd`), `resize` (`width`: `narrow` 360 px, `medium` 768 px, `wide` 1280 px), `drop` and `chooseFiles` (`target` + `files`, see Files in scenarios); optionally `pointer` (input type) and `modifiers` (`shift`, `ctrl` = the platform's primary modifier, `alt`, `meta`)
 - expectations: `event` (optionally `with` = payload), `attribute` (abstract state, see Accessibility semantics), `role` (abstract role), `accessibleName`, `focused`, `state` (`active` for a boolean state, otherwise `value`; optionally `target` = item), `present` (is in the tree), `visible` (is visible), `announced`, `style`, `geometry` (`relation` to `of`: `inside`, `above`, `below`, `before`, `after`, `sameWidth`, `centeredOn`; `of` is a part, a scene part or `viewport`)
 
 `target` is the name of an anatomy part (default `root`), or of a test scene part (`fixture`) when the scenario needs elements outside the component: a child for Slot or surrounding elements for VisuallyHidden. A `node` prop in `given` then refers to a scene part (`children: child`). Scenarios with `expect: style` can also be verified in Figma. Runtime scenarios exclude Figma through `platforms.exclude`.
@@ -126,11 +126,24 @@ named test sources in `given` that every harness resolves locally, never a netwo
 landscape (4:3) picture quickly, `test-image-missing` fails. The fixture description names them, and a `wait` of
 1000 ms covers either outcome.
 
+**Files in scenarios.** A component that takes files (FileUpload, FRM-22) is tested with named test files every
+harness creates locally: `test-file-text` (notes.txt, text/plain, 2 KB), `test-file-image` (photo.png, image/png,
+200 KB) and `test-file-large` (video.mp4, video/mp4, 5 MB). `drop` drops them from the operating system on the target
+(capability `fileDrop`), `chooseFiles` returns them from the file picker the target opens (capability `filePicker`;
+the harness supplies the picker's result instead of the system dialog). Events carry them with the payload type
+`files` (web `File[]`, React Native `{ uri, name, size, type }[]`, Swift `[URL]`, Kotlin `List<Uri>`); an adapter
+that picks files returns `files` (asynchronously).
+
+**Formatted text in scenarios.** Numbers and dates (FormattedNumber, TYP-13; FormattedDate, TYP-14) are verified as
+the accessible name with an explicit `locale` (and `timeZone` for an instant) in `given`, so the device does not
+matter. Expected strings must contain only plain spaces: a format whose output has a no-break space (currency code,
+the Czech group separator, a 12 hour clock before AM/PM) is not used as an expectation.
+
 **Accessibility semantics (D8).** The spec describes accessibility with a platform-independent vocabulary (since `specVersion: "0.2"`; the current version is `"0.3"`, which adds the guardrails),
 not the web vocabulary:
 
 - **roles** (`a11y.role`, `{ expect: role }`): `a11yRole` in the schema: `button`, `link`, `image`, `progressBar`,
-  `checkbox`, `switch`, `radio`, `radioGroup`, `slider`, `textField`, `heading`, `tab`, `tabList`, `tabPanel`, `dialog`, `tooltip`, `listBox`, `option`,
+  `checkbox`, `switch`, `radio`, `radioGroup`, `slider`, `spinButton`, `textField`, `heading`, `tab`, `tabList`, `tabPanel`, `dialog`, `tooltip`, `listBox`, `option`,
   `comboBox`, `list`, `listItem`, `separator`, `group`, `article`, `navigation`, `region`, `none` (no role);
 - **states** (`a11y.attributes[].name`, `{ expect: attribute, name }`): `a11yState`: `busy`, `checked`, `current`, `disabled`,
   `expanded`, `hidden`, `invalid`, `level`, `live`, `modal`, `multiSelectable`, `orientation`, `pressed`, `readOnly`,
@@ -138,7 +151,9 @@ not the web vocabulary:
 
 `switch` is an on/off control with an immediate effect (Switch, SEL-04); it carries `checked` like a checkbox but is announced
 as a switch. `radio` is one option of a `radioGroup` (RadioGroup, SEL-03) and carries `checked`; the group is one tab stop with arrow
-keys. `slider` (Slider, SEL-13) carries its value as `valueNow`. `pressed` is the on state of a toggle button (ToggleButton, ACT-04; FilterChip, SEL-11), which keeps the
+keys. `slider` (Slider, SEL-13) carries its value as `valueNow`. `spinButton` (NumberInput, FRM-10) is an editable
+exact number stepped with the arrow keys; it carries `valueNow` too (React Native and iOS adjustable, Android has no
+counterpart and uses a text field). `pressed` is the on state of a toggle button (ToggleButton, ACT-04; FilterChip, SEL-11), which keeps the
 `button` role; platforms without a pressed state carry it as selected (iOS) or checked (Android, React Native).
 `navigation` is a landmark around a set of navigation links (Pagination, NAV-07; later Breadcrumbs and side navigation), `region`
 a landmark for a section named by its heading (Section, LAY-03); both have no counterpart on iOS and Android, where the items and
@@ -224,7 +239,7 @@ adapters:
   iconArtwork:                    # Icon (PRI-15)
     description: The project's own artwork for an abstract icon name.
     params: { name: { type: icon, required: true }, size: { type: enum, values: [sm, md, lg] } }
-    returns: node                 # node | boolean | string | number | void
+    returns: node                 # node | boolean | string | number | files | void
     fallback: The set from the seed (icon.set).
 ```
 
@@ -261,7 +276,7 @@ A behavior has no appearance, so it has no `anatomy`, `visual` or `a11y`. It des
 
 **Conventions for behaviors:**
 
-- **No numbers in options.** Distances and durations are given as an enum (`none`/`sm`/`md`/`lg`, `fast`/`normal`/`slow`) mapped to a token. The mapping is in the option description, e.g. `offset` → `{space.inline.$offset}` (BHV-04), `speed` → `{motion.duration.$speed}` (BHV-10).
+- **No numbers in options.** Distances and durations are given as an enum (`none`/`sm`/`md`/`lg`, `fast`/`normal`/`slow`, `short`/`normal`/`long`) mapped to a token. The mapping is in the option description, e.g. `offset` → `{space.inline.$offset}` (BHV-04), `speed` → `{motion.duration.$speed}` (BHV-10), `timeout` → `{motion.hold.$timeout}` (BHV-22, how long a confirmation holds).
 - **Input from the system as an option.** What the platform takes from the environment (reduced motion, text direction) is exposed as an option with the default `system`, so it can be set in `given` and verified by a scenario. Example: `reducedMotion: system | always | never` (BHV-10).
 - **Timing in scenarios.** `wait` waits longer than the longest token value across all seeds (for transitions 1000 ms versus 420 ms). The scenario thus does not depend on the seed. The wait value also belongs in the `fixture` description.
 - **What a scenario cannot do, review verifies.** Rules that cannot be verified by a scenario have `verifiedBy: review`: usage errors, structural rules and things the scenario language has no means for (RTL text direction, exact dimensions such as `availableHeight`). Scenarios can handle position, scroll and resize (`geometry`, `scroll`, `resize`), see BHV-04.

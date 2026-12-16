@@ -1,0 +1,185 @@
+# yaml-language-server: $schema=../schema/behavior.schema.json
+specVersion: "0.3"
+id: BHV-13
+name: FormValidation
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Field state (touched, dirty, invalid) and when errors appear, disappear and block submission, the same in every form.
+description: >
+  For Form (FRM-01) and the fields inside it. Each field inside a form registers through its FormField (FRM-02) with
+  its value, its constraints and a way to focus it. Constraints are the ones the field already declares: required,
+  the input type (email, url), maxLength, min and max (NumberInput), accept and size limits (FileUpload). An error
+  appears when the field is left after a change (validateOn blur) or on the first submit (validateOn submit), never
+  while the user is still typing into a field that has not shown an error yet. Once an error is shown, the field is
+  checked on every change, so the error disappears as soon as the value is valid. A submit checks every field; when one
+  is invalid, nothing is submitted, every error is shown and focus moves to the first invalid field. An error the app
+  sets on a field (invalid and errorMessage, for example from the server or its own asynchronous check) always wins and
+  shows at once. Per-field asynchronous validators and named fields with submitted values follow as minor versions.
+rationale: >
+  Forms feel broken when errors appear too early, linger after a fix or let an invalid form submit, so one behavior
+  fixes the timing, the submit gate and where focus goes, and every field and form follows it.
+
+dependsOn:
+  - BHV-02   # ControllableState – the field values
+
+options:
+  validateOn:
+    type: enum
+    values: [blur, submit]
+    default: blur
+    description: When a field first shows its error. blur = when focus leaves it after a change; submit = on the first submit.
+  submitting:
+    type: boolean
+    default: false
+    description: The app is processing a submit. A further submit is ignored until it turns off.
+
+state:
+  touched: { type: boolean, description: The field was changed and then left. }
+  dirty: { type: boolean, description: The value differs from the initial value. }
+  invalid: { type: boolean, description: The field shows an error. }
+  submitted: { type: boolean, description: The form was submitted at least once since the last reset. }
+  submitting: { type: boolean, description: A submit is being processed (from the option). }
+
+events:
+  onSubmit:
+    description: Submit with every field valid.
+  onInvalid:
+    description: Submit blocked because at least one field is invalid; focus moved to the first one.
+  onReset:
+    description: The values returned to their initial values and the field state was cleared.
+
+rules:
+  - id: no-early-error
+    rule: A field shows no error while it is first being edited; the error appears only after it is left (validateOn blur) or after a submit.
+  - id: revalidate-on-change
+    rule: Once a field shows an error, it is checked on every change and the error disappears as soon as the value is valid.
+  - id: submit-gate
+    rule: A submit checks every enabled field. With any invalid field onSubmit is not called, onInvalid is, every error is shown and focus moves to the first invalid field in the visual order.
+  - id: submit-valid
+    rule: A submit with every field valid calls onSubmit once and moves no focus.
+  - id: app-error-wins
+    rule: An error the app sets on a field (invalid with errorMessage) shows at once, regardless of touched and of the built-in constraints, and keeps the submit blocked until the app clears it.
+    verifiedBy: review
+  - id: no-double-submit
+    rule: While submitting is on, a further submit calls neither onSubmit nor onInvalid, and the form reports busy.
+  - id: reset
+    rule: A reset returns every value to its initial value, clears touched, dirty, the shown errors and submitted, and calls onReset.
+  - id: disabled-skipped
+    rule: A disabled field is not validated and does not block a submit.
+    verifiedBy: review
+  - id: localized-messages
+    rule: Built-in constraint messages are short, localized and name the fix ("Fill in this field", "Enter an email address"); the app can replace them.
+    verifiedBy: review
+
+mustNot:
+  - Show an error while the user is typing into a field that has not shown one yet.
+  - Keep an error visible after the value became valid.
+  - Disable the submit button to signal an invalid form; the submit stays available and explains what is wrong.
+  - Submit while a field is invalid or while a previous submit is processing.
+  - Announce every error with a live region on submit; focus on the first invalid field reads its error.
+  - Use the platform's native validation bubbles; errors are the FormField's error text.
+
+fixture:
+  description: A form with a required email field ("Email", type email), a submit button and a reset button.
+  parts:
+    host: The form.
+    email: The input of the Email field.
+    submit: Submit button.
+    reset: Reset button.
+
+platforms:
+  react:
+    notes: React Aria Form with validationBehavior aria (the error is the FormField's, not the browser bubble); noValidate on the form element.
+  angular:
+    notes: A form context the FormField registers with (not Angular forms; a project may bind a FormGroup through the field values); noValidate on the form element.
+  react-native:
+    notes: A form context the FormField registers with; submit from a button or the keyboard's submit key on the last field.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Form with an @Observable validation model; @FocusState for the first invalid field" }
+  compose:
+    implementation:
+      - { library: Compose, api: "A validation state holder in CompositionLocal; FocusRequester for the first invalid field" }
+  figma:
+    notes: Has no effect in Figma; fields show the invalid state as a variant.
+
+conformance:
+  - id: submit-blocked
+    title: Submitting an empty required field calls onInvalid, shows the error and focuses the field.
+    covers: [submit-gate]
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: submit }
+      - { expect: event, name: onSubmit, times: 0 }
+      - { expect: event, name: onInvalid, times: 1 }
+      - { expect: attribute, target: email, name: invalid, value: true }
+      - { expect: focused, target: email }
+
+  - id: no-early-error
+    title: An invalid value shows no error while typing, then the error appears on blur and disappears after a fix.
+    covers: [no-early-error, revalidate-on-change]
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: email }
+      - { do: type, text: eva }
+      - { expect: attribute, target: email, name: invalid, value: false }
+      - { do: blur, target: email }
+      - { expect: attribute, target: email, name: invalid, value: true }
+      - { do: focus, target: email }
+      - { do: type, text: "@example.com" }
+      - { expect: attribute, target: email, name: invalid, value: false }
+
+  - id: validate-on-submit
+    title: With validateOn submit, leaving an invalid field shows no error until the submit.
+    covers: [no-early-error]
+    given: { validateOn: submit }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: email }
+      - { do: type, text: eva }
+      - { do: blur, target: email }
+      - { expect: attribute, target: email, name: invalid, value: false }
+      - { do: press, target: submit }
+      - { expect: attribute, target: email, name: invalid, value: true }
+
+  - id: submit-valid
+    title: A valid form calls onSubmit once and keeps focus.
+    covers: [submit-valid]
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: email }
+      - { do: type, text: eva@example.com }
+      - { do: press, target: submit }
+      - { expect: event, name: onSubmit, times: 1 }
+      - { expect: event, name: onInvalid, times: 0 }
+      - { expect: state, name: submitted, active: true }
+
+  - id: no-double-submit
+    title: While submitting, a further submit does nothing and the form is busy.
+    covers: [no-double-submit]
+    given: { submitting: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: submit }
+      - { expect: event, name: onSubmit, times: 0 }
+      - { expect: event, name: onInvalid, times: 0 }
+      - { expect: attribute, target: host, name: busy, value: true }
+
+  - id: reset
+    title: A reset clears the value, the error and the submitted state.
+    covers: [reset]
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: submit }
+      - { expect: attribute, target: email, name: invalid, value: true }
+      - { do: press, target: reset }
+      - { expect: event, name: onReset, times: 1 }
+      - { expect: attribute, target: email, name: invalid, value: false }
+      - { expect: state, name: submitted, active: false }

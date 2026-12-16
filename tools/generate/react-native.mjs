@@ -74,7 +74,7 @@ export function iconsTs() {
 
 // --- contract -----------------------------------------------------------------
 
-const PAYLOAD_TS = { boolean: 'boolean', string: 'string', number: 'number', integer: 'number', pointerType: 'PointerType', key: 'string', value: 'unknown' };
+const PAYLOAD_TS = { boolean: 'boolean', string: 'string', number: 'number', integer: 'number', pointerType: 'PointerType', key: 'string', value: 'unknown', files: 'readonly { uri: string; name: string; size: number; type: string }[]' };
 
 function propTsBase(p) {
   switch (p.type) {
@@ -210,7 +210,7 @@ export function componentContract(spec) {
   s += `export const ${lc}Inspect = (part: ${N}Part, states: readonly string[], style?: PartStyle, override?: InspectProps, tag?: string) =>\n`;
   s += `  inspect(${J(N)}, part, states, style, part === 'root' ? override : undefined, tag);\n`;
   if (hasAdapters) {
-    s += `\n${adaptersTs(spec, 'ReactNode')}\n`;
+    s += `\n${adaptersTs(spec, 'ReactNode', 'readonly { uri: string; name: string; size: number; type: string }[]')}\n`;
     s += `/** Adapter implementations the project plugged in (MorphicalAdapters); a missing one means the fallback. */\n`;
     s += `export const use${N}Adapters = () => useAdapters<${N}Adapters>(${J(N)});\n`;
   }

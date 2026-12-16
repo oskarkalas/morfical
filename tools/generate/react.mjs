@@ -284,7 +284,7 @@ export function componentCss(spec) {
 
 // --- contract (TS) --------------------------------------------------------
 
-const PAYLOAD_TS = { boolean: 'boolean', string: 'string', number: 'number', integer: 'number', pointerType: 'PointerType', key: 'string', value: 'unknown' };
+const PAYLOAD_TS = { boolean: 'boolean', string: 'string', number: 'number', integer: 'number', pointerType: 'PointerType', key: 'string', value: 'unknown', files: 'readonly File[]' };
 
 function propTs(p) {
   // Default null: the prop can be explicitly empty.

@@ -1,0 +1,244 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: FRM-01
+name: Form
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: A form that validates its fields with one timing, blocks an invalid submit, moves focus to the first error and reports a running submit as busy.
+description: >
+  Wraps the fields and the actions of one task (sign-in, a record edit, a settings page). Fields inside (TextField,
+  NumberInput, Checkbox, FileUpload… through their FormField, FRM-02) register with the FormValidation behavior
+  (BHV-13): errors appear after a field is left or on the first submit, disappear as soon as the value is valid, and a
+  submit with an invalid field calls onInvalid instead of onSubmit and focuses the first invalid field. Enter in a
+  single-line field or a press on a submit button submits; a reset button returns the initial values. While the app
+  processes the submit it sets submitting: the form is busy and a further submit does nothing. Server errors are set by
+  the app on the fields (invalid, errorMessage). Values are read by the app from its controlled fields or the platform's
+  form data; named fields with a values payload, per-field asynchronous validators and an error summary follow as minor
+  versions. A multi-step form is a Wizard (NAV-09).
+rationale: The timing of errors, the submit gate and focus after a failed submit decide whether a form is usable with a keyboard and a screen reader, so one component owns them and every field follows.
+
+dependsOn:
+  - BHV-13   # FormValidation – field state, timing, submit gate
+  - FRM-02   # FormField – the fields register through it
+  - FND-03   # Spacing
+
+anatomy:
+  root:
+    role: container
+    description: The form; stacks the fields and the actions vertically.
+    change: fixed
+    rationale: The form element is what receives submit (Enter) and reset.
+
+props:
+  children:
+    type: node
+    required: true
+    description: Fields (each in a FormField) and actions (a submit Button, optionally a reset Button).
+  validateOn:
+    type: enum
+    values: [blur, submit]
+    default: blur
+    description: When a field first shows its error (BHV-13).
+  submitting:
+    type: boolean
+    default: false
+    description: The app is processing the submit. The form is busy and ignores a further submit.
+    change: fixed
+    rationale: The double-submit guard depends on it.
+  gap:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+    description: Space between the fields, from space.stack.
+
+events:
+  onSubmit:
+    description: Submit with every field valid. The app reads the values and sets submitting while it processes them.
+    suppressedWhen: { submitting: true }
+    change: fixed
+  onInvalid:
+    description: Submit blocked by an invalid field; the errors are shown and focus is on the first invalid field.
+    suppressedWhen: { submitting: true }
+  onReset:
+    description: The fields returned to their initial values and the errors were cleared.
+
+states:
+  submitting:
+    when: { submitting: true }
+    priority: 10
+    description: The app is processing a submit.
+
+behaviors:
+  - id: BHV-13
+    description: Field registration, error timing, the submit gate and the first-error focus.
+    config: { validateOn: $validateOn, submitting: $submitting }
+
+visual:
+  base:
+    root:
+      direction: vertical
+      gap: "{space.stack.$gap}"
+      align: stretch
+      width: fill
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  attributes:
+    - name: busy
+      value: true
+      when: { submitting: true }
+  notes: >
+    The form itself takes no focus. After a blocked submit focus moves to the first invalid field, whose name and error
+    the screen reader reads; no extra live announcement. Enter in a single-line field submits; Enter in a multi-line
+    field adds a line. The submit button stays enabled when the form is invalid, so pressing it explains what is wrong.
+
+invariants:
+  - id: submit-gate
+    rule: A submit with an invalid field calls onInvalid, not onSubmit, shows every error and focuses the first invalid field.
+  - id: submit-valid
+    rule: A submit with every field valid calls onSubmit once and keeps focus.
+  - id: error-timing
+    rule: A field shows no error while first typed into; the error appears on leaving it (validateOn blur) or on submit, and disappears on the change that fixes it.
+  - id: enter-submits
+    rule: Enter in a single-line field submits the form like the submit button.
+  - id: busy-guard
+    rule: While submitting the form reports busy and a further submit calls neither onSubmit nor onInvalid.
+  - id: reset
+    rule: A reset returns the initial values, clears the errors and calls onReset.
+  - id: submit-not-disabled
+    rule: The submit button is never disabled because the form is invalid.
+    verifiedBy: review
+
+mustNot:
+  - Disable the submit button while the form is invalid.
+  - Validate on every keystroke before the field showed an error.
+  - Move focus anywhere but the first invalid field after a blocked submit.
+  - Show the platform's native validation bubbles.
+  - Submit twice while submitting is on.
+  - Write spacing as numbers; the gap comes from space.stack tokens.
+
+fixture:
+  description: >
+    The form with a required email field ("Email", type email) and a "Name" field, then a submit button ("Save") and a
+    reset button ("Reset").
+  parts:
+    fields: The Email and Name fields with the buttons, the form's children.
+    email: The input of the Email field.
+    name: The input of the Name field.
+    submit: The submit button.
+    reset: The reset button.
+
+platforms:
+  react:
+    element: form
+    implementation:
+      - { library: react-aria-components, api: "Form (validationBehavior aria)" }
+    notes: noValidate on the form element; onSubmit calls preventDefault. Busy as aria-busy on the form.
+  angular:
+    notes: A form element with novalidate and a validation context in DI that FormField registers with (not Angular forms).
+  react-native:
+    notes: A View with the validation context; Enter = the submit key of the last single-line TextInput (returnKeyType done / onSubmitEditing). Busy as accessibilityState busy.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Form / VStack with an @Observable validation model, .onSubmit, @FocusState" }
+  compose:
+    implementation:
+      - { library: Compose, api: "Column with a validation state in CompositionLocal, KeyboardActions(onDone), FocusRequester" }
+  figma:
+    notes: No component set; forms are composed from the fields in layouts.
+
+conformance:
+  - id: submit-blocked
+    title: Submitting with an empty required field calls onInvalid and focuses the field.
+    covers: [submit-gate]
+    given: { children: fields }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: submit }
+      - { expect: event, name: onSubmit, times: 0 }
+      - { expect: event, name: onInvalid, times: 1 }
+      - { expect: attribute, target: email, name: invalid, value: true }
+      - { expect: focused, target: email }
+
+  - id: error-timing
+    title: No error while typing, an error on leaving the field, none after the fix.
+    covers: [error-timing]
+    given: { children: fields }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: email }
+      - { do: type, text: eva }
+      - { expect: attribute, target: email, name: invalid, value: false }
+      - { do: tab }
+      - { expect: attribute, target: email, name: invalid, value: true }
+      - { do: focus, target: email }
+      - { do: type, text: "@example.com" }
+      - { expect: attribute, target: email, name: invalid, value: false }
+
+  - id: submit-valid
+    title: A valid form submits once and keeps focus on the button.
+    covers: [submit-valid]
+    given: { children: fields }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: email }
+      - { do: type, text: eva@example.com }
+      - { do: focus, target: submit }
+      - { do: keyDown, key: Enter }
+      - { expect: event, name: onSubmit, times: 1 }
+      - { expect: focused, target: submit }
+
+  - id: enter-submits
+    title: Enter in a single-line field submits the form.
+    covers: [enter-submits]
+    given: { children: fields }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: email }
+      - { do: type, text: eva@example.com }
+      - { do: keyDown, key: Enter }
+      - { expect: event, name: onSubmit, times: 1 }
+
+  - id: busy
+    title: While submitting the form is busy and ignores a submit.
+    covers: [busy-guard]
+    given: { children: fields, submitting: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: attribute, name: busy, value: true }
+      - { do: press, target: submit }
+      - { expect: event, name: onSubmit, times: 0 }
+      - { expect: event, name: onInvalid, times: 0 }
+
+  - id: reset
+    title: Reset clears the value and the error.
+    covers: [reset]
+    given: { children: fields }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: submit }
+      - { expect: attribute, target: email, name: invalid, value: true }
+      - { do: press, target: reset }
+      - { expect: event, name: onReset, times: 1 }
+      - { expect: attribute, target: email, name: invalid, value: false }
+
+  - id: tokens
+    title: Fields are stacked with the stack gap.
+    given: { children: fields, gap: md }
+    platforms: { exclude: [figma], reason: No component set in Figma. }
+    steps:
+      - { do: render }
+      - { expect: style, property: gap, value: "{space.stack.md}" }
+      - { expect: style, property: direction, value: vertical }

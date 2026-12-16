@@ -1,0 +1,148 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: TYP-14
+name: FormattedDate
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: A date, a time or both, formatted for the locale and the time zone, and marked as a machine-readable date.
+description: >
+  For any date or time shown to people: a due date, a timestamp, an event time. It renders inline text formatted by
+  the platform's locale data (BHV-14) for the nearest LocaleProvider (SYS-02) or its own locale prop. The value is an
+  ISO 8601 string: a calendar date (2026-12-16) or an instant with an offset (2026-12-16T14:05:00Z). A calendar date is
+  the same day everywhere and is never shifted by a time zone; an instant is shown in timeZone, or the device's time
+  zone without it. dateStyle and timeStyle pick the length (short to full); the locale decides the order, the month
+  names and the 12 or 24 hour clock unless hourCycle says otherwise. "5 minutes ago" is RelativeTime (TYP-15).
+rationale: Dates go wrong in two ways, a hand-written format and a calendar date shifted into the previous day by a time zone, so one component takes only meaning (lengths, time zone) and delegates the text to the platform.
+
+dependsOn:
+  - BHV-14   # I18n – locale and formatting
+
+anatomy:
+  root:
+    role: text
+    description: Inline text with the formatted date; inherits typography and color and carries the machine-readable value.
+    change: fixed
+    rationale: The date is plain text in the reading flow with its ISO value attached for machines.
+
+props:
+  value:
+    type: string
+    required: true
+    description: ISO 8601 calendar date (YYYY-MM-DD) or date and time with an offset or Z.
+    change: fixed
+    rationale: One unambiguous input format; a platform date object would lose whether the value is a calendar date or an instant.
+  dateStyle:
+    type: enum
+    values: [none, short, medium, long, full]
+    default: medium
+    description: Length of the date part. none = time only (needs a timeStyle).
+  timeStyle:
+    type: enum
+    values: [none, short, medium, long]
+    default: none
+    description: Length of the time part. Ignored for a calendar date.
+  hourCycle:
+    type: enum
+    values: [auto, h12, h23]
+    default: auto
+    description: auto = the locale's clock; h12 or h23 force it (a schedule that must read the same for everyone).
+  timeZone:
+    type: string
+    default: null
+    description: IANA time zone (Europe/Prague, UTC) the instant is shown in. Without it the device's time zone. Ignored for a calendar date.
+  locale:
+    type: string
+    default: null
+    description: BCP 47 tag that overrides the nearest LocaleProvider for this date only.
+
+behaviors:
+  - id: BHV-14
+    description: Resolves the locale and formats the date with the platform's locale data.
+    config: { locale: $locale }
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: >
+    The formatted text is what screen readers read. The ISO value is attached as the machine-readable date (on the web
+    the datetime of a time element), not read aloud.
+
+invariants:
+  - id: locale-formatting
+    rule: The text is the platform's formatting of the value for the resolved locale with the chosen date and time lengths.
+  - id: calendar-date-unshifted
+    rule: A calendar date shows the same day in every time zone.
+    rationale: Formatting a date-only value as midnight UTC moves it to the previous day west of Greenwich.
+  - id: instant-in-zone
+    rule: An instant is shown in timeZone, or in the device's time zone without it.
+  - id: hour-cycle
+    rule: hourCycle h12 or h23 forces the clock; auto follows the locale.
+  - id: machine-readable
+    rule: The root carries the ISO value as a machine-readable date.
+    verifiedBy: review
+  - id: invalid-input-safe
+    rule: A value that is not ISO 8601 renders nothing instead of throwing or showing Invalid Date.
+    verifiedBy: review
+
+mustNot:
+  - Build the text by hand or accept a format pattern ("dd.MM.yyyy").
+  - Parse a calendar date as an instant in UTC or local time and format it in another time zone.
+  - Accept platform date objects or timestamps as the value.
+  - Bring its own font, size or color.
+
+
+platforms:
+  react:
+    element: time
+    implementation:
+      - { library: react-aria, api: "useDateFormatter (Intl.DateTimeFormat); @internationalized/date parseDate / parseAbsolute" }
+    notes: dateTime attribute with the ISO value. A calendar date is formatted with timeZone UTC from its UTC midnight.
+  angular:
+    notes: Intl.DateTimeFormat (not the DatePipe); a time element with the datetime attribute.
+  react-native:
+    notes: Intl.DateTimeFormat in Hermes inside Text.
+  swiftui:
+    implementation:
+      - { library: Foundation, api: "Date.FormatStyle with .locale and .timeZone; a calendar date through DateComponents in the Gregorian calendar" }
+  compose:
+    implementation:
+      - { library: Android, api: "java.time LocalDate / Instant + DateTimeFormatter.ofLocalizedDate(...)" }
+  figma:
+    notes: A text layer; the date is written by the designer. No component set.
+
+conformance:
+  - id: calendar-date
+    title: A calendar date is formatted in the locale's medium length.
+    covers: [locale-formatting]
+    given: { value: "2026-12-16", locale: en-US }
+    platforms: { exclude: [figma], reason: Runtime formatting. }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, value: "Dec 16, 2026" }
+      - { do: setProps, props: { locale: de-DE, dateStyle: long } }
+      - { expect: accessibleName, value: "16. Dezember 2026" }
+
+  - id: calendar-date-unshifted
+    title: A calendar date stays on its day even in a time zone behind UTC.
+    covers: [calendar-date-unshifted]
+    given: { value: "2026-12-16", dateStyle: full, timeZone: America/Los_Angeles, locale: en-US }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, value: "Wednesday, December 16, 2026" }
+
+  - id: instant
+    title: An instant is shown in the given time zone with the forced 24 hour clock.
+    covers: [instant-in-zone, hour-cycle]
+    given: { value: "2026-12-16T14:05:00Z", dateStyle: short, timeStyle: short, hourCycle: h23, timeZone: UTC, locale: en-US }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, value: "12/16/26, 14:05" }
+      - { do: setProps, props: { timeZone: Europe/Prague, dateStyle: none } }
+      - { expect: accessibleName, value: "15:05" }

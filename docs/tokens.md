@@ -119,6 +119,7 @@ Overview of groups (seed `default`, 387 tokens in each mode):
 | `size.tag.sm / md` | tag height (20, 24 px), one step above the badge so a leading icon fits, Tag; md is also the small FilterChip height; independent of density |
 | `size.switch.sm / md / lg .width / .height / .thumb` | switch track and thumb (sm 28 × 16, md 36 × 20, lg 44 × 24 px; thumb 12, 16, 20 px = track height minus `border.width.thick` on each side), Switch, independent of density |
 | `motion.distance.sm` | slide distance in a transition (8 px) |
+| `motion.hold.short / normal / long` | how long a transient confirmation holds before it resets (1000, 2000, 4000 ms), the copied state of Clipboard (BHV-22); independent of the seed `motion` and of reduced motion |
 | `radius.*`, `radius.control.<size>` | by `shape` (pill = fully rounded controls) |
 | `border.width.*` | thicker control borders in highContrast |
 | `typography.family.sans / mono / display` | typefaces from the seed; `display` for headings (without it the same as `sans`) |

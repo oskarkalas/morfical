@@ -2,7 +2,7 @@
 specVersion: "0.3"
 id: BHV-22
 name: Clipboard
-version: 0.1.0
+version: 0.2.0
 phase: "1"
 status: draft
 summary: Copies text to the system clipboard and confirms it for a short time, visibly and to screen readers.
@@ -19,9 +19,11 @@ options:
     type: string
     description: Text to copy.
   timeout:
-    type: number
-    default: 2000
-    description: How long the copied state lasts, in milliseconds.
+    type: enum
+    values: [short, normal, long]
+    default: normal
+    description: How long the copied state lasts, from the token {motion.hold.$timeout} (1, 2 and 4 s with the default recipe).
+    rationale: A duration is a token, not a number in the code, so every copy confirmation in the product holds equally long.
   message:
     type: string
     default: Copied
@@ -54,9 +56,10 @@ mustNot:
   - Report success before the clipboard write finished.
   - Copy formatted content when plain text was asked for.
   - Read the clipboard. This behavior only writes.
+  - Write the timeout as milliseconds in the code; it comes from the motion.hold token.
 
 fixture:
-  description: A button that copies a value.
+  description: A button that copies a value. With timeout short (motion.hold.short, 1000 ms in every seed) the scenario waits 1500 ms.
   parts:
     trigger: Button whose press copies "npm run check".
 
@@ -91,11 +94,11 @@ conformance:
   - id: resets
     title: The copied state resets after the timeout.
     covers: [resets]
-    given: { value: npm run check, timeout: 500 }
+    given: { value: npm run check, timeout: short }
     platforms: { exclude: [figma] }
     steps:
       - { do: render }
       - { do: press, target: trigger }
       - { expect: state, name: copied, active: true }
-      - { do: wait, ms: 1000 }
+      - { do: wait, ms: 1500 }
       - { expect: state, name: copied, active: false }

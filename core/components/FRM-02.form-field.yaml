@@ -3,7 +3,7 @@ specVersion: "0.3"
 id: FRM-02
 name: FormField
 kind: component
-version: 0.2.1
+version: 0.3.0
 phase: MVP
 status: draft
 summary: Wrapper for a form field. Label, helper text and error, linked to the field (name, description, invalid, required, disabled).
@@ -11,6 +11,9 @@ description: >
   Every form field (TextField, Select, Checkbox in a form) sits in a FormField. It generates the id
   and links the parts to the field, so the field itself sets none of this. Order: label, field, error, helper text.
   A group of fields with a legend is a Fieldset (FRM-05, phase 1).
+  Inside a Form (FRM-01) it registers its field with the form's validation (BHV-13): the field reports its value and
+  constraints (required and the field's own) through the FormField, which shows the form's error for it when the app
+  sets no errorMessage. Outside a Form nothing changes.
 rationale: Linking a label, error and hint to a field is easy to get wrong, so one wrapper generates the ids and the links and fields never wire them themselves.
 
 dependsOn:

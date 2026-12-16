@@ -16,6 +16,7 @@ capabilities:
   geometry: { support: supported, testable: false, reason: "Jest has no layout engine: every element measures 0 × 0." }
   viewport: { support: supported, testable: false, reason: "The Jest preset mocks Dimensions, the layout does not react to a resize." }
   scrolling: { support: supported, testable: false, reason: "Without layout, scroll position and visibility in a ScrollView cannot be verified." }
+  fileDrop: { support: unsupported, reason: "React Native has no drop target for files from the operating system; files come only from the picker." }
 semantics:
   roles:
     button: button
@@ -27,6 +28,7 @@ semantics:
     radio: radio
     radioGroup: radiogroup
     slider: adjustable
+    spinButton: adjustable   # React Native has no spin button role; the number field is adjustable (increment and decrement actions)
     textField: TextInput
     heading: [heading, header]
     tab: tab

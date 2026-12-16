@@ -172,8 +172,8 @@
             "additionalProperties": { "$ref": "#/$defs/prop" }
           },
           "returns": {
-            "description": "What the adapter produces: node (content), value of a prop type, or void.",
-            "enum": ["node", "boolean", "string", "number", "void"]
+            "description": "What the adapter produces: node (content), value of a prop type, files (the files the user picked, the platform's file handles), or void.",
+            "enum": ["node", "boolean", "string", "number", "files", "void"]
           },
           "fallback": { "description": "What the component does without an implementation.", "type": "string" },
           "implementations": {
@@ -378,7 +378,7 @@
         "payload": {
           "description": "Data passed with the event: name → type.",
           "type": "object",
-          "additionalProperties": { "enum": ["boolean", "string", "number", "integer", "pointerType", "key", "value"] }
+          "additionalProperties": { "enum": ["boolean", "string", "number", "integer", "pointerType", "key", "value", "files"] }
         },
         "suppressedWhen": { "description": "When the event does not fire.", "$ref": "#/$defs/condition" },
         "change": {
@@ -602,6 +602,7 @@
         "radio",
         "radioGroup",
         "slider",
+        "spinButton",
         "textField",
         "heading",
         "tab",
@@ -697,7 +698,7 @@
       "required": ["do"],
       "properties": {
         "do": {
-          "description": "pointerDown/pointerUp/pointerLeave/pointerCancel = individual press phases; pressOutside = press outside the component; type = typing text; unmount = removal from the tree; scroll = scrolling the page so the target ends up in position to; resize = change of viewport width.",
+          "description": "pointerDown/pointerUp/pointerLeave/pointerCancel = individual press phases; pressOutside = press outside the component; type = typing text; unmount = removal from the tree; scroll = scrolling the page so the target ends up in position to; resize = change of viewport width; drop = files dragged from the operating system and dropped on the target; chooseFiles = the user picks files in the platform's file picker opened by the target (the harness supplies the picker's result).",
           "enum": [
             "render",
             "unmount",
@@ -718,7 +719,9 @@
             "unhover",
             "wait",
             "scroll",
-            "resize"
+            "resize",
+            "drop",
+            "chooseFiles"
           ]
         },
         "target": { "$ref": "#/$defs/target" },
@@ -732,6 +735,12 @@
           "description": "Scroll destination: where the target ends up relative to the viewport. intoView = fully visible, outOfView = fully outside, near* = at the given edge (start/end logical).",
           "enum": ["intoView", "outOfView", "nearTop", "nearBottom", "nearStart", "nearEnd"]
         },
+        "files": {
+          "description": "Named test files (drop, chooseFiles) every harness creates locally: test-file-text = notes.txt, text/plain, 2 KB; test-file-image = photo.png, image/png, 200 KB; test-file-large = video.mp4, video/mp4, 5 MB.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "enum": ["test-file-text", "test-file-image", "test-file-large"] }
+        },
         "width": {
           "description": "Viewport width (resize). The harness maps it to fixed widths: narrow 360 px, medium 768 px, wide 1280 px.",
           "enum": ["narrow", "medium", "wide"]
@@ -744,7 +753,8 @@
         { "if": { "properties": { "do": { "const": "wait" } } }, "then": { "required": ["ms"] } },
         { "if": { "properties": { "do": { "const": "type" } } }, "then": { "required": ["text"] } },
         { "if": { "properties": { "do": { "const": "scroll" } } }, "then": { "required": ["target", "to"] } },
-        { "if": { "properties": { "do": { "const": "resize" } } }, "then": { "required": ["width"] } }
+        { "if": { "properties": { "do": { "const": "resize" } } }, "then": { "required": ["width"] } },
+        { "if": { "properties": { "do": { "enum": ["drop", "chooseFiles"] } } }, "then": { "required": ["target", "files"] } }
       ]
     },
     "assertion": {

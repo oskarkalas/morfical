@@ -226,7 +226,7 @@ function styleBlock(spec, partsStyle, indent) {
 
 // --- contract ---------------------------------------------------------------------
 
-const PAYLOAD_KOTLIN = { boolean: 'Boolean', string: 'String', number: 'Double', integer: 'Int', pointerType: 'MorphicalPointerType', key: 'String', value: 'String' };
+const PAYLOAD_KOTLIN = { boolean: 'Boolean', string: 'String', number: 'Double', integer: 'Int', pointerType: 'MorphicalPointerType', key: 'String', value: 'String', files: 'List<android.net.Uri>' };
 
 export function componentContract(spec) {
   const C = contractName(spec);

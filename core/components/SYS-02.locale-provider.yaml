@@ -1,0 +1,153 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: SYS-02
+name: LocaleProvider
+kind: provider
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Sets the locale and the text direction for a subtree, so formatted numbers and dates, and the layout's start and end, follow them.
+description: >
+  At the app root (the user's language) and around places in another language (a quoted address, a preview of a
+  translation). It resolves the locale and the direction through the I18n behavior (BHV-14) and hands them to every
+  component inside: FormattedNumber (TYP-13), FormattedDate (TYP-14), NumberInput (FRM-10), later the date components.
+  A nested provider overrides its parent only for its own subtree. It marks the subtree with its language and direction,
+  so screen readers pronounce the content in the right language and the layout mirrors for right-to-left scripts.
+  Translating texts stays with the app.
+rationale: One provider makes the locale and the direction a property of the subtree, so components never take a locale of their own by accident and screen readers switch language exactly where the content does.
+
+dependsOn:
+  - BHV-14   # I18n – locale and direction resolution, formatting
+
+anatomy:
+  root:
+    role: container
+    description: Wrapper of the subtree, marked with the language and the direction. No visual of its own.
+    change: fixed
+    rationale: The language and direction mark must sit on an element that wraps the content.
+
+props:
+  children:
+    type: node
+    required: true
+  locale:
+    type: string
+    default: null
+    description: BCP 47 tag (cs-CZ, en-US, ar-EG). Without it the parent provider's locale, at the root the device locale.
+  direction:
+    type: enum
+    values: [auto, ltr, rtl]
+    default: auto
+    description: auto = from the locale's script.
+    change: fixed
+    rationale: The direction follows the language unless the app says otherwise; there is no third option.
+
+states:
+  rtl:
+    from: BHV-14
+    priority: 10
+    description: The resolved direction is right to left.
+
+behaviors:
+  - id: BHV-14
+    description: Resolves the locale and the direction for the subtree.
+    config: { locale: $locale, direction: $direction }
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: >
+    The subtree is marked with the language of the locale, so screen readers switch pronunciation, and with the
+    direction. The provider has no role and takes no focus. Changing the locale re-formats the content in place.
+
+invariants:
+  - id: subtree-locale
+    rule: Components inside format with the provider's locale.
+  - id: direction-follows-locale
+    rule: With direction auto a right-to-left locale makes the subtree rtl; an explicit direction wins.
+  - id: nested-scope
+    rule: A nested provider overrides the locale and direction only for its own subtree.
+  - id: language-marked
+    rule: The subtree is marked with the language of the locale for assistive technologies.
+    verifiedBy: review
+  - id: no-remount
+    rule: Changing the locale or the direction keeps the subtree mounted and focus where it was.
+
+mustNot:
+  - Translate texts or load translation files; the app passes translated props.
+  - Remount the subtree when the locale changes.
+  - Change the device or app-wide direction from a nested provider (React Native I18nManager, the document root).
+  - Draw a background, padding or any visual of its own.
+
+fixture:
+  description: >
+    Content inside the provider: a FormattedNumber of 1234.5 and a button. A nested provider with locale en-US wraps a
+    second FormattedNumber of 1234.5.
+  parts:
+    number: The FormattedNumber directly inside the provider.
+    nestedNumber: The FormattedNumber inside the nested en-US provider.
+    button: The button inside the provider.
+
+platforms:
+  react:
+    element: div
+    notes: lang and dir attributes on the element (display contents is not used, so the dir applies to layout); React Aria I18nProvider inside.
+  angular:
+    notes: lang and dir on the host element; provides the locale through a DI token and CDK Directionality (Dir).
+  react-native:
+    notes: A context with the locale; a View with style direction for the subtree (not I18nManager, which is app-wide).
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: ".environment(\\.locale, …) + .environment(\\.layoutDirection, …)" }
+  compose:
+    implementation:
+      - { library: Compose, api: "CompositionLocalProvider(LocalLayoutDirection, a LocalLocale of the library)" }
+  figma:
+    notes: Has no effect in Figma.
+
+conformance:
+  - id: formats-with-locale
+    title: Content inside formats with the provider's locale.
+    covers: [subtree-locale]
+    given: { children: number, locale: de-DE }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, target: number, value: "1.234,5" }
+      - { expect: state, name: rtl, active: false }
+
+  - id: nested
+    title: A nested provider overrides the locale only for its subtree.
+    covers: [nested-scope]
+    given: { children: number, locale: de-DE }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, target: number, value: "1.234,5" }
+      - { expect: accessibleName, target: nestedNumber, value: "1,234.5" }
+
+  - id: rtl
+    title: A right-to-left locale makes the subtree rtl; an explicit direction wins.
+    covers: [direction-follows-locale]
+    given: { children: number, locale: he-IL }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: state, name: rtl, active: true }
+      - { do: setProps, props: { direction: ltr } }
+      - { expect: state, name: rtl, active: false }
+
+  - id: switch-keeps-focus
+    title: Changing the locale re-formats in place and keeps focus.
+    covers: [no-remount, subtree-locale]
+    given: { children: number, locale: de-DE }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: button }
+      - { do: setProps, props: { locale: en-US } }
+      - { expect: accessibleName, target: number, value: "1,234.5" }
+      - { expect: focused, target: button }

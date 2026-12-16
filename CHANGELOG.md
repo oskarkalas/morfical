@@ -13,6 +13,23 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Added
 
+- Specs for D6: BHV-13 FormValidation, BHV-14 I18n, TYP-13 FormattedNumber, TYP-14 FormattedDate, SYS-02
+  LocaleProvider, FRM-01 Form, FRM-10 NumberInput and FRM-22 FileUpload, all with guardrails (◐ in the catalog).
+  Form validation 0.1 covers field state, error timing (blur or submit), the submit gate with focus on the first
+  invalid field and the busy guard; per-field asynchronous validators and named fields follow as minor versions.
+  FileUpload 0.1 is the drop zone, the picker button and the type, size and count checks; the file list with progress
+  (FBK-05) follows as a minor version, so the catalog dependency moved to FormField.
+- Abstract role `spinButton` (NumberInput) translated in every code profile (web `spinbutton`, React Native and iOS
+  adjustable, N/A on Android).
+- Files in the spec language: payload and adapter return type `files`, scenario actions `drop` and `chooseFiles` with
+  the named test files `test-file-text`, `test-file-image` and `test-file-large`, capabilities `fileDrop` and
+  `filePicker` (React Native has no file drop). Contracts type `files` per target (`File[]` on the web,
+  `{ uri, name, size, type }[]` on React Native, `[URL]` in Swift, `List<Uri>` in Kotlin); list adapter params are typed
+  as read-only arrays.
+- Tokens `motion.hold.short|normal|long` (1, 2 and 4 s, independent of the seed and of reduced motion): how long a
+  transient confirmation holds.
+- Abstract icons `upload` and `file` in the vendored set.
+
 - Specs for D5: ACT-10 CopyButton, FBK-02 Banner, FBK-11 EmptyState, FBK-12 ErrorState, NAV-16 SkipLink, NAV-18
   BackButton, NAV-10 NavItem, NAV-08 Stepper, NAV-07 Pagination, LAY-03 Section and SYS-03 ErrorBoundary, all with
   guardrails (◐ in the catalog). New abstract roles `navigation` and `region` and the state `current` in the schema
@@ -39,6 +56,11 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
   Described in `docs/targets/figma.md`; pushing into the library file happens in D11.
 
 ### Changed
+
+- BHV-22 Clipboard 0.2.0 and ACT-10 CopyButton 0.2.0: `timeout` is the enum `short | normal | long` (default normal)
+  mapped to `{motion.hold.$timeout}` instead of milliseconds, following "no numbers in options".
+- FRM-02 FormField 0.3.0: inside a Form it registers its field with the form's validation (BHV-13) and shows the
+  form's error when the app sets none; outside a Form nothing changes.
 
 - SEL-08 Listbox 0.3.0 (`selectedKeys`, `defaultSelectedKeys`), SEL-02 CheckboxGroup 0.2.0 and ACT-05 ToggleGroup
   0.2.0 (`value`, `defaultValue`) and BHV-09 CollectionSelection 0.3.0 (`selectedKeys`, `defaultSelectedKeys`,

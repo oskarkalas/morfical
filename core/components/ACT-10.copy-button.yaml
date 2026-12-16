@@ -3,7 +3,7 @@ specVersion: "0.3"
 id: ACT-10
 name: CopyButton
 kind: component
-version: 0.1.0
+version: 0.2.0
 phase: "1"
 status: draft
 summary: An icon button that copies a value to the clipboard and confirms it with a check icon and a polite announcement.
@@ -55,9 +55,10 @@ props:
     default: null
     description: Confirmation announced after a successful copy. Without it the localized "Copied".
   timeout:
-    type: number
-    default: 2000
-    description: How long the copied state lasts, in milliseconds (BHV-22 timeout).
+    type: enum
+    values: [short, normal, long]
+    default: normal
+    description: How long the copied state lasts (BHV-22 timeout), from the token {motion.hold.$timeout}.
   emphasis:
     type: enum
     values: [ghost, soft, outline]
@@ -172,10 +173,10 @@ mustNot:
   - Copy formatted or rich content; the value is plain text.
   - Read from the clipboard.
   - Show a toast in addition to the announcement for every copy; the button confirms itself.
-  - Write durations, colors or sizes into the code; timeout is a prop and the look comes from tokens.
+  - Write durations, colors or sizes into the code; the timeout comes from the motion.hold token and the look from tokens.
 
 fixture:
-  description: A copy button and a focusable element after it. The copied state resets after the timeout; scenarios wait 1000 ms with a timeout of 500.
+  description: A copy button and a focusable element after it. The copied state resets after the timeout; scenarios wait 1500 ms with timeout short (motion.hold.short, 1000 ms in every seed).
   parts:
     after: Focusable element after the button.
 
@@ -252,13 +253,13 @@ conformance:
   - id: resets
     title: The copied state resets after the timeout.
     covers: [resets]
-    given: { value: npm run check, timeout: 500 }
+    given: { value: npm run check, timeout: short }
     platforms: { exclude: [figma], reason: Runtime behavior. }
     steps:
       - { do: render }
       - { do: press }
       - { expect: state, name: copied, active: true }
-      - { do: wait, ms: 1000 }
+      - { do: wait, ms: 1500 }
       - { expect: state, name: copied, active: false }
 
   - id: disabled

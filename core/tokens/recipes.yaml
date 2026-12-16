@@ -411,6 +411,16 @@ rules:
           standard:   { fast: 120, normal: 200, slow: 300 }
           expressive: { fast: 160, normal: 280, slow: 420 }
 
+  # How long a transient confirmation holds before it resets (BHV-22 copied state). Not motion: independent of the seed
+  # and of reduced motion, so the confirmation stays readable everywhere.
+  - type: duration
+    each: { length: [short, normal, long] }
+    set:
+      motion.hold.$length:
+        fn: choose
+        by: [$length]
+        values: { short: 1000, normal: 2000, long: 4000 }
+
   # Distance content slides in from (PRI-17 slide*). Not used when motion is reduced.
   - type: dimension
     set:

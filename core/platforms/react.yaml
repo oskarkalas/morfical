@@ -17,6 +17,7 @@ semantics:
     radio: radio
     radioGroup: radiogroup
     slider: slider
+    spinButton: spinbutton
     textField: textbox
     heading: heading
     tab: tab

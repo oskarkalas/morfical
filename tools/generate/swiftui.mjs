@@ -157,7 +157,7 @@ function styleBlock(spec, partsStyle, indent) {
 
 // --- contract ---------------------------------------------------------------
 
-const PAYLOAD_SWIFT = { boolean: 'Bool', string: 'String', number: 'Double', integer: 'Int', pointerType: 'MorphicalPointerType', key: 'String', value: 'String' };
+const PAYLOAD_SWIFT = { boolean: 'Bool', string: 'String', number: 'Double', integer: 'Int', pointerType: 'MorphicalPointerType', key: 'String', value: 'String', files: '[URL]' };
 
 export function componentContract(spec) {
   const C = contractName(spec);

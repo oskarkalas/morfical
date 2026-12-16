@@ -26,3 +26,9 @@ geometry:
   expectations: [geometry]
 adapters:
   description: Adapters (D13) the harness plugs in with test implementations from the fixture (required by a scenario's adapters list, not by a step).
+fileDrop:
+  description: Files dragged from the operating system (another app, the desktop) and dropped on the component.
+  actions: [drop]
+filePicker:
+  description: The platform's file picker; the harness supplies its result (named test files) instead of the system dialog.
+  actions: [chooseFiles]

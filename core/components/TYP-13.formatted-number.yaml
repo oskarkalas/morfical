@@ -1,0 +1,200 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: TYP-13
+name: FormattedNumber
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: A number formatted for the locale as a decimal, an integer, a percentage, a currency amount, a unit or a compact number.
+description: >
+  For any number shown to people: prices, counts, percentages, measurements, sizes. It renders inline text with the
+  number formatted by the platform's locale data (BHV-14) for the nearest LocaleProvider (SYS-02), or for its own
+  locale prop. It inherits the surrounding typography and color, so it sits inside a Text, a Heading or a table cell.
+  The style picks what the number means; the currency or the unit says which one. Percentages take a fraction
+  (0.25 is 25 %), as every platform's formatter does. A price with a discount is Price (MKT-10), a metric with a trend
+  Stat (DAT-09); both compose this one.
+rationale: Hand-formatted numbers get separators, currency positions and units wrong in most locales, so every number goes through one component that delegates to the platform's locale data and only exposes meaning (style, currency, unit), never format strings.
+
+dependsOn:
+  - BHV-14   # I18n – locale and formatting
+
+anatomy:
+  root:
+    role: text
+    description: Inline text with the formatted number; inherits typography and color.
+    change: fixed
+    rationale: The number is plain text in the reading flow, it never brings its own style.
+
+props:
+  value:
+    type: number
+    required: true
+    description: The number. For percent a fraction (0.25 = 25 %).
+  format:
+    type: enum
+    values: [decimal, integer, percent, currency, unit, compact]
+    default: decimal
+    description: >
+      decimal = with the locale's fraction digits (up to 3); integer = rounded to a whole number; percent = the
+      fraction as a percentage; currency = an amount in currency; unit = a measurement in unit; compact = short form
+      (1.2K, 3.4M).
+    change: extendable
+  currency:
+    type: string
+    default: null
+    description: ISO 4217 code (CZK, EUR, USD). Required with format currency.
+  currencyDisplay:
+    type: enum
+    values: [symbol, code, name]
+    default: symbol
+    description: How the currency is written ($, USD, US dollars).
+  unit:
+    type: string
+    default: null
+    description: A unit identifier of the platform formatter (kilogram, kilometer-per-hour, megabyte, celsius). Required with format unit.
+  unitDisplay:
+    type: enum
+    values: [short, long, narrow]
+    default: short
+    description: How the unit is written (km/h, kilometers per hour, km/h without space).
+  minimumFractionDigits:
+    type: integer
+    default: null
+    description: At least this many fraction digits. Without it the locale and style default (2 for most currencies).
+  maximumFractionDigits:
+    type: integer
+    default: null
+    description: At most this many fraction digits. Without it the locale and style default.
+  signDisplay:
+    type: enum
+    values: [auto, always, exceptZero, never]
+    default: auto
+    description: When the sign is shown. always and exceptZero suit changes (+5 %).
+  grouping:
+    type: boolean
+    default: true
+    description: Group separators (1,234). Turn off for years, codes and IDs, which are not quantities.
+  locale:
+    type: string
+    default: null
+    description: BCP 47 tag that overrides the nearest LocaleProvider for this number only (a price in another market).
+
+behaviors:
+  - id: BHV-14
+    description: Resolves the locale and formats the number with the platform's locale data.
+    config: { locale: $locale }
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: >
+    The formatted text is the content screen readers read; the platform pronounces it in the locale (currency names,
+    units, signs). No hidden duplicate is added.
+
+invariants:
+  - id: locale-formatting
+    rule: The text is the platform's formatting of the value for the resolved locale, with the locale's separators and digits.
+  - id: style-meaning
+    rule: format, currency and unit decide the meaning; percent multiplies the fraction by 100, currency uses the currency's fraction digits, compact abbreviates by the locale's rules.
+  - id: sign-and-grouping
+    rule: signDisplay and grouping change only the sign and the group separators, never the digits.
+  - id: invalid-input-safe
+    rule: A non-finite value or a missing currency or unit renders nothing instead of throwing.
+    verifiedBy: review
+  - id: inherits-style
+    rule: The number has no typography or color of its own; it takes the surrounding text style.
+    verifiedBy: review
+
+mustNot:
+  - Build the text by hand (toFixed, inserting separators or currency symbols).
+  - Accept a format pattern string ("#,##0.00"); meaning goes through format, currency and unit.
+  - Round or convert the value beyond what the style and fraction digits say (no currency conversion, no unit conversion).
+  - Bring its own font, size or color.
+
+
+platforms:
+  react:
+    element: span
+    implementation:
+      - { library: react-aria, api: "useNumberFormatter (Intl.NumberFormat)" }
+  angular:
+    notes: Intl.NumberFormat with the locale from the LocaleProvider's DI token (not the DecimalPipe, which needs registered locale data).
+  react-native:
+    notes: Intl.NumberFormat in Hermes inside Text; the locale from the LocaleProvider context.
+  swiftui:
+    implementation:
+      - { library: Foundation, api: "Text(value, format: .number / .percent / .currency(code:) / Measurement.FormatStyle).environment(\\.locale)" }
+  compose:
+    implementation:
+      - { library: Android, api: "android.icu.number.NumberFormatter.withLocale(...).unit(...)" }
+  figma:
+    notes: A text layer; the number is written by the designer in the file's locale. No component set.
+
+conformance:
+  - id: decimal
+    title: A decimal number uses the locale's separators.
+    covers: [locale-formatting]
+    given: { value: 1234.5, locale: en-US }
+    platforms: { exclude: [figma], reason: Runtime formatting. }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, value: "1,234.5" }
+      - { do: setProps, props: { locale: de-DE } }
+      - { expect: accessibleName, value: "1.234,5" }
+
+  - id: currency
+    title: A currency amount has the symbol and the currency's fraction digits.
+    covers: [style-meaning]
+    given: { value: 1234.5, format: currency, currency: USD, locale: en-US }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, value: "$1,234.50" }
+      - { do: setProps, props: { currencyDisplay: name } }
+      - { expect: accessibleName, value: "1,234.50 US dollars" }
+
+  - id: percent
+    title: A percentage multiplies the fraction by 100.
+    covers: [style-meaning]
+    given: { value: 0.256, format: percent, locale: en-US }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, value: "26%" }
+      - { do: setProps, props: { maximumFractionDigits: 1 } }
+      - { expect: accessibleName, value: "25.6%" }
+
+  - id: unit
+    title: A unit is written in the chosen length.
+    covers: [style-meaning]
+    given: { value: 50, format: unit, unit: kilometer-per-hour, locale: en-US }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, value: "50 km/h" }
+      - { do: setProps, props: { unitDisplay: long } }
+      - { expect: accessibleName, value: "50 kilometers per hour" }
+
+  - id: compact-and-integer
+    title: Compact abbreviates, integer rounds.
+    covers: [style-meaning]
+    given: { value: 1234.5, format: compact, locale: en-US }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, value: "1.2K" }
+      - { do: setProps, props: { format: integer } }
+      - { expect: accessibleName, value: "1,235" }
+
+  - id: sign-and-grouping
+    title: signDisplay always adds a plus, grouping off drops separators.
+    covers: [sign-and-grouping]
+    given: { value: 2026, grouping: false, signDisplay: always, locale: en-US }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, value: "+2026" }
