@@ -369,6 +369,7 @@ export const FIGMA_GROUPS = [
   // Phase 1 groups are appended after the MVP ones, so building them leaves groups 1–5 (and their instances) untouched.
   { file: '6-states-layout', section: 'States and layout', ids: ['FBK-02', 'FBK-11', 'FBK-12', 'LAY-03'] },
   { file: '7-navigation', section: 'Navigation and actions', ids: ['ACT-10', 'NAV-18', 'NAV-16', 'NAV-10', 'NAV-08', 'NAV-07'] },
+  { file: '8-form-inputs', section: 'Form inputs', ids: ['FRM-10', 'FRM-22'] },
 ];
 
 

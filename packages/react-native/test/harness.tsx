@@ -59,8 +59,33 @@ function testAdapters(fixtureAdapters: AdapterImplementations | undefined, wante
   }))]));
 }
 
-export async function mount(c: ComponentUnderTest, given: Record<string, unknown>, adapters: Record<string, string[]> = {}) {
+// Named test files (drop, chooseFiles) every harness creates locally, as a React Native picker returns them.
+const TEST_FILES: Record<string, { uri: string; name: string; size: number; type: string }> = {
+  'test-file-text': { uri: 'file:///morphical-test/notes.txt', name: 'notes.txt', size: 2 * 1024, type: 'text/plain' },
+  'test-file-image': { uri: 'file:///morphical-test/photo.png', name: 'photo.png', size: 200 * 1024, type: 'image/png' },
+  'test-file-large': { uri: 'file:///morphical-test/video.mp4', name: 'video.mp4', size: 5 * 1024 * 1024, type: 'video/mp4' },
+};
+
+export async function mount(
+  c: ComponentUnderTest,
+  given: Record<string, unknown>,
+  adapters: Record<string, string[]> = {},
+  options: { filePicker?: boolean } = {},
+) {
   const adapterMap = testAdapters(c.fixture?.adapters, adapters);
+  // React Native has no system file picker: the component's filePicker adapter is the app's picker module. For chooseFiles
+  // the harness plugs in a test picker that returns the files the step names (then nothing, as a cancelled picker).
+  let picked: Array<(typeof TEST_FILES)[string]> = [];
+  if (options.filePicker) {
+    adapterMap[c.name] = {
+      ...adapterMap[c.name],
+      filePicker: async () => {
+        const files = picked;
+        picked = [];
+        return files;
+      },
+    };
+  }
   const events = Object.fromEntries(c.events.map((e) => [e, jest.fn()]));
   const fromFixture = (v: unknown) => (typeof v === 'string' && c.fixture?.parts && v in c.fixture.parts ? c.fixture.parts[v] : v);
   let props: Record<string, unknown> = Object.fromEntries(Object.entries(given).map(([k, v]) => [k, fromFixture(v)]));
@@ -131,6 +156,17 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
       await user.press(e);
       await settle();
     },
+    // The picker the target opens returns the named test files (the test picker plugged in at mount).
+    async chooseFiles(t: Target, files: string[]) {
+      if (!options.filePicker) throw new Error('chooseFiles needs the test picker (mount option filePicker).');
+      picked = files.map((f) => {
+        const file = TEST_FILES[f];
+        if (!file) throw new Error(`Unknown test file ${f}.`);
+        return file;
+      });
+      await this.press(t, 'touch');
+      picked = [];
+    },
     async longPress(t: Target, pointer: Pointer = 'touch') {
       const e = touchTarget(el(t));
       if (!e) return settle();
@@ -195,9 +231,11 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
       else await waitFor(() => expect(fn).toHaveBeenCalled());
       if (payload) expect(fn.mock.lastCall?.[0]).toMatchObject(payload);
     },
-    // Role: role or accessibilityRole, Text = text, TextInput = TextInput (a text field has no role in React Native).
+    // Role: role or accessibilityRole, Text = text, TextInput = TextInput (a text field has no role in React Native) unless
+    // it carries an explicit role (a number field is adjustable).
     async expectRole(t: Target, accepted: string[]) {
-      const roleOf = (e: TestInstance) => (e.type === 'TextInput' ? 'TextInput' : String(getRole(e)));
+      const roleOf = (e: TestInstance) =>
+        e.type === 'TextInput' && !e.props.role && !e.props.accessibilityRole ? 'TextInput' : String(getRole(e));
       await waitFor(() => expect(accepted).toContain(roleOf(el(t))));
     },
     async expectName(t: Target, name: string) {

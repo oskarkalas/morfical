@@ -41,7 +41,11 @@ Work in the dependency order printed by `check .`.
    (Popover, Dialog, Select's list) are transparent `Modal`s with a full-screen backdrop marked `mfBackdrop`; iOS has no
    live regions, so announce with `AccessibilityInfo` (through the LiveAnnouncer behavior when the manifest uses BHV-12).
    List props are read-only arrays. A clipboard write goes through `setClipboardWriter` (React Native core has no
-   clipboard module); the app plugs in its own module once, a fixture an in-memory writer.
+   clipboard module); the app plugs in its own module once, a fixture an in-memory writer. A file picker is the
+   component's `filePicker` adapter (the app's document picker module), without it the button is disabled; React Native
+   has no file drop. The locale and direction of a subtree come from LocaleProvider's context and `style.direction`,
+   never `I18nManager`; numbers and dates go through `Intl` (Hermes). Inside a Form, fields register through FormField
+   (`mfValidation`), and the app's submit and reset buttons call `useFormActions()`.
 5. Type refs to views as `ComponentRef<typeof View>` (in React Native 0.89 `View` is a function component).
 6. First line: `// @morphical-generated <ID> <Name> <manifest version> inputs:HASH`, then
    `project.mjs stamp . --target react-native --model <your model id> --via morphical-react-native`. Stamp before

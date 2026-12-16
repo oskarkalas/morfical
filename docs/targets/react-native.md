@@ -5,7 +5,7 @@ code base for iOS and Android, so React Native is its own platform with its own 
 native one of the device (VoiceOver, TalkBack), not ARIA in a browser. The shared generator contract, input hash,
 platform profiles and conformance results are in [targets.md](../targets.md).
 
-Status: 83 components (34 MVP plus phase 1 up to session D5), 287 scenarios full, 18 partial, 2 N/A and 142 untestable in Node, 0 debt. The MVP had all 34 components, with the behaviors BHV-02 controllable state, BHV-04 positioning, BHV-05 dismissable
+Status: 89 components (34 MVP plus phase 1 up to session D6), 310 scenarios full, 20 partial, 6 N/A and 152 untestable in Node, 0 debt. The MVP had all 34 components, with the behaviors BHV-02 controllable state, BHV-04 positioning, BHV-05 dismissable
 layer, BHV-09 collection selection and BHV-10 presence. 113 scenarios run (10 of them partly, where a step is
 untestable or a state is N/A), 53 are untestable in Node: keyboard, focus, typing and layout need a device runner.
 
@@ -122,6 +122,35 @@ components, so arrow keys, Home, End and typed letters have nothing to act on, a
 touch a press selects. A card's surface is a pressable that is not an accessibility element; its title is the only
 control, and a footer action keeps its own press because the innermost pressable takes the touch.
 
+**D6.** `behaviors/i18n.ts` (BHV-14) resolves the locale and the direction: `LocaleContext` carries the nearest
+LocaleProvider's, at the root the device locale (`Intl.DateTimeFormat().resolvedOptions().locale` in Hermes); a
+malformed or unsupported tag (`Intl.getCanonicalLocales`, `supportedLocalesOf`) falls back to the parent. The direction
+comes from `Intl.Locale` (text info, or the maximized script) where the engine has it, otherwise from the script subtag
+or the language. LocaleProvider (SYS-02) is a View with `style.direction` for its subtree and `accessibilityLanguage`;
+it never touches `I18nManager`, which is app-wide. FormattedNumber and FormattedDate are a plain nested `Text` with no
+style of their own (text style is inherited only inside a `Text`), formatted by `Intl.NumberFormat` /
+`Intl.DateTimeFormat` (`formatNumber`, `formatDate` in the behavior). A calendar date is formatted from its UTC midnight
+in UTC; React Native has no machine-readable date element, so the ISO value is not exposed. Jest runs in Node, whose
+full ICU matches Hermes for the scenario locales.
+
+`behaviors/formValidation.ts` (BHV-13) is the form context: FormFields register in their order with a value, their
+constraints (required, the input type, maxLength, min, max), a focus and a reset; errors appear after a changed field is
+left (validateOn blur) or on submit, and are then re-checked on every change. Form (FRM-01) is a View with `aria-busy`;
+React Native has no form element or submit button type, so the app's buttons call `useFormActions()` (`submit`,
+`reset`) and the keyboard's submit key of a single-line field submits through `FieldProps.onSubmitEditing`. FormField
+0.3.0 tracks a plain child (a TextInput) itself inside a Form; a composing field reports through the internal
+`mfValidation` (TextField, InputGroup, NumberInput, FileUpload) and chains `FieldProps.onBlur`. FormField's internal
+`mfParts` lets a composing component report the label, error and description as its own parts (FileUpload's error).
+Because invalid is N/A in the profile, the Form scenarios verify the submit gate through the events only.
+
+NumberInput (FRM-10) is an InputGroup whose TextInput has `accessibilityRole="adjustable"` (the profile's spinButton),
+`accessibilityValue` { min, max, now, text } and the increment and decrement actions; typing changes a draft that is
+parsed in the locale, clamped and snapped on blur or the submit key. The harness reads the explicit role of a TextInput
+before treating it as a text field. FileUpload (FRM-22) has no drop target (capability `fileDrop` unsupported, the drop
+scenarios are N/A) and no instructions; its Button calls the `filePicker` adapter, the app's document picker module
+returning `{ uri, name, size, type }[]`, and stays disabled without it. Clipboard (BHV-22) and CopyButton 0.2.0 hold the
+copied state for the `motion.hold.<timeout>` token.
+
 ## Overlays
 
 Popover, Select's list and Dialog are layers in a transparent `Modal` (BHV-03). A Modal covers the screen, so a touch
@@ -164,13 +193,15 @@ Testing Library helpers (`getRole`, `computeAccessibleName`, `computeAria*`, `is
 | `pointerDown`, `pointerLeave`, `pointerUp`, `pointerCancel` | responder events: grant inside a fixed 100 × 40 press area, move outside it, release (outside when the target differs from the pressed one), terminate |
 | `hover`, `unhover` | `pointerEnter` / `pointerLeave` when the host has them, otherwise `hoverIn` / `hoverOut` |
 | `setProps`, `unmount` | `rerender` |
+| `chooseFiles` | the mount plugs in a test `filePicker` adapter for the component; the step sets the named test files (`{ uri, name, size, type }`) it returns once, then presses the target |
+| `drop` | N/A: React Native has no drop of files from the operating system (`fileDrop` unsupported) |
 | `wait` | real timers inside `act` |
 | `focus`, `blur`, `tab`, `keyDown`, `type` | untestable: no focus model, Tab order or key events in the test renderer |
 | `resize`, `scroll` | untestable: no layout engine (Dimensions is mocked) |
 
 | Expectation | Translation |
 |---|---|
-| `role` | `role` or `accessibilityRole`; `Text` = `text`, `TextInput` = `TextInput` (a text field has no role in React Native) |
+| `role` | `role` or `accessibilityRole`; `Text` = `text`, `TextInput` = `TextInput` (a text field has no role in React Native) unless it has an explicit role (NumberInput: `adjustable`) |
 | `attribute` | profile keys `disabled`, `selected`, `checked`, `expanded`, `busy`, `valueNow`, `hidden`, `live`, `modal`, `readOnly`; absence counts as false except for `checked` and `expanded` |
 | `visible` | present, and no ancestor with `display: 'none'`, `opacity: 0`, a closed `Modal` or a 1 × 1 clip (visually hidden) |
 | `announced` | a live region (`aria-live`, `accessibilityLiveRegion`, role `alert` or `status`) contains the text, or `AccessibilityInfo.announceForAccessibility` was called (queued or plain = polite, `queue: false` = assertive) |

@@ -1,0 +1,43 @@
+/* @morphical-generated FRM-10 NumberInput 0.1.0 inputs:3d7e56dd4f7bb712 output:c5a8bf0f602ab8c9 */
+/* The step buttons have the field's icon size (spec visual); IconButton's own size variant sits in mf-variants, so the
+   size is repeated there with a higher specificity. An invisible hit area keeps the minimum target size. */
+@layer mf-base {
+  .mf-NumberInput .mf-NumberInput__decrement,
+  .mf-NumberInput .mf-NumberInput__increment {
+    position: relative;
+  }
+  .mf-NumberInput .mf-NumberInput__decrement::after,
+  .mf-NumberInput .mf-NumberInput__increment::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    inline-size: var(--mf-size-target-min);
+    block-size: var(--mf-size-target-min);
+    translate: -50% -50%;
+  }
+  .mf-NumberInput .mf-NumberInput__decrement:dir(rtl)::after,
+  .mf-NumberInput .mf-NumberInput__increment:dir(rtl)::after {
+    translate: 50% -50%;
+  }
+}
+@layer mf-variants {
+  .mf-NumberInput[data-size="sm"] .mf-IconButton:is(.mf-NumberInput__decrement, .mf-NumberInput__increment) {
+    inline-size: var(--mf-size-icon-sm);
+    block-size: var(--mf-size-icon-sm);
+  }
+  .mf-NumberInput[data-size="md"] .mf-IconButton:is(.mf-NumberInput__decrement, .mf-NumberInput__increment) {
+    inline-size: var(--mf-size-icon-md);
+    block-size: var(--mf-size-icon-md);
+  }
+  .mf-NumberInput[data-size="lg"] .mf-IconButton:is(.mf-NumberInput__decrement, .mf-NumberInput__increment) {
+    inline-size: var(--mf-size-icon-lg);
+    block-size: var(--mf-size-icon-lg);
+  }
+  .mf-NumberInput .mf-IconButton:is(.mf-NumberInput__decrement, .mf-NumberInput__increment) {
+    flex-shrink: 0;
+    min-inline-size: 0;
+    min-block-size: 0;
+    padding: 0;
+  }
+}

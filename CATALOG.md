@@ -48,8 +48,8 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | BHV-10 | Presence / transition | Mount/unmount animation, respects reduced-motion | FND-09 | MVP | ☑ |
 | BHV-11 | Scroll lock | Locks page scroll under a modal | – | MVP | ☑ |
 | BHV-12 | Live announcer | Screen reader announcements (live region) | – | 1 | ☑ |
-| BHV-13 | FormValidation | Field state (touched, dirty, invalid), error timing, submit gate; async per-field validators later | BHV-02 | 1 | ◐ |
-| BHV-14 | I18n / RTL | Locale and direction resolution, number/date formats, layout mirroring | – | 1 | ◐ |
+| BHV-13 | FormValidation | Field state (touched, dirty, invalid), error timing, submit gate; async per-field validators later | BHV-02 | 1 | ☑ |
+| BHV-14 | I18n / RTL | Locale and direction resolution, number/date formats, layout mirroring | – | 1 | ☑ |
 | BHV-15 | Hotkeys | Keyboard shortcuts, scope, conflicts | – | 2 | ☐ |
 | BHV-16 | Drag & drop | Dragging, drop targets, keyboard alternative | BHV-12 | 2 | ☐ |
 | BHV-17 | Sortable | Reordering items (DnD + keyboard) | BHV-16, BHV-09 | 2 | ☐ |
@@ -100,8 +100,8 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | TYP-10 | Mark / Highlight | Highlighting part of a text (e.g. a search match) | TYP-01 | 2 | ☐ |
 | TYP-11 | Truncate / LineClamp | Clamping to N lines with "more" | TYP-01 | 1 | ◐ |
 | TYP-12 | Prose / RichText | Styling arbitrary HTML/Markdown content | TYP-01–10 | 2 | ☐ |
-| TYP-13 | FormattedNumber | Localized number, currency, percent, units | BHV-14 | 1 | ◐ |
-| TYP-14 | FormattedDate | Localized date/time | BHV-14 | 1 | ◐ |
+| TYP-13 | FormattedNumber | Localized number, currency, percent, units | BHV-14 | 1 | ☑ |
+| TYP-14 | FormattedDate | Localized date/time | BHV-14 | 1 | ☑ |
 | TYP-15 | RelativeTime | "5 minutes ago", auto-updating | TYP-14 | 2 | ☐ |
 | TYP-16 | Abbreviation | Abbreviation with explanation | TYP-01, OVL-02 | 3 | ☐ |
 | TYP-17 | Markdown renderer | Renders Markdown into library components | TYP-12, DAT-17 | 2 | ☐ |
@@ -129,7 +129,7 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 
 | ID | Component | Description | Depends on | Phase | Status |
 |---|---|---|---|---|---|
-| FRM-01 | Form | Form, submission, validation, submitting state | BHV-13, FRM-02 | 1 | ◐ |
+| FRM-01 | Form | Form, submission, validation, submitting state | BHV-13, FRM-02 | 1 | ☑ |
 | FRM-02 | FormField | Field wrapper: label, description, error, required, accessible linking | TYP-04, FRM-03, FRM-04, FND-03 | MVP | ☑ |
 | FRM-03 | HelperText | Helper text below a field | TYP-01, FND-01, FND-02 | MVP | ☑ |
 | FRM-04 | ErrorMessage | Field error message | TYP-01, PRI-15, FND-01, FND-02, FND-03, FND-04 | MVP | ☑ |
@@ -399,7 +399,7 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | ID | Component | Description | Depends on | Phase | Status |
 |---|---|---|---|---|---|
 | SYS-01 | ThemeProvider | Applies tokens and modes (light/dark/brand) | FND-01, FND-02, FND-15 | MVP | ☑ |
-| SYS-02 | LocaleProvider | Language, formats, text direction | BHV-14 | 1 | ◐ |
+| SYS-02 | LocaleProvider | Language, formats, text direction | BHV-14 | 1 | ☑ |
 | SYS-03 | ErrorBoundary | Error capture with fallback UI | FBK-12 | 1 | ☑ |
 | SYS-04 | SuspenseFallback | Unified loading state for async content | FBK-09, FBK-08 | 2 | ☐ |
 | SYS-05 | ToastProvider | Toast queue and region | FBK-03 | 1 | ☐ |

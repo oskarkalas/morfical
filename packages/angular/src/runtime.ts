@@ -327,3 +327,48 @@ export function provideMorphicalAdapters(adapters: MorphicalAdapterMap): Environ
 export function injectAdapters<T>(component: string): Partial<T> {
   return (inject(MORPHICAL_ADAPTERS)[component] ?? {}) as Partial<T>;
 }
+
+/**
+ * A value a component hands to its DOM subtree (LocaleProvider's locale, Form's validation), found by DOM ancestry
+ * instead of DI: content projected from another view (a template rendered elsewhere, a fixture part, a template outlet)
+ * keeps the injector of the place it was declared, so DI does not see the component it is projected into. The provider
+ * registers its host element (it exists in the constructor, before the view; no attribute, which hostAttributes forward
+ * would move); a consumer looks up the nearest registered ancestor of its host after render, and again whenever a provider appears or goes away (a consumer rendered before the provider
+ * that receives it as projected content). Call `provide` and `consume` in a component constructor.
+ */
+export function domScope<T>() {
+  const values = new WeakMap<Element, T>();
+  const consumers = new Set<() => void>();
+  const notify = () => consumers.forEach((resolve) => resolve());
+  return {
+    provide(value: T): void {
+      const host = inject<ElementRef<Element>>(ElementRef).nativeElement;
+      values.set(host, value);
+      afterNextRender(notify);
+      inject(DestroyRef).onDestroy(() => {
+        values.delete(host);
+        queueMicrotask(notify);
+      });
+    },
+    consume(): Signal<T | null> {
+      const host = inject<ElementRef<Element>>(ElementRef).nativeElement;
+      const current = signal<T | null>(null);
+      const resolve = () => {
+        let found: T | null = null;
+        if (host.isConnected) {
+          for (let e = host.parentElement; e; e = e.parentElement) {
+            if (values.has(e)) {
+              found = values.get(e)!;
+              break;
+            }
+          }
+        }
+        current.set(found);
+      };
+      consumers.add(resolve);
+      afterNextRender(resolve);
+      inject(DestroyRef).onDestroy(() => consumers.delete(resolve));
+      return current.asReadonly();
+    },
+  };
+}

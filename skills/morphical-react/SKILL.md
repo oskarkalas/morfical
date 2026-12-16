@@ -33,7 +33,7 @@ Work in the dependency order printed by `check .` (layers), so dependencies alre
 2. Use the contract: classes `mf-<Name>` / `mf-<Name>__<part>`, `data-<prop>` for visual props, `data-state` from
    `use<Name>Contract(props, interaction)`; visuals come from the generated CSS, not inline styles.
 3. Behavior: reuse the hooks in `src/behaviors/` (presence, controllable state, collections, portal, positioning,
-   dismissable layer, focus scope, scroll lock, live announcer, clipboard) as described in "Behaviors and preferences". Accessibility follows the
+   dismissable layer, focus scope, scroll lock, live announcer, clipboard, i18n, form validation) as described in "Behaviors and preferences". Accessibility follows the
    manifest's roles and states translated by `morphical/platforms/react.yaml` (ARIA).
 4. First line of every file you write:
    `// @morphical-generated <ID> <Name> <manifest version> inputs:HASH`, then `project.mjs stamp . --target react --model <your model id> --via morphical-react`.
@@ -58,6 +58,9 @@ Work in the dependency order printed by `check .` (layers), so dependencies alre
 See the platform document. Most common: focus moved in a layout-effect cleanup is overwritten by React after the
 commit, so focus return runs in a microtask; portals must copy `data-theme`, `dir` and `lang` from their anchor; a
 composing component imports the composed one before its own generated CSS, so its rules win at equal specificity.
+
+Fields need no code for Form validation: FormField reads the constraints from the field element. A file picker
+opens through a hidden file input's `click()`, which the harness intercepts for `chooseFiles`.
 
 Count props (Grid `columns`, Truncate `lines`) have no visual property: pass them to the component's own CSS as an
 inline custom property.

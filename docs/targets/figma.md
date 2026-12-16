@@ -19,6 +19,7 @@ is pasted unchanged. The limit for one script is 50,000 characters, the generato
 | `5-overlaye.js` | FBK-01, OVL-01, OVL-02, OVL-07 |
 | `6-states-layout.js` | FBK-02, FBK-11, FBK-12, LAY-03 |
 | `7-navigation.js` | ACT-10, NAV-18, NAV-16, NAV-10, NAV-08, NAV-07 |
+| `8-form-inputs.js` | FRM-10, FRM-22 |
 
 Each group is one section on the "Components" page. **The order is binding:** later groups insert instances
 from earlier ones (icons, Label, CloseButton, Option). Rebuilding a group deletes and recreates its components, so
@@ -60,7 +61,12 @@ page, which is the cover. If the file already has a thumbnail chosen by hand, ri
 - **Composed components:** a part that `composes` another component takes the composed component's look where the
   spec's own `visual` does not restyle it. In the same script the builder reads it with `mfStyle(SPECS[id], …)` (ErrorState
   from EmptyState); otherwise it binds the composed spec's tokens itself (CopyButton from IconButton, Banner from Alert).
-  A composed component without a Figma builder yet (Badge in NavItem) is drawn from the part's own tokens.
+  A composed component without a Figma builder yet (Badge in NavItem) is drawn from the part's own tokens; one whose
+  set lies in an earlier group but whose spec is not in the script (TextField's field frame in NumberInput, FormField's
+  column in FileUpload) gets that spec's tokens bound by the builder.
+- **iconSize on a composed control:** `iconSize` on a part that is an instance of another component (NumberInput's
+  IconButton step buttons) binds the size of the instance's `icon` layer, as CSS passes the size down to the icon; the
+  scenario check and the reverse import read it from that layer too (the instance's own width stays the control size).
 
 ## Mapping
 

@@ -4,7 +4,7 @@ Reference target for Angular 22 (profile `core/platforms/angular.yaml`). Angular
 platform of its own: the DOM contract, the token and component CSS and the WAI-ARIA semantics are the same as
 [React](react.md). The shared generator contract, input hash, platform profiles and conformance results are in
 [targets.md](../targets.md). The MVP is complete on Angular: all 34 MVP components plus the first phase 1 components
-(83 components after session D5, 453 scenarios, all full, no debt; Status table in [targets.md](../targets.md#status)).
+(89 components after session D6, 492 scenarios, all full, no debt; Status table in [targets.md](../targets.md#status)).
 
 ## Stack
 
@@ -252,8 +252,30 @@ scenarios do not observe (selector, host attributes) against the idioms the cont
 - **LiveAnnouncer (BHV-12)**, `behaviors/liveAnnouncer.ts`: `announce(message, politeness)` writes into one of two
   module-level visually hidden live regions on `body` (polite, assertive; `data-mf-announcer`), cleared first and set
   after 50 ms so a repeated message is announced again, cleared again after 7 s. **Clipboard (BHV-22)**,
-  `behaviors/clipboard.ts`: `clipboard({ value, timeout, message, onCopy, onError })` returns `{ copied, copy }`
-  (`navigator.clipboard.writeText`, the confirmation announced politely, every copy restarts the timer).
+  `behaviors/clipboard.ts`: `clipboard({ value, timeout, message, element, onCopy, onError })` returns `{ copied, copy }`
+  (`navigator.clipboard.writeText`, the confirmation announced politely, every copy restarts the timer). `timeout` is the
+  enum `short | normal | long`; the duration is the token `--mf-motion-hold-<timeout>` read with `getComputedStyle` in the
+  element's theme context (CopyButton passes its host), never milliseconds in the code.
+- **Scope through the DOM (`domScope` in `src/runtime.ts`):** a value a component hands to its subtree (LocaleProvider's
+  locale, Form's validation). Projected content rendered from another view (a fixture part, a template outlet) keeps the
+  injector of the place it was declared, so DI does not reach the component it is projected into (the same reason as the
+  Tabs `WeakMap`). `provide(value)` registers the provider's host element in a module-level `WeakMap` in the constructor
+  (no attribute: `hostAttributes: forward` would move a `data-*` attribute to the root); `consume()` returns a signal with
+  the nearest registered ancestor of the consumer's host, looked up after render and again whenever a provider renders
+  or is destroyed (a consumer rendered before the provider it is projected into).
+- **I18n (BHV-14)**, `behaviors/i18n.ts`: `i18n({ locale, direction })` returns the resolved `locale` and `direction`
+  signals (an explicit valid tag, else the nearest LocaleProvider's through `localeScope`, else `navigator.language`);
+  `i18nProvider()` also provides them to the subtree. A tag is valid when `Intl.getCanonicalLocales` accepts it and
+  `Intl.NumberFormat.supportedLocalesOf` supports it (otherwise the parent locale, never an exception). The direction is
+  `Intl.Locale` text info (`getTextInfo()` / `textInfo`), otherwise the likely script of the tag. Formatting is `Intl`
+  directly (`formatNumber`, `formatDate`, `parseIsoDate`), not Angular's locale pipes, which need registered locale data.
+- **FormValidation (BHV-13)**, `behaviors/formValidation.ts`: `formValidation({ validateOn, submitting })` for Form (the
+  registered fields, `submit()` → `busy | invalid | submit`, `reset()`), provided through `formScope`; `formField({ element,
+  check, disabled, appError, reset })` for a field (FormField, NumberInput, FileUpload) registers with the nearest Form
+  while there is one and returns the form's `error` signal plus `changed()` and `left()`. An error shows when the field is
+  left after a change (validateOn blur, or after the first submit) or on submit, and once shown it is re-checked on every
+  change. `nativeCheck(control, required)` is the built-in check of a native control: required on an empty value, then
+  the control's own `validity` (email, url, maxLength, min, max, pattern) with the short messages of `VALIDATION_MESSAGES`.
 - **CopyButton (ACT-10), BackButton (NAV-18):** CopyButton is `mf-close-button-part` (`icon` copy / check, `iconClass`
   for its icon part) with the classes `mf-IconButton mf-CopyButton`; BackButton is Button's markup with the chevronLeft
   icon, mirrored in right-to-left by its own CSS.
@@ -281,6 +303,30 @@ scenarios do not observe (selector, host attributes) against the idioms the cont
   `resetKey` change fire `reset` and render the template again. Errors in event handlers, timers and later change
   detection runs are not caught (Angular reports them to its `ErrorHandler`); a template projected from another view is
   found by its anchor comment in a module-level `WeakMap`.
+- **LocaleProvider (SYS-02):** the root div carries `lang` and `dir` of the resolved locale and direction (the
+  subtree only, never the document root), `rtl` is an interaction state from BHV-14. **FormattedNumber (TYP-13),
+  FormattedDate (TYP-14):** a span and a `time` element (`datetime` = the ISO value) with `Intl` text; the format options
+  are `numberFormatOptions()` (exported from `FormattedNumber.ts`, shared with NumberInput). A calendar date is formatted
+  from its UTC midnight in UTC; an invalid value, a missing currency or unit or an unknown time zone renders nothing.
+- **Form (FRM-01):** a `form` with `novalidate`; the native submit (a submit button, Enter in a single-line field) is
+  prevented and goes through `submit()`, the native reset resets the native controls and then the field state. Busy is
+  `aria-busy` on the form. The outputs are named like native events (`submit`, `reset`): the native events stop at the
+  form element, otherwise a `(submit)` listener on the host would get both the output and the bubbling DOM event.
+- **FormField (FRM-02) in a Form:** registers with `formField()`; changes and leaving are the `input`, `change` and
+  `focusout` events bubbling to its root, the check is `nativeCheck()` on the projected control. While registered, the
+  field states `aria-invalid="false"` until an error shows (the scenarios check invalid false, as on React). The form's error replaces
+  `invalid` and `errorMessage` in `ownValues()` while the app sets no `errorMessage` with `invalid` (the app's error wins).
+  TextField and the other fields that draw FormField's markup themselves do not register yet.
+- **NumberInput (FRM-10):** `MfInputGroupPart` with a text input of role spinbutton (not `type=number`), aria-valuenow,
+  aria-valuemin, aria-valuemax and the formatted text as aria-valuetext; the input's text is a draft while typing
+  (a `ControllableState<string>` over the draft and the formatted value), parsed in the locale (digits, group and decimal
+  separators and minus from `formatToParts`), clamped, snapped and committed on blur or Enter. The step buttons are
+  `mf-close-button-part` with icon minus / plus, `tabindex="-1"`, and a `mousedown` that keeps focus in the input.
+- **FileUpload (FRM-22):** FormField's markup around the drop zone (`role="group"`, `aria-labelledby` the label, a span:
+  a `label` element would name nothing) and Button's markup (neutral, outline, sm) that opens a hidden `input type=file`
+  with `click()`, or the `filePicker` adapter when the project provides one. A drag over the zone is always handled, so a
+  file dropped on a disabled zone does not open in the window. The added count and a rejection are one polite
+  announcement. Icon has `upload` and `file`.
 - **Alert (FBK-01):** a live region gets its content a frame after it is mounted (`requestAnimationFrame` after the first
   render), so the insertion is announced; with live off the content is there from the start.
 - **Checkbox (SEL-01):** `checked` is an interaction state from ControllableState, merged with the pointer states into
@@ -329,6 +375,12 @@ property: the component passes them to its own CSS as an inline custom property 
 Named test sources in `given` (`test-image-ok`, `test-image-missing`) are resolved by the harness to a local data URL
 (a 4 × 3 PNG, and one that fails to decode). `type` first moves the caret of a focused text field to the end of its
 text, as a person continues typing (programmatic focus leaves a textarea's caret at the start).
+Named test files in `drop` and `chooseFiles` (`test-file-text`, `test-file-image`, `test-file-large`) are created by
+the harness as `File` objects with the spec's name, type and size (the shared `stepCode` translates the two actions to
+`h.drop` and `h.chooseFiles`, as on React). `drop` dispatches `dragenter`, `dragover`
+and `drop` with a `DataTransfer` holding the files on the target; `chooseFiles` clicks the target and intercepts the
+file picker it opens (a click on an `input type=file`, or `showPicker()`), sets the input's files and fires `input` and
+`change` instead of the system dialog; it fails when the target opens no picker.
 `navigator.clipboard` is a test stub in the harness (`testClipboard`): headless Chromium denies clipboard writes without a
 permission. A `width: hug` check compares the target with a copy of itself sized `fit-content` in the same parent (an
 empty probe has nothing to fit).
@@ -369,6 +421,11 @@ empty probe has nothing to fit).
 - Chromium keeps the sequential focus navigation starting point where a removed focused element was. With one shared
   page, the first Tab of a test could start in the previous test's removed layer (this was the intermittent failure of
   SYS-01 `switch-keeps-focus`): `mount` focuses and blurs the scene's focus start before creating the component.
+- DI does not reach projected content rendered from another view (fixture parts, template outlets, a project's
+  `ngTemplateOutlet`): a component that gives something to its subtree uses `domScope` (runtime), not a provider token.
+- A fixture that needs another Morphical component creates it by class (`NgComponentOutlet` with `inputs` and
+  `content`, or `createComponent`), never by its selector, which depends on the `selector` idiom (LocaleProvider and Form
+  fixtures).
 - `hidden-but-present` (PRI-14) passes even with `display: none`, because the name is computed from the DOM;
   `reachable-by-tab` is the scenario that catches it (same on React).
 

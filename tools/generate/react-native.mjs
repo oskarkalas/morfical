@@ -244,6 +244,8 @@ function stepCode(spec, st) {
       case 'setProps': return code(`await h.setProps(${J(st.props)});`);
       case 'wait': return code(`await h.wait(${st.ms});`);
       case 'unmount': return code(`await h.unmountComponent();`);
+      // The harness's test picker (the filePicker adapter) returns the named test files, then the target is pressed.
+      case 'chooseFiles': return code(`await h.chooseFiles(${T}, ${J(st.files)});`);
       default: return debt(`step ${st.do} has no React Native translation yet`);
     }
   }
@@ -296,7 +298,9 @@ export function componentTests(spec, hasFixture, stats = emptyStats(), results =
     }
     const given = Object.fromEntries(Object.entries(sc.given ?? {}).filter(([k]) => !unsupported(spec, k)));
     s += `  test(${J(`${sc.id}: ${sc.title}`)}, async () => {\n`;
-    s += `    const h = await mount(component, ${J(given)}${sc.adapters ? `, ${J({ [spec.name]: sc.adapters })}` : ''});\n`;
+    const picker = sc.steps.some((st) => st.do === 'chooseFiles');
+    const adapters = sc.adapters || picker ? `, ${J({ [spec.name]: sc.adapters ?? [] })}` : '';
+    s += `    const h = await mount(component, ${J(given)}${adapters}${picker ? ', { filePicker: true }' : ''});\n`;
     s += r.steps.map((x) => `    ${x.code ?? `// ${LABEL[x.status]}: ${x.note}`}`).join('\n') + '\n';
     s += `    h.structure();\n    await h.unmount();\n  });\n`;
   }

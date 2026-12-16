@@ -42,6 +42,14 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 - Keyword property `textAlign` (`start`, `center`, `end`) for lines of text in a part, mapped to `text-align` on the
   web, `textAlign` on React Native (end as right, mirrored in RTL), `TextAlign` in Compose and a style field in SwiftUI.
 
+- D6 on React, Angular and React Native: FormattedNumber, FormattedDate, LocaleProvider, Form, NumberInput and
+  FileUpload, with the behaviors BHV-13 FormValidation and BHV-14 I18n (☑ for both behaviors and for the four items
+  without a Figma component set; NumberInput and FileUpload stay ◐ until the Figma library gets them in D11).
+  Clipboard, CopyButton and FormField regenerated for their new spec versions; TextField and InputGroup report their
+  value to a Form. 89 components: React 492 scenarios full, Angular 492 full, React Native 310 full, 20 partial, 6 N/A
+  and 152 untestable in Node, no debt. Harnesses handle `drop` and `chooseFiles` with the named test files (React
+  Native: chooseFiles through a test filePicker adapter, drop N/A). Figma builders for NumberInput and FileUpload in a
+  new group 8 (Form inputs); the Figma runtime binds `iconSize` of a composed control on its nested icon.
 - D5 on React, Angular and React Native: CopyButton, Banner, EmptyState, ErrorState, ErrorBoundary, SkipLink, BackButton,
   NavItem, Stepper, Pagination and Section, with the behaviors BHV-12 LiveAnnouncer and BHV-22 Clipboard (☑ for both and
   for ErrorBoundary; the components with an appearance stay ◐ until the Figma library gets them in D11). 83 components:

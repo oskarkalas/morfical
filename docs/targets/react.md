@@ -109,7 +109,32 @@ the logic. It is LLM output with a header and hash.
   message is read again. The container carries `data-mf-layer`, so a modal Dialog does not make it inert.
 - **Clipboard (BHV-22, `useClipboard`):** `navigator.clipboard.writeText`; only after the write resolves it turns on
   `copied` for the timeout, fires `onCopy` and announces the message politely; a rejected write fires `onError` only.
+  The timeout is the enum `short | normal | long`, read like presence durations from the token
+  `--mf-motion-hold-<timeout>` in the context of the element the hook gets (`element`, CopyButton's button).
   The test browser grants the clipboard permission (`contextOptions` in `vitest.config.ts`).
+- **I18n (BHV-14, `src/behaviors/i18n.tsx`):** `useI18n({ locale, direction })` resolves the locale (an explicit tag
+  that `Intl.getCanonicalLocales` accepts and Intl has data for, otherwise the nearest provider's, at the root
+  `navigator.language`) and the direction (`Intl.Locale` text info, otherwise the likely script; without an own locale
+  the parent's direction). `I18nScope` hands the result to a subtree; `numberFormatter` and `dateFormatter` cache Intl
+  objects; `parseNumber` parses typed text in the locale (separators and digits from `formatToParts`). LocaleProvider
+  is a `div` with `lang` and `dir` and wraps React Aria's `I18nProvider`. FormattedNumber and FormattedDate format
+  through Intl only (FormattedNumber exports `numberFormatOptions` / `formatNumber`, reused by NumberInput) and render
+  nothing for invalid input. FormattedDate is a `time` element with `dateTime`; a calendar date is formatted in UTC
+  from its UTC midnight, so it never shifts a day.
+- **Form validation (BHV-13, `src/behaviors/formValidation.tsx`):** Form uses `useFormValidation` on a `form` element
+  (`noValidate`, `aria-busy` while submitting) and provides `FormValidationScope`. Every FormField inside registers
+  through `useFieldValidation`: constraints are read from the field element by its id (an empty value with `required`,
+  `validity.typeMismatch` for email and url, `validity.tooLong`, an unchecked required checkbox role), so fields need
+  no changes to be validated. Input and focus events bubble to the FormField root: the first `input` marks the field
+  changed, leaving it (focusout outside the field) shows its error with `validateOn` blur or after a submit, and once
+  shown every `input` re-checks it. The check after leaving runs in a timeout, after the control's own blur handling
+  (NumberInput commits its text). Inside a Form the field carries an explicit `aria-invalid="false"` when valid, and the
+  form's error adds `invalid` to the root's `data-state` (also over a composer's, so TextField's frame turns red). The
+  submit handler orders the registered fields by document position, focuses the first invalid one (or the first
+  focusable inside it) and fires `onInvalid`, otherwise `onSubmit`. Reset lets the native reset run, then calls each
+  registration's reset: FormField clears its error and calls `onFormReset` (TextField returns to `defaultValue`,
+  NumberInput passes its own through InputGroup's `field`). Built-in messages are English (`Fill in this field`,
+  `Enter an email address`).
 - **Portal (BHV-03, `Portal`):** a `data-mf-layer` container at the end of `body` with the z-index of its layer token (`--mf-layer-*`, FND-10:
   dropdown < sticky < overlay < modal < popover < toast < tooltip; Popover uses `popover`, so it shows above a Dialog). It takes over `data-theme`, `data-brand`, `dir` and `lang` from the nearest
   ancestor of the place where the portal stands (a hidden marker element) and follows their changes.
@@ -149,6 +174,15 @@ the logic. It is LLM output with a header and hash.
   target gets `tabindex="-1"` only when it has none. ErrorBoundary is a function around an internal class
   (`getDerivedStateFromError`, `componentDidCatch`) with a `display: contents` root; every reset (retry, new `resetKey`)
   remounts the children with a new key and fires `onReset`.
+- **Forms and files (D6):** FormField takes `partClassNames` (FileUpload's `error` class on its ErrorMessage) and
+  `onFormReset`. NumberInput is an InputGroup with a controlled text: the typed draft is kept apart from the committed
+  number and parsed, clamped and snapped on blur or Enter (Enter is not prevented, so it still submits a form); the
+  input carries `role="spinbutton"`, `aria-valuenow` and `aria-valuetext` through `field.inputProps`, the step
+  IconButtons (`tabIndex -1`, mouse down prevented, no tooltip) sit in `field.end`, and `NumberInput.css` restates
+  their icon size in `mf-variants`, because IconButton's size variant otherwise wins. FileUpload is a FormField whose
+  control is a `role="group"` drop zone (drag events with `Files` in `dataTransfer.types`; a drop is always prevented,
+  so the browser never opens the file) with a Button that clicks a hidden `input type="file"`, or calls the
+  `filePicker` adapter when one is plugged in.
 - **Icons:** abstract name → lucide through a map in `Icon.tsx` (`close` → X, `alertCircle` → CircleExclamationPoint,
   `alertTriangle`, `checkCircle`), others PascalCase.
 - **Fill in a scenario:** a `width` or `height` `fill` check compares with an absolutely positioned probe, which sizes against the
@@ -190,6 +224,8 @@ The component still sees an uncanceled `click` on the link.
 | `setProps`, `wait` | a new render with merged props; waiting |
 | `resize` | viewport narrow 360, medium 768, wide 1280 px (height 800), back to wide after the test |
 | `scroll` | page scroll: `intoView` to the center, `outOfView` past the target, `nearTop`/`nearBottom`/`nearStart`/`nearEnd` to the edge with an 8 px margin |
+| `drop` | `dragenter`, `dragover` and `drop` on the target with a `DataTransfer` carrying the named test files |
+| `chooseFiles` | a real click on the target; for its duration the harness replaces `HTMLInputElement.prototype.click` and `showPicker`, so a file input opened by the target gets the named test files and fires `input` and `change` instead of the system dialog (the test fails when the target opens no file input) |
 
 | Expectation | Verification |
 |---|---|
@@ -215,7 +251,10 @@ compared horizontally. A spec whose `fill` width is checked has a positioned fix
 `fill` against the same box (Center, Container, Skeleton). Count props (Grid `columns`, Truncate `lines`) have no visual
 property: the component passes them to its own CSS as an inline custom property (`--mf-grid-columns`).
 Named test sources in `given` (`test-image-ok`, `test-image-missing`) are resolved by the harness to a local data URL
-(a 4 × 3 PNG, and one that fails to decode). `type` first moves the caret of a focused text field to the end of its
+(a 4 × 3 PNG, and one that fails to decode). Named test files (`test-file-text` notes.txt, `test-file-image` photo.png,
+`test-file-large` video.mp4) are zero-filled `File` objects of the stated size and type. A component's picker must
+go through a file input's `click()` or `showPicker()`, not a `label` around the input, so `chooseFiles` can supply the
+result. `type` first moves the caret of a focused text field to the end of its
 text, as a person continues typing (programmatic focus leaves a textarea's caret at the start).
 
 

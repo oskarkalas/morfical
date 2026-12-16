@@ -99,6 +99,23 @@ const TEST_SOURCES: Record<string, string> = {
 };
 const testSource = (v: unknown) => (typeof v === 'string' && v in TEST_SOURCES ? TEST_SOURCES[v] : v);
 
+// Named test files (docs/component-spec.md, Files in scenarios): created locally with the given name, type and size.
+const TEST_FILES: Record<string, [name: string, type: string, size: number]> = {
+  'test-file-text': ['notes.txt', 'text/plain', 2 * 1024],
+  'test-file-image': ['photo.png', 'image/png', 200 * 1024],
+  'test-file-large': ['video.mp4', 'video/mp4', 5 * 1024 * 1024],
+};
+function testFiles(names: readonly string[]) {
+  const dt = new DataTransfer();
+  for (const n of names) {
+    const spec = TEST_FILES[n];
+    if (!spec) throw new Error(`Unknown test file ${n}.`);
+    const [name, type, size] = spec;
+    dt.items.add(new File([new Uint8Array(size)], name, { type }));
+  }
+  return dt;
+}
+
 // Test implementations of adapters (D13) a scenario plugs in (adapters: [name]): they come from the fixture.
 function testAdapters(fixtureAdapters: AdapterImplementations | undefined, wanted: Record<string, string[]>): MorphicalAdapterMap {
   return Object.fromEntries(Object.entries(wanted).map(([component, names]) => [component, Object.fromEntries(names.map((n) => {
@@ -351,6 +368,52 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
       else if (to === 'nearStart') window.scrollBy(r.left - m, 0);
       else if (to === 'nearEnd') window.scrollBy(r.right - window.innerWidth + m, 0);
       await stable();
+    },
+    // Files dragged from the operating system and dropped on the target: dragenter, dragover and drop with a DataTransfer
+    // holding the named test files (Chromium accepts constructed DragEvents with files).
+    async drop(t: Target, names: readonly string[]) {
+      const e = el(t);
+      const dataTransfer = testFiles(names);
+      for (const type of ['dragenter', 'dragover', 'drop']) {
+        e.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, composed: true, dataTransfer, ...center(e) }));
+      }
+      await stable();
+    },
+    // The user picks the named test files in the file picker the target opens: the press on the target goes through, the
+    // picker of the file input it opens (click or showPicker) is intercepted and returns the files (change and input events)
+    // instead of the system dialog. Fails when the target opens no picker.
+    async chooseFiles(t: Target, names: readonly string[]) {
+      let opened = false;
+      const pick = (input: HTMLInputElement) => {
+        opened = true;
+        input.files = testFiles(names).files;
+        input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+      const onClick = (ev: Event) => {
+        const input = ev.target;
+        if (!(input instanceof HTMLInputElement) || input.type !== 'file') return;
+        ev.preventDefault();
+        pick(input);
+      };
+      const showPicker = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'showPicker');
+      Object.defineProperty(HTMLInputElement.prototype, 'showPicker', {
+        configurable: true,
+        writable: true,
+        value(this: HTMLInputElement) {
+          if (this.type === 'file') pick(this);
+          else showPicker?.value?.call(this);
+        },
+      });
+      document.addEventListener('click', onClick, true);
+      try {
+        await userEvent.click(el(t), { force: true });
+        await stable();
+      } finally {
+        document.removeEventListener('click', onClick, true);
+        if (showPicker) Object.defineProperty(HTMLInputElement.prototype, 'showPicker', showPicker);
+      }
+      if (!opened) throw new Error(`Target ${JSON.stringify(t ?? 'root')} opened no file picker.`);
     },
     async wait(ms: number) {
       await new Promise((r) => setTimeout(r, ms));

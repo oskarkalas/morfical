@@ -400,6 +400,8 @@ export function stepCode(spec, st, platform = PLATFORM()) {
       case 'wait': return `await h.wait(${st.ms});`;
       case 'resize': return `await h.resize(${JSON.stringify(st.width)});`;
       case 'scroll': return `await h.scroll(${T}, ${JSON.stringify(st.to)});`;
+      case 'drop': return `await h.drop(${T}, ${JSON.stringify(st.files)});`;
+      case 'chooseFiles': return `await h.chooseFiles(${T}, ${JSON.stringify(st.files)});`;
       default: throw new Error(`${spec.id}: action ${st.do} has no React translation yet.`);
     }
   }
