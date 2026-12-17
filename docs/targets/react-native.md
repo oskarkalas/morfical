@@ -5,7 +5,7 @@ code base for iOS and Android, so React Native is its own platform with its own 
 native one of the device (VoiceOver, TalkBack), not ARIA in a browser. The shared generator contract, input hash,
 platform profiles and conformance results are in [targets.md](../targets.md).
 
-Status: 101 components (34 MVP plus phase 1 up to session D8), 369 scenarios full, 28 partial, 6 N/A and 187 untestable in Node, 0 debt. The MVP had all 34 components, with the behaviors BHV-02 controllable state, BHV-04 positioning, BHV-05 dismissable
+Status: 104 components (34 MVP plus phase 1 up to session D9), 381 scenarios full, 32 partial, 6 N/A and 194 untestable in Node, 0 debt. The MVP had all 34 components, with the behaviors BHV-02 controllable state, BHV-04 positioning, BHV-05 dismissable
 layer, BHV-09 collection selection and BHV-10 presence. 113 scenarios run (10 of them partly, where a step is
 untestable or a state is N/A), 53 are untestable in Node: keyboard, focus, typing and layout need a device runner.
 

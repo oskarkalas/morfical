@@ -102,6 +102,8 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Changed
 
+- README (English and Czech), docs/targets.md (status and table) and the React Native status brought up to date after
+  session D9: 104 components on React, Angular and React Native.
 - DAT-07 is ItemList in the catalog (was List / ListItem; List is TYP-09), with dependencies PRI-02, PRI-07, PRI-12
   and TYP-01 instead of BHV-09: rows have actions, not selection (author's decision 2026-12-17).
 - Catalog dependencies of OVL-04 (adds PRI-07, PRI-15, BHV-09), NAV-06 (adds ACT-02, PRI-15) and OVL-09 (OVL-06,
