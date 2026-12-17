@@ -1,0 +1,333 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: FBK-03
+name: Toast
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Short floating notification about the result of an action, announced without taking focus, closing by itself after a pause-able time.
+description: >
+  For feedback that does not need a decision: "Changes saved", "Message sent" with Undo, "Upload failed". The app
+  renders a Toast with open (declaratively, one element per notification) and it appears in the toast layer through
+  a portal (BHV-03); inside a ToastProvider (SYS-05) it joins the provider's region, which positions, stacks and
+  queues the toasts. It has a title, an optional description, an icon by intent, at most one action and a
+  CloseButton (ACT-09). It is announced to screen readers (BHV-12) without moving focus and closes by itself after
+  its duration (motion.dwell.*), paused while the pointer is over it or focus is inside. Information that must not
+  be missed is an Alert (FBK-01) or Banner (FBK-02); a decision is an AlertDialog (OVL-08). Swipe to dismiss comes
+  with gestures (BHV-24, phase 2).
+rationale: >
+  A toast disappears on its own, so it must never be the only way to learn something or do something, never steal
+  focus, and always give people enough time: announcement, pausing and a manual close are the contract.
+
+dependsOn:
+  - BHV-03   # Portal – toast layer
+  - BHV-10   # Presence – enter and exit
+  - BHV-12   # LiveAnnouncer
+  - ACT-09   # CloseButton
+  - ACT-01   # Button – the action
+  - PRI-15   # Icon – intent icon
+  - TYP-01   # Text – title and description
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-04   # Sizing – size.toast.width
+  - FND-05   # Radius
+  - FND-07   # Elevation
+  - FND-09   # Motion – motion.dwell.*
+
+anatomy:
+  root:
+    role: container
+    description: The floating notification.
+  icon:
+    role: icon
+    composes: PRI-15
+    a11yHidden: true
+    description: Icon by intent (info, checkCircle, alertTriangle, alertCircle); none for neutral.
+    presentWhen: { intent: { not: neutral } }
+    change: fixed
+    rationale: The icon carries the intent besides color.
+  content:
+    role: container
+    description: Column with the title and the description.
+  title:
+    parent: content
+    role: text
+    composes: TYP-01
+  description:
+    parent: content
+    role: text
+    composes: TYP-01
+    presentWhen: { description: { not: null } }
+  action:
+    role: slot
+    description: One action Button (ghost or soft, sm). Pressing it also closes the toast.
+    presentWhen: { action: { not: null } }
+  close:
+    role: control
+    composes: ACT-09
+    presentWhen: { dismissible: true }
+
+props:
+  open:
+    type: boolean
+    controllable: { defaultProp: defaultOpen, changeEvent: onOpenChange }
+    change: fixed
+    rationale: The app owns the list of notifications; the toast only requests closing.
+  defaultOpen:
+    type: boolean
+    default: true
+  title:
+    type: string
+    required: true
+    change: fixed
+    rationale: The title is what is announced and the toast's name.
+  description:
+    type: string
+    default: null
+  intent:
+    type: enum
+    values: [neutral, info, success, warning, danger]
+    default: neutral
+  action:
+    type: node
+    default: null
+    description: One action (Undo, Retry). It must also be available elsewhere in the app, the toast disappears.
+  duration:
+    type: enum
+    values: [short, normal, long, persistent]
+    default: normal
+    description: How long the toast stays ({motion.dwell.$duration}); persistent = until closed.
+    change: fixed
+    rationale: Durations come from tokens long enough to read; a project cannot shorten them to arbitrary numbers.
+  dismissible:
+    type: boolean
+    default: true
+
+events:
+  onOpenChange:
+    description: The toast requests closing (its duration ran out, the close button, the action, Escape while focused).
+    payload: { open: boolean }
+    change: fixed
+
+variants:
+  axes: [intent]
+
+states:
+  paused:
+    from: FBK-03
+    priority: 10
+    description: The timer is paused because the pointer is over the toast or focus is inside it.
+
+behaviors:
+  - id: BHV-03
+    config: { layer: toast }
+  - id: BHV-10
+    config: { present: $open, speed: normal }
+  - id: BHV-12
+    description: On appear announces the title and the description, assertive for intent danger, polite otherwise.
+
+visual:
+  base:
+    root:
+      background: "{color.bg.default}"
+      foreground: "{color.fg.default}"
+      borderColor: "{color.border.subtle}"
+      borderWidth: "{border.width.thin}"
+      radius: "{radius.md}"
+      shadow: "{shadow.lg}"
+      paddingX: "{space.inset.md}"
+      paddingY: "{space.inset.md}"
+      gap: "{space.inline.md}"
+      direction: horizontal
+      align: start
+      width: fill
+      maxWidth: "{size.toast.width}"
+      transition: "{motion.transition.normal}"
+    icon:
+      iconSize: "{size.icon.md}"
+      foreground: "{color.intent.$intent.soft.fg}"
+    content:
+      direction: vertical
+      align: stretch
+      gap: "{space.1}"
+      width: fill
+    title:
+      typography: "{typography.label.md}"
+    description:
+      typography: "{typography.body.sm}"
+      foreground: "{color.fg.muted}"
+
+a11y:
+  role: group
+  accessibleName:
+    required: true
+    sources: [title]
+  focus:
+    focusable: false
+  keyboard:
+    - keys: [Escape]
+      action: With focus inside the toast, closes it (when dismissible).
+  notes: >
+    The toast is a group named by its title. Appearing announces the title and the description through the live
+    announcer (assertive for danger, polite otherwise) and never moves focus. The action and the close button are
+    reachable with Tab in the toast region (ToastProvider). The timer pauses on hover and focus within, and while
+    the app is in the background.
+
+invariants:
+  - id: announced-not-focused
+    rule: Appearing announces the title (assertive for danger, polite otherwise) and never moves focus.
+    rationale: A notification must not interrupt typing or throw keyboard users out of their place.
+  - id: closes-after-duration
+    rule: After its duration the toast requests closing through onOpenChange; persistent never does.
+  - id: pause-on-interaction
+    rule: The timer pauses while the pointer is over the toast or focus is inside it and continues after.
+    rationale: WCAG 2.2.1, people get as much time as they need.
+  - id: manual-close
+    rule: The close button and the action request closing through onOpenChange.
+  - id: named-group
+    rule: The toast is a group named by its title.
+  - id: action-not-exclusive
+    rule: The action offered by a toast is also available elsewhere in the app.
+    verifiedBy: review
+
+mustNot:
+  - Move focus to a toast when it appears.
+  - Put more than one action or a form into a toast.
+  - Use a toast for an error the user must act on or information they must not miss.
+  - Set durations in milliseconds or below motion.dwell.short.
+  - Close a toast while the pointer is over it or focus is inside.
+
+fixture:
+  description: >
+    An Undo action button for the toast and a text field on the page. Duration short is motion.dwell.short, 4000 ms in
+    every seed; scenarios wait 4500 ms for it and 1000 ms for the exit transition.
+  parts:
+    undo: “Undo” action button.
+    pageField: Text field on the page.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "announce (@react-aria/live-announcer) + Portal (BHV-03) + useHover / useFocusWithin for pausing" }
+    notes: The root is a div role group named by the title; React Aria's UNSTABLE_Toast is not used (its region model differs).
+  angular:
+    notes: Portal into the toast layer, LiveAnnouncer behavior; pausing through mouseenter / focusin on the host.
+  react-native:
+    notes: An absolutely positioned View above the page (not a Modal, which would block it); AccessibilityInfo announcement; pausing on focus of its controls only (no hover on touch).
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "an .overlay(alignment:) with .transition(.move(edge:)) + AccessibilityNotification.Announcement" }
+  compose:
+    implementation:
+      - { library: Compose, api: "a Popup in the toast layer + LiveRegion semantics; Material Snackbar is Snackbar (FBK-04)" }
+  figma:
+    componentSetName: Toast
+    textProps: [title, description]
+    booleanProps: [dismissible]
+    unsupportedProps: [open, defaultOpen, duration]
+    notes: Variants by intent; the action is an instance swap slot.
+
+conformance:
+  - id: announced
+    title: A toast is announced politely, is a group named by its title and focus stays.
+    covers: [announced-not-focused, named-group]
+    given: { title: Changes saved, open: false }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: focus, target: pageField }
+      - { do: setProps, props: { open: true } }
+      - { expect: announced, text: Changes saved, politeness: polite }
+      - { expect: role, value: group }
+      - { expect: accessibleName, value: Changes saved }
+      - { expect: focused, target: pageField }
+
+  - id: danger-assertive
+    title: A danger toast is announced assertively.
+    covers: [announced-not-focused]
+    given: { title: Upload failed, intent: danger }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: announced, text: Upload failed, politeness: assertive }
+
+  - id: closes-by-itself
+    title: After its duration the toast closes.
+    covers: [closes-after-duration]
+    given: { title: Changes saved, duration: short }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: wait, ms: 4500 }
+      - { expect: event, name: onOpenChange, times: 1, with: { open: false } }
+      - { do: wait, ms: 1000 }
+      - { expect: present, target: root, value: false }
+
+  - id: persistent
+    title: A persistent toast does not close by itself.
+    covers: [closes-after-duration]
+    given: { title: Changes saved, duration: persistent }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: wait, ms: 4500 }
+      - { expect: event, name: onOpenChange, times: 0 }
+      - { expect: present, target: root, value: true }
+
+  - id: pause-on-hover
+    title: Hovering pauses the timer, leaving resumes it.
+    covers: [pause-on-interaction]
+    given: { title: Changes saved, duration: short }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: hover, target: root }
+      - { expect: state, name: paused, active: true }
+      - { do: wait, ms: 4500 }
+      - { expect: event, name: onOpenChange, times: 0 }
+      - { do: unhover, target: root }
+      - { do: wait, ms: 4500 }
+      - { expect: event, name: onOpenChange, times: 1, with: { open: false } }
+
+  - id: pause-on-focus
+    title: Focus inside the toast pauses the timer.
+    covers: [pause-on-interaction]
+    given: { title: Changes saved, duration: short }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: close }
+      - { do: wait, ms: 4500 }
+      - { expect: event, name: onOpenChange, times: 0 }
+
+  - id: close-button
+    title: The close button requests closing.
+    covers: [manual-close]
+    given: { title: Changes saved }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: close }
+      - { expect: event, name: onOpenChange, times: 1, with: { open: false } }
+
+  - id: action-closes
+    title: Pressing the action closes the toast.
+    covers: [manual-close]
+    given: { title: Message deleted, action: undo }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: present, target: action, value: true }
+      - { do: press, target: undo }
+      - { expect: event, name: onOpenChange, times: 1, with: { open: false } }
+
+  - id: tokens
+    title: The toast is a floating surface with the toast width (applies to Figma too).
+    given: { title: Changes saved, intent: success }
+    steps:
+      - { do: render }
+      - { expect: style, property: maxWidth, value: "{size.toast.width}" }
+      - { expect: style, property: shadow, value: "{shadow.lg}" }
+      - { expect: style, target: icon, property: foreground, value: "{color.intent.success.soft.fg}" }

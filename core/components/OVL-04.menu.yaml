@@ -1,0 +1,545 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: OVL-04
+name: Menu
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Action menu in a floating panel anchored to a trigger, with items, sections, separators and checkbox or radio items.
+description: >
+  For commands that act on the current context (Edit, Duplicate, Delete) or a short set of options to toggle (Show
+  grid) or choose (Sort by). Selecting a value for a form is a Select (SEL-05), navigation between pages is navigation
+  (NAV-*), not a menu. The panel is a Popover (OVL-01) with a list of items in roving focus. Items have a key, a text,
+  optionally a text for typeahead, a leading icon, an address and a disabled flag; sections group items under an
+  optional heading and separators divide them. With a selection mode the items become checkbox items (multiple) or
+  radio items (single). MenuButton (ACT-07) is the usual trigger; Breadcrumbs (NAV-06) shows its collapsed items in a
+  Menu. Submenus come in 0.2 together with ContextMenu (OVL-05) and Menubar (NAV-13); destructive item styling too.
+rationale: >
+  A menu is a well known pattern with a strict keyboard contract (one tab stop, arrows, typeahead, Escape back to the
+  trigger). One spec keeps it identical in every menu of the app, so people can operate any of them without looking.
+
+dependsOn:
+  - OVL-01   # Popover – the floating panel
+  - PRI-07   # Divider – separator
+  - PRI-15   # Icon – leading icon and the check mark
+  - BHV-07   # RovingFocus
+  - BHV-08   # Typeahead
+  - BHV-09   # CollectionSelection – checkbox and radio items
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-04   # Sizing – size.menu.minWidth, item height
+  - FND-05   # Radius
+  - FND-07   # Elevation
+  - FND-08   # Opacity
+  - FND-16   # Focus ring
+
+anatomy:
+  trigger:
+    parent: none
+    role: slot
+    description: Trigger (children), typically a Button or an IconButton. It carries the expanded state.
+  root:
+    role: container
+    composes: OVL-01
+    description: The menu panel (a Popover panel with the menu role instead of dialog).
+    change: fixed
+    rationale: The panel carries the menu role and holds the roving focus of the items.
+  section:
+    role: container
+    repeat: true
+    description: Group of items under an optional heading, a group named by the heading.
+  sectionHeading:
+    parent: section
+    role: text
+    repeat: true
+    description: Heading of a section. Not focusable and not an item.
+  separator:
+    role: decoration
+    composes: PRI-07
+    repeat: true
+    description: Horizontal line between items or sections.
+  item:
+    role: control
+    repeat: true
+    description: Menu item. Repeated for each item of the collection, directly in the panel or in a section.
+    change: fixed
+    rationale: An item carries the item role of the selection mode, the checked and disabled states.
+  itemIcon:
+    parent: item
+    role: icon
+    composes: PRI-15
+    a11yHidden: true
+    description: Leading icon when the item has one.
+  itemLabel:
+    parent: item
+    role: text
+    description: Item text, the item's accessible name.
+  checkIndicator:
+    parent: item
+    role: indicator
+    composes: PRI-15
+    a11yHidden: true
+    description: >
+      Check mark (icon check) of a checked item. In a selection mode every item keeps the indicator's space, so the
+      texts stay aligned whether checked or not.
+    presentWhen: { $state: checked }
+
+props:
+  children:
+    type: node
+    required: true
+    description: Trigger.
+  items:
+    type: node
+    required: true
+    description: >
+      Menu items: items (key, text, optionally textValue for typeahead, icon, href and disabled), sections (optional
+      heading) and separators.
+  label:
+    type: string
+    default: null
+    description: Accessible name of the menu. Without it the menu is named by its trigger.
+  open:
+    type: boolean
+    controllable: { defaultProp: defaultOpen, changeEvent: onOpenChange }
+    change: fixed
+    rationale: Controlled and uncontrolled use must keep the same contract, MenuButton and Breadcrumbs build on it.
+  defaultOpen:
+    type: boolean
+    default: false
+  selectionMode:
+    type: enum
+    values: [none, single, multiple]
+    default: none
+    description: none = action items (onAction), single = radio items, multiple = checkbox items.
+    change: fixed
+    rationale: Each mode has its own item role; MenuButton depends on these exact modes.
+  selectedKeys:
+    type: list
+    items: string
+    description: Checked items in a selection mode (controlled), a list of keys.
+    controllable: { defaultProp: defaultSelectedKeys, changeEvent: onSelectionChange }
+  defaultSelectedKeys:
+    type: list
+    items: string
+  closeOnSelect:
+    type: boolean
+    default: true
+    description: Close the menu after an item is activated or checked. Set it to false for a menu of several toggles.
+  side:
+    type: enum
+    values: [top, bottom, start, end]
+    default: bottom
+  align:
+    type: enum
+    values: [start, center, end]
+    default: start
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+
+events:
+  onAction:
+    description: An item was activated (press, Enter, Space in mode none; also in the selection modes before the selection changes).
+    payload: { key: key }
+    change: fixed
+  onOpenChange:
+    payload: { open: boolean }
+    change: fixed
+  onSelectionChange:
+    description: The checked items changed (selection modes only).
+    payload: { keys: value }
+    change: fixed
+
+variants:
+  axes: [size]
+
+states:
+  focused:
+    from: BHV-07
+    priority: 20
+    description: The item is active in roving focus. Hovering an item with a pointer moves the focus to it.
+  checked:
+    from: BHV-09
+    priority: 30
+    description: The item's key is in selectedKeys (selection modes).
+  disabled:
+    from: BHV-09
+    priority: 40
+    description: The item is disabled.
+    suppresses: [focused, checked]
+
+behaviors:
+  - id: BHV-07
+    config: { orientation: vertical, loop: true }
+    description: Arrows move among the enabled items and wrap at the ends; pointer hover moves the focus too.
+  - id: BHV-08
+    description: Jump to an item by the first letters of its text.
+  - id: BHV-09
+    config: { selectionMode: $selectionMode }
+    description: Checkbox items toggle (multiple), radio items replace the checked one (single). Mode none selects nothing.
+
+visual:
+  base:
+    root:
+      paddingX: "{space.1}"
+      paddingY: "{space.1}"
+      minWidth: "{size.menu.minWidth}"
+      radius: "{radius.md}"
+      shadow: "{shadow.lg}"
+      direction: vertical
+      align: stretch
+    sectionHeading:
+      typography: "{typography.label.sm}"
+      foreground: "{color.fg.muted}"
+      paddingX: "{space.control.$size.paddingX}"
+      paddingY: "{space.1}"
+    separator:
+      paddingY: "{space.1}"
+    item:
+      height: "{size.control.$size.height}"
+      paddingX: "{space.control.$size.paddingX}"
+      gap: "{space.control.$size.gap}"
+      radius: "{radius.sm}"
+      typography: "{typography.body.$size}"
+      foreground: "{color.fg.default}"
+      direction: horizontal
+      align: center
+      width: fill
+    itemIcon:
+      iconSize: "{size.icon.$size}"
+      foreground: "{color.fg.muted}"
+    itemLabel:
+      width: fill
+    checkIndicator:
+      iconSize: "{size.icon.$size}"
+      foreground: "{color.intent.primary.ghost.fg}"
+  states:
+    focused:
+      item:
+        background: "{color.intent.neutral.ghost.bgHover}"
+        focusRing: "{focus.ring.default}"
+    disabled:
+      item:
+        opacity: "{opacity.disabled}"
+
+a11y:
+  role: menu
+  accessibleName:
+    required: false
+    sources: [label]
+  focus:
+    focusable: false
+    indicator: "{focus.ring.default}"
+  keyboard:
+    - keys: [Enter, Space, ArrowDown]
+      action: On the trigger, opens the menu with focus on the first enabled item.
+    - keys: [ArrowUp]
+      action: On the trigger, opens the menu with focus on the last enabled item.
+    - keys: [ArrowDown, ArrowUp]
+      action: Next / previous enabled item, wrapping at the ends.
+    - keys: [Home, End]
+      action: First / last enabled item.
+    - keys: [Enter, Space]
+      action: Activates the item (fires onAction), toggles a checkbox item or checks a radio item; with closeOnSelect the menu closes.
+    - keys: [Escape]
+      action: Closes the menu and returns focus to the trigger.
+    - keys: [Tab]
+      action: Closes the menu and focus moves on from the trigger, as if the menu was not there.
+    - keys: ["letter"]
+      action: Typeahead, jump to the item that starts with the typed text.
+  attributes:
+    - name: checked
+      value: true
+      target: item
+      when: { $state: checked }
+    - name: disabled
+      value: true
+      target: item
+      when: { $state: disabled }
+  minTargetSize: "{size.target.min}"
+  notes: >
+    Items have the menuItem role in mode none, menuItemCheckbox in mode multiple and menuItemRadio in mode single, and
+    carry checked (false when unchecked) in the selection modes. The name of an item is its text; the leading icon and
+    the check mark are hidden. A section is a group named by its heading. The trigger reports it is expanded and that
+    it opens a menu; the menu is named by label or by the trigger. The menu is non-modal: it does not trap focus or hide
+    the page, it closes on Tab instead. An item with an address is a link item: activating it navigates.
+
+invariants:
+  - id: menu-roles
+    rule: >
+      The panel has the menu role. Items have the menuItem role in mode none, menuItemCheckbox in mode multiple and
+      menuItemRadio in mode single. A section is a group named by its heading.
+  - id: open-focus
+    rule: >
+      Opening moves focus to the first enabled item (with ArrowUp on the trigger to the last) and the trigger reports it
+      is expanded.
+  - id: arrow-navigation
+    rule: Arrows move among the enabled items and wrap at the ends, Home and End jump to the first and last; the menu is one tab stop.
+  - id: typeahead
+    rule: Typing letters moves focus to the item whose text starts with them.
+  - id: activate-and-close
+    rule: >
+      Activating an item fires onAction with its key; with closeOnSelect the menu then closes and focus returns to the
+      trigger.
+    rationale: People continue from where they opened the menu.
+  - id: dismiss
+    rule: Escape closes the menu and returns focus to the trigger, Tab closes it and moves focus on, a press outside closes it.
+  - id: disabled-inert
+    rule: A disabled item is exposed as disabled, is skipped by arrows and never fires onAction or changes the selection.
+  - id: checked-items
+    rule: >
+      In the selection modes items carry the checked state and the check mark; multiple toggles an item, single
+      replaces the checked item, and onSelectionChange reports the new list of keys.
+  - id: controlled-respected
+    rule: A controlled menu only reports the request through onOpenChange and opens only when open changes from outside.
+  - id: non-modal
+    rule: The page beneath stays available, focus is not trapped and nothing outside is hidden from assistive technology.
+    verifiedBy: review
+
+mustNot:
+  - Make every item a separate tab stop; the menu is one stop with roving focus.
+  - Trap focus inside the menu or hide the page (it closes on Tab instead).
+  - Show a checked item by color alone; it carries the checked state and the check mark.
+  - Use a Menu to choose a form value (that is Select, SEL-05) or as the site's main navigation.
+  - Leave the menu open after an action when closeOnSelect is true, or leave focus in the closed menu.
+  - Put interactive content other than items (fields, buttons) inside the menu; that is a Popover (OVL-01).
+
+fixture:
+  description: >
+    A trigger button, a menu with the items Edit (key edit) and Duplicate (key duplicate), a separator, a section
+    "More" with Archive (key archive, disabled) and Delete (key delete), an element after the trigger and an element
+    outside. Closing waits 1000 ms for the exit transition.
+  parts:
+    button: “Actions” button, the trigger.
+    items: The menu items and sections described above.
+    itemEdit: Item Edit, the first.
+    itemDuplicate: Item Duplicate.
+    sectionMore: Section with the heading “More”.
+    itemArchive: Item Archive, disabled.
+    itemDelete: Item Delete, the last.
+    after: Focusable element after the trigger.
+    outside: Element outside the menu.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useMenuTrigger + useMenu + useMenuItem + useMenuSection + useSeparator (react-stately useMenuTriggerState, useTreeState)" }
+    notes: The panel is the Popover (OVL-01) with role menu; items with href render as links with the menuitem role.
+  angular:
+    notes: >
+      Items are directives on the project's own elements with fixed selectors, found in the projected DOM like Tabs
+      ([mfMenuItem], [mfMenuSection], [mfMenuSeparator]). Roving focus, typeahead and the panel reuse the existing
+      behaviors and Popover.
+  react-native:
+    notes: The panel is the Popover's transparent Modal; items are Pressables with role menuitem and accessibilityState checked.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Menu { Button / Toggle / Picker(.inline) / Section / Divider } label: trigger" }
+    unsupportedProps: [side, align, size, closeOnSelect]
+    notes: The system places and styles the native menu; checkbox items are Toggles, radio items a Picker.
+  compose:
+    implementation:
+      - { library: Compose Material 3, api: "DropdownMenu + DropdownMenuItem (leadingIcon, trailingIcon check) + HorizontalDivider" }
+  figma:
+    componentSetName: Menu
+    stateAxis: [focused, checked, disabled]
+    unsupportedProps: [open, defaultOpen, label, selectedKeys, defaultSelectedKeys, closeOnSelect, side, align]
+    notes: Component set for an item (MenuItem) by size and state, and a composed Menu panel with a slot for the items.
+
+conformance:
+  - id: open-focus-first
+    title: Pressing the trigger opens the menu and focus moves to the first item.
+    covers: [open-focus, menu-roles]
+    given: { children: button, items: items }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: button }
+      - { expect: event, name: onOpenChange, times: 1, with: { open: true } }
+      - { expect: role, target: root, value: menu }
+      - { expect: role, target: itemEdit, value: menuItem }
+      - { expect: attribute, target: button, name: expanded, value: true }
+      - { expect: focused, target: itemEdit }
+
+  - id: section-group
+    title: A section is a group named by its heading.
+    covers: [menu-roles]
+    given: { children: button, items: items, open: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: role, target: sectionMore, value: group }
+      - { expect: accessibleName, target: sectionMore, value: More }
+
+  - id: arrow-up-opens-last
+    title: ArrowUp on the trigger opens the menu on the last item.
+    covers: [open-focus]
+    given: { children: button, items: items }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: button }
+      - { do: keyDown, key: ArrowUp }
+      - { expect: event, name: onOpenChange, times: 1, with: { open: true } }
+      - { expect: focused, target: itemDelete }
+
+  - id: arrows-skip-and-wrap
+    title: Arrows skip the disabled item and wrap from the last item to the first; Home and End jump.
+    covers: [arrow-navigation, disabled-inert]
+    given: { children: button, items: items }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: button }
+      - { do: keyDown, key: ArrowDown }
+      - { expect: focused, target: itemDuplicate }
+      - { do: keyDown, key: ArrowDown }
+      - { expect: focused, target: itemDelete }
+      - { expect: state, target: itemDelete, name: focused, active: true }
+      - { do: keyDown, key: ArrowDown }
+      - { expect: focused, target: itemEdit }
+      - { do: keyDown, key: End }
+      - { expect: focused, target: itemDelete }
+      - { do: keyDown, key: Home }
+      - { expect: focused, target: itemEdit }
+
+  - id: typeahead
+    title: Typing letters moves focus to the matching item.
+    covers: [typeahead]
+    given: { children: button, items: items }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: button }
+      - { do: type, text: del }
+      - { expect: focused, target: itemDelete }
+
+  - id: action-closes
+    title: Pressing an item fires onAction, closes the menu and returns focus to the trigger.
+    covers: [activate-and-close]
+    given: { children: button, items: items }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: button }
+      - { do: press, target: itemDuplicate }
+      - { expect: event, name: onAction, times: 1, with: { key: duplicate } }
+      - { expect: event, name: onOpenChange, times: 2, with: { open: false } }
+      - { do: wait, ms: 1000 }
+      - { expect: present, target: root, value: false }
+      - { expect: focused, target: button }
+
+  - id: enter-activates
+    title: Enter on the focused item activates it.
+    covers: [activate-and-close]
+    given: { children: button, items: items }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: button }
+      - { do: keyDown, key: ArrowDown }
+      - { do: keyDown, key: Enter }
+      - { expect: event, name: onAction, times: 1, with: { key: duplicate } }
+      - { expect: event, name: onOpenChange, times: 2, with: { open: false } }
+
+  - id: escape-restores
+    title: Escape closes the menu and returns focus to the trigger.
+    covers: [dismiss]
+    given: { children: button, items: items }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: button }
+      - { do: keyDown, key: Escape }
+      - { expect: event, name: onOpenChange, times: 2, with: { open: false } }
+      - { expect: focused, target: button }
+
+  - id: tab-closes
+    title: Tab closes the menu and focus moves to the element after the trigger.
+    covers: [dismiss]
+    given: { children: button, items: items }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: button }
+      - { do: tab }
+      - { expect: event, name: onOpenChange, times: 2, with: { open: false } }
+      - { expect: focused, target: after }
+
+  - id: outside-closes
+    title: A press outside the menu closes it.
+    covers: [dismiss]
+    given: { children: button, items: items }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: button }
+      - { do: press, target: outside }
+      - { expect: event, name: onOpenChange, times: 2, with: { open: false } }
+
+  - id: disabled-item
+    title: A disabled item does nothing on press and the menu stays open.
+    covers: [disabled-inert]
+    given: { children: button, items: items, open: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: itemArchive }
+      - { expect: event, name: onAction, times: 0 }
+      - { expect: attribute, target: itemArchive, name: disabled, value: true }
+      - { expect: present, target: root, value: true }
+
+  - id: checkbox-items
+    title: In mode multiple items are checkbox items and toggle without closing when closeOnSelect is false.
+    covers: [checked-items, menu-roles]
+    given: { children: button, items: items, selectionMode: multiple, closeOnSelect: false }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: button }
+      - { expect: role, target: itemEdit, value: menuItemCheckbox }
+      - { expect: attribute, target: itemEdit, name: checked, value: false }
+      - { do: press, target: itemEdit }
+      - { do: press, target: itemDuplicate }
+      - { expect: event, name: onSelectionChange, times: 2, with: { keys: [edit, duplicate] } }
+      - { expect: attribute, target: itemEdit, name: checked, value: true }
+      - { expect: state, target: itemEdit, name: checked, active: true }
+      - { expect: present, target: root, value: true }
+
+  - id: radio-items
+    title: In mode single items are radio items and checking one replaces the other.
+    covers: [checked-items, menu-roles, activate-and-close]
+    given: { children: button, items: items, selectionMode: single, defaultSelectedKeys: [edit] }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: button }
+      - { expect: role, target: itemEdit, value: menuItemRadio }
+      - { expect: attribute, target: itemEdit, name: checked, value: true }
+      - { do: press, target: itemDuplicate }
+      - { expect: event, name: onSelectionChange, times: 1, with: { keys: [duplicate] } }
+      - { expect: event, name: onOpenChange, times: 2, with: { open: false } }
+
+  - id: controlled
+    title: A controlled menu opens only from outside.
+    covers: [controlled-respected]
+    given: { children: button, items: items, open: false }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: button }
+      - { expect: event, name: onOpenChange, times: 1, with: { open: true } }
+      - { expect: present, target: root, value: false }
+
+  - id: tokens
+    title: The panel has the menu minimum width and items the control height (applies to Figma too).
+    given: { children: button, items: items, open: true, size: md }
+    steps:
+      - { do: render }
+      - { expect: style, property: minWidth, value: "{size.menu.minWidth}" }
+      - { expect: style, property: shadow, value: "{shadow.lg}" }
+      - { expect: style, target: item, property: height, value: "{size.control.md.height}" }

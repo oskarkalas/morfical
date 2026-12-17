@@ -230,6 +230,24 @@ rules:
     set:
       size.tooltip.maxWidth: { fn: grid, units: 80 }
 
+  # Minimum width of a Menu panel (OVL-04), so short items do not make a narrow strip. Independent of density.
+  - type: dimension
+    set:
+      size.menu.minWidth: { fn: grid, units: 45 }
+
+  # Width of a side Drawer (OVL-09, sides start and end). On a narrower display the panel takes the window width.
+  - type: dimension
+    each: { size: [sm, md, lg] }
+    set:
+      size.drawer.$size:
+        fn: grid
+        units: { fn: choose, by: $size, values: { sm: 80, md: 100, lg: 140 } }
+
+  # Width of a Toast (FBK-03) in the ToastProvider region (SYS-05). On a narrower display the toast takes the window width.
+  - type: dimension
+    set:
+      size.toast.width: { fn: grid, units: 90 }
+
   # Floating panel arrow: an isosceles triangle with base width on the panel edge and height height (half the width).
   # sm for Tooltip (OVL-02), md for Popover (OVL-01).
   - type: dimension
@@ -420,6 +438,16 @@ rules:
         fn: choose
         by: [$length]
         values: { short: 1000, normal: 2000, long: 4000 }
+
+  # How long a Toast (FBK-03) stays before it closes by itself. Like hold, independent of the seed and of reduced
+  # motion; long enough to read a title and a sentence (WCAG 2.2.1 adds pausing on hover and focus).
+  - type: duration
+    each: { length: [short, normal, long] }
+    set:
+      motion.dwell.$length:
+        fn: choose
+        by: [$length]
+        values: { short: 4000, normal: 6000, long: 10000 }
 
   # Distance content slides in from (PRI-17 slide*). Not used when motion is reduced.
   - type: dimension

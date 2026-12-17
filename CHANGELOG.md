@@ -13,6 +13,17 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Added
 
+- Specs for D7: OVL-04 Menu, ACT-07 MenuButton, NAV-06 Breadcrumbs, OVL-08 AlertDialog, OVL-09 Drawer, FBK-03
+  Toast, SYS-05 ToastProvider and SYS-06 OverlayProvider, all with guardrails (◐ in the catalog). Menu 0.1 has action,
+  checkbox and radio items (one selection mode per menu), sections and separators; submenus and destructive item
+  styling follow as a minor version with ContextMenu and Menubar. Drawer is modal (Dialog contract) or non-modal (no
+  overlay, trap or scroll lock). Toast is declarative (open, onOpenChange) and joins the ToastProvider region, which
+  queues toasts beyond maxVisible.
+- Abstract roles `alertDialog`, `menu`, `menuItem`, `menuItemCheckbox` and `menuItemRadio`, translated in every
+  code profile (React Native: menu items with checked, iOS and Android: buttons).
+- Tokens `size.menu.minWidth`, `size.drawer.sm|md|lg`, `size.toast.width` and `motion.dwell.short|normal|long`
+  (how long a toast stays, 4, 6 and 10 s); icon `ellipsis`.
+
 - Specs for D6: BHV-13 FormValidation, BHV-14 I18n, TYP-13 FormattedNumber, TYP-14 FormattedDate, SYS-02
   LocaleProvider, FRM-01 Form, FRM-10 NumberInput and FRM-22 FileUpload, all with guardrails (◐ in the catalog).
   Form validation 0.1 covers field state, error timing (blur or submit), the submit gate with focus on the first
@@ -65,6 +76,8 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Changed
 
+- Catalog dependencies of OVL-04 (adds PRI-07, PRI-15, BHV-09), NAV-06 (adds ACT-02, PRI-15) and OVL-09 (OVL-06,
+  PRI-17, BHV-06, BHV-11, ACT-09 instead of OVL-07: a non-modal drawer cannot compose Dialog).
 - BHV-22 Clipboard 0.2.0 and ACT-10 CopyButton 0.2.0: `timeout` is the enum `short | normal | long` (default normal)
   mapped to `{motion.hold.$timeout}` instead of milliseconds, following "no numbers in options".
 - FRM-02 FormField 0.3.0: inside a Form it registers its field with the form's validation (BHV-13) and shows the

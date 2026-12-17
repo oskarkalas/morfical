@@ -35,6 +35,11 @@ semantics:
     tabList: tablist
     tabPanel: tabpanel
     dialog: [dialog, alertdialog]
+    alertDialog: alertdialog
+    menu: menu
+    menuItem: menuitem
+    menuItemCheckbox: [menuitem, checkbox]   # React Native has no checkbox menu item role; the item is a menu item (or checkbox) that carries checked
+    menuItemRadio: [menuitem, radio]   # React Native has no radio menu item role; the item is a menu item (or radio) that carries checked
     tooltip: tooltip
     listBox: list
     option: option

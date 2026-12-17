@@ -29,6 +29,11 @@ semantics:
     tabList: SelectableGroup
     tabPanel: { na: "Android has no tab panel role." }
     dialog: IsDialog
+    alertDialog: IsDialog
+    menu: { na: "Android has no menu role; DropdownMenu is a popup with its items in order." }
+    menuItem: Role.Button
+    menuItemCheckbox: [Role.Checkbox, Role.Button]
+    menuItemRadio: [Role.RadioButton, Role.Button]
     tooltip: { untestable: "A tooltip is a popup without a role, the test only detects the text." }
     listBox: CollectionInfo
     option: Selected

@@ -1,0 +1,290 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: NAV-06
+name: Breadcrumbs
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Trail of links from the top of the hierarchy to the current page, with the middle collapsed into a menu when it is long.
+description: >
+  Shows where a page sits in the hierarchy (Projects › Morphical › Settings) and lets people go up. The items are
+  links (TYP-05) in an ordered list inside a navigation landmark; the last item is the current page, plain text with
+  the current state. With maxItems a long trail keeps its first item and its last items and collapses the middle into
+  a Menu (OVL-04) behind an IconButton (ACT-02) with the icon ellipsis; the hidden pages are link items of that menu.
+  Items have a key, a text and an address. Separators are chevrons that mirror in right-to-left text. PageHeader
+  (NAV-20) places Breadcrumbs above the title.
+rationale: >
+  A trail is read as one navigation structure: a landmark, a list, links in order and one current page. Keeping that
+  shape and the collapse rule in the spec makes long trails usable on narrow screens without losing the way up.
+
+dependsOn:
+  - TYP-05   # Link – items
+  - OVL-04   # Menu – collapsed items
+  - ACT-02   # IconButton – the overflow trigger
+  - PRI-15   # Icon – separators
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-04   # Sizing – separator icon
+
+anatomy:
+  root:
+    role: container
+    description: The navigation landmark around the trail.
+    change: fixed
+    rationale: The trail is a navigation landmark named by label.
+  list:
+    role: container
+    description: Ordered list of the items, in a row that wraps.
+    change: fixed
+    rationale: The list tells screen reader users how many levels there are.
+  item:
+    parent: list
+    role: container
+    repeat: true
+    description: List item with a link (or the current page) and the separator after it.
+  link:
+    parent: item
+    role: control
+    composes: TYP-05
+    repeat: true
+    description: Link to an ancestor page (tone inherit).
+  current:
+    parent: item
+    role: text
+    description: Text of the current page, the last item. Not a link.
+    change: fixed
+    rationale: The current page is announced by its state, a link to the page itself would be a dead end.
+  separator:
+    parent: item
+    role: icon
+    composes: PRI-15
+    repeat: true
+    a11yHidden: true
+    description: Icon chevronRight after every item except the last, mirrored in right-to-left text.
+  overflow:
+    parent: item
+    role: control
+    composes: ACT-02
+    description: >
+      IconButton with the icon ellipsis (ghost, neutral, sm) in its own list item in place of the collapsed items,
+      named by overflowLabel.
+    presentWhen: { $state: collapsed }
+  overflowMenu:
+    parent: none
+    role: container
+    composes: OVL-04
+    description: Menu of the collapsed items, link items in trail order.
+    presentWhen: { $state: collapsed }
+
+props:
+  children:
+    type: node
+    required: true
+    description: "The items in order from the top of the hierarchy (key, text and href). The last item is the current page."
+  label:
+    type: string
+    default: Breadcrumbs
+    description: Accessible name of the navigation landmark (localized by the app).
+  overflowLabel:
+    type: string
+    default: Show hidden pages
+    description: Accessible name of the overflow button (localized by the app).
+  maxItems:
+    type: integer
+    default: null
+    description: >
+      Most items shown. With more items the first item and the last maxItems − 1 items stay and the rest collapse into
+      the overflow menu. Without a value nothing collapses. Values below 2 count as 2.
+  size:
+    type: enum
+    values: [sm, md]
+    default: md
+
+events:
+  onNavigate:
+    description: An ancestor item was activated (a link in the trail or a link item of the overflow menu). Navigation to its href happens as with Link.
+    payload: { key: key }
+    change: fixed
+
+variants:
+  axes: [size]
+
+states:
+  collapsed:
+    from: NAV-06
+    priority: 10
+    description: There are more items than maxItems, the middle items are in the overflow menu.
+
+visual:
+  base:
+    list:
+      direction: horizontal
+      wrap: wrap
+      align: center
+      gap: "{space.inline.sm}"
+    item:
+      direction: horizontal
+      align: center
+      gap: "{space.inline.sm}"
+      foreground: "{color.fg.muted}"
+      typography: "{typography.body.$size}"
+    current:
+      foreground: "{color.fg.default}"
+      typography: "{typography.body.$size}"
+    separator:
+      iconSize: "{size.icon.sm}"
+      foreground: "{color.fg.subtle}"
+
+a11y:
+  role: navigation
+  accessibleName:
+    required: false   # label defaults to the localized "Breadcrumbs", like Pagination
+    sources: [label]
+  focus:
+    focusable: false
+  keyboard:
+    - keys: [Tab]
+      action: Moves through the links and the overflow button in trail order; the current page is not a stop.
+    - keys: [Enter]
+      action: Follows the focused link (Link contract) or opens the overflow menu (Menu contract).
+  attributes:
+    - name: current
+      value: true
+      target: current
+  notes: >
+    The root is a navigation landmark named by label, the items are an ordered list. Each ancestor is a link named by
+    its text; the current page is the last item, plain text with the current state, so it is announced as "Settings,
+    current page". Separators are hidden from screen readers. The overflow button is named by overflowLabel, reports
+    it is expanded and opens a menu whose link items are the hidden pages in order.
+
+invariants:
+  - id: landmark-and-list
+    rule: The root is a navigation landmark named by label and the items are an ordered list.
+  - id: one-current
+    rule: The last item is the current page, carries the current state and is not a link.
+  - id: ancestors-are-links
+    rule: Every other item is a link; activating it fires onNavigate with its key.
+  - id: collapse-rule
+    rule: >
+      With more items than maxItems, the first item and the last maxItems − 1 items stay in the trail and the rest
+      move, in order, into the overflow menu as link items that fire onNavigate. Otherwise nothing collapses.
+  - id: separators-hidden
+    rule: Separators are decorative, hidden from assistive technology, and mirror in right-to-left text.
+    verifiedBy: review
+
+mustNot:
+  - Make the current page a link or leave it without the current state.
+  - Announce the separators or draw them as text characters that screen readers read.
+  - Drop collapsed items; they stay reachable through the overflow menu.
+  - Collapse the first item or the current page.
+  - Use Breadcrumbs as the only navigation of an app or for steps of a process (that is Stepper, NAV-08).
+
+fixture:
+  description: >
+    Five items: Home (key home, href /), Projects (projects, /projects), Morphical (morphical, /projects/morphical),
+    Settings (settings, /projects/morphical/settings) and Tokens (tokens, the current page). Links do not leave the
+    test page. Closing the menu waits 1000 ms.
+  parts:
+    items: The five items.
+    linkHome: Item Home, the link in the trail.
+    linkProjects: Item Projects, the link in the trail.
+    linkMorphical: Item Morphical, the link in the trail, or the link item of the overflow menu when collapsed.
+    linkSettings: Item Settings, the link in the trail.
+    currentTokens: Item Tokens, the current page.
+
+platforms:
+  react:
+    element: nav
+    implementation:
+      - { library: react-aria, api: "useBreadcrumbs + useBreadcrumbItem" }
+    notes: nav with aria-label, ol/li list, the current item aria-current="page" on a span; separators aria-hidden.
+  angular:
+    notes: Items are directives on the project's elements with a fixed selector ([mfBreadcrumb]), found in the projected DOM like Tabs.
+  react-native:
+    notes: No landmark on mobile; a View with role navigation where supported, items as Link and Text, the current Text with accessibilityState selected.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "HStack of Link / Button with Image(systemName: \"chevron.forward\") + Menu for the collapsed items" }
+  compose:
+    implementation:
+      - { library: Compose, api: "FlowRow of Link texts and Icon(AutoMirrored.ChevronRight) + Menu (OVL-04)" }
+  figma:
+    componentSetName: Breadcrumbs
+    unsupportedProps: [children, label, overflowLabel]
+    notes: Variants by size and collapsed; an Item component (link or current) and the separator.
+
+conformance:
+  - id: landmark
+    title: The trail is a navigation landmark with an ordered list of links.
+    covers: [landmark-and-list, ancestors-are-links]
+    given: { children: items }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: role, value: navigation }
+      - { expect: accessibleName, value: Breadcrumbs }
+      - { expect: role, target: list, value: list }
+      - { expect: role, target: linkHome, value: link }
+      - { expect: accessibleName, target: linkHome, value: Home }
+
+  - id: current-page
+    title: The last item is the current page and not a link.
+    covers: [one-current]
+    given: { children: items }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: attribute, target: currentTokens, name: current, value: true }
+      - { expect: attribute, target: linkSettings, name: current, value: false }
+      - { expect: state, name: collapsed, active: false }
+      - { expect: present, target: overflow, value: false }
+
+  - id: navigate
+    title: Activating an ancestor link fires onNavigate with its key.
+    covers: [ancestors-are-links]
+    given: { children: items }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: linkProjects }
+      - { expect: event, name: onNavigate, times: 1, with: { key: projects } }
+
+  - id: collapse
+    title: With maxItems 3 the middle items move into the overflow menu.
+    covers: [collapse-rule]
+    given: { children: items, maxItems: 3 }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: state, name: collapsed, active: true }
+      - { expect: present, target: linkHome, value: true }
+      - { expect: present, target: linkSettings, value: true }
+      - { expect: present, target: linkProjects, value: false }
+      - { expect: accessibleName, target: overflow, value: Show hidden pages }
+      - { do: press, target: overflow }
+      - { expect: role, target: overflowMenu, value: menu }
+      - { expect: role, target: linkMorphical, value: menuItem }
+      - { do: press, target: linkMorphical }
+      - { expect: event, name: onNavigate, times: 1, with: { key: morphical } }
+
+  - id: no-collapse-when-short
+    title: With enough room for all items nothing collapses.
+    covers: [collapse-rule]
+    given: { children: items, maxItems: 5 }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: state, name: collapsed, active: false }
+      - { expect: present, target: linkProjects, value: true }
+      - { expect: present, target: overflow, value: false }
+
+  - id: tokens
+    title: Items are muted body text by size and the current page is the default color (applies to Figma too).
+    given: { children: items, size: md }
+    steps:
+      - { do: render }
+      - { expect: style, target: current, property: foreground, value: "{color.fg.default}" }
+      - { expect: style, target: current, property: typography, value: "{typography.body.md}" }
+      - { expect: style, target: list, property: gap, value: "{space.inline.sm}" }

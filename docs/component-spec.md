@@ -143,7 +143,7 @@ the Czech group separator, a 12 hour clock before AM/PM) is not used as an expec
 not the web vocabulary:
 
 - **roles** (`a11y.role`, `{ expect: role }`): `a11yRole` in the schema: `button`, `link`, `image`, `progressBar`,
-  `checkbox`, `switch`, `radio`, `radioGroup`, `slider`, `spinButton`, `textField`, `heading`, `tab`, `tabList`, `tabPanel`, `dialog`, `tooltip`, `listBox`, `option`,
+  `checkbox`, `switch`, `radio`, `radioGroup`, `slider`, `spinButton`, `textField`, `heading`, `tab`, `tabList`, `tabPanel`, `dialog`, `alertDialog`, `menu`, `menuItem`, `menuItemCheckbox`, `menuItemRadio`, `tooltip`, `listBox`, `option`,
   `comboBox`, `list`, `listItem`, `separator`, `group`, `article`, `navigation`, `region`, `none` (no role);
 - **states** (`a11y.attributes[].name`, `{ expect: attribute, name }`): `a11yState`: `busy`, `checked`, `current`, `disabled`,
   `expanded`, `hidden`, `invalid`, `level`, `live`, `modal`, `multiSelectable`, `orientation`, `pressed`, `readOnly`,
@@ -155,7 +155,11 @@ keys. `slider` (Slider, SEL-13) carries its value as `valueNow`. `spinButton` (N
 exact number stepped with the arrow keys; it carries `valueNow` too (React Native and iOS adjustable, Android has no
 counterpart and uses a text field). `pressed` is the on state of a toggle button (ToggleButton, ACT-04; FilterChip, SEL-11), which keeps the
 `button` role; platforms without a pressed state carry it as selected (iOS) or checked (Android, React Native).
-`navigation` is a landmark around a set of navigation links (Pagination, NAV-07; later Breadcrumbs and side navigation), `region`
+`alertDialog` is a modal dialog that requires a response (AlertDialog, OVL-08); iOS carries it as a system alert,
+Android as a dialog. `menu` is a panel of commands (Menu, OVL-04) with `menuItem` items, `menuItemCheckbox` items in
+mode multiple and `menuItemRadio` items in mode single; the checkbox and radio items carry `checked`. iOS and Android
+have no menu role (the items are buttons), React Native has only `menuitem` (checkbox and radio items add `checked`).
+`navigation` is a landmark around a set of navigation links (Pagination, NAV-07; Breadcrumbs, NAV-06; later side navigation), `region`
 a landmark for a section named by its heading (Section, LAY-03); both have no counterpart on iOS and Android, where the items and
 the heading carry the structure. `current` marks the item that stands for where the user is (the current page in Pagination, the
 active NavItem, NAV-10, the current step in Stepper, NAV-08); platforms without it carry it as selected.

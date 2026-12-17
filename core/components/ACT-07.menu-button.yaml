@@ -1,0 +1,274 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: ACT-07
+name: MenuButton
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Button with a text and a chevron that opens a Menu of actions or options.
+description: >
+  The usual trigger of a Menu (OVL-04): "Actions", "Sort by", "Export". It is a Button (ACT-01) whose trailing icon is
+  a chevron pointing down, wired to a Menu so the button reports it is expanded and the menu returns focus to it. An
+  icon-only trigger ("More" with three dots) is an IconButton passed to Menu as its trigger. A main action with a menu
+  of alternatives is a SplitButton (ACT-06, phase 2).
+rationale: >
+  A text trigger with a chevron says "this opens a list" before anyone presses it. Fixing the chevron and the wiring in
+  one component keeps every such trigger recognizable and keeps the expanded state in sync with the menu.
+
+dependsOn:
+  - ACT-01   # Button – the trigger
+  - OVL-04   # Menu
+  - FND-04   # Sizing – control height
+
+anatomy:
+  root:
+    role: control
+    composes: ACT-01
+    description: The trigger, a Button with the trailing icon chevronDown.
+    change: fixed
+    rationale: The trigger carries the button role, the name and the expanded state.
+  menu:
+    parent: none
+    role: container
+    composes: OVL-04
+    description: The menu, anchored to the button.
+
+props:
+  label:
+    type: string
+    required: true
+    description: Visible text and the accessible name of the button.
+    change: fixed
+    rationale: The name says what the menu holds; the chevron has no name.
+  items:
+    type: node
+    required: true
+    description: Menu items, sections and separators as in Menu (OVL-04).
+  intent:
+    type: enum
+    values: [neutral, primary, danger]
+    default: neutral
+  emphasis:
+    type: enum
+    values: [solid, soft, outline, ghost]
+    default: outline
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+  leadingIcon:
+    type: icon
+    default: null
+  disabled:
+    type: boolean
+    default: false
+  open:
+    type: boolean
+    controllable: { defaultProp: defaultOpen, changeEvent: onOpenChange }
+    change: fixed
+  defaultOpen:
+    type: boolean
+    default: false
+  selectionMode:
+    type: enum
+    values: [none, single, multiple]
+    default: none
+    change: fixed
+    rationale: Passed to Menu, whose item roles depend on it.
+  selectedKeys:
+    type: list
+    items: string
+    controllable: { defaultProp: defaultSelectedKeys, changeEvent: onSelectionChange }
+  defaultSelectedKeys:
+    type: list
+    items: string
+  closeOnSelect:
+    type: boolean
+    default: true
+  align:
+    type: enum
+    values: [start, center, end]
+    default: start
+    description: Alignment of the menu to the button; the menu always opens below (above when there is no room).
+
+events:
+  onAction:
+    payload: { key: key }
+    change: fixed
+  onOpenChange:
+    payload: { open: boolean }
+    suppressedWhen: { disabled: true }
+    change: fixed
+  onSelectionChange:
+    payload: { keys: value }
+    change: fixed
+
+variants:
+  axes: [intent, emphasis, size]
+
+states:
+  expanded:
+    when: { open: true }
+    priority: 25
+    description: The menu is open.
+  disabled:
+    when: { disabled: true }
+    priority: 40
+
+visual:
+  base:
+    root:
+      height: "{size.control.$size.height}"
+
+a11y:
+  role: button
+  accessibleName:
+    required: true
+    sources: [label]
+  focus:
+    focusable: true
+    indicator: "{focus.ring.default}"
+  keyboard:
+    - keys: [Enter, Space, ArrowDown]
+      action: Opens the menu with focus on the first enabled item.
+    - keys: [ArrowUp]
+      action: Opens the menu with focus on the last enabled item.
+  attributes:
+    - name: expanded
+      value: true
+      when: { $state: expanded }
+    - name: disabled
+      value: true
+      when: { disabled: true }
+  notes: >
+    The button reports it is expanded (false when closed) and that it opens a menu. The chevron is hidden from screen
+    readers. The menu is named by the button. Disabled works as in Button (ACT-01), and a disabled MenuButton never opens.
+
+invariants:
+  - id: named-button
+    rule: The trigger has the button role, its name is label, and the chevron is not part of the name.
+  - id: expanded-in-sync
+    rule: The button reports expanded exactly while the menu is open.
+  - id: opens-menu
+    rule: Pressing the button opens the menu with focus on the first enabled item; closing returns focus to the button.
+  - id: forwards-events
+    rule: Item activation reaches onAction with the item key and selection changes reach onSelectionChange, as in Menu.
+  - id: disabled-never-opens
+    rule: A disabled MenuButton does not open the menu and reports no open change.
+  - id: fixed-chevron
+    rule: The trailing icon is always chevronDown; no prop replaces or removes it.
+    rationale: The chevron is what tells a MenuButton from a Button.
+    verifiedBy: review
+
+mustNot:
+  - Expose trailingIcon or allow a MenuButton without the chevron.
+  - Fire the button's own action on press besides opening the menu (that is SplitButton, ACT-06).
+  - Use an icon without text as the trigger; an icon-only trigger is an IconButton passed to Menu.
+  - Leave expanded true after the menu closed.
+
+fixture:
+  description: >
+    The menu items of Menu (OVL-04): Edit (edit), Duplicate (duplicate), a section "More" with Archive (archive,
+    disabled) and Delete (delete), and an element after the button. Closing waits 1000 ms.
+  parts:
+    items: The menu items.
+    itemEdit: Item Edit, the first.
+    itemDuplicate: Item Duplicate.
+    itemDelete: Item Delete.
+    after: Focusable element after the button.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "Button (ACT-01) as the Menu (OVL-04) trigger, useMenuTrigger" }
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Menu { … } label: { Label(label, systemImage:) + Image(systemName: \"chevron.down\") }" }
+    unsupportedProps: [align, closeOnSelect]
+  compose:
+    implementation:
+      - { library: Compose Material 3, api: "Button (ACT-01) with a trailing chevron + Menu (OVL-04) anchored in a Box" }
+  figma:
+    componentSetName: MenuButton
+    textProps: [label]
+    unsupportedProps: [items, open, defaultOpen, selectionMode, selectedKeys, defaultSelectedKeys, closeOnSelect, align]
+    notes: Variants by intent, emphasis, size and state (default, expanded, disabled); a Button instance with chevronDown.
+
+conformance:
+  - id: opens
+    title: Pressing the button opens the menu, the button is expanded and focus is on the first item.
+    covers: [named-button, expanded-in-sync, opens-menu]
+    given: { label: Actions, items: items }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: role, value: button }
+      - { expect: accessibleName, value: Actions }
+      - { expect: attribute, name: expanded, value: false }
+      - { do: press }
+      - { expect: event, name: onOpenChange, times: 1, with: { open: true } }
+      - { expect: attribute, name: expanded, value: true }
+      - { expect: state, name: expanded, active: true }
+      - { expect: role, target: menu, value: menu }
+      - { expect: focused, target: itemEdit }
+
+  - id: action
+    title: An item fires onAction, the menu closes and focus returns to the button.
+    covers: [forwards-events, opens-menu, expanded-in-sync]
+    given: { label: Actions, items: items }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press }
+      - { do: press, target: itemDuplicate }
+      - { expect: event, name: onAction, times: 1, with: { key: duplicate } }
+      - { do: wait, ms: 1000 }
+      - { expect: present, target: menu, value: false }
+      - { expect: attribute, name: expanded, value: false }
+      - { expect: focused }
+
+  - id: keyboard-open-last
+    title: ArrowUp on the button opens the menu on the last item, Escape returns focus.
+    covers: [opens-menu]
+    given: { label: Actions, items: items }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus }
+      - { do: keyDown, key: ArrowUp }
+      - { expect: focused, target: itemDelete }
+      - { do: keyDown, key: Escape }
+      - { expect: event, name: onOpenChange, times: 2, with: { open: false } }
+      - { expect: focused }
+
+  - id: selection
+    title: In mode single checking an item reports the new selection.
+    covers: [forwards-events]
+    given: { label: Sort by, items: items, selectionMode: single, defaultSelectedKeys: [edit] }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press }
+      - { expect: attribute, target: itemEdit, name: checked, value: true }
+      - { do: press, target: itemDuplicate }
+      - { expect: event, name: onSelectionChange, times: 1, with: { keys: [duplicate] } }
+
+  - id: disabled
+    title: A disabled MenuButton does not open.
+    covers: [disabled-never-opens]
+    given: { label: Actions, items: items, disabled: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press }
+      - { expect: event, name: onOpenChange, times: 0 }
+      - { expect: present, target: menu, value: false }
+      - { expect: attribute, name: disabled, value: true }
+
+  - id: tokens
+    title: The button has the control height by size (applies to Figma too).
+    given: { label: Actions, items: items, size: md }
+    steps:
+      - { do: render }
+      - { expect: style, property: height, value: "{size.control.md.height}" }

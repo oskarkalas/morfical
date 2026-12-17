@@ -112,6 +112,9 @@ Overview of groups (seed `default`, 387 tokens in each mode):
 | `size.measure.prose` | maximum line length of running text (680 px, about 70 characters), Paragraph |
 | `size.dialog.sm / md / lg` | maximum dialog width (400, 560, 720 px), independent of density |
 | `size.tooltip.maxWidth` | maximum tooltip width (320 px), independent of density |
+| `size.menu.minWidth` | minimum width of a Menu panel (180 px, OVL-04), independent of density |
+| `size.drawer.sm / md / lg` | width of a side Drawer (320, 400, 560 px, OVL-09); on a narrower display the panel takes the window width |
+| `size.toast.width` | width of a Toast (360 px, FBK-03); on a narrower display the toast takes the window width |
 | `size.arrow.sm / md .width / .height` | overlay arrow: triangle base and height (sm 8 × 4, md 12 × 6 px) |
 | `size.dot.sm / md / lg` | status dot diameter (6, 8, 10 px), StatusIndicator, independent of density |
 | `size.track.sm / md / lg` | progress track height (4, 8, 12 px), ProgressBar |
@@ -120,6 +123,7 @@ Overview of groups (seed `default`, 387 tokens in each mode):
 | `size.switch.sm / md / lg .width / .height / .thumb` | switch track and thumb (sm 28 × 16, md 36 × 20, lg 44 × 24 px; thumb 12, 16, 20 px = track height minus `border.width.thick` on each side), Switch, independent of density |
 | `motion.distance.sm` | slide distance in a transition (8 px) |
 | `motion.hold.short / normal / long` | how long a transient confirmation holds before it resets (1000, 2000, 4000 ms), the copied state of Clipboard (BHV-22); independent of the seed `motion` and of reduced motion |
+| `motion.dwell.short / normal / long` | how long a Toast (FBK-03) stays before it closes by itself (4000, 6000, 10000 ms); independent of the seed `motion` and of reduced motion, paused on hover and focus |
 | `radius.*`, `radius.control.<size>` | by `shape` (pill = fully rounded controls) |
 | `border.width.*` | thicker control borders in highContrast |
 | `typography.family.sans / mono / display` | typefaces from the seed; `display` for headings (without it the same as `sans`) |

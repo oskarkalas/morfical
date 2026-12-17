@@ -31,6 +31,11 @@ semantics:
     tabList: { na: "SwiftUI has no tabBar container (the isTabBar trait does not show up in the element type), tabs carry isSelected." }
     tabPanel: { na: "iOS has no tab panel role, the content is a regular container." }
     dialog: [sheet, alert, other]
+    alertDialog: alert
+    menu: { na: "A native Menu presents its items as a system list without a menu role; the items are buttons." }
+    menuItem: button
+    menuItemCheckbox: button   # a Toggle in a native Menu, announced as a button with the selected trait
+    menuItemRadio: button   # a Picker in a native Menu, announced as a button with the selected trait
     tooltip: { na: "Help on iOS is .help (context menu), not an element with a role." }
     listBox: [table, collectionView]
     option: [cell, button]

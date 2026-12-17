@@ -1,0 +1,398 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: OVL-09
+name: Drawer
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Panel that slides in from an edge of the window, modal (overlay, focus trap, scroll lock) or non-modal next to the page.
+description: >
+  For secondary work that keeps the page in context: filters, details of a selected row, a cart, navigation on a
+  narrow display. It has the structure of a Dialog (OVL-07): a header with the title, an optional description and a
+  CloseButton (ACT-09), a body and an optional footer. Modal (default) it covers the page with an Overlay (OVL-06),
+  traps focus and locks scroll like a Dialog. Non-modal it sits at the edge without an overlay, the page stays
+  available, focus is not trapped and only Escape or the close button closes it. It slides in from its side through
+  Transition (PRI-17). A bottom sheet with detents and gestures is BottomSheet (OVL-10, phase 2); a permanent side
+  panel next to the content is SideNav (NAV-02) or SplitView (LAY-04).
+rationale: >
+  Side panels are either a modal task or a companion to the page, and people must be able to tell which: a modal
+  drawer behaves exactly like a dialog, a non-modal one never steals the page. Fixing both contracts keeps focus and
+  closing predictable on every platform.
+
+dependsOn:
+  - OVL-06   # Overlay – modal backdrop
+  - PRI-17   # Transition – slide in from the side
+  - BHV-03   # Portal
+  - BHV-05   # DismissableLayer
+  - BHV-06   # FocusScope
+  - BHV-10   # Presence
+  - BHV-11   # ScrollLock
+  - ACT-09   # CloseButton
+  - TYP-01   # Text – description
+  - TYP-02   # Heading – title
+  - FND-01   # Color
+  - FND-03   # Spacing
+  - FND-04   # Sizing – size.drawer.*
+  - FND-07   # Elevation
+  - FND-09   # Motion
+
+anatomy:
+  overlay:
+    parent: none
+    role: decoration
+    composes: OVL-06
+    presentWhen: { modal: true }
+  root:
+    role: container
+    composes: PRI-17
+    description: The panel at the edge of the window, sliding in from its side (slideStart, slideEnd, slideDown from the top, slideUp from the bottom).
+  header:
+    role: container
+    description: Row with the heading group and the close button.
+  heading:
+    parent: header
+    role: container
+    description: Title and description stacked.
+  title:
+    parent: heading
+    role: text
+    composes: TYP-02
+  description:
+    parent: heading
+    role: text
+    composes: TYP-01
+    presentWhen: { description: { not: null } }
+  close:
+    parent: header
+    role: control
+    composes: ACT-09
+    presentWhen: { dismissible: true }
+  body:
+    role: slot
+    description: Content, scrolls inside the panel when it is taller.
+  footer:
+    role: slot
+    description: Actions, primary at the end.
+    presentWhen: { footer: { not: null } }
+
+props:
+  open:
+    type: boolean
+    controllable: { defaultProp: defaultOpen, changeEvent: onOpenChange }
+    change: fixed
+  defaultOpen:
+    type: boolean
+    default: false
+  title:
+    type: string
+    required: true
+    change: fixed
+    rationale: The title is the panel's accessible name.
+  description:
+    type: string
+    default: null
+  children:
+    type: node
+    required: true
+  footer:
+    type: node
+    default: null
+  side:
+    type: enum
+    values: [start, end, top, bottom]
+    default: end
+    description: Edge the panel is attached to. start and end are logical and mirror in right-to-left text.
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+    description: Width of a start or end drawer (size.drawer.*); on a narrower display it takes the window width. Top and bottom drawers are as tall as their content.
+  modal:
+    type: boolean
+    default: true
+    description: true = overlay, focus trap and scroll lock; false = the page stays available next to the panel.
+    change: fixed
+    rationale: Each mode is a separate accessibility contract.
+  dismissible:
+    type: boolean
+    default: true
+    description: Escape and CloseButton; for a modal drawer also a press on the overlay.
+    change: fixed
+
+events:
+  onOpenChange:
+    payload: { open: boolean }
+    change: fixed
+
+variants:
+  axes: [side, size]
+
+behaviors:
+  - id: BHV-03
+    description: Renders into the modal layer when modal, into the overlay layer otherwise.
+  - id: BHV-05
+    config: { closeOnEscape: $dismissible, closeOnInteractOutside: $dismissible }
+    description: A non-modal drawer never closes on a press outside, whatever dismissible (the page beneath is in use).
+  - id: BHV-06
+    config: { contain: $modal, autoFocus: true, restoreFocus: true }
+  - id: BHV-10
+    config: { present: $open, speed: normal }
+  - id: BHV-11
+    description: Locks page scroll while a modal drawer is open; a non-modal drawer does not lock.
+
+visual:
+  base:
+    root:
+      background: "{color.bg.default}"
+      foreground: "{color.fg.default}"
+      shadow: "{shadow.xl}"
+      radius: "{radius.none}"
+      direction: vertical
+      align: stretch
+      paddingX: "{space.inset.lg}"
+      paddingY: "{space.inset.lg}"
+      gap: "{space.stack.md}"
+      transition: "{motion.transition.normal}"
+    header:
+      direction: horizontal
+      justify: between
+      align: start
+      gap: "{space.inline.md}"
+    heading:
+      direction: vertical
+      align: stretch
+      gap: "{space.1}"
+      width: fill
+    title:
+      typography: "{typography.heading.sm}"
+    description:
+      typography: "{typography.body.md}"
+      foreground: "{color.fg.muted}"
+    body:
+      width: fill
+    footer:
+      direction: horizontal
+      justify: end
+      gap: "{space.inline.md}"
+  variants:
+    - when: { side: { in: [start, end] } }
+      parts:
+        root:
+          width: fill
+          maxWidth: "{size.drawer.$size}"
+          height: fill
+    - when: { side: { in: [top, bottom] } }
+      parts:
+        root:
+          width: fill
+          height: hug
+
+a11y:
+  role: dialog
+  accessibleName:
+    required: true
+    sources: [title]
+  focus:
+    focusable: false
+  keyboard:
+    - keys: [Escape]
+      action: Closes the drawer (with dismissible) and returns focus to the element that opened it.
+    - keys: [Tab, Shift+Tab]
+      action: Modal, cycles only among the drawer's elements; non-modal, moves on into the page as usual.
+  attributes:
+    - name: modal
+      value: true
+      when: { modal: true }
+    - name: modal
+      value: false
+      when: { modal: false }
+  notes: >
+    Name from the title, description from description. On open focus goes to the first focusable element of the
+    content, on close back to the opener. Modal, the content beneath is unavailable (Dialog contract). Non-modal, the
+    panel is a dialog that is not modal: nothing outside is hidden from assistive technology and focus may leave it.
+
+invariants:
+  - id: named-dialog
+    rule: An open drawer has the dialog role named by its title, and its modal state matches modal.
+  - id: focus-in-and-back
+    rule: On open focus moves inside the drawer; after closing it returns to the element that opened it.
+  - id: modal-contract
+    rule: A modal drawer shows the overlay, traps Tab and Shift+Tab inside, and a press on the overlay closes it when dismissible.
+  - id: non-modal-contract
+    rule: A non-modal drawer has no overlay, focus may move to the page, and a press on the page does not close it.
+  - id: dismiss-respects-dismissible
+    rule: With dismissible, Escape and the close button request closing through onOpenChange; without it neither does and there is no close button.
+  - id: attached-to-side
+    rule: The panel sits at the chosen edge of the window and stays inside the viewport.
+  - id: scroll-lock-modal-only
+    rule: Page scroll is locked only while a modal drawer is open.
+    verifiedBy: review
+
+mustNot:
+  - Trap focus, hide the page or lock scroll in a non-modal drawer.
+  - Let focus or presses reach the page beneath a modal drawer.
+  - Close a non-modal drawer on a press in the page.
+  - Use physical left and right for start and end.
+  - Open a drawer without a title.
+
+fixture:
+  description: >
+    A button that opens the drawer, content with a text field as the first focusable element, a footer with Cancel and
+    Save, a focusable button in the page and a small element in the middle of the page. Closing waits 1000 ms.
+  parts:
+    opener: “Filters” button on the page.
+    content: Content with a text field as the first focusable element.
+    field: Text field in the content.
+    actions: Footer with the Cancel and Save buttons.
+    save: “Save” button, the last focusable element.
+    pageButton: Focusable button in the page, not covered by a start or end drawer.
+    pageCenter: Small element in the middle of the page.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "modal: useModalOverlay + useDialog; non-modal: useDialog + FocusScope without contain + useOverlay" }
+    notes: Portal into the modal or overlay layer; Transition (PRI-17) slide by side.
+  angular:
+    notes: Reuses the Dialog (OVL-07) behaviors; non-modal without the overlay, focus trap and scroll lock.
+  react-native:
+    notes: >
+      Modal: a Modal with the panel at the edge. Non-modal: a Modal blocks the page, so the panel is an absolutely
+      positioned View at the window edge above the page (in the app's overlay host).
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "bottom: .sheet + .presentationDetents; start/end: an overlay panel with .transition(.move(edge:)); non-modal: .presentationBackgroundInteraction(.enabled)" }
+  compose:
+    implementation:
+      - { library: Compose Material 3, api: "ModalNavigationDrawer / ModalBottomSheet; non-modal: DismissibleNavigationDrawer" }
+  figma:
+    componentSetName: Drawer
+    textProps: [title, description]
+    booleanProps: [dismissible]
+    unsupportedProps: [open, defaultOpen, modal]
+    notes: Variants by side and size.
+
+conformance:
+  - id: open-modal
+    title: An open modal drawer is a named modal dialog with the overlay and focus inside.
+    covers: [named-dialog, focus-in-and-back, modal-contract]
+    given: { title: Filters, children: content, footer: actions, open: true }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: role, value: dialog }
+      - { expect: accessibleName, value: Filters }
+      - { expect: attribute, name: modal, value: true }
+      - { expect: present, target: overlay, value: true }
+      - { expect: focused, target: field }
+
+  - id: modal-focus-trap
+    title: Tab from the last element of a modal drawer moves to the first.
+    covers: [modal-contract]
+    given: { title: Filters, children: content, footer: actions, open: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: save }
+      - { do: tab }
+      - { expect: focused, target: close }
+
+  - id: overlay-closes
+    title: A press on the overlay closes a modal drawer.
+    covers: [modal-contract, dismiss-respects-dismissible]
+    given: { title: Filters, children: content, open: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: overlay }
+      - { expect: event, name: onOpenChange, times: 1, with: { open: false } }
+
+  - id: escape-restores
+    title: Escape closes the drawer and returns focus to the opener.
+    covers: [focus-in-and-back, dismiss-respects-dismissible]
+    given: { title: Filters, children: content, open: false }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: opener }
+      - { do: setProps, props: { open: true } }
+      - { do: keyDown, key: Escape }
+      - { expect: event, name: onOpenChange, times: 1, with: { open: false } }
+      - { do: setProps, props: { open: false } }
+      - { do: wait, ms: 1000 }
+      - { expect: focused, target: opener }
+
+  - id: non-modal
+    title: A non-modal drawer has no overlay, the page stays usable and a press in it does not close the drawer.
+    covers: [non-modal-contract, named-dialog]
+    given: { title: Filters, children: content, open: true, modal: false }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: attribute, name: modal, value: false }
+      - { expect: present, target: overlay, value: false }
+      - { expect: focused, target: field }
+      - { do: press, target: pageButton }
+      - { do: focus, target: pageButton }
+      - { expect: focused, target: pageButton }
+      - { expect: event, name: onOpenChange, times: 0 }
+      - { expect: present, target: root, value: true }
+
+  - id: not-dismissible
+    title: Neither Escape nor the overlay closes a non-dismissible drawer, and there is no close button.
+    covers: [dismiss-respects-dismissible]
+    given: { title: Filters, children: content, open: true, dismissible: false }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: keyDown, key: Escape }
+      - { do: press, target: overlay }
+      - { expect: event, name: onOpenChange, times: 0 }
+      - { expect: present, target: close, value: false }
+
+  - id: side-end
+    title: An end drawer sits after the middle of the page.
+    covers: [attached-to-side]
+    given: { title: Filters, children: content, open: true, side: end }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: geometry, target: root, relation: after, of: pageCenter }
+      - { expect: geometry, target: root, relation: inside, of: viewport }
+
+  - id: side-start
+    title: A start drawer sits before the middle of the page.
+    covers: [attached-to-side]
+    given: { title: Filters, children: content, open: true, side: start }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: geometry, target: root, relation: before, of: pageCenter }
+
+  - id: side-bottom
+    title: A bottom drawer sits below the middle of the page.
+    covers: [attached-to-side]
+    given: { title: Filters, children: content, open: true, side: bottom }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: geometry, target: root, relation: below, of: pageCenter }
+
+  - id: narrow-viewport
+    title: On a narrow viewport a side drawer takes the window width and does not overflow it.
+    covers: [attached-to-side]
+    given: { title: Filters, children: content, open: true, size: lg }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: resize, width: narrow }
+      - { expect: geometry, target: root, relation: inside, of: viewport }
+
+  - id: tokens
+    title: A side drawer has the maximum width by size and shadow xl (applies to Figma too).
+    given: { title: Filters, children: content, open: true, size: md }
+    steps:
+      - { do: render }
+      - { expect: style, property: maxWidth, value: "{size.drawer.md}" }
+      - { expect: style, property: shadow, value: "{shadow.xl}" }

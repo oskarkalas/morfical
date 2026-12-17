@@ -24,6 +24,11 @@ semantics:
     tabList: tablist
     tabPanel: tabpanel
     dialog: dialog
+    alertDialog: alertdialog
+    menu: menu
+    menuItem: menuitem
+    menuItemCheckbox: menuitemcheckbox
+    menuItemRadio: menuitemradio
     tooltip: tooltip
     listBox: listbox
     option: option

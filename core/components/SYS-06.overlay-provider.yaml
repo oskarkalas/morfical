@@ -1,0 +1,164 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: SYS-06
+name: OverlayProvider
+kind: provider
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Host for the overlay layers of a subtree, with one stack of open layers for Escape and presses outside.
+description: >
+  At the app root, or around an embedded app (a widget in a host page, a micro frontend, a shadow root). Overlays
+  rendered inside its subtree (Popover, Menu, Tooltip, Dialog, Drawer, Toast) go through the portal (BHV-03) into the
+  provider's layer host instead of the end of the document, so they keep the subtree's context (theme, locale,
+  styles in a shadow root) and stack in the layer order of the z-index tokens (FND-10). All open layers of the
+  subtree form one dismiss stack (BHV-05): Escape and a press outside close only the topmost, a press into a lower
+  layer closes the layers above it. Without a provider the overlays use a default host for the whole window, which
+  behaves the same. A nested provider uses the outer one's stack. On React Native it is the overlay host above the
+  app for panels that cannot use a Modal (a non-modal Drawer, toasts).
+rationale: >
+  Overlays opened from different components must agree on which is on top and which one Escape closes. One host
+  and one stack per app make that a property of the app, not of each component.
+
+dependsOn:
+  - BHV-03   # Portal – the layer host
+  - BHV-05   # DismissableLayer – one stack
+  - FND-10   # Z-index – layer order
+
+anatomy:
+  root:
+    role: container
+    description: Wrapper of the subtree. No visual of its own.
+  layers:
+    role: container
+    description: The layer host, one container per layer in the order of the layer tokens, inside the provider.
+    change: fixed
+    rationale: Layers inside the provider inherit its context.
+
+props:
+  children:
+    type: node
+    required: true
+
+behaviors:
+  - id: BHV-03
+    description: Portals of the subtree render into the provider's layer host.
+  - id: BHV-05
+    description: Every open layer of the subtree is in one stack.
+
+visual:
+  base:
+    layers:
+      width: fill
+
+a11y:
+  role: none
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  notes: >
+    The provider has no role and takes no focus. Order of layers in the accessibility tree follows the logical tree
+    of the components, not the host; focus and modality stay with FocusScope (BHV-06) and the components.
+
+invariants:
+  - id: host-not-clipped
+    rule: Overlay content from the subtree renders into the provider's layer host, outside any clipping parent of the subtree.
+  - id: one-stack
+    rule: Escape closes only the topmost open layer of the subtree, the next Escape the one beneath.
+  - id: press-lower-layer
+    rule: A press into a lower layer closes the layers above it and keeps the lower one open.
+  - id: cleanup
+    rule: Unmounting the provider removes its layer host and every layer in it.
+  - id: context-kept
+    rule: Content in the host keeps the subtree's theme, mode, locale and density.
+    verifiedBy: review
+  - id: layer-order
+    rule: Layers stack in the order of the layer tokens (dropdown < sticky < overlay < modal < popover < toast < tooltip).
+    verifiedBy: review
+
+mustNot:
+  - Render overlays of the subtree outside the provider when a provider is present.
+  - Keep a second, separate dismiss stack in a nested provider.
+  - Set z-index values other than the layer tokens.
+  - Draw a background, padding or any visual of its own.
+
+fixture:
+  description: >
+    Inside the provider a small parent that clips overflowing content, with a button that opens a Dialog; the Dialog
+    contains a text field and a button that opens a Popover with a text field. Overlays are uncontrolled (they close
+    themselves). Closing waits 1000 ms.
+  parts:
+    clip: Small parent that clips overflowing content.
+    dialogOpener: Button in the clipping parent that opens the Dialog.
+    dialogPanel: The Dialog window.
+    dialogField: Text field in the Dialog.
+    popoverOpener: Button in the Dialog that opens the Popover.
+    popoverPanel: The Popover panel.
+
+platforms:
+  react:
+    notes: A context with the host element (rendered as the last child of the provider) that Portal (BHV-03) reads; one dismiss stack in the context.
+  angular:
+    notes: Provides the host element through a DI token that the portal behavior reads; the stack is a service scoped to the provider.
+  react-native:
+    notes: A View filling the window above the app, with one host per layer; Portal renders into it (Modal stays for modal layers).
+  swiftui:
+    notes: A ViewModifier on the root; system presentations already stack, the provider holds the dismiss stack for custom overlays.
+  compose:
+    notes: A CompositionLocal with the dismiss stack; Popup and Dialog windows keep their own z order.
+  figma:
+    notes: Has no effect in Figma.
+
+conformance:
+  - id: not-clipped
+    title: A Dialog opened from a clipping parent is not clipped.
+    covers: [host-not-clipped]
+    given: { children: clip }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { do: press, target: dialogOpener }
+      - { expect: visible, target: dialogPanel, value: true }
+
+  - id: escape-topmost
+    title: Escape closes the Popover first, the next Escape the Dialog.
+    covers: [one-stack]
+    given: { children: clip }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: dialogOpener }
+      - { do: press, target: popoverOpener }
+      - { do: keyDown, key: Escape }
+      - { do: wait, ms: 1000 }
+      - { expect: present, target: popoverPanel, value: false }
+      - { expect: present, target: dialogPanel, value: true }
+      - { do: keyDown, key: Escape }
+      - { do: wait, ms: 1000 }
+      - { expect: present, target: dialogPanel, value: false }
+
+  - id: press-lower-layer
+    title: A press into the Dialog closes the Popover above it and keeps the Dialog.
+    covers: [press-lower-layer]
+    given: { children: clip }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: dialogOpener }
+      - { do: press, target: popoverOpener }
+      - { do: press, target: dialogField }
+      - { do: wait, ms: 1000 }
+      - { expect: present, target: popoverPanel, value: false }
+      - { expect: present, target: dialogPanel, value: true }
+
+  - id: cleanup
+    title: Unmounting the provider removes the open layers.
+    covers: [cleanup]
+    given: { children: clip }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: dialogOpener }
+      - { do: unmount }
+      - { expect: present, target: dialogPanel, value: false }

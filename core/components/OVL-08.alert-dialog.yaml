@@ -1,0 +1,281 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: OVL-08
+name: AlertDialog
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Modal confirmation that requires a choice between Cancel and a confirming action, with focus on Cancel.
+description: >
+  For a decision that cannot wait or be undone: delete a project, discard changes, leave without saving. It is a
+  Dialog (OVL-07) in its alert variant with a fixed footer of two Buttons (ACT-01): Cancel and the confirming action
+  named by what it does ("Delete project", not "OK"). A press outside never closes it, Escape and Cancel cancel, and on
+  open focus lands on Cancel, the safe choice. For an asynchronous action the app keeps it open and sets loading. A
+  confirmation by typing the name is a pattern on top of it (PAT-20).
+rationale: >
+  A destructive confirmation must be impossible to accept by accident: no dismissal by a stray press, focus on the
+  safe action, a confirm button that names the consequence, and one way it is announced on every platform.
+
+dependsOn:
+  - OVL-07   # Dialog – alert variant
+  - ACT-01   # Button – Cancel and the confirming action
+
+anatomy:
+  root:
+    role: container
+    composes: OVL-07
+    description: Dialog in the alert variant; its footer holds Cancel and the confirming action.
+    change: fixed
+    rationale: The alert variant brings the alert dialog role and the no-dismiss-outside rule.
+  cancel:
+    role: control
+    composes: ACT-01
+    description: Button Cancel (neutral, outline), first in the footer, focused on open.
+    change: fixed
+    rationale: The safe action is always present and takes focus first.
+  confirm:
+    role: control
+    composes: ACT-01
+    description: Confirming Button (solid, by intent), last in the footer, named by confirmLabel.
+
+props:
+  open:
+    type: boolean
+    controllable: { defaultProp: defaultOpen, changeEvent: onOpenChange }
+    change: fixed
+  defaultOpen:
+    type: boolean
+    default: false
+  title:
+    type: string
+    required: true
+    description: The question or the consequence ("Delete project?"). The accessible name.
+    change: fixed
+    rationale: The title is the dialog's name, an alert dialog without one is not announced meaningfully.
+  description:
+    type: string
+    required: true
+    description: What will happen ("The project and its 12 files will be deleted. This cannot be undone.").
+    change: fixed
+    rationale: An alert dialog states the consequence; screen readers announce it with the title.
+  children:
+    type: node
+    default: null
+    description: Extra content between the description and the footer (a field that confirms by typing the name).
+  confirmLabel:
+    type: string
+    required: true
+    description: Text of the confirming action, a verb naming the consequence ("Delete project").
+    change: fixed
+    rationale: Generic labels like OK or Yes hide what will happen.
+  cancelLabel:
+    type: string
+    default: Cancel
+    description: Text of the cancel action (localized by the app).
+  intent:
+    type: enum
+    values: [primary, danger]
+    default: primary
+    description: Intent of the confirming action; danger for destructive actions.
+  loading:
+    type: boolean
+    default: false
+    description: The confirmed action is in progress. The confirm button shows loading, Cancel is disabled and Escape does nothing.
+
+events:
+  onConfirm:
+    description: The confirming action was pressed. Followed by onOpenChange with open false.
+    suppressedWhen: { loading: true }
+    change: fixed
+  onCancel:
+    description: Cancel was pressed or Escape. Followed by onOpenChange with open false.
+    suppressedWhen: { loading: true }
+    change: fixed
+  onOpenChange:
+    payload: { open: boolean }
+    change: fixed
+
+variants:
+  axes: [intent]
+
+states:
+  loading:
+    when: { loading: true }
+    priority: 40
+
+visual:
+  base:
+    confirm:
+      background: "{color.intent.$intent.solid.bg}"
+      foreground: "{color.intent.$intent.solid.fg}"
+
+a11y:
+  role: alertDialog
+  accessibleName:
+    required: true
+    sources: [title]
+  focus:
+    focusable: false
+  keyboard:
+    - keys: [Escape]
+      action: Cancels (onCancel) and closes, unless loading.
+    - keys: [Tab, Shift+Tab]
+      action: Cycle only among the dialog's elements (Dialog contract).
+  attributes:
+    - name: modal
+      value: true
+  notes: >
+    The root has the alert dialog role, the name from the title and the description from description, so both are
+    announced on open. Focus goes to Cancel on open and returns to the element that opened the dialog on close. The
+    page beneath is unavailable (Dialog contract). While loading the confirm button is busy and Cancel disabled.
+
+invariants:
+  - id: alert-dialog-named
+    rule: An open AlertDialog has the alert dialog role, is modal and takes its name from the title.
+  - id: focus-on-cancel
+    rule: On open focus is on Cancel.
+    rationale: Enter right after opening must never confirm a destructive action.
+  - id: confirm-fires
+    rule: The confirming action fires onConfirm and then onOpenChange with open false; Cancel never fires onConfirm.
+  - id: cancel-paths
+    rule: Cancel and Escape fire onCancel and then onOpenChange with open false.
+  - id: no-dismiss-outside
+    rule: A press outside the dialog does nothing.
+  - id: loading-blocks
+    rule: While loading neither Cancel, Escape nor the confirm button fires any event; the confirm button is busy.
+  - id: focus-restored
+    rule: After closing, focus returns to the element that opened the dialog.
+  - id: two-actions
+    rule: The footer has exactly Cancel first and the confirming action last; no close button.
+    verifiedBy: review
+
+mustNot:
+  - Close on a press outside or offer a close button besides Cancel.
+  - Focus the confirming action on open.
+  - Label the confirming action OK, Yes or Confirm; it names the consequence.
+  - Add a third action to the footer (that is a Dialog, OVL-07).
+  - Close an open controlled dialog without onOpenChange, or fire onConfirm while loading.
+
+fixture:
+  description: >
+    A button that opens the dialog and an element of the page under it. Title "Delete project?", description "The
+    project will be deleted.", confirmLabel "Delete project". Closing waits 1000 ms for the exit transition.
+  parts:
+    opener: “Delete…” button on the page.
+    page: Page element under the dialog.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "Dialog (OVL-07) variant alert, role alertdialog; two Buttons (ACT-01)" }
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: ".alert(title, isPresented:) { Button(role: .cancel) + Button(role: .destructive) } message:" }
+    unsupportedProps: [children]
+    notes: "The system alert orders and styles the buttons; intent danger = Button(role: .destructive)."
+  compose:
+    implementation:
+      - { library: Compose Material 3, api: "AlertDialog(title, text, dismissButton = Cancel, confirmButton) with onDismissRequest only from Back" }
+  react-native:
+    notes: Dialog (OVL-07) on a Modal with role alertdialog; not the system Alert.alert, which cannot carry custom content or loading.
+  figma:
+    componentSetName: AlertDialog
+    textProps: [title, description, confirmLabel, cancelLabel]
+    unsupportedProps: [open, defaultOpen, children, loading]
+
+conformance:
+  - id: open-focus-cancel
+    title: An open AlertDialog is a named modal alert dialog with focus on Cancel.
+    covers: [alert-dialog-named, focus-on-cancel]
+    given: { title: Delete project?, description: The project will be deleted., confirmLabel: Delete project, open: true }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: role, value: alertDialog }
+      - { expect: accessibleName, value: Delete project? }
+      - { expect: attribute, name: modal, value: true }
+      - { expect: focused, target: cancel }
+      - { expect: accessibleName, target: confirm, value: Delete project }
+
+  - id: confirm
+    title: The confirming action fires onConfirm and requests closing.
+    covers: [confirm-fires]
+    given: { title: Delete project?, description: The project will be deleted., confirmLabel: Delete project, open: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: confirm }
+      - { expect: event, name: onConfirm, times: 1 }
+      - { expect: event, name: onCancel, times: 0 }
+      - { expect: event, name: onOpenChange, times: 1, with: { open: false } }
+
+  - id: cancel
+    title: Cancel fires onCancel, never onConfirm.
+    covers: [cancel-paths, confirm-fires]
+    given: { title: Delete project?, description: The project will be deleted., confirmLabel: Delete project, open: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: cancel }
+      - { expect: event, name: onCancel, times: 1 }
+      - { expect: event, name: onConfirm, times: 0 }
+      - { expect: event, name: onOpenChange, times: 1, with: { open: false } }
+
+  - id: escape-cancels
+    title: Escape cancels.
+    covers: [cancel-paths]
+    given: { title: Delete project?, description: The project will be deleted., confirmLabel: Delete project, open: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: keyDown, key: Escape }
+      - { expect: event, name: onCancel, times: 1 }
+      - { expect: event, name: onOpenChange, times: 1, with: { open: false } }
+
+  - id: outside-ignored
+    title: A press outside the dialog does nothing.
+    covers: [no-dismiss-outside]
+    given: { title: Delete project?, description: The project will be deleted., confirmLabel: Delete project, open: true }
+    platforms: { exclude: [figma, swiftui], reason: "The system alert has no outside to press." }
+    steps:
+      - { do: render }
+      - { do: press, target: page }
+      - { expect: event, name: onOpenChange, times: 0 }
+      - { expect: event, name: onCancel, times: 0 }
+
+  - id: loading
+    title: While loading Cancel is disabled, the confirm button is busy and Escape does nothing.
+    covers: [loading-blocks]
+    given: { title: Delete project?, description: The project will be deleted., confirmLabel: Delete project, open: true, loading: true }
+    platforms: { exclude: [figma, swiftui], reason: "The system alert has no loading state." }
+    steps:
+      - { do: render }
+      - { expect: attribute, target: cancel, name: disabled, value: true }
+      - { expect: attribute, target: confirm, name: busy, value: true }
+      - { do: keyDown, key: Escape }
+      - { do: press, target: confirm }
+      - { expect: event, name: onCancel, times: 0 }
+      - { expect: event, name: onConfirm, times: 0 }
+      - { expect: event, name: onOpenChange, times: 0 }
+
+  - id: focus-restored
+    title: After closing focus returns to the opener.
+    covers: [focus-restored]
+    given: { title: Delete project?, description: The project will be deleted., confirmLabel: Delete project, open: false }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: opener }
+      - { do: setProps, props: { open: true } }
+      - { do: press, target: cancel }
+      - { do: setProps, props: { open: false } }
+      - { do: wait, ms: 1000 }
+      - { expect: focused, target: opener }
+
+  - id: tokens
+    title: The confirming action takes the intent's solid colors (applies to Figma too).
+    given: { title: Delete project?, description: The project will be deleted., confirmLabel: Delete project, open: true, intent: danger }
+    steps:
+      - { do: render }
+      - { expect: style, target: confirm, property: background, value: "{color.intent.danger.solid.bg}" }

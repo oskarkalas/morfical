@@ -116,7 +116,7 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | ACT-04 | ToggleButton | Button with an on/off state | ACT-01, BHV-02, PRI-15 | 1 | ◐ |
 | ACT-05 | ToggleGroup | Group of toggle buttons (single/multi) | ACT-04, BHV-07, BHV-09 | 1 | ◐ |
 | ACT-06 | SplitButton | Main action + menu of alternatives | ACT-01, OVL-04 | 2 | ☐ |
-| ACT-07 | MenuButton | Button that opens a menu | ACT-01, OVL-04 | 1 | ☐ |
+| ACT-07 | MenuButton | Button that opens a menu | ACT-01, OVL-04 | 1 | ◐ |
 | ACT-08 | FAB | Floating action button (+ expandable variant) | ACT-01 | 2 | ☐ |
 | ACT-09 | CloseButton | Standardized close button | ACT-02 | MVP | ☑ |
 | ACT-10 | CopyButton | Copies a value with confirmation | ACT-02, BHV-22, OVL-02 | 1 | ◐ |
@@ -209,7 +209,7 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | NAV-03 | NavigationRail | Narrow side rail with icons (tablet/desktop) | NAV-10, OVL-02 | 2 | ☐ |
 | NAV-04 | BottomNav / TabBar | Bottom navigation (mobile) | NAV-10, DAT-03 | 1 | ☐ |
 | NAV-05 | Tabs | Tabs (line/enclosed/pill), lazy panels (overflow via BHV-20 in phase 2) | BHV-07, BHV-09, PRI-12 | MVP | ☑ |
-| NAV-06 | Breadcrumbs | Breadcrumbs with collapsing | TYP-05, OVL-04 | 1 | ☐ |
+| NAV-06 | Breadcrumbs | Breadcrumbs with collapsing | TYP-05, OVL-04, ACT-02, PRI-15 | 1 | ◐ |
 | NAV-07 | Pagination | Pagination (numbers, prev/next, page size) | ACT-01, SEL-05 | 1 | ◐ |
 | NAV-08 | Stepper | Process steps (horizontal/vertical, step state) | PRI-15, TYP-01, PRI-14 | 1 | ◐ |
 | NAV-09 | Wizard | Multi-step form with navigation and step validation | NAV-08, FRM-01, ACT-01 | 2 | ☐ |
@@ -232,12 +232,12 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | OVL-01 | Popover | Floating panel anchored to an element | BHV-04, BHV-05, BHV-06, BHV-10, PRI-10, FND-01, FND-03, FND-05, FND-07, FND-09 | MVP | ☑ |
 | OVL-02 | Tooltip | Short description on hover/focus, delay | BHV-01, BHV-04, BHV-05, BHV-10, FND-01, FND-02, FND-03, FND-05, FND-07, FND-09 | MVP | ☑ |
 | OVL-03 | HoverCard | Content preview on hover (profile, link) | OVL-01 | 2 | ☐ |
-| OVL-04 | Menu / DropdownMenu | Action menu: items, groups, checkbox/radio items, submenu | OVL-01, BHV-07, BHV-08 | 1 | ☐ |
+| OVL-04 | Menu / DropdownMenu | Action menu: items, groups, checkbox/radio items, submenu | OVL-01, PRI-07, PRI-15, BHV-07, BHV-08, BHV-09 | 1 | ◐ |
 | OVL-05 | ContextMenu | Right-click / long-press menu | OVL-04 | 2 | ☐ |
 | OVL-06 | Overlay / Backdrop | Background dimming (scrim) | BHV-10, FND-01, FND-08, FND-09 | MVP | ☑ |
 | OVL-07 | Dialog / Modal | Modal window: header, body, footer, sizes | OVL-06, BHV-03, BHV-05, BHV-06, BHV-10, BHV-11, ACT-09, PRI-10, TYP-01, TYP-02, FND-01, FND-03, FND-04, FND-05, FND-07, FND-09 | MVP | ☑ |
-| OVL-08 | AlertDialog | Confirmation dialog with a required choice | OVL-07, ACT-01 | 1 | ☐ |
-| OVL-09 | Drawer / Sheet | Panel sliding in from an edge | OVL-07, PRI-17 | 1 | ☐ |
+| OVL-08 | AlertDialog | Confirmation dialog with a required choice | OVL-07, ACT-01 | 1 | ◐ |
+| OVL-09 | Drawer / Sheet | Panel sliding in from an edge | OVL-06, PRI-17, BHV-06, BHV-11, ACT-09 | 1 | ◐ |
 | OVL-10 | BottomSheet | Bottom sheet with detents and gestures (mobile) | OVL-09, BHV-24 | 2 | ☐ |
 | OVL-11 | Lightbox | Fullscreen media preview with navigation | OVL-07, PRI-16 | 2 | ☐ |
 | OVL-12 | Tour / Spotlight | Product tour with step-by-step highlighting | OVL-01, OVL-06, NAV-08 | 3 | ☐ |
@@ -250,7 +250,7 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 |---|---|---|---|---|---|
 | FBK-01 | Alert / Callout | Inline message (info/success/warning/danger), action, dismiss | PRI-10, PRI-15, ACT-09, TYP-01, FND-01, FND-02, FND-03, FND-05, FND-06 | MVP | ☑ |
 | FBK-02 | Banner | Page-wide announcement bar | FBK-01 | 1 | ◐ |
-| FBK-03 | Toast | Temporary notification, queue, position, action, pause on hover | BHV-03, BHV-12, BHV-10, ACT-09 | 1 | ☐ |
+| FBK-03 | Toast | Temporary notification, queue, position, action, pause on hover | BHV-03, BHV-12, BHV-10, ACT-09 | 1 | ◐ |
 | FBK-04 | Snackbar | Mobile toast variant with a single action | FBK-03 | 2 | ☐ |
 | FBK-05 | ProgressBar | Linear progress (determinate/indeterminate) | FND-01 | 1 | ◐ |
 | FBK-06 | ProgressCircle | Circular progress with value | FND-01 | 2 | ☐ |
@@ -402,8 +402,8 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | SYS-02 | LocaleProvider | Language, formats, text direction | BHV-14 | 1 | ☑ |
 | SYS-03 | ErrorBoundary | Error capture with fallback UI | FBK-12 | 1 | ☑ |
 | SYS-04 | SuspenseFallback | Unified loading state for async content | FBK-09, FBK-08 | 2 | ☐ |
-| SYS-05 | ToastProvider | Toast queue and region | FBK-03 | 1 | ☐ |
-| SYS-06 | OverlayProvider | Layer management, z-index, stack dismiss | BHV-03, BHV-05, FND-10 | 1 | ☐ |
+| SYS-05 | ToastProvider | Toast queue and region | FBK-03 | 1 | ◐ |
+| SYS-06 | OverlayProvider | Layer management, z-index, stack dismiss | BHV-03, BHV-05, FND-10 | 1 | ◐ |
 | SYS-08 | DensityProvider | Density switch for a subtree | FND-14 | 2 | ☐ |
 
 SYS-07 IconProvider was removed (2026-12-14): a project plugs in its own icon artwork through the `iconArtwork` adapter

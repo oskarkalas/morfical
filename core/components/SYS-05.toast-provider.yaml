@@ -1,0 +1,203 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: SYS-05
+name: ToastProvider
+kind: provider
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Region for the toasts of a subtree, placed at an edge of the window, stacking them and queueing the ones beyond the visible limit.
+description: >
+  At the app root. Every Toast (FBK-03) rendered inside its subtree appears in the provider's region instead of on
+  its own: the region sits in the toast layer at the chosen placement, stacks the toasts with the newest nearest the
+  edge, shows at most maxVisible of them and queues the rest, which appear (and are announced, and start their timer)
+  when a visible one closes. Hovering the region or focus inside pauses every toast in it. The region is a landmark
+  named "Notifications", so people can find the toasts' actions after they were announced. The app keeps rendering
+  Toasts declaratively; a project may add its own toast() helper on top.
+rationale: >
+  Several toasts at once must not pile up over the content or disappear before anyone could read them. One region
+  per app gives them a predictable place, a reachable landmark and a queue.
+
+dependsOn:
+  - FBK-03   # Toast
+  - BHV-03   # Portal – toast layer
+  - FND-03   # Spacing
+  - FND-04   # Sizing – size.toast.width
+  - FND-10   # Z-index – layer.toast
+
+anatomy:
+  root:
+    role: container
+    description: The region in the toast layer at the placement edge, holding the visible toasts in a column.
+    change: fixed
+    rationale: The region is the landmark toasts are found in.
+  content:
+    parent: none
+    role: slot
+    description: The app subtree (children), rendered in place. No visual of its own.
+
+props:
+  children:
+    type: node
+    required: true
+  label:
+    type: string
+    default: Notifications
+    description: Accessible name of the region (localized by the app).
+  placement:
+    type: enum
+    values: [top, topStart, topEnd, bottom, bottomStart, bottomEnd]
+    default: bottomEnd
+    description: Edge and corner of the window; start and end are logical.
+  maxVisible:
+    type: integer
+    default: 3
+    description: Most toasts shown at once; the rest wait in order.
+
+variants:
+  axes: [placement]
+
+states:
+  paused:
+    from: SYS-05
+    priority: 10
+    description: The pointer is over the region or focus is inside, every toast in it is paused.
+
+behaviors:
+  - id: BHV-03
+    config: { layer: toast }
+
+visual:
+  base:
+    root:
+      direction: vertical
+      align: stretch
+      gap: "{space.stack.sm}"
+      paddingX: "{space.inset.md}"
+      paddingY: "{space.inset.md}"
+      maxWidth: "{size.toast.width}"
+      width: fill
+
+a11y:
+  role: region
+  accessibleName:
+    required: false   # label defaults to the localized "Notifications", like Pagination
+    sources: [label]
+  focus:
+    focusable: false
+  notes: >
+    The region is a landmark named by label while it holds toasts. Toasts are announced one by one as they become
+    visible (a queued toast is announced when it appears, not when it was rendered). The region never takes focus by
+    itself; a hotkey to jump into it comes with Hotkeys (BHV-15, phase 2).
+
+invariants:
+  - id: region-landmark
+    rule: Toasts of the subtree appear in one region, a landmark named by label.
+  - id: queue
+    rule: At most maxVisible toasts are shown; the rest wait in order and appear, announced, when a visible one closes.
+    rationale: A pile of toasts hides the content and nobody can read them in time.
+  - id: pause-all
+    rule: While the pointer is over the region or focus is inside it, no toast in it closes by itself.
+  - id: placement
+    rule: The region sits at the placement edge of the window and stays inside the viewport.
+  - id: newest-nearest-edge
+    rule: The newest visible toast is nearest the placement edge.
+    verifiedBy: review
+
+mustNot:
+  - Show more than maxVisible toasts or drop queued toasts.
+  - Start the timer or announce a queued toast before it is visible.
+  - Move focus into the region when a toast appears.
+  - Render a second region for nested providers; a nested provider uses the outer region.
+
+fixture:
+  description: >
+    Inside the provider four Toasts rendered in order, First, Second, Third and Fourth, duration short (4000 ms in
+    every seed); the scene removes a toast when it requests closing. A small element in the middle of the page.
+    Closing waits 1000 ms.
+  parts:
+    toasts: The four toasts.
+    toastFirst: Toast “First”.
+    toastFourth: Toast “Fourth”.
+    closeFirst: Close button of the toast First.
+    pageCenter: Small element in the middle of the page.
+
+platforms:
+  react:
+    notes: A context the Toast (FBK-03) finds; the region is a section aria-label in the toast layer (Portal); the queue lives in the provider.
+  angular:
+    notes: A provider service with the queue and a region component in the toast layer; Toasts register through DI.
+  react-native:
+    notes: An absolutely positioned View above the app (not a Modal); no landmark on mobile, toasts carry their names.
+  swiftui:
+    notes: A ViewModifier on the root with an .overlay(alignment:) holding the region.
+  compose:
+    notes: A CompositionLocal with the queue and a Box overlay at the root.
+  figma:
+    notes: Has no component; a frame with stacked Toast instances in the placement corner.
+
+conformance:
+  - id: region
+    title: Toasts appear in one region named Notifications.
+    covers: [region-landmark]
+    given: { children: toasts }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: role, value: region }
+      - { expect: accessibleName, value: Notifications }
+      - { expect: present, target: toastFirst, value: true }
+
+  - id: queue
+    title: With maxVisible 3 the fourth toast waits and appears, announced, after one closes.
+    covers: [queue]
+    given: { children: toasts, maxVisible: 3 }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: present, target: toastFourth, value: false }
+      - { do: press, target: closeFirst }
+      - { do: wait, ms: 1000 }
+      - { expect: present, target: toastFirst, value: false }
+      - { expect: present, target: toastFourth, value: true }
+      - { expect: announced, text: Fourth, politeness: polite }
+
+  - id: pause-all
+    title: Hovering the region keeps every toast open.
+    covers: [pause-all]
+    given: { children: toasts }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: hover, target: root }
+      - { expect: state, name: paused, active: true }
+      - { do: wait, ms: 4500 }
+      - { expect: present, target: toastFirst, value: true }
+
+  - id: placement-bottom-end
+    title: bottomEnd places the region below and after the middle of the page.
+    covers: [placement]
+    given: { children: toasts, placement: bottomEnd }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: geometry, target: root, relation: below, of: pageCenter }
+      - { expect: geometry, target: root, relation: after, of: pageCenter }
+      - { expect: geometry, target: root, relation: inside, of: viewport }
+
+  - id: placement-top-start
+    title: topStart places the region above and before the middle of the page.
+    covers: [placement]
+    given: { children: toasts, placement: topStart }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: geometry, target: root, relation: above, of: pageCenter }
+      - { expect: geometry, target: root, relation: before, of: pageCenter }
+
+  - id: tokens
+    title: Toasts are stacked with the small stack gap (applies to Figma too).
+    given: { children: toasts }
+    steps:
+      - { do: render }
+      - { expect: style, property: gap, value: "{space.stack.sm}" }
