@@ -51,7 +51,7 @@ Work in the dependency order printed by `check .` (layers), so dependencies alre
    read with `getComputedStyle` (`--mf-motion-hold-<timeout>`), never milliseconds in the code. Behaviors take element getters and read them after render. A `list` prop is a
    `readonly` array in the contract (`selectedKeys`, `value`, `pageSizeOptions`), never a joined string. Repeated items
    (tabs, options, group items, steps) are the project's elements with a fixed attribute selector (`[mfTab]`,
-   `[mfOption]`, `li[mfStep]`), registered in a module-level `WeakMap` and found in the projected DOM. ErrorBoundary
+   `[mfOption]`, `li[mfStep]`, `[mfMenuItem]`, `[mfBreadcrumb]`), registered in a module-level `WeakMap` and found in the projected DOM. ErrorBoundary
    guards an `<ng-template mfGuarded>` it renders itself (projected content renders outside its control). A fixture that
    needs another Morphical component creates it by class (`NgComponentOutlet`, `createComponent`), not by selector. Accessibility follows the manifest's roles and states translated by
    `morphical/platforms/angular.yaml` (ARIA).
@@ -81,7 +81,8 @@ See the platform document. Most common: signal inputs are not set in the constru
 effect run); projected content cannot be cloned with extra props, so attributes go onto the projected element after
 render; a component member must not share a name with a contract input or output (SkipLink's `skip`); a `computed` that
 `ownValues()` reads must not read `contract()` (a cycle); the test builder shares one page across files
-(`isolate: false`), so a behavior must leave no listener, layer or timer behind on destroy.
+(`isolate: false`), so a behavior must leave no listener, layer or timer behind on destroy. Destroying a component removes only its host: a node it moved elsewhere (into a portal
+region or a shared layer container) must be removed by the component itself.
 
 Count props (Grid `columns`, Truncate `lines`) have no visual property: pass them to the component's own CSS as an
 inline custom property.

@@ -137,7 +137,10 @@ the logic. It is LLM output with a header and hash.
   `Enter an email address`).
 - **Portal (BHV-03, `Portal`):** a `data-mf-layer` container at the end of `body` with the z-index of its layer token (`--mf-layer-*`, FND-10:
   dropdown < sticky < overlay < modal < popover < toast < tooltip; Popover uses `popover`, so it shows above a Dialog). It takes over `data-theme`, `data-brand`, `dir` and `lang` from the nearest
-  ancestor of the place where the portal stands (a hidden marker element) and follows their changes.
+  ancestor of the place where the portal stands (a hidden marker element) and follows their changes. Inside an
+  OverlayProvider (SYS-06, `OverlayHostContext`) the container goes into the provider's layer host (its last child)
+  instead of `body`, and waits for the host on the first render. A modal layer makes inert every sibling on the way from
+  its layer container up to `body` that is not a layer container, so it also works with the host inside the page.
 - **Positioning (BHV-04, `usePositioning`):** its own computation with `position: fixed`: side and alignment (start/end logically by text direction),
   offset from `--mf-space-inline-<offset>`, flip to the opposite side, shift into the viewport with padding
   `--mf-space-inset-<collisionPadding>` (always overlapping the anchor), anchor width, arrow centered on the anchor away from rounded corners.
@@ -146,7 +149,8 @@ the logic. It is LLM output with a header and hash.
 - **Dismissable layer (BHV-05, `useDismissableLayer`):** a shared layer stack. Escape and a press outside close only the top layer,
   a press into a lower layer closes the layers above it, a press on the trigger does not close the layer (the trigger toggles it itself), `pointerdown` decides.
 - **Focus scope (BHV-06, `useFocusScope`):** initial focus (`initialFocus`, `[data-autofocus]`, the first focusable, otherwise the container),
-  trapping with Tab and `focusin` (only the top scope), focus return. The return runs in a microtask after commit: after the mutation phase, React
+  trapping with Tab and `focusin` (only the top scope; focus in a layer container opened later, a Popover from a
+  Dialog, is not pulled back), focus return. The return runs in a microtask after commit: after the mutation phase, React
   returns focus to the element that had it at the start of the commit, and would overwrite focus moved in a layout effect cleanup.
 - **Scroll lock (BHV-11, `useScrollLock`):** counted locks on `html` with scrollbar width compensation.
 - **Overlays:** Popover (non-modal, Tab from the end of the panel goes to the element after the trigger and closes the panel), Dialog (modal: trapped focus,
@@ -183,6 +187,17 @@ the logic. It is LLM output with a header and hash.
   control is a `role="group"` drop zone (drag events with `Files` in `dataTransfer.types`; a drop is always prevented,
   so the browser never opens the file) with a Button that clicks a hidden `input type="file"`, or calls the
   `filePicker` adapter when one is plugged in.
+- **Menus and notifications (D7):** Menu is a Popover with `role="menu"` (Popover takes `panelProps` for the id and
+  `aria-labelledby` of the trigger). Items are `MenuItem`, `MenuSection` and `MenuSeparator` elements; the list is
+  mounted fresh on every opening, so roving focus starts on the first item (or the last after ArrowUp). Menu wires its
+  trigger itself: a plain element gets the attributes and `onClick`, a Button or IconButton gets them through
+  `buttonProps` and toggles through `onPress` (MenuButton, the Breadcrumbs overflow). Link and CloseButton pass
+  `data-fixture`, Dialog takes `rootProps` (AlertDialog's data attributes) and exports `useInertOutside` (Drawer).
+  Toast renders into the region of the nearest ToastProvider through `createPortal` (`ToastRegionContext` in
+  `Toast.tsx`), otherwise alone in the toast layer. React events bubble through the React tree, not the DOM, so the
+  region does not see pointer or focus events of the toasts portaled into it: it listens on its DOM element
+  (`pointerenter`, `focusin`). The queue is the registration order of open toasts; only the first `maxVisible` mount,
+  announce and run their timer (remaining dwell time from `--mf-motion-dwell-<duration>`, kept across pauses).
 - **Icons:** abstract name → lucide through a map in `Icon.tsx` (`close` → X, `alertCircle` → CircleExclamationPoint,
   `alertTriangle`, `checkCircle`), others PascalCase.
 - **Fill in a scenario:** a `width` or `height` `fill` check compares with an absolutely positioned probe, which sizes against the
@@ -225,6 +240,7 @@ The component still sees an uncanceled `click` on the link.
 | `resize` | viewport narrow 360, medium 768, wide 1280 px (height 800), back to wide after the test |
 | `scroll` | page scroll: `intoView` to the center, `outOfView` past the target, `nearTop`/`nearBottom`/`nearStart`/`nearEnd` to the edge with an 8 px margin |
 | `drop` | `dragenter`, `dragover` and `drop` on the target with a `DataTransfer` carrying the named test files |
+| `unmount` | the component leaves the tree (`unmountComponent`), the scene stays; overlays and layers must disappear with it |
 | `chooseFiles` | a real click on the target; for its duration the harness replaces `HTMLInputElement.prototype.click` and `showPicker`, so a file input opened by the target gets the named test files and fires `input` and `change` instead of the system dialog (the test fails when the target opens no file input) |
 
 | Expectation | Verification |

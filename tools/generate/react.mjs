@@ -399,6 +399,7 @@ export function stepCode(spec, st, platform = PLATFORM()) {
       case 'setProps': return `await h.setProps(${JSON.stringify(st.props)});`;
       case 'wait': return `await h.wait(${st.ms});`;
       case 'resize': return `await h.resize(${JSON.stringify(st.width)});`;
+      case 'unmount': return `await h.unmountComponent();`;
       case 'scroll': return `await h.scroll(${T}, ${JSON.stringify(st.to)});`;
       case 'drop': return `await h.drop(${T}, ${JSON.stringify(st.files)});`;
       case 'chooseFiles': return `await h.chooseFiles(${T}, ${JSON.stringify(st.files)});`;

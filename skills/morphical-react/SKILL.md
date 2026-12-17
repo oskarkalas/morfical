@@ -62,5 +62,9 @@ composing component imports the composed one before its own generated CSS, so it
 Fields need no code for Form validation: FormField reads the constraints from the field element. A file picker
 opens through a hidden file input's `click()`, which the harness intercepts for `chooseFiles`.
 
+Content portaled into another component's element (toasts in a ToastProvider region) bubbles React events to its own
+component, not to the element it is rendered in: listen on that DOM element. Portals go into the OverlayProvider host
+when there is one.
+
 Count props (Grid `columns`, Truncate `lines`) have no visual property: pass them to the component's own CSS as an
 inline custom property.

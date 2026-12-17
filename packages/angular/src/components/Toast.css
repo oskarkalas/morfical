@@ -1,0 +1,31 @@
+/* @morphical-generated FBK-03 Toast 0.1.0 inputs:5c89209642aa9514 output:732295d0c56769b5 */
+/* Alone (directly in its toast layer container) the toast is fixed at the bottom end of the window; in a ToastProvider
+   the region places it. Enters and exits with a fade and a short slide (BHV-10 curves). */
+@layer mf-base {
+  [data-mf-layer] > .mf-Toast {
+    position: fixed;
+    inset-block-end: var(--mf-space-inset-md);
+    inset-inline-end: var(--mf-space-inset-md);
+  }
+  .mf-Toast {
+    outline: none;
+    transition-property: opacity, translate;
+  }
+  .mf-Toast .mf-Toast__action {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+}
+@layer mf-variants {
+  .mf-Toast[data-shown="true"] {
+    transition-timing-function: var(--mf-motion-easing-enter);
+  }
+  .mf-Toast[data-shown="false"] {
+    opacity: 0;
+    translate: 0 var(--mf-motion-distance-sm);
+    transition-timing-function: var(--mf-motion-easing-exit);
+  }
+  .mf-Toast[data-reduced] {
+    transition: none;
+  }
+}

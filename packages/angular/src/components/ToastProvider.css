@@ -1,0 +1,31 @@
+/* @morphical-generated SYS-05 ToastProvider 0.1.0 inputs:1f118e515b49f897 output:50fd2d52a91c7121 */
+/* The region is fixed at the placement edge of the window (start and end are logical) and never larger than the window;
+   the newest toast is last in the region, so a top placement reverses the column to keep it nearest the edge. */
+@layer mf-base {
+  .mf-ToastProvider {
+    position: fixed;
+    max-block-size: 100%;
+    overflow: auto;
+  }
+  .mf-ToastProvider[data-empty] {
+    pointer-events: none;
+    padding: 0;
+  }
+  .mf-ToastProvider[data-placement^="top"] {
+    inset-block-start: 0;
+    flex-direction: column-reverse;
+  }
+  .mf-ToastProvider[data-placement^="bottom"] {
+    inset-block-end: 0;
+  }
+  .mf-ToastProvider:is([data-placement="top"], [data-placement="bottom"]) {
+    inset-inline: 0;
+    margin-inline: auto;
+  }
+  .mf-ToastProvider[data-placement$="Start"] {
+    inset-inline-start: 0;
+  }
+  .mf-ToastProvider[data-placement$="End"] {
+    inset-inline-end: 0;
+  }
+}

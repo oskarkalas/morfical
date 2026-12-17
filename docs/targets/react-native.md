@@ -5,7 +5,7 @@ code base for iOS and Android, so React Native is its own platform with its own 
 native one of the device (VoiceOver, TalkBack), not ARIA in a browser. The shared generator contract, input hash,
 platform profiles and conformance results are in [targets.md](../targets.md).
 
-Status: 89 components (34 MVP plus phase 1 up to session D6), 310 scenarios full, 20 partial, 6 N/A and 152 untestable in Node, 0 debt. The MVP had all 34 components, with the behaviors BHV-02 controllable state, BHV-04 positioning, BHV-05 dismissable
+Status: 97 components (34 MVP plus phase 1 up to session D7), 346 scenarios full, 26 partial, 6 N/A and 175 untestable in Node, 0 debt. The MVP had all 34 components, with the behaviors BHV-02 controllable state, BHV-04 positioning, BHV-05 dismissable
 layer, BHV-09 collection selection and BHV-10 presence. 113 scenarios run (10 of them partly, where a step is
 untestable or a state is N/A), 53 are untestable in Node: keyboard, focus, typing and layout need a device runner.
 
@@ -168,6 +168,25 @@ screen reader as the trigger's `accessibilityHint`, except in IconButton, whose 
 gives IconButton its own root tokens and report through an internal `mfRoot` callback. Alert is a live region on
 Android (`accessibilityLiveRegion`); iOS has none, so it announces the message with `AccessibilityInfo`.
 
+**D7.** Panels that must not block the page cannot be Modals. `behaviors/portal.tsx` (BHV-03) is the overlay host:
+OverlayProvider (SYS-06) renders a View filling the provider above the app subtree, with one box-none container per
+layer in the order of the layer tokens, and `<Portal layer>` hands its content to that host (the theme and the locale of
+the portal's place are provided again around it). A nested provider uses the outer host. Without a provider the content
+renders in place, absolutely positioned by the component. Modal layers (Dialog, AlertDialog, a modal Drawer, Popover,
+Menu, Select) stay Modals: the system stacks them, the back button closes the topmost, and a touch on a lower layer lands
+on the upper layer's backdrop first. A non-modal layer takes the Android back button through `useBackDismiss`
+(`BackHandler`, last listener first, so one stack for the app). Menu (OVL-04) is a Popover-style Modal panel with the
+`menu` role; its items are the exported markers `MenuItem`, `MenuSection` and `MenuSeparator` (collected like `Option`),
+`menuitem` elements carrying `aria-checked` in the selection modes. MenuButton (ACT-07) draws Button's tokens under its own
+identity so the trigger can carry `aria-expanded`. Breadcrumbs (NAV-06) items are `BreadcrumbItem` markers; the current page
+carries selected, the collapsed items become link items of a Menu behind an ellipsis IconButton. AlertDialog (OVL-08) is
+Dialog's alert variant with Cancel and the confirming Button in the footer; the back button cancels unless loading. Drawer
+(OVL-09) is a Modal with the Overlay when modal and a Portal panel in the overlay layer when not. Toast (FBK-03) renders
+through the Portal into the toast layer at the bottom end, or hands its content to a ToastProvider (SYS-05), whose region
+(also in the toast layer) shows the first `maxVisible` toasts in render order and queues the rest; a queued toast neither
+announces nor starts its timer. Toasts announce through the LiveAnnouncer, pause on pointer hover (not touch), on focus
+of their controls, while the region is hovered and while the app is in the background (`AppState`).
+
 The harness models the covering Modal: `press` on an element outside the top open Modal presses its `mfBackdrop`
 instead, or nothing when it has none.
 
@@ -195,7 +214,7 @@ Testing Library helpers (`getRole`, `computeAccessibleName`, `computeAria*`, `is
 | `setProps`, `unmount` | `rerender` |
 | `chooseFiles` | the mount plugs in a test `filePicker` adapter for the component; the step sets the named test files (`{ uri, name, size, type }`) it returns once, then presses the target |
 | `drop` | N/A: React Native has no drop of files from the operating system (`fileDrop` unsupported) |
-| `wait` | real timers inside `act` |
+| `wait` | real timers inside `act`; a test may run 30 s (`jest.setTimeout` in the harness), since a toast's dwell plus its exit is over Jest's default 5 s |
 | `focus`, `blur`, `tab`, `keyDown`, `type` | untestable: no focus model, Tab order or key events in the test renderer |
 | `resize`, `scroll` | untestable: no layout engine (Dimensions is mocked) |
 

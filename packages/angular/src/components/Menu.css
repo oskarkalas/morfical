@@ -1,0 +1,30 @@
+/* @morphical-generated OVL-04 Menu 0.1.0 inputs:47f767e88f170d05 output:b1728952e691c7ff */
+/* The menu's own padding over the Popover panel's; the check slot keeps the indicator's space in a selection mode. */
+@layer mf-base {
+  .mf-Popover.mf-Menu {
+    padding-inline: var(--mf-space-1);
+    padding-block: var(--mf-space-1);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .mf-Menu .mf-Menu__item {
+    cursor: default;
+    outline: none;
+    text-decoration: none;
+    user-select: none;
+    flex-shrink: 0;
+  }
+  .mf-Menu .mf-Menu__checkSlot {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+  .mf-Menu[data-size="sm"] .mf-Menu__checkSlot {
+    inline-size: var(--mf-size-icon-sm);
+  }
+  .mf-Menu[data-size="md"] .mf-Menu__checkSlot {
+    inline-size: var(--mf-size-icon-md);
+  }
+  .mf-Menu[data-size="lg"] .mf-Menu__checkSlot {
+    inline-size: var(--mf-size-icon-lg);
+  }
+}

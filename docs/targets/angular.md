@@ -4,7 +4,7 @@ Reference target for Angular 22 (profile `core/platforms/angular.yaml`). Angular
 platform of its own: the DOM contract, the token and component CSS and the WAI-ARIA semantics are the same as
 [React](react.md). The shared generator contract, input hash, platform profiles and conformance results are in
 [targets.md](../targets.md). The MVP is complete on Angular: all 34 MVP components plus the first phase 1 components
-(89 components after session D6, 492 scenarios, all full, no debt; Status table in [targets.md](../targets.md#status)).
+(97 components after session D7, 557 scenarios, all full, no debt; Status table in [targets.md](../targets.md#status)).
 
 ## Stack
 
@@ -169,6 +169,9 @@ scenarios do not observe (selector, host attributes) against the idioms the cont
     after the directive is created) the element moves into a `div[data-mf-layer]` container at the end of body
     (`z-index: var(--mf-layer-<layer>)`) that copies `data-theme`, `data-brand`, `dir` and `lang` from where it was
     rendered and tracks them; the container is removed with the directive. Bindings and listeners stay with the node.
+    Inside an OverlayProvider (SYS-06) the element goes into the provider's container for its layer instead (the provider
+    registers its host with `provideLayerHost`; the portal finds it by DOM ancestry from where the element was rendered)
+    and is removed itself on destroy, since the container is shared.
   - **Positioning (BHV-04)**, `behaviors/positioning.ts`: `positioning(options, anchor, floating, arrow?)`, the React
     algorithm in an `afterRenderEffect` with `onCleanup` (scroll, resize, ResizeObserver).
   - **DismissableLayer (BHV-05)**, `behaviors/dismissableLayer.ts`: `dismissableLayer(options, el, trigger?)`, one
@@ -329,6 +332,37 @@ scenarios do not observe (selector, host attributes) against the idioms the cont
   announcement. Icon has `upload` and `file`.
 - **Alert (FBK-01):** a live region gets its content a frame after it is mounted (`requestAnimationFrame` after the first
   render), so the insertion is announced; with live off the content is there from the start.
+- **Menu (OVL-04), MenuButton (ACT-07):** the menu logic and panel are the internal component `mf-menu-part`
+  (`MfMenuPart` in `Menu.ts`, a fixed selector), used by Menu, MenuButton and Breadcrumbs: the trigger is an element of
+  the using component (Menu: its first projected child, MenuButton: its own Button markup with chevronDown, Breadcrumbs:
+  the overflow IconButton), which gets the click and ArrowDown / ArrowUp listeners, aria-haspopup, aria-expanded and
+  aria-controls. Items are the project's elements with fixed selectors `[mfMenuItem]` (key; `disabled`, `textValue`,
+  `icon`), `[mfMenuSection]` (`heading`, a group named by it) and `[mfMenuSeparator]` (Divider's markup), found in the
+  content like Tabs. The content sits in a holder that is taken out of the document after the first render, so closed menu
+  items are not in the tree; the list moves into the panel (`mf-Popover mf-Menu`, role menu, the popover layer) while it is
+  mounted. Another component's element can act as a menu item through `registerMenuItem` (`MenuItemLike`). Menu's own CSS
+  restores the menu padding over the Popover panel's and keeps the check indicator's space in a selection mode.
+- **Breadcrumbs (NAV-06):** items are `[mfBreadcrumb]` elements (key, `href` as an input, so the current page renders
+  without it), each moved into its own list item followed by the chevron separator (mirrored with `:dir(rtl)`). The item's
+  host bindings follow its place: an ancestor is Link's markup (tone inherit, Enter only through `hostKeys`), the last item
+  the current page (`aria-current="page"`), a collapsed item a link item of the overflow menu (it registers as a menu item).
+  Collapsed items move into the menu part's content, so they are out of the document while the menu is closed. Icon has
+  `ellipsis`.
+- **AlertDialog (OVL-08), Drawer (OVL-09):** both draw Dialog's markup and behaviors themselves (inert page, focus scope,
+  scroll lock). AlertDialog: `mf-Dialog mf-AlertDialog`, role alertdialog, Cancel and the confirming action as Button
+  markup, initial focus on Cancel, no outside dismiss, loading blocks Escape and both buttons. Drawer:
+  `mf-Transition mf-Drawer` with the slide effect of its side; non-modal = no scrim, no focus trap, no scroll lock, no inert
+  page, no outside dismiss. Drawer's own CSS fixes the panel to its edge.
+- **Toast (FBK-03), ToastProvider (SYS-05):** declarative toasts. The provider gives a queue through `toastScope`
+  (`domScope`): an open toast joins it and shows only while it is among the first maxVisible; its root then moves into the
+  provider's region (`mf-ToastProvider`, a portal in the toast layer, role region while it holds toasts) instead of its own
+  portal. A toast decides where it goes only after the first render (the provider lookup runs then). The timer is the token
+  `--mf-motion-dwell-<duration>` read with `getComputedStyle`, kept while paused (hover, focus within, the region paused);
+  appearing announces title and description (BHV-12, assertive for danger). Alone, a toast is fixed at the bottom end
+  (`[data-mf-layer] > .mf-Toast`).
+- **OverlayProvider (SYS-06):** a display-contents wrapper with the layer host (`mf-OverlayProvider__layers`) after the
+  subtree; one container per layer created on demand in the order of the layer tokens. The dismiss stack (BHV-05) is the
+  module-level one shared by the whole window, which is one stack for the subtree and also for nested providers.
 - **Checkbox (SEL-01):** `checked` is an interaction state from ControllableState, merged with the pointer states into
   `interaction` by an `effect`.
 
@@ -358,6 +392,8 @@ only mounting differs:
   value, which the harness wraps into the spec payload (`<name>Models`).
 - `setProps` = `setInput` + change detection. Projected content cannot be replaced after creation: a scenario that changes
   `children` (or projected named content) with `setProps` fails with an error (none does today).
+- `unmountComponent` (the `unmount` step of a scenario) destroys the component under test and its projected content
+  views, the fixture stays; `unmount` then cleans up the rest.
 - `unmount` destroys the component, the fixture views, the fixture and the scene and resets `TestBed`.
 
 **Fixture** (`src/fixtures/<Name>.fixture.ts`, default export): a standalone component. Each spec fixture part is an
@@ -426,6 +462,14 @@ empty probe has nothing to fit).
 - A fixture that needs another Morphical component creates it by class (`NgComponentOutlet` with `inputs` and
   `content`, or `createComponent`), never by its selector, which depends on the `selector` idiom (LocaleProvider and Form
   fixtures).
+- Destroying a component removes only its host element from the DOM (the nodes of its views are not removed one by one):
+  a node the component moved outside its host (a toast root in the provider's region, an element in a shared layer
+  container) must be removed by the component on destroy.
+- A fixture that controls a component created by class and follows its `model()` change must set the new input value
+  after the emission (`queueMicrotask`): `modelControl` restores the bound value right after emitting.
+- Targets inside another component's template (a toast's root and close button) cannot carry `data-fixture` from the
+  fixture with every `hostAttributes` idiom: the ToastProvider fixture marks them by their title after render; the
+  OverlayProvider fixture uses its own content elements inside the Dialog and Popover as `dialogPanel` and `popoverPanel`.
 - `hidden-but-present` (PRI-14) passes even with `display: none`, because the name is computed from the DOM;
   `reachable-by-tab` is the scenario that catches it (same on React).
 

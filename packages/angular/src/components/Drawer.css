@@ -1,0 +1,36 @@
+/* @morphical-generated OVL-09 Drawer 0.1.0 inputs:c414e210e7df9112 output:e3b9df92a547d99d */
+/* The panel is fixed to its edge of the window (start and end are logical), never wider or taller than the window; the
+   body scrolls inside. */
+@layer mf-base {
+  .mf-Drawer {
+    position: fixed;
+    max-block-size: 100%;
+    outline: none;
+  }
+  .mf-Drawer[data-side="start"] {
+    inset-block: 0;
+    inset-inline-start: 0;
+  }
+  .mf-Drawer[data-side="end"] {
+    inset-block: 0;
+    inset-inline-end: 0;
+  }
+  .mf-Drawer[data-side="top"] {
+    inset-inline: 0;
+    inset-block-start: 0;
+  }
+  .mf-Drawer[data-side="bottom"] {
+    inset-inline: 0;
+    inset-block-end: 0;
+  }
+  .mf-Drawer .mf-Drawer__title,
+  .mf-Drawer .mf-Drawer__description {
+    margin: 0;
+  }
+  .mf-Drawer .mf-Drawer__body {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}

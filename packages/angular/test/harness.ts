@@ -271,6 +271,7 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
     }
     return undefined;
   };
+  let componentDestroyed = false;
   // After an action: change detection (zoneless schedules it from events and signal writes) and a short pause.
   const stable = async () => {
     await appRef.whenStable();
@@ -559,13 +560,25 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
       }
       expect(bad, 'part tree per anatomy.parent').toEqual([]);
     },
+    // The component under test leaves the scene (the fixture stays), as when the app stops rendering it: its projected
+    // content goes with it. The final unmount still cleans up the rest.
+    async unmountComponent() {
+      if (componentDestroyed) return;
+      componentDestroyed = true;
+      subscriptions.forEach((s) => s.unsubscribe());
+      ref.destroy();
+      views.forEach((v) => v.destroy());
+      await stable();
+    },
     async unmount() {
       await page.viewport(1280, 800);
       window.scrollTo(0, 0);
       nav.removeEventListener('navigate', blockNavigation);
-      subscriptions.forEach((s) => s.unsubscribe());
-      ref.destroy();
-      views.forEach((v) => v.destroy());
+      if (!componentDestroyed) {
+        subscriptions.forEach((s) => s.unsubscribe());
+        ref.destroy();
+        views.forEach((v) => v.destroy());
+      }
       fixtureRef?.destroy();
       sceneFixture.destroy();
       anchor.remove();

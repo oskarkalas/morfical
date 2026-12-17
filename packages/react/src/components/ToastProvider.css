@@ -1,0 +1,33 @@
+/* @morphical-generated SYS-05 ToastProvider 0.1.0 inputs:1f118e515b49f897 output:11f8e7b278e1085a */
+/* The region is fixed at the placement edge (start and end are logical). The newest toast is nearest the edge: at the
+   bottom the column runs top to bottom, at the top it is reversed. An empty region lets presses through. */
+@layer mf-base {
+  .mf-ToastProvider {
+    position: fixed;
+    margin: 0;
+    pointer-events: none;
+  }
+  .mf-ToastProvider > * {
+    pointer-events: auto;
+  }
+  .mf-ToastProvider:is([data-placement="top"], [data-placement="topStart"], [data-placement="topEnd"]) {
+    inset-block-start: 0;
+    flex-direction: column-reverse;
+  }
+  .mf-ToastProvider:is([data-placement="bottom"], [data-placement="bottomStart"], [data-placement="bottomEnd"]) {
+    inset-block-end: 0;
+  }
+  .mf-ToastProvider:is([data-placement="topStart"], [data-placement="bottomStart"]) {
+    inset-inline-start: 0;
+  }
+  .mf-ToastProvider:is([data-placement="topEnd"], [data-placement="bottomEnd"]) {
+    inset-inline-end: 0;
+  }
+  .mf-ToastProvider:is([data-placement="top"], [data-placement="bottom"]) {
+    inset-inline: 0;
+    margin-inline: auto;
+  }
+  .mf-ToastProvider:empty {
+    display: none;
+  }
+}

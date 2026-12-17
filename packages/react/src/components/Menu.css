@@ -1,0 +1,31 @@
+/* @morphical-generated OVL-04 Menu 0.1.0 inputs:47f767e88f170d05 output:b223690907372d66 */
+/* Items stack in the panel's content; an item draws focus with the focused state (native outline removed). In a selection
+   mode an unchecked item keeps the space of the check mark, so the texts stay aligned. */
+@layer mf-base {
+  .mf-Menu > .mf-Popover__content {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .mf-Menu .mf-Menu__item {
+    cursor: default;
+    outline: none;
+    user-select: none;
+    text-decoration: none;
+  }
+  .mf-Menu .mf-Menu__section {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .mf-Menu .mf-Menu__checkSpace {
+    flex-shrink: 0;
+    inline-size: var(--mf-size-icon-md);
+  }
+  .mf-Menu[data-size="sm"] .mf-Menu__checkSpace {
+    inline-size: var(--mf-size-icon-sm);
+  }
+  .mf-Menu[data-size="lg"] .mf-Menu__checkSpace {
+    inline-size: var(--mf-size-icon-lg);
+  }
+}

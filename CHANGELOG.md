@@ -13,6 +13,11 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Added
 
+- D7 on React, Angular and React Native: Menu, MenuButton, Breadcrumbs, AlertDialog, Drawer, Toast, ToastProvider and
+  OverlayProvider (☑ in the catalog). Portal (BHV-03) renders into the OverlayProvider's layer host when there is one;
+  React Native gets its first Portal, an overlay host above the app for layers that cannot use a Modal (non-modal
+  Drawer, toasts). Harnesses: step `unmount` (removes the component, keeps the scene) on React and Angular, Jest
+  timeout 30 s on React Native for the toast waits.
 - Specs for D7: OVL-04 Menu, ACT-07 MenuButton, NAV-06 Breadcrumbs, OVL-08 AlertDialog, OVL-09 Drawer, FBK-03
   Toast, SYS-05 ToastProvider and SYS-06 OverlayProvider, all with guardrails (◐ in the catalog). Menu 0.1 has action,
   checkbox and radio items (one selection mode per menu), sections and separators; submenus and destructive item
@@ -97,6 +102,12 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
   so a review on the active targets cannot mark an unchanged paused implementation as current.
 - Icon paths for Compose (`nodePath` in `tools/generate/icons.mjs`) also convert `rect` (with rounded corners),
   `polyline`, `polygon` and `ellipse`, which the new icons use.
+
+### Fixed
+
+- React FocusScope (BHV-06): a trapping scope no longer pulls focus back from a layer opened above it (a Popover
+  opened from a Dialog could not take focus). React Dialog makes the page inert also when the layers sit inside an
+  OverlayProvider.
 
 ## [0.3.2] - 2026-12-15
 

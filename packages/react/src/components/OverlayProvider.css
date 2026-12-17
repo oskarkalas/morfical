@@ -1,0 +1,10 @@
+/* @morphical-generated SYS-06 OverlayProvider 0.1.0 inputs:e8d454f222b178dc output:8cf50105b13b1aae */
+/* The provider has no box of its own; the host takes no space (layer content is positioned in the window). */
+@layer mf-base {
+  .mf-OverlayProvider {
+    display: contents;
+  }
+  .mf-OverlayProvider .mf-OverlayProvider__layers {
+    block-size: 0;
+  }
+}

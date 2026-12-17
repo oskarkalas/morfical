@@ -23,6 +23,9 @@ interface ComponentUnderTest {
 type Target = { part: string } | { fixture: string } | undefined;
 type Pointer = 'mouse' | 'touch' | 'pen' | 'keyboard' | 'virtual';
 
+// Scenario waits run in real time (a toast's dwell plus its exit is over 5 s), so a test gets more than Jest's default 5 s.
+jest.setTimeout(30000);
+
 const ALL = { includeHiddenElements: true } as const;
 const idOf = (c: ComponentUnderTest, t: Target) =>
   !t ? `mf.${c.name}` : 'part' in t ? (t.part === 'root' ? `mf.${c.name}` : `mf.${c.name}.${t.part}`) : `mf-fixture.${t.fixture}`;

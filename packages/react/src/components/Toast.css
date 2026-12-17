@@ -1,0 +1,37 @@
+/* @morphical-generated FBK-03 Toast 0.1.0 inputs:5c89209642aa9514 output:a7d7ad22c4798543 */
+/* A toast outside a ToastProvider sits alone at the bottom end of the window. It enters and leaves with a fade and a short
+   slide (PRI-17 slideUp, BHV-10 curves). */
+@layer mf-base {
+  .mf-Toast__viewport {
+    position: fixed;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: var(--mf-size-toast-width);
+    padding: var(--mf-space-inset-md);
+  }
+  .mf-Toast {
+    transition-property: opacity, translate;
+  }
+  .mf-Toast .mf-Toast__action {
+    display: flex;
+    flex-shrink: 0;
+  }
+  .mf-Toast .mf-Toast__close {
+    flex-shrink: 0;
+  }
+}
+@layer mf-variants {
+  .mf-Toast[data-shown="true"] {
+    transition-timing-function: var(--mf-motion-easing-enter);
+  }
+  .mf-Toast[data-shown="false"] {
+    opacity: 0;
+    translate: 0 var(--mf-motion-distance-sm);
+    transition-timing-function: var(--mf-motion-easing-exit);
+  }
+  .mf-Toast[data-reduced] {
+    transition: none;
+  }
+}

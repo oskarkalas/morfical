@@ -95,10 +95,10 @@
       "id": "BHV-03",
       "version": "0.2.0",
       "inputs": "c26ba6ae60fe4dc0",
-      "output": "720ad426dcd8255e",
-      "model": "claude-opus-5-5",
-      "via": "docs/targets/angular.md",
-      "stamped": "2026-12-14"
+      "output": "58060b3025eda409",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/angular/src/behaviors/positioning.ts": {
       "id": "BHV-04",
@@ -162,6 +162,15 @@
       "model": "claude-opus-5-5",
       "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/AlertDialog.ts": {
+      "id": "OVL-08",
+      "version": "0.1.0",
+      "inputs": "a3e47c36555cb594",
+      "output": "a757a6839bca2430",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/angular/src/components/AspectRatio.css": {
       "id": "PRI-08",
@@ -243,6 +252,24 @@
       "model": null,
       "via": null,
       "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Breadcrumbs.css": {
+      "id": "NAV-06",
+      "version": "0.1.0",
+      "inputs": "1f7629d1fc4e8f55",
+      "output": "5207cb7e98e9dc12",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/angular/src/components/Breadcrumbs.ts": {
+      "id": "NAV-06",
+      "version": "0.1.0",
+      "inputs": "1f7629d1fc4e8f55",
+      "output": "938e5aa5b7806981",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/angular/src/components/Button.ts": {
       "id": "ACT-01",
@@ -414,6 +441,24 @@
       "model": null,
       "via": null,
       "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Drawer.css": {
+      "id": "OVL-09",
+      "version": "0.1.0",
+      "inputs": "c414e210e7df9112",
+      "output": "e3b9df92a547d99d",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/angular/src/components/Drawer.ts": {
+      "id": "OVL-09",
+      "version": "0.1.0",
+      "inputs": "c414e210e7df9112",
+      "output": "ceb6990d3847e4c3",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/angular/src/components/EmptyState.css": {
       "id": "FBK-11",
@@ -620,16 +665,16 @@
       "output": "6e6e8c010cc1079b",
       "model": null,
       "via": null,
-      "stamped": "2026-12-16"
+      "stamped": "2026-12-17"
     },
     "packages/angular/src/components/Icon.ts": {
       "id": "PRI-15",
       "version": "0.3.0",
       "inputs": "47ba15022b3da8fe",
-      "output": "5596f68a9ae4ab8c",
+      "output": "78661dabd4cae59d",
       "model": null,
       "via": null,
-      "stamped": "2026-12-16"
+      "stamped": "2026-12-17"
     },
     "packages/angular/src/components/IconButton.ts": {
       "id": "ACT-02",
@@ -775,6 +820,33 @@
       "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/components/Menu.css": {
+      "id": "OVL-04",
+      "version": "0.1.0",
+      "inputs": "47f767e88f170d05",
+      "output": "b1728952e691c7ff",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/angular/src/components/Menu.ts": {
+      "id": "OVL-04",
+      "version": "0.1.0",
+      "inputs": "47f767e88f170d05",
+      "output": "3d5a1965246289ad",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/angular/src/components/MenuButton.ts": {
+      "id": "ACT-07",
+      "version": "0.1.0",
+      "inputs": "8a425315d03623de",
+      "output": "8cfb5b7e68b1820a",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/angular/src/components/NativeSelect.css": {
       "id": "SEL-06",
       "version": "0.1.0",
@@ -837,6 +909,15 @@
       "model": "claude-opus-5-5",
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/OverlayProvider.ts": {
+      "id": "SYS-06",
+      "version": "0.1.0",
+      "inputs": "e8d454f222b178dc",
+      "output": "203b7930fab30997",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/angular/src/components/Pagination.css": {
       "id": "NAV-07",
@@ -1342,6 +1423,42 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/components/Toast.css": {
+      "id": "FBK-03",
+      "version": "0.1.0",
+      "inputs": "5c89209642aa9514",
+      "output": "732295d0c56769b5",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/angular/src/components/Toast.ts": {
+      "id": "FBK-03",
+      "version": "0.1.0",
+      "inputs": "5c89209642aa9514",
+      "output": "16fd6fe846406e39",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/angular/src/components/ToastProvider.css": {
+      "id": "SYS-05",
+      "version": "0.1.0",
+      "inputs": "1f118e515b49f897",
+      "output": "50fd2d52a91c7121",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/angular/src/components/ToastProvider.ts": {
+      "id": "SYS-05",
+      "version": "0.1.0",
+      "inputs": "1f118e515b49f897",
+      "output": "aa01125e4f8a56f8",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/angular/src/components/ToggleButton.ts": {
       "id": "ACT-04",
       "version": "0.1.0",
@@ -1432,6 +1549,15 @@
       "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/fixtures/AlertDialog.fixture.ts": {
+      "id": "OVL-08",
+      "version": "0.1.0",
+      "inputs": "a3e47c36555cb594",
+      "output": "1f0e2fee48d7ed07",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/angular/src/fixtures/AspectRatio.fixture.ts": {
       "id": "PRI-08",
       "version": "0.1.0",
@@ -1467,6 +1593,15 @@
       "model": "claude-opus-5-5",
       "via": "morphical-angular",
       "stamped": "2026-12-15"
+    },
+    "packages/angular/src/fixtures/Breadcrumbs.fixture.ts": {
+      "id": "NAV-06",
+      "version": "0.1.0",
+      "inputs": "1f7629d1fc4e8f55",
+      "output": "978346a00df3db8d",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/angular/src/fixtures/ButtonGroup.fixture.ts": {
       "id": "ACT-03",
@@ -1548,6 +1683,15 @@
       "model": "claude-opus-5-5",
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
+    },
+    "packages/angular/src/fixtures/Drawer.fixture.ts": {
+      "id": "OVL-09",
+      "version": "0.1.0",
+      "inputs": "c414e210e7df9112",
+      "output": "404a98ddeba5b3ca",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/angular/src/fixtures/EmptyState.fixture.ts": {
       "id": "FBK-11",
@@ -1673,7 +1817,7 @@
       "output": "ff71b1ee83b8580a",
       "model": null,
       "via": null,
-      "stamped": "2026-12-16"
+      "stamped": "2026-12-17"
     },
     "packages/angular/src/fixtures/IconButton.fixture.ts": {
       "id": "ACT-02",
@@ -1765,6 +1909,24 @@
       "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/fixtures/Menu.fixture.ts": {
+      "id": "OVL-04",
+      "version": "0.1.0",
+      "inputs": "47f767e88f170d05",
+      "output": "cba107be30129f5f",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/angular/src/fixtures/MenuButton.fixture.ts": {
+      "id": "ACT-07",
+      "version": "0.1.0",
+      "inputs": "8a425315d03623de",
+      "output": "255e90f2ee9e8c8e",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/angular/src/fixtures/NativeSelect.fixture.ts": {
       "id": "SEL-06",
       "version": "0.1.0",
@@ -1791,6 +1953,15 @@
       "model": null,
       "via": null,
       "stamped": "2026-12-16"
+    },
+    "packages/angular/src/fixtures/OverlayProvider.fixture.ts": {
+      "id": "SYS-06",
+      "version": "0.1.0",
+      "inputs": "e8d454f222b178dc",
+      "output": "486513d52bdaaf21",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/angular/src/fixtures/Pagination.fixture.ts": {
       "id": "NAV-07",
@@ -2016,6 +2187,24 @@
       "model": null,
       "via": null,
       "stamped": "2026-12-14"
+    },
+    "packages/angular/src/fixtures/Toast.fixture.ts": {
+      "id": "FBK-03",
+      "version": "0.1.0",
+      "inputs": "5c89209642aa9514",
+      "output": "407a7e801e0d21a0",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/angular/src/fixtures/ToastProvider.fixture.ts": {
+      "id": "SYS-05",
+      "version": "0.1.0",
+      "inputs": "1f118e515b49f897",
+      "output": "817f11f3cc5548d2",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/angular/src/fixtures/ToggleButton.fixture.ts": {
       "id": "ACT-04",
@@ -3097,6 +3286,15 @@
       "via": "docs/targets/react-native.md",
       "stamped": "2026-12-14"
     },
+    "packages/react-native/src/behaviors/portal.tsx": {
+      "id": "BHV-03",
+      "version": "0.2.0",
+      "inputs": "c26ba6ae60fe4dc0",
+      "output": "c710ebd33fce07b1",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/react-native/src/behaviors/positioning.ts": {
       "id": "BHV-04",
       "version": "0.3.0",
@@ -3123,6 +3321,15 @@
       "model": "claude-opus-5-5",
       "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/AlertDialog.tsx": {
+      "id": "OVL-08",
+      "version": "0.1.0",
+      "inputs": "a3e47c36555cb594",
+      "output": "6cfe5d87704af366",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react-native/src/components/AspectRatio.tsx": {
       "id": "PRI-08",
@@ -3177,6 +3384,15 @@
       "model": null,
       "via": null,
       "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Breadcrumbs.tsx": {
+      "id": "NAV-06",
+      "version": "0.1.0",
+      "inputs": "1f7629d1fc4e8f55",
+      "output": "cb50b9c6f90a55a9",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react-native/src/components/Button.tsx": {
       "id": "ACT-01",
@@ -3285,6 +3501,15 @@
       "model": null,
       "via": null,
       "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Drawer.tsx": {
+      "id": "OVL-09",
+      "version": "0.1.0",
+      "inputs": "c414e210e7df9112",
+      "output": "73240b84f0a4c118",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react-native/src/components/EmptyState.tsx": {
       "id": "FBK-11",
@@ -3538,6 +3763,24 @@
       "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
+    "packages/react-native/src/components/Menu.tsx": {
+      "id": "OVL-04",
+      "version": "0.1.0",
+      "inputs": "47f767e88f170d05",
+      "output": "f3d8bf030b50179a",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/react-native/src/components/MenuButton.tsx": {
+      "id": "ACT-07",
+      "version": "0.1.0",
+      "inputs": "8a425315d03623de",
+      "output": "edcbff797d536a58",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/react-native/src/components/NativeSelect.tsx": {
       "id": "SEL-06",
       "version": "0.1.0",
@@ -3573,6 +3816,15 @@
       "model": null,
       "via": null,
       "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/OverlayProvider.tsx": {
+      "id": "SYS-06",
+      "version": "0.1.0",
+      "inputs": "e8d454f222b178dc",
+      "output": "99fc57b834b85a67",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react-native/src/components/Pagination.tsx": {
       "id": "NAV-07",
@@ -3862,6 +4114,24 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/react-native/src/components/Toast.tsx": {
+      "id": "FBK-03",
+      "version": "0.1.0",
+      "inputs": "5c89209642aa9514",
+      "output": "fcb63f6ae3542c62",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/react-native/src/components/ToastProvider.tsx": {
+      "id": "SYS-05",
+      "version": "0.1.0",
+      "inputs": "1f118e515b49f897",
+      "output": "0c8fd50e5b6a4f67",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/react-native/src/components/ToggleButton.tsx": {
       "id": "ACT-04",
       "version": "0.1.0",
@@ -3925,6 +4195,15 @@
       "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
+    "packages/react-native/src/fixtures/AlertDialog.fixture.tsx": {
+      "id": "OVL-08",
+      "version": "0.1.0",
+      "inputs": "a3e47c36555cb594",
+      "output": "e5dc9b429a248797",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/react-native/src/fixtures/AspectRatio.fixture.tsx": {
       "id": "PRI-08",
       "version": "0.1.0",
@@ -3960,6 +4239,15 @@
       "model": "claude-opus-5-5",
       "via": "morphical-angular",
       "stamped": "2026-12-15"
+    },
+    "packages/react-native/src/fixtures/Breadcrumbs.fixture.tsx": {
+      "id": "NAV-06",
+      "version": "0.1.0",
+      "inputs": "1f7629d1fc4e8f55",
+      "output": "fbe80396fff58862",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react-native/src/fixtures/ButtonGroup.fixture.tsx": {
       "id": "ACT-03",
@@ -4041,6 +4329,15 @@
       "model": null,
       "via": null,
       "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/Drawer.fixture.tsx": {
+      "id": "OVL-09",
+      "version": "0.1.0",
+      "inputs": "c414e210e7df9112",
+      "output": "4287d0ade98709ad",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react-native/src/fixtures/EmptyState.fixture.tsx": {
       "id": "FBK-11",
@@ -4258,6 +4555,24 @@
       "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
+    "packages/react-native/src/fixtures/Menu.fixture.tsx": {
+      "id": "OVL-04",
+      "version": "0.1.0",
+      "inputs": "47f767e88f170d05",
+      "output": "750b00403bc955fa",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/react-native/src/fixtures/MenuButton.fixture.tsx": {
+      "id": "ACT-07",
+      "version": "0.1.0",
+      "inputs": "8a425315d03623de",
+      "output": "df663f29c4f1e258",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/react-native/src/fixtures/NativeSelect.fixture.tsx": {
       "id": "SEL-06",
       "version": "0.1.0",
@@ -4284,6 +4599,15 @@
       "model": null,
       "via": null,
       "stamped": "2026-12-16"
+    },
+    "packages/react-native/src/fixtures/OverlayProvider.fixture.tsx": {
+      "id": "SYS-06",
+      "version": "0.1.0",
+      "inputs": "e8d454f222b178dc",
+      "output": "80123c6cdc865232",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react-native/src/fixtures/Pagination.fixture.tsx": {
       "id": "NAV-07",
@@ -4501,6 +4825,24 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/react-native/src/fixtures/Toast.fixture.tsx": {
+      "id": "FBK-03",
+      "version": "0.1.0",
+      "inputs": "5c89209642aa9514",
+      "output": "ed59fdf5bdf02f37",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/react-native/src/fixtures/ToastProvider.fixture.tsx": {
+      "id": "SYS-05",
+      "version": "0.1.0",
+      "inputs": "1f118e515b49f897",
+      "output": "e3c92e05661b8563",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/react-native/src/fixtures/ToggleButton.fixture.tsx": {
       "id": "ACT-04",
       "version": "0.1.0",
@@ -4595,10 +4937,10 @@
       "id": "BHV-06",
       "version": "0.2.0",
       "inputs": "11b98f73e579df33",
-      "output": "4ead19fff991187a",
+      "output": "60b29560a3b99c7c",
       "model": null,
       "via": null,
-      "stamped": "2026-12-14"
+      "stamped": "2026-12-17"
     },
     "packages/react/src/behaviors/formValidation.tsx": {
       "id": "BHV-13",
@@ -4640,10 +4982,10 @@
       "id": "BHV-03",
       "version": "0.2.0",
       "inputs": "c26ba6ae60fe4dc0",
-      "output": "98c4c9cac2f8074c",
+      "output": "3c9d3c526aa5efc9",
       "model": null,
       "via": null,
-      "stamped": "2026-12-14"
+      "stamped": "2026-12-17"
     },
     "packages/react/src/behaviors/positioning.ts": {
       "id": "BHV-04",
@@ -4707,6 +5049,15 @@
       "model": "claude-opus-5-5",
       "via": "morphical-react (D5 platform agent)",
       "stamped": "2026-12-15"
+    },
+    "packages/react/src/components/AlertDialog.tsx": {
+      "id": "OVL-08",
+      "version": "0.1.0",
+      "inputs": "a3e47c36555cb594",
+      "output": "44d24126e956314c",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react/src/components/AspectRatio.css": {
       "id": "PRI-08",
@@ -4798,6 +5149,24 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/react/src/components/Breadcrumbs.css": {
+      "id": "NAV-06",
+      "version": "0.1.0",
+      "inputs": "1f7629d1fc4e8f55",
+      "output": "466049e7bea8ff80",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/react/src/components/Breadcrumbs.tsx": {
+      "id": "NAV-06",
+      "version": "0.1.0",
+      "inputs": "1f7629d1fc4e8f55",
+      "output": "b5640e3fccfda94e",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/react/src/components/Button.tsx": {
       "id": "ACT-01",
       "version": "0.2.0",
@@ -4847,10 +5216,10 @@
       "id": "ACT-09",
       "version": "0.2.0",
       "inputs": "0ccc40817b819f0a",
-      "output": "ee97b78deb9d3777",
-      "model": "claude-opus-5-5",
-      "via": "morphical-angular",
-      "stamped": "2026-12-15"
+      "output": "0a95c026240929c9",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react/src/components/Code.css": {
       "id": "TYP-06",
@@ -4940,16 +5309,16 @@
       "output": "9c61fe4976531981",
       "model": null,
       "via": null,
-      "stamped": "2026-12-14"
+      "stamped": "2026-12-17"
     },
     "packages/react/src/components/Dialog.tsx": {
       "id": "OVL-07",
       "version": "0.3.1",
       "inputs": "bc6080b0226e22dc",
-      "output": "bf0575f356a8f3c1",
+      "output": "4cf3374dcbdb2d78",
       "model": null,
       "via": null,
-      "stamped": "2026-12-14"
+      "stamped": "2026-12-17"
     },
     "packages/react/src/components/Divider.css": {
       "id": "PRI-07",
@@ -4968,6 +5337,24 @@
       "model": null,
       "via": null,
       "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Drawer.css": {
+      "id": "OVL-09",
+      "version": "0.1.0",
+      "inputs": "c414e210e7df9112",
+      "output": "820e96c8332e8256",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/react/src/components/Drawer.tsx": {
+      "id": "OVL-09",
+      "version": "0.1.0",
+      "inputs": "c414e210e7df9112",
+      "output": "a02d48cb997aba4e",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react/src/components/EmptyState.css": {
       "id": "FBK-11",
@@ -5261,10 +5648,10 @@
       "id": "TYP-05",
       "version": "0.3.1",
       "inputs": "0aa4562d04659965",
-      "output": "47923694a12b6e9c",
-      "model": "claude-opus-5-5",
-      "via": "main thread (adapters D13)",
-      "stamped": "2026-12-14"
+      "output": "48201508e19df73b",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react/src/components/List.css": {
       "id": "TYP-09",
@@ -5328,6 +5715,33 @@
       "model": "claude-opus-5-5",
       "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Menu.css": {
+      "id": "OVL-04",
+      "version": "0.1.0",
+      "inputs": "47f767e88f170d05",
+      "output": "b223690907372d66",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/react/src/components/Menu.tsx": {
+      "id": "OVL-04",
+      "version": "0.1.0",
+      "inputs": "47f767e88f170d05",
+      "output": "8084a9532a2c1772",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/react/src/components/MenuButton.tsx": {
+      "id": "ACT-07",
+      "version": "0.1.0",
+      "inputs": "8a425315d03623de",
+      "output": "d1146260580e273a",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react/src/components/NativeSelect.css": {
       "id": "SEL-06",
@@ -5401,6 +5815,24 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/react/src/components/OverlayProvider.css": {
+      "id": "SYS-06",
+      "version": "0.1.0",
+      "inputs": "e8d454f222b178dc",
+      "output": "8cf50105b13b1aae",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/react/src/components/OverlayProvider.tsx": {
+      "id": "SYS-06",
+      "version": "0.1.0",
+      "inputs": "e8d454f222b178dc",
+      "output": "6cd6afc6123a6ae0",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/react/src/components/Pagination.css": {
       "id": "NAV-07",
       "version": "0.1.0",
@@ -5453,16 +5885,16 @@
       "output": "38c97e3edb7810c8",
       "model": null,
       "via": null,
-      "stamped": "2026-12-14"
+      "stamped": "2026-12-17"
     },
     "packages/react/src/components/Popover.tsx": {
       "id": "OVL-01",
       "version": "0.2.0",
       "inputs": "babec56e8e933cf7",
-      "output": "7ea8918fdef5deec",
+      "output": "e2c9eb954d5d203f",
       "model": null,
       "via": null,
-      "stamped": "2026-12-14"
+      "stamped": "2026-12-17"
     },
     "packages/react/src/components/Pressable.tsx": {
       "id": "PRI-12",
@@ -5887,6 +6319,42 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/react/src/components/Toast.css": {
+      "id": "FBK-03",
+      "version": "0.1.0",
+      "inputs": "5c89209642aa9514",
+      "output": "a7d7ad22c4798543",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/react/src/components/Toast.tsx": {
+      "id": "FBK-03",
+      "version": "0.1.0",
+      "inputs": "5c89209642aa9514",
+      "output": "cacc8f8febdd9432",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/react/src/components/ToastProvider.css": {
+      "id": "SYS-05",
+      "version": "0.1.0",
+      "inputs": "1f118e515b49f897",
+      "output": "11f8e7b278e1085a",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/react/src/components/ToastProvider.tsx": {
+      "id": "SYS-05",
+      "version": "0.1.0",
+      "inputs": "1f118e515b49f897",
+      "output": "c392b161aaff41e4",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/react/src/components/ToggleButton.tsx": {
       "id": "ACT-04",
       "version": "0.1.0",
@@ -5977,6 +6445,15 @@
       "via": "morphical-react (D5 platform agent)",
       "stamped": "2026-12-15"
     },
+    "packages/react/src/fixtures/AlertDialog.fixture.tsx": {
+      "id": "OVL-08",
+      "version": "0.1.0",
+      "inputs": "a3e47c36555cb594",
+      "output": "5ab8d9070524ad8d",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/react/src/fixtures/AspectRatio.fixture.tsx": {
       "id": "PRI-08",
       "version": "0.1.0",
@@ -6012,6 +6489,15 @@
       "model": "claude-opus-5-5",
       "via": "morphical-angular",
       "stamped": "2026-12-15"
+    },
+    "packages/react/src/fixtures/Breadcrumbs.fixture.tsx": {
+      "id": "NAV-06",
+      "version": "0.1.0",
+      "inputs": "1f7629d1fc4e8f55",
+      "output": "372c7121ea0116f2",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react/src/fixtures/ButtonGroup.fixture.tsx": {
       "id": "ACT-03",
@@ -6092,7 +6578,16 @@
       "output": "c8272b50ba54629b",
       "model": null,
       "via": null,
-      "stamped": "2026-12-14"
+      "stamped": "2026-12-17"
+    },
+    "packages/react/src/fixtures/Drawer.fixture.tsx": {
+      "id": "OVL-09",
+      "version": "0.1.0",
+      "inputs": "c414e210e7df9112",
+      "output": "6056d09a726be7a7",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react/src/fixtures/EmptyState.fixture.tsx": {
       "id": "FBK-11",
@@ -6270,9 +6765,9 @@
       "version": "0.3.1",
       "inputs": "0aa4562d04659965",
       "output": "b147eaac4e182704",
-      "model": "claude-opus-5-5",
-      "via": "main thread (adapters D13)",
-      "stamped": "2026-12-14"
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react/src/fixtures/List.fixture.tsx": {
       "id": "TYP-09",
@@ -6310,6 +6805,24 @@
       "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
     },
+    "packages/react/src/fixtures/Menu.fixture.tsx": {
+      "id": "OVL-04",
+      "version": "0.1.0",
+      "inputs": "47f767e88f170d05",
+      "output": "3fd9c49bd41294dd",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/react/src/fixtures/MenuButton.fixture.tsx": {
+      "id": "ACT-07",
+      "version": "0.1.0",
+      "inputs": "8a425315d03623de",
+      "output": "3e1c25f7ae2dcac1",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/react/src/fixtures/NativeSelect.fixture.tsx": {
       "id": "SEL-06",
       "version": "0.1.0",
@@ -6336,6 +6849,15 @@
       "model": null,
       "via": null,
       "stamped": "2026-12-16"
+    },
+    "packages/react/src/fixtures/OverlayProvider.fixture.tsx": {
+      "id": "SYS-06",
+      "version": "0.1.0",
+      "inputs": "e8d454f222b178dc",
+      "output": "d2c98088b6156bd0",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react/src/fixtures/Pagination.fixture.tsx": {
       "id": "NAV-07",
@@ -6371,7 +6893,7 @@
       "output": "a512d199cff36c63",
       "model": null,
       "via": null,
-      "stamped": "2026-12-14"
+      "stamped": "2026-12-17"
     },
     "packages/react/src/fixtures/Pressable.fixture.tsx": {
       "id": "PRI-12",
@@ -6561,6 +7083,24 @@
       "model": null,
       "via": null,
       "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/Toast.fixture.tsx": {
+      "id": "FBK-03",
+      "version": "0.1.0",
+      "inputs": "5c89209642aa9514",
+      "output": "f6a7be2358bf2adb",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/react/src/fixtures/ToastProvider.fixture.tsx": {
+      "id": "SYS-05",
+      "version": "0.1.0",
+      "inputs": "1f118e515b49f897",
+      "output": "956b7a791155171c",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react/src/fixtures/ToggleButton.fixture.tsx": {
       "id": "ACT-04",
@@ -7249,6 +7789,6 @@
   },
   "contractVersion": "0.3.0",
   "generator": {
-    "morphical": "358d261"
+    "morphical": "9bac1d4"
   }
 }

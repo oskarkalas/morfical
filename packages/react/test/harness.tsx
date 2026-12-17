@@ -81,12 +81,14 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
   const fromFixture = (v: unknown) => (typeof v === 'string' && c.fixture?.parts && v in c.fixture.parts ? c.fixture.parts[v] : testSource(v));
   let props: Record<string, unknown> = Object.fromEntries(Object.entries(given).map(([k, v]) => [k, fromFixture(v)]));
   const Scene = c.fixture?.Scene ?? (({ children }: { children: ReactNode }) => <>{children}</>);
+  // unmount step: the component leaves the tree, the scene stays (overlays and their layers must disappear with it).
+  let mounted = true;
   const ui = () => (
     <div data-theme="light" data-testid="mf-scene" style={{ padding: 48 }}>
       {/* Default focus point: blur returns focus here, so the next Tab enters the scene from the start. */}
       <span tabIndex={-1} data-mf-focus-start="" />
       <MorphicalAdapters adapters={adapterMap}>
-        <Scene>{createElement(c.Component, { ...props, ...events })}</Scene>
+        <Scene>{mounted ? createElement(c.Component, { ...props, ...events }) : null}</Scene>
       </MorphicalAdapters>
     </div>
   );
@@ -230,6 +232,11 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
     },
     async setProps(next: Record<string, unknown>) {
       props = { ...props, ...Object.fromEntries(Object.entries(next).map(([k, v]) => [k, fromFixture(v)])) };
+      await screen.rerender(ui());
+      await settle();
+    },
+    async unmountComponent() {
+      mounted = false;
       await screen.rerender(ui());
       await settle();
     },
