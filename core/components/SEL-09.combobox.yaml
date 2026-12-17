@@ -1,0 +1,445 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: SEL-09
+name: Combobox
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Text field that filters a list of suggestions as you type and selects one of them, optionally accepting its own text.
+description: >
+  For choosing from a list too long to scroll (countries, people, tags) or loaded from a server. It is a TextField
+  (FRM-06) with the comboBox role whose suggestions open in a Popover (OVL-01) holding a Listbox (SEL-08). Typing
+  filters the items (contains or startsWith, compared by the locale, ignoring case), or with filter none the app
+  filters and loads them itself (asynchronous data, loading shows a Spinner). Focus stays in the field; the arrows
+  move a virtual focus through the suggestions and Enter selects. By default the value must be one of the items: on
+  leaving the field its text returns to the selected item. allowsCustomValue accepts any text. A list without typing
+  is a Select (SEL-05); several values are a MultiSelect (SEL-07, phase 2).
+rationale: >
+  An editable combobox has the most fragile keyboard contract of all form controls: focus in the field, a virtual
+  focus in the list, Escape and Tab that must not lose the value. One spec keeps it consistent with Select and Listbox.
+
+dependsOn:
+  - FRM-06   # TextField – the field, label, description, error
+  - OVL-01   # Popover – the suggestions panel
+  - SEL-08   # Listbox – the suggestions
+  - PRI-12   # Pressable – the toggle button
+  - PRI-15   # Icon – chevron
+  - FBK-08   # Spinner – loading
+  - BHV-14   # I18n – locale-aware filtering
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-04   # Sizing
+
+anatomy:
+  root:
+    role: container
+    composes: FRM-06
+    description: The text field with its label, description and error message.
+  input:
+    role: control
+    description: The editable input of the field; it carries the comboBox role.
+    change: fixed
+    rationale: The input carries the role, the name, the expanded state and the link to the list.
+  toggle:
+    role: control
+    composes: PRI-12
+    description: Button with the chevron at the end of the field that opens and closes the list. Not a tab stop.
+  chevron:
+    parent: toggle
+    role: icon
+    composes: PRI-15
+    a11yHidden: true
+  popover:
+    parent: none
+    role: container
+    composes: OVL-01
+    description: Panel with the suggestions, as wide as the field.
+  listbox:
+    parent: popover
+    role: container
+    composes: SEL-08
+  empty:
+    parent: popover
+    role: text
+    description: The text noResultsLabel when no item matches.
+    presentWhen: { $state: empty }
+  spinner:
+    parent: popover
+    role: indicator
+    composes: FBK-08
+    description: Loading indicator while the app loads items.
+    presentWhen: { loading: true }
+
+props:
+  label:
+    type: string
+    required: true
+    change: fixed
+  children:
+    type: node
+    required: true
+    description: Items (key, text, optionally textValue and disabled) as in Listbox.
+  selectedKey:
+    type: string
+    controllable: { defaultProp: defaultSelectedKey, changeEvent: onSelectionChange }
+  defaultSelectedKey:
+    type: string
+  inputValue:
+    type: string
+    description: Text of the field (controlled).
+    controllable: { defaultProp: defaultInputValue, changeEvent: onInputChange }
+  defaultInputValue:
+    type: string
+  filter:
+    type: enum
+    values: [contains, startsWith, none]
+    default: contains
+    description: How the typed text filters the items; none = the app filters (asynchronous data).
+  allowsCustomValue:
+    type: boolean
+    default: false
+    description: Accept text that matches no item; leaving the field keeps it and clears the selection.
+    change: fixed
+    rationale: Whether the value must be an item is a data contract.
+  loading:
+    type: boolean
+    default: false
+    description: The app is loading items; the list shows a Spinner and is busy.
+  noResultsLabel:
+    type: string
+    default: No results
+    description: Text shown when no item matches (localized by the app).
+  placeholder:
+    type: string
+  description:
+    type: string
+    default: null
+  errorMessage:
+    type: string
+    default: null
+  invalid:
+    type: boolean
+    default: false
+  required:
+    type: boolean
+    default: false
+  disabled:
+    type: boolean
+    default: false
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+
+events:
+  onSelectionChange:
+    description: An item was selected (key) or, with allowsCustomValue, the selection was cleared by custom text (null).
+    payload: { key: key }
+    suppressedWhen: { disabled: true }
+    change: fixed
+  onInputChange:
+    description: The text of the field changed by typing or by selecting an item (its text).
+    payload: { value: string }
+    change: fixed
+  onOpenChange:
+    payload: { open: boolean }
+
+variants:
+  axes: [size]
+
+states:
+  open:
+    from: SEL-09
+    priority: 5
+    description: The suggestions are shown.
+  empty:
+    from: SEL-09
+    priority: 6
+    description: The list is open, not loading, and no item matches.
+  focused:
+    from: BHV-07
+    priority: 20
+    description: The item has the virtual focus (the input keeps the real focus).
+  invalid:
+    when: { invalid: true }
+    priority: 30
+  disabled:
+    when: { disabled: true }
+    priority: 40
+
+behaviors:
+  - id: BHV-14
+    description: Filtering compares by the locale, ignoring case.
+
+visual:
+  base:
+    root:
+      width: fill
+    chevron:
+      iconSize: "{size.icon.$size}"
+      foreground: "{color.fg.muted}"
+    popover:
+      paddingX: "{space.0}"
+      paddingY: "{space.1}"
+    empty:
+      typography: "{typography.body.$size}"
+      foreground: "{color.fg.muted}"
+      paddingX: "{space.control.$size.paddingX}"
+      paddingY: "{space.2}"
+
+a11y:
+  role: comboBox
+  accessibleName:
+    required: true
+    sources: [label]
+  focus:
+    focusable: true
+    skipWhen: { disabled: true }
+    indicator: "{focus.ring.default}"
+  keyboard:
+    - keys: [ArrowDown, ArrowUp]
+      action: Opens the list; in the open list moves the virtual focus to the next / previous enabled item. Focus stays in the field.
+    - keys: [Enter]
+      action: Selects the item with the virtual focus, puts its text in the field and closes the list.
+    - keys: [Escape]
+      action: Closes the list; a second Escape clears the text when nothing is selected.
+    - keys: [Tab]
+      action: Closes the list and moves on; without allowsCustomValue the text returns to the selected item.
+  attributes:
+    - name: expanded
+      value: true
+      target: input
+      when: { $state: open }
+    - name: invalid
+      value: true
+      target: input
+      when: { invalid: true }
+    - name: required
+      value: true
+      target: input
+      when: { required: true }
+    - name: busy
+      value: true
+      target: listbox
+      when: { loading: true }
+  minTargetSize: "{size.target.min}"
+  notes: >
+    The input has the comboBox role named by the label, reports expanded and is linked to the listBox it controls and
+    to the item with the virtual focus (active descendant). Focus never leaves the input while typing and moving. The
+    number of results is announced when it changes ("3 results"), and noResultsLabel when nothing matches. The toggle
+    button is named "Show suggestions" and is not a tab stop.
+
+invariants:
+  - id: input-is-combobox
+    rule: The input has the comboBox role named by the label, with an expanded state that matches the open list.
+  - id: typing-filters
+    rule: Typing opens the list with only the items whose text matches by filter; filter none shows the items as given.
+  - id: focus-stays-in-input
+    rule: Moving through the suggestions moves a virtual focus; real focus stays in the input.
+  - id: select-fills-input
+    rule: Selecting an item fires onSelectionChange with its key, puts its text in the field and closes the list.
+  - id: value-must-match
+    rule: Without allowsCustomValue, leaving the field returns its text to the selected item (empty without a selection); with it the text is kept.
+  - id: escape-keeps-selection
+    rule: Escape closes the list without changing the selection.
+  - id: no-results
+    rule: When nothing matches, the list shows noResultsLabel.
+  - id: loading-busy
+    rule: While loading, the list is busy and shows a Spinner.
+  - id: disabled-inert
+    rule: A disabled combobox cannot be focused, typed in or opened.
+
+mustNot:
+  - Move real focus into the list while the user types.
+  - Select an item merely because the virtual focus moved to it.
+  - Keep text that matches no item without allowsCustomValue.
+  - Filter case-sensitively or ignore the locale.
+  - Reimplement the list; the panel holds a Listbox (SEL-08) in a Popover (OVL-01).
+
+fixture:
+  description: >
+    Four items as in Listbox: Apple (apple), Banana (banana, disabled), Lemon (lemon) and Date (date), and a focusable
+    element after the combobox. Closing waits 1000 ms.
+  parts:
+    items: The four items.
+    optApple: Item Apple.
+    optBanana: Item Banana, disabled.
+    optLemon: Item Lemon.
+    optDate: Item Date.
+    after: Focusable element after the combobox.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useComboBox + useFilter (react-stately useComboBoxState)" }
+    notes: Listbox in virtual focus mode (aria-activedescendant on the input); Popover with matchTriggerWidth.
+  angular:
+    notes: The input keeps focus and points to the active option (activedescendant); Listbox in virtual focus mode.
+  react-native:
+    notes: A TextInput with role combobox and a list in the Popover's Modal below it; no virtual focus on touch, items are pressed directly.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "TextField + .searchSuggestions or a custom List in .popover" }
+  compose:
+    implementation:
+      - { library: Compose Material 3, api: "ExposedDropdownMenuBox with an editable TextField (MenuAnchorType.PrimaryEditable)" }
+  figma:
+    componentSetName: Combobox
+    stateAxis: [open, invalid, disabled]
+    textProps: [label, placeholder]
+    unsupportedProps: [children, selectedKey, defaultSelectedKey, inputValue, defaultInputValue, filter, allowsCustomValue, loading, noResultsLabel]
+
+conformance:
+  - id: role-and-name
+    title: The input is a collapsed comboBox named by the label.
+    covers: [input-is-combobox]
+    given: { label: Fruit, children: items }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: role, target: input, value: comboBox }
+      - { expect: accessibleName, target: input, value: Fruit }
+      - { expect: attribute, target: input, name: expanded, value: false }
+
+  - id: typing-filters
+    title: Typing opens the list with the matching items and focus stays in the input.
+    covers: [typing-filters, input-is-combobox, focus-stays-in-input]
+    given: { label: Fruit, children: items }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: input }
+      - { do: type, text: le }
+      - { expect: event, name: onInputChange, times: 2, with: { value: le } }
+      - { expect: attribute, target: input, name: expanded, value: true }
+      - { expect: present, target: optLemon, value: true }
+      - { expect: present, target: optApple, value: false }
+      - { expect: focused, target: input }
+
+  - id: keyboard-select
+    title: ArrowDown moves the virtual focus and Enter selects, filling the input.
+    covers: [focus-stays-in-input, select-fills-input]
+    given: { label: Fruit, children: items }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: input }
+      - { do: type, text: a }
+      - { do: keyDown, key: ArrowDown }
+      - { expect: state, target: optApple, name: focused, active: true }
+      - { expect: focused, target: input }
+      - { do: keyDown, key: Enter }
+      - { expect: event, name: onSelectionChange, times: 1, with: { key: apple } }
+      - { expect: event, name: onInputChange, times: 2, with: { value: Apple } }
+      - { expect: attribute, target: input, name: expanded, value: false }
+
+  - id: pointer-select
+    title: Pressing an item selects it; a disabled item cannot be selected.
+    covers: [select-fills-input]
+    given: { label: Fruit, children: items }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: toggle }
+      - { do: press, target: optBanana }
+      - { expect: event, name: onSelectionChange, times: 0 }
+      - { do: press, target: optLemon }
+      - { expect: event, name: onSelectionChange, times: 1, with: { key: lemon } }
+      - { expect: event, name: onInputChange, times: 1, with: { value: Lemon } }
+
+  - id: escape-keeps
+    title: Escape closes the list without changing the selection.
+    covers: [escape-keeps-selection]
+    given: { label: Fruit, children: items, defaultSelectedKey: apple }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: input }
+      - { do: keyDown, key: ArrowDown }
+      - { do: keyDown, key: ArrowDown }
+      - { do: keyDown, key: Escape }
+      - { expect: event, name: onSelectionChange, times: 0 }
+      - { expect: attribute, target: input, name: expanded, value: false }
+      - { expect: focused, target: input }
+
+  - id: revert-on-blur
+    title: Without allowsCustomValue text matching no item is cleared on leaving the field.
+    covers: [value-must-match]
+    given: { label: Fruit, children: items }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: input }
+      - { do: type, text: kiwi }
+      - { do: tab }
+      - { expect: event, name: onInputChange, times: 5, with: { value: "" } }
+      - { expect: event, name: onSelectionChange, times: 0 }
+      - { expect: focused, target: after }
+
+  - id: custom-value
+    title: With allowsCustomValue the typed text is kept.
+    covers: [value-must-match]
+    given: { label: Fruit, children: items, allowsCustomValue: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: input }
+      - { do: type, text: kiwi }
+      - { do: tab }
+      - { expect: event, name: onInputChange, times: 4, with: { value: kiwi } }
+
+  - id: no-results
+    title: When nothing matches the list shows the no results text.
+    covers: [no-results]
+    given: { label: Fruit, children: items }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: input }
+      - { do: type, text: zz }
+      - { expect: state, name: empty, active: true }
+      - { expect: present, target: empty, value: true }
+
+  - id: filter-none
+    title: With filter none the items are shown as given.
+    covers: [typing-filters]
+    given: { label: Fruit, children: items, filter: none }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: input }
+      - { do: type, text: zz }
+      - { expect: present, target: optApple, value: true }
+      - { expect: present, target: empty, value: false }
+
+  - id: loading
+    title: While loading the list is busy and shows a Spinner.
+    covers: [loading-busy]
+    given: { label: Fruit, children: items, filter: none, loading: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: toggle }
+      - { expect: present, target: spinner, value: true }
+      - { expect: attribute, target: listbox, name: busy, value: true }
+
+  - id: disabled
+    title: A disabled combobox does not open.
+    covers: [disabled-inert]
+    given: { label: Fruit, children: items, disabled: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: toggle }
+      - { expect: event, name: onOpenChange, times: 0 }
+      - { expect: attribute, target: input, name: disabled, value: true }
+
+  - id: tokens
+    title: The chevron is muted and sized by the control (applies to Figma too).
+    given: { label: Fruit, children: items, size: md }
+    steps:
+      - { do: render }
+      - { expect: style, target: chevron, property: iconSize, value: "{size.icon.md}" }
+      - { expect: style, target: chevron, property: foreground, value: "{color.fg.muted}" }

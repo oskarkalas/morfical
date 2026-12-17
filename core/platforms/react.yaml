@@ -35,6 +35,11 @@ semantics:
     comboBox: combobox
     list: list
     listItem: listitem
+    table: table
+    row: row
+    columnHeader: columnheader
+    rowHeader: rowheader
+    cell: cell
     separator: separator
     group: group
     article: article

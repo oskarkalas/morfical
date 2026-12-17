@@ -1,0 +1,301 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: DAT-15
+name: Table
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Static data table with a caption, column headers, optional row headers, zebra rows and a sticky header.
+description: >
+  For tabular data read across rows and down columns: a price list, a comparison, a small report. It is static: no
+  sorting, selection, pagination or editing, which are DataGrid (DAT-16, phase 2). The table is named by its caption
+  (visible, or hidden with hideCaption but still the name). Columns have a key, a header and an alignment (start, or
+  end for numbers); rows have a key and a cell per column; with rowHeaders the first cell of each row is a row header.
+  A table wider than its container scrolls horizontally inside a scroller that is focusable when it overflows, so
+  keyboard users can scroll it. Layout tables are not tables: use Grid (PRI-04) or Stack.
+rationale: >
+  A table is only a table for assistive technology when headers are headers and cells are cells. Fixing the caption,
+  the header semantics and the scroll container keeps data readable cell by cell on every platform.
+
+dependsOn:
+  - TYP-01   # Text – cells
+  - PRI-14   # VisuallyHidden – hidden caption
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-05   # Radius
+  - FND-16   # Focus ring – focusable scroller
+
+anatomy:
+  root:
+    role: container
+    description: The scroller around the table; scrolls horizontally when the table is wider and is then focusable.
+  table:
+    role: container
+    description: The table.
+    change: fixed
+    rationale: The table role and its name from the caption.
+  caption:
+    parent: table
+    role: text
+    description: Caption, the table's name. Visually hidden with hideCaption.
+  headerRow:
+    parent: table
+    role: container
+    description: The row of column headers.
+  columnHeader:
+    parent: headerRow
+    role: text
+    repeat: true
+    description: Header of a column.
+  row:
+    parent: table
+    role: container
+    repeat: true
+    description: A body row.
+  cell:
+    parent: row
+    role: text
+    repeat: true
+    description: A cell; the first cell of a row is a row header with rowHeaders.
+
+props:
+  caption:
+    type: string
+    required: true
+    description: Name of the table ("Monthly downloads by package").
+    change: fixed
+    rationale: A table without a name cannot be told apart from others on the page.
+  children:
+    type: node
+    required: true
+    description: "Columns (key, header, align start or end) and rows (key, a cell per column)."
+  hideCaption:
+    type: boolean
+    default: false
+    description: Hide the caption visually; it stays the accessible name.
+  rowHeaders:
+    type: boolean
+    default: false
+    description: The first cell of each row is a header for its row.
+    change: fixed
+  striped:
+    type: boolean
+    default: false
+    description: Every other body row has a subtle background.
+  stickyHeader:
+    type: boolean
+    default: false
+    description: The header row stays visible while the rows scroll in the page or the scroller.
+  size:
+    type: enum
+    values: [sm, md]
+    default: md
+    description: Cell padding and text size (density).
+
+variants:
+  axes: [size]
+
+states:
+  even:
+    from: DAT-15
+    priority: 10
+    description: The row is an even body row (2nd, 4th …), drawn with the stripe when striped.
+  stripedEven:
+    when: { $state: even, striped: true }
+    priority: 12
+  scrollable:
+    from: DAT-15
+    priority: 20
+    description: The table is wider than the scroller; the scroller becomes focusable.
+
+visual:
+  base:
+    root:
+      width: fill
+      radius: "{radius.md}"
+    caption:
+      typography: "{typography.label.md}"
+      foreground: "{color.fg.default}"
+      paddingY: "{space.2}"
+    columnHeader:
+      typography: "{typography.label.$size}"
+      foreground: "{color.fg.muted}"
+      background: "{color.bg.subtle}"
+      paddingX: "{space.inset.$size}"
+      paddingY: "{space.2}"
+    cell:
+      typography: "{typography.body.$size}"
+      foreground: "{color.fg.default}"
+      paddingX: "{space.inset.$size}"
+      paddingY: "{space.2}"
+  states:
+    stripedEven:
+      row:
+        background: "{color.bg.subtle}"
+    scrollable:
+      root:
+        focusRing: "{focus.ring.default}"
+
+a11y:
+  role: table
+  accessibleName:
+    required: true
+    sources: [caption]
+  focus:
+    focusable: false
+    indicator: "{focus.ring.default}"
+  keyboard:
+    - keys: [Tab]
+      action: When the table overflows, the scroller is one tab stop; otherwise the table is skipped (only links or buttons in cells are stops).
+    - keys: [ArrowLeft, ArrowRight]
+      action: On the focused scroller, scrolls the table horizontally.
+  notes: >
+    The table has the table role named by its caption; the header row holds columnHeader cells, body rows hold cell
+    cells (rowHeader for the first one with rowHeaders), so a screen reader announces the headers of each cell. The
+    scroller is a region named by the caption and focusable only while the table overflows it. Alignment of numeric
+    columns to the end follows the text direction.
+
+invariants:
+  - id: named-table
+    rule: The table has the table role named by the caption, also when the caption is hidden.
+  - id: header-semantics
+    rule: Column headers have the columnHeader role, body cells the cell role, and with rowHeaders the first cell of each row the rowHeader role.
+  - id: scroller-focusable-when-overflowing
+    rule: When the table is wider than its container the scroller can be focused and scrolled with the keyboard; otherwise it is not a tab stop.
+  - id: sticky-header
+    rule: With stickyHeader the header row stays inside the viewport while the rows scroll under it.
+  - id: stripes
+    rule: With striped every even body row has the subtle background.
+  - id: no-layout-tables
+    rule: A table is used only for tabular data, never for layout.
+    verifiedBy: review
+
+mustNot:
+  - Use a table for layout.
+  - Draw headers as bold cells without the header roles.
+  - Remove the caption; hide it visually with hideCaption instead.
+  - Make a non-overflowing table a tab stop, or an overflowing one unscrollable by keyboard.
+  - Add sorting, selection or inline editing (that is DataGrid, DAT-16).
+
+fixture:
+  description: >
+    Caption "Monthly downloads", six columns Package, Version, Downloads (end), Stars (end), License and Updated, and
+    thirty rows starting with core / 0.3.2 / 1200 / 310 / Apache-2.0 / 2026-12-15 and react / 0.3.2 / 950 / 120 /
+    Apache-2.0 / 2026-12-15. The cells hold single words, so the table fits a wide viewport but not a narrow one.
+  parts:
+    rows: The columns and the thirty rows.
+    headerPackage: Column header Package.
+    rowCore: First body row (core).
+    rowReact: Second body row (react).
+    cellCore: First cell of the first row ("core").
+    cellCoreVersion: Second cell of the first row ("0.3.2").
+    lastRow: The thirtieth row.
+
+platforms:
+  react:
+    element: div
+    notes: >
+      div scroller (role region, aria-labelledby the caption, tabIndex 0 only while overflowing) around a native table
+      with caption, thead/th scope col, tbody/tr/td, th scope row for row headers; position sticky on thead cells.
+  angular:
+    notes: Columns and rows are directives with fixed selectors ([mfColumn], [mfRow], [mfCell]) found in the projected DOM, like Tabs.
+  react-native:
+    notes: A View with role table, rows with role row, cells with role cell / columnheader / rowheader; a horizontal ScrollView when overflowing.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "Grid with GridRow; headers with .accessibilityAddTraits(.isHeader); ScrollView(.horizontal)" }
+  compose:
+    implementation:
+      - { library: Compose, api: "Column of Rows with semantics collectionInfo / collectionItemInfo; horizontalScroll" }
+  figma:
+    componentSetName: Table
+    booleanProps: [striped]
+    unsupportedProps: [children, caption, hideCaption, rowHeaders, stickyHeader]
+    notes: A HeaderCell and a Cell component by size; Table is a composed frame.
+
+conformance:
+  - id: semantics
+    title: The table is named by its caption, headers and cells have their roles.
+    covers: [named-table, header-semantics]
+    given: { caption: Monthly downloads, children: rows }
+    platforms: { exclude: [figma], reason: Runtime semantics. }
+    steps:
+      - { do: render }
+      - { expect: role, target: table, value: table }
+      - { expect: accessibleName, target: table, value: Monthly downloads }
+      - { expect: role, target: headerPackage, value: columnHeader }
+      - { expect: role, target: rowCore, value: row }
+      - { expect: role, target: cellCore, value: cell }
+
+  - id: row-headers
+    title: With rowHeaders the first cell of a row is a row header.
+    covers: [header-semantics]
+    given: { caption: Monthly downloads, children: rows, rowHeaders: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: role, target: cellCore, value: rowHeader }
+      - { expect: role, target: cellCoreVersion, value: cell }
+
+  - id: hidden-caption
+    title: A hidden caption still names the table.
+    covers: [named-table]
+    given: { caption: Monthly downloads, children: rows, hideCaption: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, target: table, value: Monthly downloads }
+      - { expect: visible, target: caption, value: false }
+
+  - id: not-a-tab-stop
+    title: A table that fits is not a tab stop.
+    covers: [scroller-focusable-when-overflowing]
+    given: { caption: Monthly downloads, children: rows }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: state, name: scrollable, active: false }
+
+  - id: overflow-scroller
+    title: A table wider than its container makes the scroller focusable.
+    covers: [scroller-focusable-when-overflowing]
+    given: { caption: Monthly downloads, children: rows }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: resize, width: narrow }
+      - { expect: state, name: scrollable, active: true }
+      - { do: focus }
+      - { expect: focused }
+
+  - id: sticky
+    title: With stickyHeader the header stays in view while the rows scroll.
+    covers: [sticky-header]
+    given: { caption: Monthly downloads, children: rows, stickyHeader: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: scroll, target: lastRow, to: intoView }
+      - { expect: geometry, target: headerPackage, relation: inside, of: viewport }
+
+  - id: stripes
+    title: With striped the second row has the subtle background.
+    covers: [stripes]
+    given: { caption: Monthly downloads, children: rows, striped: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: state, target: rowReact, name: stripedEven, active: true }
+      - { expect: state, target: rowCore, name: stripedEven, active: false }
+      - { expect: style, target: rowReact, property: background, value: "{color.bg.subtle}" }
+
+  - id: tokens
+    title: Headers are muted labels on the subtle background, cells body text (applies to Figma too).
+    given: { caption: Monthly downloads, children: rows, size: md }
+    steps:
+      - { do: render }
+      - { expect: style, target: columnHeader, property: typography, value: "{typography.label.md}" }
+      - { expect: style, target: columnHeader, property: background, value: "{color.bg.subtle}" }
+      - { expect: style, target: cell, property: typography, value: "{typography.body.md}" }

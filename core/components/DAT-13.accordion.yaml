@@ -1,0 +1,288 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: DAT-13
+name: Accordion
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Stack of collapsible sections under headings, one or several open at a time, with arrow keys between the headers.
+description: >
+  For long content split into sections people scan by heading and open on demand (FAQ, settings groups, product
+  details). Each item is a Collapsible (DAT-14) whose trigger sits in a heading of the given level, so the headings stay
+  in the page outline. In type single one section is open at a time and opening another closes it; in type multiple
+  sections open independently. The triggers form a group with arrow key navigation (BHV-07) while each trigger stays
+  its own tab stop. Items have a key, a title, content and a disabled flag. A single section is a Collapsible; tabs
+  that switch content in place are Tabs (NAV-05).
+rationale: >
+  An accordion is many disclosures that behave as one: the open set follows one rule, the headers are reachable by
+  heading navigation, and the keyboard moves between them. One spec keeps every FAQ and settings page alike.
+
+dependsOn:
+  - DAT-14   # Collapsible – each item
+  - PRI-07   # Divider – between items
+  - BHV-07   # RovingFocus – arrows between the triggers
+  - BHV-02   # ControllableState – the open set
+  - FND-01   # Color
+  - FND-03   # Spacing
+
+anatomy:
+  root:
+    role: container
+    description: Column of items.
+  item:
+    role: container
+    composes: DAT-14
+    repeat: true
+    description: One section, a Collapsible whose trigger sits in the heading.
+    change: fixed
+    rationale: Each section keeps the Collapsible contract (button with expanded, focus stays on it).
+  heading:
+    parent: item
+    role: text
+    repeat: true
+    description: Heading of the section's level that wraps the trigger.
+    change: fixed
+    rationale: Headings keep the sections in the page outline for heading navigation.
+  separator:
+    role: decoration
+    composes: PRI-07
+    repeat: true
+    description: Line between items.
+
+props:
+  children:
+    type: node
+    required: true
+    description: "The items in order: key, title, content and optionally disabled."
+  type:
+    type: enum
+    values: [single, multiple]
+    default: single
+    description: single = at most one open section, multiple = sections open independently.
+    change: fixed
+    rationale: The two open-set rules are part of the contract.
+  value:
+    type: list
+    items: string
+    description: Keys of the open sections (controlled). In type single at most one key.
+    controllable: { defaultProp: defaultValue, changeEvent: onValueChange }
+  defaultValue:
+    type: list
+    items: string
+  collapsible:
+    type: boolean
+    default: true
+    description: In type single, the open section can be closed so that none is open. Without it one section stays open.
+  headingLevel:
+    type: integer
+    default: 3
+    description: Level of the section headings by their place in the page outline.
+    change: fixed
+
+events:
+  onValueChange:
+    description: The open set changed; the payload is the list of open keys in item order.
+    payload: { keys: value }
+    change: fixed
+
+behaviors:
+  - id: BHV-02
+    description: value / defaultValue / onValueChange.
+  - id: BHV-07
+    config: { orientation: vertical, loop: true }
+    description: ArrowDown and ArrowUp move between the enabled triggers, Home and End to the first and last. Each trigger keeps its tab stop.
+
+visual:
+  base:
+    root:
+      direction: vertical
+      align: stretch
+      width: fill
+    item:
+      paddingY: "{space.1}"
+
+a11y:
+  role: group
+  accessibleName:
+    required: false
+  focus:
+    focusable: false
+  keyboard:
+    - keys: [Enter, Space]
+      action: Opens or closes the section of the focused trigger (Collapsible contract).
+    - keys: [ArrowDown, ArrowUp]
+      action: Next / previous enabled trigger, wrapping at the ends.
+    - keys: [Home, End]
+      action: First / last enabled trigger.
+    - keys: [Tab]
+      action: Moves through the triggers and the content of open sections in order.
+  attributes:
+    - name: level
+      value: $headingLevel
+      target: heading
+  notes: >
+    Each trigger is a button with the expanded state, inside a heading of headingLevel, and is linked to its content
+    region named by the trigger. Unlike a tab list every trigger is a tab stop; the arrow keys are an extra shortcut. A
+    disabled section's trigger is disabled and skipped by the arrows.
+
+invariants:
+  - id: headings-and-buttons
+    rule: Every trigger is a button with the expanded state inside a heading of headingLevel.
+  - id: single-rule
+    rule: In type single opening a section closes the open one; with collapsible false the open section cannot be closed.
+  - id: multiple-rule
+    rule: In type multiple sections open and close independently.
+  - id: reports-open-set
+    rule: Every change reports the open keys in item order through onValueChange; a controlled accordion changes only when value changes.
+  - id: arrow-navigation
+    rule: ArrowDown and ArrowUp move focus between the enabled triggers and wrap; Home and End jump to the first and last.
+  - id: disabled-item
+    rule: A disabled section's trigger is disabled, does not toggle and is skipped by the arrows.
+
+mustNot:
+  - Leave the triggers outside headings or drop the heading level.
+  - Make the triggers a single tab stop like a tab list; each trigger is a tab stop.
+  - Open two sections in type single.
+  - Move focus into a section when it opens.
+
+fixture:
+  description: >
+    Four items: Shipping (key shipping), Returns (returns), Warranty (warranty, disabled) and Contact (contact), each
+    with a paragraph of content. The content transition waits 1000 ms.
+  parts:
+    items: The four items.
+    triggerShipping: Trigger of Shipping.
+    triggerReturns: Trigger of Returns.
+    triggerWarranty: Trigger of Warranty, disabled.
+    triggerContact: Trigger of Contact.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useDisclosureGroupState + useDisclosure per item (Collapsible, DAT-14)" }
+    notes: h<level> wrapping the button; content region aria-labelledby the trigger.
+  angular:
+    notes: Items are directives with a fixed selector ([mfAccordionItem]) found in the projected DOM, like Tabs.
+  react-native:
+    notes: A View of Collapsibles; the trigger Pressable inside a Text with role header.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "DisclosureGroup(isExpanded:) per item in a VStack, the label with .accessibilityAddTraits(.isHeader)" }
+  compose:
+    implementation:
+      - { library: Compose, api: "Column of Collapsibles (DAT-14), the trigger with semantics { heading() }" }
+  figma:
+    componentSetName: Accordion
+    unsupportedProps: [value, defaultValue, collapsible, headingLevel]
+    notes: A composed set of Collapsible instances with separators.
+
+conformance:
+  - id: structure
+    title: Triggers are collapsed buttons inside headings of the given level.
+    covers: [headings-and-buttons]
+    given: { children: items, headingLevel: 2 }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: role, target: triggerShipping, value: button }
+      - { expect: attribute, target: triggerShipping, name: expanded, value: false }
+      - { expect: role, target: heading, value: heading }
+      - { expect: attribute, target: heading, name: level, value: 2 }
+
+  - id: single
+    title: In type single opening a section closes the open one.
+    covers: [single-rule, reports-open-set]
+    given: { children: items }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: triggerShipping }
+      - { expect: event, name: onValueChange, times: 1, with: { keys: [shipping] } }
+      - { do: press, target: triggerReturns }
+      - { expect: event, name: onValueChange, times: 2, with: { keys: [returns] } }
+      - { expect: attribute, target: triggerShipping, name: expanded, value: false }
+      - { expect: attribute, target: triggerReturns, name: expanded, value: true }
+      - { expect: focused, target: triggerReturns }
+
+  - id: not-collapsible
+    title: With collapsible false the open section stays open.
+    covers: [single-rule]
+    given: { children: items, defaultValue: [shipping], collapsible: false }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: triggerShipping }
+      - { expect: event, name: onValueChange, times: 0 }
+      - { expect: attribute, target: triggerShipping, name: expanded, value: true }
+
+  - id: multiple
+    title: In type multiple sections open independently.
+    covers: [multiple-rule, reports-open-set]
+    given: { children: items, type: multiple }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: triggerReturns }
+      - { do: press, target: triggerShipping }
+      - { expect: event, name: onValueChange, times: 2, with: { keys: [shipping, returns] } }
+      - { expect: attribute, target: triggerShipping, name: expanded, value: true }
+      - { expect: attribute, target: triggerReturns, name: expanded, value: true }
+
+  - id: controlled
+    title: A controlled accordion only reports the change.
+    covers: [reports-open-set]
+    given: { children: items, value: [] }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: triggerShipping }
+      - { expect: event, name: onValueChange, times: 1, with: { keys: [shipping] } }
+      - { expect: attribute, target: triggerShipping, name: expanded, value: false }
+
+  - id: arrows
+    title: Arrows skip the disabled trigger and wrap; Home and End jump.
+    covers: [arrow-navigation, disabled-item]
+    given: { children: items }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: triggerReturns }
+      - { do: keyDown, key: ArrowDown }
+      - { expect: focused, target: triggerContact }
+      - { do: keyDown, key: ArrowDown }
+      - { expect: focused, target: triggerShipping }
+      - { do: keyDown, key: End }
+      - { expect: focused, target: triggerContact }
+      - { do: keyDown, key: Home }
+      - { expect: focused, target: triggerShipping }
+
+  - id: tab-stops
+    title: Every trigger is a tab stop.
+    covers: [headings-and-buttons]
+    given: { children: items }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: triggerShipping }
+      - { do: tab }
+      - { expect: focused, target: triggerReturns }
+
+  - id: disabled
+    title: A disabled section does not toggle.
+    covers: [disabled-item]
+    given: { children: items }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: triggerWarranty }
+      - { expect: event, name: onValueChange, times: 0 }
+      - { expect: attribute, target: triggerWarranty, name: disabled, value: true }
+
+  - id: tokens
+    title: Items are stacked and fill the width (applies to Figma too).
+    given: { children: items }
+    steps:
+      - { do: render }
+      - { expect: style, property: direction, value: vertical }
+      - { expect: style, target: item, property: paddingY, value: "{space.1}" }

@@ -46,6 +46,11 @@ semantics:
     comboBox: combobox
     list: list
     listItem: listitem
+    table: table   # the role prop value; native screen readers read the cells in order
+    row: row
+    columnHeader: columnheader
+    rowHeader: rowheader
+    cell: cell
     separator: separator
     group: group
     article: article

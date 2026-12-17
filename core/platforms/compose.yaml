@@ -40,6 +40,11 @@ semantics:
     comboBox: Role.DropdownList
     list: CollectionInfo
     listItem: CollectionItemInfo
+    table: CollectionInfo
+    row: { na: "Compose has no row role; the cells carry their row index in CollectionItemInfo." }
+    columnHeader: CollectionItemInfo
+    rowHeader: CollectionItemInfo
+    cell: CollectionItemInfo
     separator: { na: "A separator in Compose is purely visual." }
     group: { na: "Android has no group role, semantics are merged (mergeDescendants)." }
     article: { na: "Android has no article role." }

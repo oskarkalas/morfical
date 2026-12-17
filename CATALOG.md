@@ -167,7 +167,7 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | SEL-06 | NativeSelect | Platform native select | FRM-02, BHV-01, BHV-02, PRI-15 | 1 | ◐ |
 | SEL-07 | MultiSelect | Multiple value selection, shown as tags | SEL-05, DAT-05 | 2 | ☐ |
 | SEL-08 | Listbox | List of selectable items (basis for Select/Combobox) | BHV-01, BHV-07, BHV-08, BHV-09, FND-01, FND-02, FND-03, FND-04, FND-05, FND-08, FND-16 | MVP | ☑ |
-| SEL-09 | Combobox / Autocomplete | Input with filtered suggestions, async data | FRM-06, OVL-01, SEL-08 | 1 | ☐ |
+| SEL-09 | Combobox / Autocomplete | Input with filtered suggestions, async data | FRM-06, OVL-01, SEL-08 | 1 | ◐ |
 | SEL-10 | SegmentedControl | Switching between several options | ACT-05 | 1 | ◐ |
 | SEL-11 | FilterChip / Chip (filter/choice) | Selectable chip for filters | PRI-12, BHV-02, PRI-15 | 1 | ◐ |
 | SEL-12 | ChoiceCard | Card as radio/checkbox (plans, options) | DAT-06, SEL-01, SEL-03 | 2 | ☐ |
@@ -276,15 +276,15 @@ Each row = one spec (anatomy, props, variants, states, a11y contract, dependenci
 | DAT-04 | Tag / Label | Category/status label (colors, icon) | TYP-01, PRI-15 | 1 | ◐ |
 | DAT-05 | RemovableChip / Chip (removable) | Removable label (tags, filters) | DAT-04, ACT-09 | 1 | ◐ |
 | DAT-06 | Card | Card: media, header, body, footer, interactive variant | PRI-10, PRI-12, TYP-01, TYP-02, FND-01, FND-03, FND-05, FND-07, FND-16 | MVP | ☑ |
-| DAT-07 | List / ListItem | List with leading/trailing slots, interactive items | PRI-02, BHV-09 | 1 | ☐ |
+| DAT-07 | ItemList | List of rows (ListItem) with leading/trailing slots, interactive items | PRI-02, PRI-07, PRI-12, TYP-01 | 1 | ◐ |
 | DAT-08 | DescriptionList / KeyValue | Key–value pairs | TYP-01 | 1 | ◐ |
 | DAT-09 | Stat / KPI | Metric with trend and comparison | TYP-13, PRI-15, VIZ-08 | 2 | ☐ |
 | DAT-10 | Feed / ActivityItem | Activity item (who, what, when) | DAT-01, TYP-15 | 2 | ☐ |
 | DAT-11 | Timeline | Event timeline | PRI-02, PRI-15, TYP-14 | 2 | ☐ |
 | DAT-12 | TreeView | Hierarchical tree, expansion, selection, lazy load | BHV-07, BHV-09, BHV-08 | 2 | ☐ |
-| DAT-13 | Accordion | Set of collapsible sections (single/multi) | DAT-14, BHV-07 | 1 | ☐ |
+| DAT-13 | Accordion | Set of collapsible sections (single/multi) | DAT-14, BHV-07 | 1 | ◐ |
 | DAT-14 | Collapsible / Disclosure | Single collapsible area | PRI-12, PRI-15, PRI-17, BHV-02, FND-01, FND-02, FND-03, FND-04, FND-08, FND-16 | MVP | ☑ |
-| DAT-15 | Table | Static table: header, rows, zebra, sticky header | TYP-01 | 1 | ☐ |
+| DAT-15 | Table | Static table: header, rows, zebra, sticky header | TYP-01 | 1 | ◐ |
 | DAT-16 | DataGrid | Sorting, filtering, row selection, pagination, column resize/pin, inline edit, virtualization | DAT-15, SEL-01, NAV-07, OVL-04, BHV-19, BHV-18 | 2 | ☐ |
 | DAT-17 | CodeBlock | Code block with highlighting, line numbers, copying | TYP-06, ACT-10 | 2 | ☐ |
 | DAT-18 | DiffViewer | Text/code comparison (split/unified) | DAT-17 | 3 | ☐ |

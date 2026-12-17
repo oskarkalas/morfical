@@ -13,6 +13,12 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Added
 
+- Specs for D8: SEL-09 Combobox, DAT-13 Accordion, DAT-07 ItemList and DAT-15 Table, all with guardrails (◐ in the
+  catalog). Combobox selects from the items by default (allowsCustomValue accepts any text), filters by contains,
+  startsWith or not at all (asynchronous data with loading) and keeps focus in the input with a virtual focus in the
+  list. ItemList rows are static or have one action each (a button, or a link with href), without selection. Table is
+  static (caption, column and row headers, stripes, sticky header, a scroller focusable when it overflows).
+- Abstract roles `table`, `row`, `columnHeader`, `rowHeader` and `cell`, translated in every code profile.
 - D7 on React, Angular and React Native: Menu, MenuButton, Breadcrumbs, AlertDialog, Drawer, Toast, ToastProvider and
   OverlayProvider (☑ in the catalog). Portal (BHV-03) renders into the OverlayProvider's layer host when there is one;
   React Native gets its first Portal, an overlay host above the app for layers that cannot use a Modal (non-modal
@@ -81,6 +87,8 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Changed
 
+- DAT-07 is ItemList in the catalog (was List / ListItem; List is TYP-09), with dependencies PRI-02, PRI-07, PRI-12
+  and TYP-01 instead of BHV-09: rows have actions, not selection (author's decision 2026-12-17).
 - Catalog dependencies of OVL-04 (adds PRI-07, PRI-15, BHV-09), NAV-06 (adds ACT-02, PRI-15) and OVL-09 (OVL-06,
   PRI-17, BHV-06, BHV-11, ACT-09 instead of OVL-07: a non-modal drawer cannot compose Dialog).
 - BHV-22 Clipboard 0.2.0 and ACT-10 CopyButton 0.2.0: `timeout` is the enum `short | normal | long` (default normal)

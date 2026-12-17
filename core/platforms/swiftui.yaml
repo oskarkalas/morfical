@@ -42,6 +42,11 @@ semantics:
     comboBox: [button, popUpButton]
     list: { na: "SwiftUI has no list role for static content; VoiceOver reads the items in order (a List view is a collection, not a text list)." }
     listItem: { na: "iOS has no list item role, an item is a regular container." }
+    table: { na: "iOS has no table role for static content; VoiceOver reads the cells row by row, headers carry the header trait." }
+    row: { na: "iOS has no row role, a row is a container combining its cells." }
+    columnHeader: [staticText, header]
+    rowHeader: [staticText, header]
+    cell: [staticText, other]
     separator: other
     group: other
     article: { na: "iOS has no article role, the content is a regular container." }

@@ -144,7 +144,7 @@ not the web vocabulary:
 
 - **roles** (`a11y.role`, `{ expect: role }`): `a11yRole` in the schema: `button`, `link`, `image`, `progressBar`,
   `checkbox`, `switch`, `radio`, `radioGroup`, `slider`, `spinButton`, `textField`, `heading`, `tab`, `tabList`, `tabPanel`, `dialog`, `alertDialog`, `menu`, `menuItem`, `menuItemCheckbox`, `menuItemRadio`, `tooltip`, `listBox`, `option`,
-  `comboBox`, `list`, `listItem`, `separator`, `group`, `article`, `navigation`, `region`, `none` (no role);
+  `comboBox`, `list`, `listItem`, `table`, `row`, `columnHeader`, `rowHeader`, `cell`, `separator`, `group`, `article`, `navigation`, `region`, `none` (no role);
 - **states** (`a11y.attributes[].name`, `{ expect: attribute, name }`): `a11yState`: `busy`, `checked`, `current`, `disabled`,
   `expanded`, `hidden`, `invalid`, `level`, `live`, `modal`, `multiSelectable`, `orientation`, `pressed`, `readOnly`,
   `required`, `selected`, `valueNow`.
@@ -159,6 +159,9 @@ counterpart and uses a text field). `pressed` is the on state of a toggle button
 Android as a dialog. `menu` is a panel of commands (Menu, OVL-04) with `menuItem` items, `menuItemCheckbox` items in
 mode multiple and `menuItemRadio` items in mode single; the checkbox and radio items carry `checked`. iOS and Android
 have no menu role (the items are buttons), React Native has only `menuitem` (checkbox and radio items add `checked`).
+`table` (Table, DAT-15) holds `row`s of `cell`s; `columnHeader` and `rowHeader` cells name the cells of their
+column and row. iOS has no table or row role (cells are read in order, headers carry the header trait), Android carries
+the position through collection item info.
 `navigation` is a landmark around a set of navigation links (Pagination, NAV-07; Breadcrumbs, NAV-06; later side navigation), `region`
 a landmark for a section named by its heading (Section, LAY-03); both have no counterpart on iOS and Android, where the items and
 the heading carry the structure. `current` marks the item that stands for where the user is (the current page in Pagination, the
