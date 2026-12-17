@@ -4,7 +4,7 @@ Reference target for Angular 22 (profile `core/platforms/angular.yaml`). Angular
 platform of its own: the DOM contract, the token and component CSS and the WAI-ARIA semantics are the same as
 [React](react.md). The shared generator contract, input hash, platform profiles and conformance results are in
 [targets.md](../targets.md). The MVP is complete on Angular: all 34 MVP components plus the first phase 1 components
-(101 components after session D8, 596 scenarios, all full, no debt; Status table in [targets.md](../targets.md#status)).
+(104 components after session D9, 619 scenarios, all full, no debt; Status table in [targets.md](../targets.md#status)).
 
 ## Stack
 
@@ -388,6 +388,21 @@ scenarios do not observe (selector, host attributes) against the idioms the cont
   into the header row and the body after render. The first cell of a row gets role rowheader with rowHeaders (the
   element stays the project's td). The scroller has `overflow-x: auto` only in the scrollable state, measured with a
   ResizeObserver: a scroll container would make the sticky header stick to the scroller instead of the page.
+- **Calendar (DTM-01), DateField (DTM-03), DatePicker (DTM-05):** the markup and logic are internal parts with fixed
+  selectors, `mf-calendar-part` (`MfCalendarPart` in `Calendar.ts`) and `mf-date-field-part` (`MfDateFieldPart` in
+  `DateField.ts`); the value belongs to the part's user (`value` in, `selectDate` / `commit` out) and the locale and
+  direction come resolved (a part in a portal cannot find its LocaleProvider through the DOM). Dates are ISO strings
+  computed in UTC (`parseCalendarDate`, `isoDate`, `addDays`, `addMonths`, `isUnavailable` exported from `Calendar.ts`);
+  the first day of the week is `Intl.Locale` week info, the segment order and separators `formatToParts`, the segment
+  names `Intl.DisplayNames` (`dateTimeField`). The calendar grid is divs with grid roles (role grid, row, columnheader,
+  gridcell): each day cell is itself the focusable gridcell named by its full date (aria-selected, aria-current date,
+  aria-disabled when unavailable, still focusable), with `MfInteractions` (blocked when unavailable or read-only).
+  Segments are spans with role spinbutton and key handling (no contenteditable). DatePicker's root is the row of the
+  field and the calendar button inside DateField's FormField root (`mf-FormField mf-DateField` > label, `mf-DatePicker`
+  row, error, description), so the generated `gap` of the root separates field and button and the button stays level
+  with the field; the calendar is `mf-calendar-part` with `mf-Calendar mf-DatePicker__calendar` in Popover's markup.
+  The `datePicker` adapter (a test implementation is the fixture's static `adapters`) replaces the popover. Icon has
+  `calendar`. The fixtures mark the days and segments by their accessible name after render.
 - **Checkbox (SEL-01):** `checked` is an interaction state from ControllableState, merged with the pointer states into
   `interaction` by an `effect`.
 

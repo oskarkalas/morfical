@@ -127,8 +127,15 @@ export async function mount(
 
   // A part is found by its testID, or by mfPart when the element carries an item's own identity (inspect tag).
   const byPart = (id: string) => r.container.queryAll((e) => e.props.mfPart === id);
+  // A fixture part the component renders itself (a calendar day, a date segment) is the element named by fixture.names.
+  const byName = (part: string): TestInstance | null => {
+    const name = c.fixture?.names?.[part];
+    if (!name) return null;
+    const norm = (s?: string) => (s ?? '').replace(/\s+/g, ' ').trim();
+    return r.container.queryAll((e) => typeof e.type === 'string' && (e.props.role || e.props.accessibilityRole || e.props.accessible) && norm(computeAccessibleName(e)) === name)[0] ?? null;
+  };
   const find = (t: Target): TestInstance | null =>
-    screen.queryAllByTestId(idOf(c, t), ALL)[0] ?? (t && 'fixture' in t ? null : byPart(idOf(c, t))[0]) ?? null;
+    screen.queryAllByTestId(idOf(c, t), ALL)[0] ?? (t && 'fixture' in t ? byName(t.fixture) : byPart(idOf(c, t))[0]) ?? null;
   const el = (t: Target) => {
     const e = find(t);
     if (!e) throw new Error(`Target ${JSON.stringify(t ?? 'root')} (${idOf(c, t)}) is not in the tree.`);

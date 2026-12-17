@@ -13,6 +13,12 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Added
 
+- D9 on React, Angular and React Native: Calendar, DateField and DatePicker (☑ in the catalog; React 617,
+  Angular 619, React Native 413 passed and 199 untestable). Dates are ISO strings with UTC date math; first day of the
+  week from Intl week info (a region table where the engine has none). DatePicker on React Native uses the datePicker
+  adapter when the project plugs one in, otherwise the Calendar in a Popover; no native dependency.
+- React and React Native harnesses find fixture parts by accessible name (`names` in the fixture) when the component
+  renders the part itself (calendar days, date segments).
 - Specs for D9: DTM-01 Calendar, DTM-03 DateField and DTM-05 DatePicker, all with guardrails (◐ in the catalog).
   Values are ISO calendar dates; minValue, maxValue and unavailableDates (a list) mark days that cannot be picked.
   DateField has spin-button segments in the locale's order. DatePicker opens the Calendar in a Popover; on mobile the
@@ -122,6 +128,8 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Fixed
 
+- DTM-01 Calendar: the keyboard scenario expected December 23 one week after December 17; it is the 24th.
+- React Native IconButton passes expanded through to its button (a Popover trigger).
 - Wrong IDs in prose: Select (SEL-05) and Listbox (SEL-08) named Combobox SEL-06 (it is SEL-09), List (TYP-09) pointed
   to List/ListItem (now ItemList). SEL-09 scenario typing-filters types "lem" (Apple contains "le"); its React Native
   note puts the list in the dropdown layer instead of a Modal.

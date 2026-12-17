@@ -91,6 +91,11 @@ export interface Fixture {
   Scene?: import('react').ComponentType<{ children: import('react').ReactNode }>;
   /** Test implementations of the component's adapters; a scenario with adapters: [name] plugs them in. */
   adapters?: AdapterImplementations;
+  /**
+   * Parts the component renders itself, found by their accessible name instead of data-fixture (Calendar days, DateField
+   * segments): part → name, or several names when it depends on the scenario's locale ("month", "Monat").
+   */
+  names?: Record<string, string | readonly string[]>;
 }
 
 // --- adapters (D13) -------------------------------------------------------------------

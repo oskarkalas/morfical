@@ -1,0 +1,36 @@
+/* @morphical-generated DTM-01 Calendar 0.1.0 inputs:020d5b658948e3ec output:1106e5653f821564 */
+/* The grid is a table: no spacing between cells, days centered. Previous and Next mirror in right-to-left text. */
+@layer mf-reset {
+  .mf-Calendar .mf-Calendar__grid {
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 0;
+  }
+  .mf-Calendar .mf-Calendar__weekday {
+    padding: 0;
+    text-align: center;
+  }
+  .mf-Calendar .mf-Calendar__day {
+    box-sizing: border-box;
+    padding: 0;
+    text-align: center;
+    vertical-align: middle;
+    border: 0 solid transparent;
+    cursor: pointer;
+    user-select: none;
+    outline: none;
+  }
+  .mf-Calendar .mf-Calendar__day[aria-disabled='true'] {
+    cursor: default;
+  }
+  .mf-Calendar[dir='rtl'] .mf-Calendar__previous svg,
+  .mf-Calendar[dir='rtl'] .mf-Calendar__next svg {
+    transform: scaleX(-1);
+  }
+}
+@layer mf-states {
+  /* Unavailable days are not shown by color alone. */
+  .mf-Calendar .mf-Calendar__day[data-state~='unavailable'] {
+    text-decoration-line: line-through;
+  }
+}

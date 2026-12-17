@@ -307,6 +307,24 @@
       "via": "morphical-<target> (D3 platform agents)",
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/components/Calendar.css": {
+      "id": "DTM-01",
+      "version": "0.1.0",
+      "inputs": "020d5b658948e3ec",
+      "output": "9f00c36833ec0248",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/angular/src/components/Calendar.ts": {
+      "id": "DTM-01",
+      "version": "0.1.0",
+      "inputs": "020d5b658948e3ec",
+      "output": "19672dcb088dec53",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/angular/src/components/Card.css": {
       "id": "DAT-06",
       "version": "0.2.0",
@@ -423,6 +441,42 @@
       "model": null,
       "via": null,
       "stamped": "2026-12-16"
+    },
+    "packages/angular/src/components/DateField.css": {
+      "id": "DTM-03",
+      "version": "0.1.0",
+      "inputs": "8aba20815c3ac9fe",
+      "output": "4a84f80d5465af83",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/angular/src/components/DateField.ts": {
+      "id": "DTM-03",
+      "version": "0.1.0",
+      "inputs": "8aba20815c3ac9fe",
+      "output": "bc9eb237155089da",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/angular/src/components/DatePicker.css": {
+      "id": "DTM-05",
+      "version": "0.1.0",
+      "inputs": "f90cecda80c9c821",
+      "output": "f1493756f1050c6a",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/angular/src/components/DatePicker.ts": {
+      "id": "DTM-05",
+      "version": "0.1.0",
+      "inputs": "f90cecda80c9c821",
+      "output": "6857f436ec394b92",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/angular/src/components/DescriptionList.css": {
       "id": "DAT-08",
@@ -707,7 +761,7 @@
       "id": "PRI-15",
       "version": "0.3.0",
       "inputs": "47ba15022b3da8fe",
-      "output": "78661dabd4cae59d",
+      "output": "58d14644640d6b54",
       "model": null,
       "via": null,
       "stamped": "2026-12-17"
@@ -1693,6 +1747,15 @@
       "via": "morphical-<target> (D3 platform agents)",
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/fixtures/Calendar.fixture.ts": {
+      "id": "DTM-01",
+      "version": "0.1.0",
+      "inputs": "020d5b658948e3ec",
+      "output": "d7a57d358cb0173c",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/angular/src/fixtures/Card.fixture.ts": {
       "id": "DAT-06",
       "version": "0.2.0",
@@ -1755,6 +1818,24 @@
       "model": null,
       "via": null,
       "stamped": "2026-12-16"
+    },
+    "packages/angular/src/fixtures/DateField.fixture.ts": {
+      "id": "DTM-03",
+      "version": "0.1.0",
+      "inputs": "8aba20815c3ac9fe",
+      "output": "135ad775ebc191b6",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/angular/src/fixtures/DatePicker.fixture.ts": {
+      "id": "DTM-05",
+      "version": "0.1.0",
+      "inputs": "f90cecda80c9c821",
+      "output": "5b647ffb044e7d32",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/angular/src/fixtures/DescriptionList.fixture.ts": {
       "id": "DAT-08",
@@ -3529,6 +3610,15 @@
       "via": "morphical-<target> (D3 platform agents)",
       "stamped": "2026-12-14"
     },
+    "packages/react-native/src/components/Calendar.tsx": {
+      "id": "DTM-01",
+      "version": "0.1.0",
+      "inputs": "020d5b658948e3ec",
+      "output": "55817883b656014c",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/react-native/src/components/Card.tsx": {
       "id": "DAT-06",
       "version": "0.2.0",
@@ -3600,6 +3690,24 @@
       "model": null,
       "via": null,
       "stamped": "2026-12-16"
+    },
+    "packages/react-native/src/components/DateField.tsx": {
+      "id": "DTM-03",
+      "version": "0.1.0",
+      "inputs": "8aba20815c3ac9fe",
+      "output": "8ff6f18fe95e1ee5",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/react-native/src/components/DatePicker.tsx": {
+      "id": "DTM-05",
+      "version": "0.1.0",
+      "inputs": "f90cecda80c9c821",
+      "output": "5367b6ff8efb3043",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react-native/src/components/DescriptionList.tsx": {
       "id": "DAT-08",
@@ -3794,10 +3902,10 @@
       "id": "ACT-02",
       "version": "0.2.0",
       "inputs": "de0de1afb68d4a71",
-      "output": "29c5e9806f95c38f",
+      "output": "c94fb26d17660fd5",
       "model": "claude-opus-5-5",
-      "via": "docs/targets/react.md",
-      "stamped": "2026-12-14"
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react-native/src/components/Image.tsx": {
       "id": "PRI-16",
@@ -4411,6 +4519,15 @@
       "via": "morphical-<target> (D3 platform agents)",
       "stamped": "2026-12-14"
     },
+    "packages/react-native/src/fixtures/Calendar.fixture.tsx": {
+      "id": "DTM-01",
+      "version": "0.1.0",
+      "inputs": "020d5b658948e3ec",
+      "output": "877d53c49ca3a97d",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/react-native/src/fixtures/Card.fixture.tsx": {
       "id": "DAT-06",
       "version": "0.2.0",
@@ -4473,6 +4590,24 @@
       "model": null,
       "via": null,
       "stamped": "2026-12-16"
+    },
+    "packages/react-native/src/fixtures/DateField.fixture.tsx": {
+      "id": "DTM-03",
+      "version": "0.1.0",
+      "inputs": "8aba20815c3ac9fe",
+      "output": "f0fa36f325d527a2",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/react-native/src/fixtures/DatePicker.fixture.tsx": {
+      "id": "DTM-05",
+      "version": "0.1.0",
+      "inputs": "f90cecda80c9c821",
+      "output": "c034983c75f34125",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react-native/src/fixtures/DescriptionList.fixture.tsx": {
       "id": "DAT-08",
@@ -5383,6 +5518,24 @@
       "via": "morphical-<target> (D3 platform agents)",
       "stamped": "2026-12-14"
     },
+    "packages/react/src/components/Calendar.css": {
+      "id": "DTM-01",
+      "version": "0.1.0",
+      "inputs": "020d5b658948e3ec",
+      "output": "1106e5653f821564",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/react/src/components/Calendar.tsx": {
+      "id": "DTM-01",
+      "version": "0.1.0",
+      "inputs": "020d5b658948e3ec",
+      "output": "656091285d542e77",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/react/src/components/Card.css": {
       "id": "DAT-06",
       "version": "0.2.0",
@@ -5499,6 +5652,42 @@
       "model": null,
       "via": null,
       "stamped": "2026-12-16"
+    },
+    "packages/react/src/components/DateField.css": {
+      "id": "DTM-03",
+      "version": "0.1.0",
+      "inputs": "8aba20815c3ac9fe",
+      "output": "65b279375b8dfab2",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/react/src/components/DateField.tsx": {
+      "id": "DTM-03",
+      "version": "0.1.0",
+      "inputs": "8aba20815c3ac9fe",
+      "output": "27a2326474733100",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/react/src/components/DatePicker.css": {
+      "id": "DTM-05",
+      "version": "0.1.0",
+      "inputs": "f90cecda80c9c821",
+      "output": "31348403092bba7e",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/react/src/components/DatePicker.tsx": {
+      "id": "DTM-05",
+      "version": "0.1.0",
+      "inputs": "f90cecda80c9c821",
+      "output": "c5d372b3bfd29417",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react/src/components/DescriptionList.css": {
       "id": "DAT-08",
@@ -6769,6 +6958,15 @@
       "via": "morphical-<target> (D3 platform agents)",
       "stamped": "2026-12-14"
     },
+    "packages/react/src/fixtures/Calendar.fixture.tsx": {
+      "id": "DTM-01",
+      "version": "0.1.0",
+      "inputs": "020d5b658948e3ec",
+      "output": "7d90cfff7570a86e",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/react/src/fixtures/Card.fixture.tsx": {
       "id": "DAT-06",
       "version": "0.2.0",
@@ -6831,6 +7029,24 @@
       "model": null,
       "via": null,
       "stamped": "2026-12-16"
+    },
+    "packages/react/src/fixtures/DateField.fixture.tsx": {
+      "id": "DTM-03",
+      "version": "0.1.0",
+      "inputs": "8aba20815c3ac9fe",
+      "output": "999dca6403a9e42f",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/react/src/fixtures/DatePicker.fixture.tsx": {
+      "id": "DTM-05",
+      "version": "0.1.0",
+      "inputs": "f90cecda80c9c821",
+      "output": "d3baeb100feb5af8",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react/src/fixtures/DescriptionList.fixture.tsx": {
       "id": "DAT-08",
@@ -8077,6 +8293,6 @@
   },
   "contractVersion": "0.3.0",
   "generator": {
-    "morphical": "717e950"
+    "morphical": "543391b"
   }
 }

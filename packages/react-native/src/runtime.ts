@@ -252,6 +252,11 @@ export interface Fixture {
   Scene?: import('react').ComponentType<{ children: ReactNode }>;
   /** Test implementations of the component's adapters; a scenario with adapters: [name] plugs them in. */
   adapters?: AdapterImplementations;
+  /**
+   * Fixture parts the component renders itself (calendar days, date segments), found by their accessible name: part →
+   * name. The harness looks a fixture target up by testID first, then by this name.
+   */
+  names?: Record<string, string>;
 }
 
 // --- fields (label ↔ field) ------------------------------------------------------

@@ -1,0 +1,26 @@
+/* @morphical-generated DTM-03 DateField 0.1.0 inputs:8aba20815c3ac9fe output:4a84f80d5465af83 */
+/* Segments are inline spin buttons with tabular digits; the field shows a text cursor; literals do not take presses. */
+@layer mf-reset {
+  .mf-DateField .mf-DateField__segment {
+    display: inline-block;
+    padding-inline: var(--mf-space-1);
+    outline: none;
+    caret-color: transparent;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    white-space: nowrap;
+  }
+  .mf-DateField .mf-DateField__literal {
+    white-space: pre;
+    user-select: none;
+  }
+}
+@layer mf-base {
+  .mf-DateField .mf-DateField__field {
+    box-sizing: border-box;
+    cursor: text;
+  }
+  .mf-DateField[data-state~="disabled"] .mf-DateField__field {
+    cursor: default;
+  }
+}

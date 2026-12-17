@@ -204,6 +204,19 @@ while the content is wider (`scrollable`). Only a scroll container can pin: with
 the table's own vertical ScrollView (`stickyHeaderIndices`), which works when the app bounds the table's height; a
 page scroller cannot pin a nested row.
 
+**D9.** Dates are ISO calendar dates (YYYY-MM-DD) everywhere: date math runs on the UTC calendar and names come from
+`Intl.DateTimeFormat` in UTC (Hermes), so no time zone moves a day; today is the device's local date. The first day of
+the week comes from `Intl.Locale` week info where the engine has it, otherwise from a CLDR region table (Hermes has no
+week info). Calendar (DTM-01) is a View grid of Pressable days (role `button`, named by the full date, `aria-selected`,
+`aria-disabled` when unavailable); there is no keyboard grid on touch, the screen reader swipes through the days. React
+Native has no current state, and the profile's `current: selected` would announce today as selected, so today is shown
+but not exposed. DateField (DTM-03) is a FormField whose field is a `group` View holding one number-pad TextInput per
+segment (`accessibilityRole="adjustable"`, named by `Intl.DisplayNames` dateTimeField, increment and decrement actions)
+in the order of `formatToParts`. DatePicker (DTM-05) puts the calendar IconButton at the end of DateField's row (internal
+`mfEnd`) as a Popover trigger; IconButton passes `aria-expanded` from a cloning Popover to its pressable. With the app's
+`datePicker` adapter (its system picker module; the package has no native date picker dependency) the button calls the
+adapter instead of opening the Popover and accepts only an ISO answer; a Promise answer is awaited.
+
 The harness models the covering Modal: `press` on an element outside the top open Modal presses its `mfBackdrop`
 instead, or nothing when it has none.
 
@@ -220,7 +233,9 @@ marks them N/A, FormField still sets `aria-invalid` and `aria-required`.
 
 The harness `test/harness.tsx` renders the component inside a scene (`testID="mf-scene"`, fixture `Scene`), records
 events with `jest.fn`, finds parts by `testID` (scene parts `mf-fixture.<name>`) including hidden elements, and reads
-states and style tokens from `mfStates` and `mfTokens`. Role, name and accessibility states come from the React Native
+states and style tokens from `mfStates` and `mfTokens`. A fixture part the component renders itself (a calendar day, a
+date segment) has no testID of its own: the fixture lists its accessible name in `names` (part → name), and the harness
+finds the element with a role and that name when no testID matches. Role, name and accessibility states come from the React Native
 Testing Library helpers (`getRole`, `computeAccessibleName`, `computeAria*`, `isHiddenFromAccessibility`).
 
 | Action | Translation |

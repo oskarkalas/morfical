@@ -46,7 +46,10 @@ Work in the dependency order printed by `check .`.
    clipboard module); the app plugs in its own module once, a fixture an in-memory writer. A file picker is the
    component's `filePicker` adapter (the app's document picker module), without it the button is disabled; React Native
    has no file drop. The locale and direction of a subtree come from LocaleProvider's context and `style.direction`,
-   never `I18nManager`; numbers and dates go through `Intl` (Hermes). Inside a Form, fields register through FormField
+   never `I18nManager`; numbers and dates go through `Intl` (Hermes). Date values are ISO calendar dates computed on
+   the UTC calendar and formatted in UTC; the first day of the week falls back to a CLDR region table where Hermes has
+   no `Intl.Locale` week info. A system date picker is the DatePicker's `datePicker` adapter, never a package dependency.
+   Fixture parts the component renders itself (days, segments) go in the fixture's `names` (part → accessible name). Inside a Form, fields register through FormField
    (`mfValidation`), and the app's submit and reset buttons call `useFormActions()`.
 5. Type refs to views as `ComponentRef<typeof View>` (in React Native 0.89 `View` is a function component).
 6. First line: `// @morphical-generated <ID> <Name> <manifest version> inputs:HASH`, then

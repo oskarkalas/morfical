@@ -305,8 +305,8 @@ fixture:
     day17: Day December 17, 2026.
     day18: Day December 18, 2026.
     day20: Day December 20, 2026.
-    day23: Day December 23, 2026.
-    jan23: Day January 23, 2027.
+    day24: Day December 24, 2026.
+    jan24: Day January 24, 2027.
 
 platforms:
   react:
@@ -379,13 +379,13 @@ conformance:
       - { do: keyDown, key: ArrowRight }
       - { expect: focused, target: day17 }
       - { do: keyDown, key: ArrowDown }
-      - { expect: focused, target: day23 }
+      - { expect: focused, target: day24 }
       - { do: keyDown, key: PageDown }
       - { expect: accessibleName, target: heading, value: January 2027 }
       - { expect: announced, text: January 2027, politeness: polite }
-      - { expect: focused, target: jan23 }
+      - { expect: focused, target: jan24 }
       - { do: keyDown, key: Enter }
-      - { expect: event, name: onChange, times: 1, with: { value: "2027-01-23" } }
+      - { expect: event, name: onChange, times: 1, with: { value: "2027-01-24" } }
 
   - id: month-buttons
     title: Next and Previous turn the month without changing the value.

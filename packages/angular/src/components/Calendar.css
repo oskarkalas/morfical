@@ -1,0 +1,51 @@
+/* @morphical-generated DTM-01 Calendar 0.1.0 inputs:020d5b658948e3ec output:9f00c36833ec0248 */
+/* Rows of seven cells; days and weekdays centered in control-sized cells; unavailable days struck through (not only color);
+   Previous and Next mirrored in right-to-left text. */
+@layer mf-reset {
+  .mf-Calendar .mf-Calendar__grid {
+    display: flex;
+    flex-direction: column;
+  }
+  .mf-Calendar .mf-Calendar__row {
+    display: flex;
+  }
+  .mf-Calendar .mf-Calendar__weekday,
+  .mf-Calendar .mf-Calendar__day {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    border: 0 solid transparent;
+    outline: none;
+    user-select: none;
+  }
+  .mf-Calendar .mf-Calendar__day {
+    cursor: pointer;
+  }
+  .mf-Calendar .mf-Calendar__day[aria-disabled="true"],
+  .mf-Calendar[data-state~="readOnly"] .mf-Calendar__day {
+    cursor: default;
+  }
+  .mf-Calendar[data-size="sm"] .mf-Calendar__empty {
+    flex-shrink: 0;
+    inline-size: var(--mf-size-control-sm-height);
+    block-size: var(--mf-size-control-sm-height);
+  }
+  .mf-Calendar[data-size="md"] .mf-Calendar__empty {
+    flex-shrink: 0;
+    inline-size: var(--mf-size-control-md-height);
+    block-size: var(--mf-size-control-md-height);
+  }
+}
+@layer mf-base {
+  .mf-Calendar .mf-Calendar__day[data-state~="unavailable"] {
+    text-decoration: line-through;
+  }
+  .mf-Calendar .mf-Calendar__previous .mf-Icon:dir(rtl),
+  .mf-Calendar .mf-Calendar__next .mf-Icon:dir(rtl) {
+    scale: -1 1;
+  }
+}

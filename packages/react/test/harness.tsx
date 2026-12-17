@@ -116,7 +116,18 @@ export async function mount(c: ComponentUnderTest, given: Record<string, unknown
     if ('part' in t) return t.part === 'root' ? rootOrNull() : (document.querySelector(`.${c.classes[t.part]}`) as HTMLElement | null);
     // A fixture part may be in a portal (overlay content).
     const sel = `[data-fixture="${t.fixture}"]`;
-    return (scene.querySelector(sel) ?? document.querySelector(sel)) as HTMLElement | null;
+    const tagged = (scene.querySelector(sel) ?? document.querySelector(sel)) as HTMLElement | null;
+    const names = c.fixture?.names?.[t.fixture];
+    if (tagged || !names) return tagged;
+    // A part the component renders itself (a Calendar day, a DateField segment) is found by its accessible name,
+    // in the scene first, then in the document (a calendar in a popover).
+    const wanted = typeof names === 'string' ? [names] : names;
+    for (const scope of [scene, document.body]) {
+      for (const e of scope.querySelectorAll<HTMLElement>('[role], [aria-label], button, input, a[href], th, td')) {
+        if (!isInaccessible(e) && wanted.includes(computeAccessibleName(e))) return e;
+      }
+    }
+    return null;
   };
   const el = (t: Target) => {
     const e = find(t);

@@ -73,3 +73,7 @@ the table overflows.
 
 Count props (Grid `columns`, Truncate `lines`) have no visual property: pass them to the component's own CSS as an
 inline custom property.
+
+Parts a component renders itself (calendar days, date segments) are found by accessible name: list them in the
+fixture's `names`, not `parts`. Moving focus inside a key handler fires the old element's `blur` synchronously, before
+React re-renders: state its handler reads must come from refs. Calendar dates are computed and formatted in UTC.

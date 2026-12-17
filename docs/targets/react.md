@@ -213,6 +213,25 @@ the logic. It is LLM output with a header and hash.
   `z-index`. Table items are `TableColumn`, `TableRow` and `TableCell`; the scroller measures overflow with a
   ResizeObserver and gets `overflow-x: auto` and `tabIndex 0` only while scrollable, so without overflow a sticky header
   sticks to the page (an `overflow` scroller would otherwise become its sticky container).
+- **Dates (D9):** values are ISO calendar dates held as plain year, month and day numbers; arithmetic and formatting go
+  through UTC midnight (`Date.UTC`, Intl with `timeZone: 'UTC'`), so no time zone shifts a day, and only "today" is read
+  in local time. The components are written by hand rather than with React Aria's date hooks (no direct dependency on
+  `react-stately` or `@internationalized/date`, and exact names: React Aria adds "Today" and "selected" to the day
+  names). Each component keeps its own small date helpers, so a project can take DateField without Calendar.
+  Calendar is a `table` with `role="grid"` named by the heading; weekday headers are `th` named by the full weekday
+  (the short name is `aria-hidden`); each day is a `td` gridcell with the full date as `aria-label`, `aria-selected`
+  on every day, `aria-current="date"` for today and `aria-disabled` when unavailable (still focusable). The first day of
+  the week comes from `Intl.Locale` week info (region fallback). The focused date decides the visible month; keyboard
+  moves set it and a layout effect focuses the new cell after the render, Previous / Next move the tab stop to the
+  selected day, today or the 1st. Unavailable days are also struck through (not color alone). DateField is a FormField
+  whose control is a `role="group"` frame of `role="spinbutton"` segments (order and separators from `formatToParts`,
+  names from `Intl.DisplayNames` `dateTimeField`); typed digits stay a draft until the segment is full or left, so
+  only complete dates are reported (a year is complete at four digits). Segments and the draft are mirrored in refs:
+  moving focus inside a key handler blurs the segment synchronously, and its blur handler must see the state the key
+  handler just set. A complete date losing a segment reports `null`. DatePicker's root (`mf-DatePicker`) is the row of
+  the DateField frame and the calendar IconButton, passed to DateField through `renderField`, so the label and the
+  messages stay outside the row; the button triggers a Popover (`triggerProps={}`, attributes through `buttonProps`)
+  whose initial focus is the calendar's tab stop, or calls the `datePicker` adapter instead.
 - **Icons:** abstract name → lucide through a map in `Icon.tsx` (`close` → X, `alertCircle` → CircleExclamationPoint,
   `alertTriangle`, `checkCircle`), others PascalCase.
 - **Fill in a scenario:** a `width` or `height` `fill` check compares with an absolutely positioned probe, which sizes against the
@@ -240,6 +259,11 @@ The root and fixture parts are looked up first in the scene, then in the whole d
 A part used in a `node` prop is an element. A part used in a `string` prop that refers to a scene element
 (`for: field` on Label) is its id, and the element in the scene carries the same id and `data-fixture`. When a scene element refers to
 the component (`aria-describedby` on HelperText), the scene gives it an id through `cloneElement`.
+
+Parts the component renders itself (Calendar days, DateField segments) cannot carry `data-fixture`: the fixture lists
+them in `names` (part → accessible name, or several names when the scenario's locale changes it), and the harness finds
+the first element with that name (elements with a role, a label, form controls and table cells), in the scene first,
+then in the document.
 
 The test page must not navigate away: for the duration of the test, the harness cancels navigation through the Navigation API (`navigate`).
 The component still sees an uncanceled `click` on the link.
