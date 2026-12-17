@@ -145,6 +145,24 @@
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/components/Accordion.css": {
+      "id": "DAT-13",
+      "version": "0.1.0",
+      "inputs": "da3043178e0338c1",
+      "output": "0bbe75853a8ee56c",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/angular/src/components/Accordion.ts": {
+      "id": "DAT-13",
+      "version": "0.1.0",
+      "inputs": "da3043178e0338c1",
+      "output": "a7ce7e749fc8dba8",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/angular/src/components/Alert.css": {
       "id": "FBK-01",
       "version": "0.3.0",
@@ -360,6 +378,24 @@
       "model": "claude-opus-5-5",
       "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Combobox.css": {
+      "id": "SEL-09",
+      "version": "0.1.0",
+      "inputs": "3aab6278ff18a009",
+      "output": "e1a22e41a62125bb",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/angular/src/components/Combobox.ts": {
+      "id": "SEL-09",
+      "version": "0.1.0",
+      "inputs": "3aab6278ff18a009",
+      "output": "c897ba7627097869",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/angular/src/components/Container.css": {
       "id": "PRI-09",
@@ -730,6 +766,24 @@
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/components/ItemList.css": {
+      "id": "DAT-07",
+      "version": "0.1.0",
+      "inputs": "bd1c5cb77b0a8ae3",
+      "output": "c6ab741cb2f67f3d",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/angular/src/components/ItemList.ts": {
+      "id": "DAT-07",
+      "version": "0.1.0",
+      "inputs": "bd1c5cb77b0a8ae3",
+      "output": "11ba3d5829314c58",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/angular/src/components/Kbd.ts": {
       "id": "TYP-07",
       "version": "0.1.0",
@@ -760,38 +814,38 @@
     "packages/angular/src/components/List.css": {
       "id": "TYP-09",
       "version": "0.1.0",
-      "inputs": "44e26fe376ee0aaf",
-      "output": "e0ac3d637ac03872",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D2 platform agents)",
-      "stamped": "2026-12-14"
+      "inputs": "eb6842d4cd87afc3",
+      "output": "33a8e8ab7d60c229",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/angular/src/components/List.ts": {
       "id": "TYP-09",
       "version": "0.1.0",
-      "inputs": "44e26fe376ee0aaf",
-      "output": "f3a349049ef815f2",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D2 platform agents)",
-      "stamped": "2026-12-14"
+      "inputs": "eb6842d4cd87afc3",
+      "output": "2200629bfcb6d2c5",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/angular/src/components/Listbox.css": {
       "id": "SEL-08",
       "version": "0.3.0",
-      "inputs": "07e25d767be4af05",
-      "output": "077df6d1a31a90c7",
-      "model": null,
+      "inputs": "fa58e45f4a899bfd",
+      "output": "538fdcd957f2861b",
+      "model": "claude-opus-5-5",
       "via": null,
-      "stamped": "2026-12-15"
+      "stamped": "2026-12-17"
     },
     "packages/angular/src/components/Listbox.ts": {
       "id": "SEL-08",
       "version": "0.3.0",
-      "inputs": "07e25d767be4af05",
-      "output": "d62bb465c5c19448",
-      "model": null,
+      "inputs": "fa58e45f4a899bfd",
+      "output": "5873cc28b00552fa",
+      "model": "claude-opus-5-5",
       "via": null,
-      "stamped": "2026-12-15"
+      "stamped": "2026-12-17"
     },
     "packages/angular/src/components/LocaleProvider.ts": {
       "id": "SYS-02",
@@ -1120,11 +1174,11 @@
     "packages/angular/src/components/Select.ts": {
       "id": "SEL-05",
       "version": "0.2.0",
-      "inputs": "aeae8d4e0884e28c",
-      "output": "0063b9d5a0e009f2",
+      "inputs": "0f536c26ad749f20",
+      "output": "f33836eee7e529ec",
       "model": "claude-opus-5-5",
-      "via": "morphical-angular",
-      "stamped": "2026-12-15"
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/angular/src/components/Show.ts": {
       "id": "PRI-18",
@@ -1323,6 +1377,24 @@
       "model": "claude-sonnet-5-5",
       "via": "morphical-<target> (D3 platform agents)",
       "stamped": "2026-12-14"
+    },
+    "packages/angular/src/components/Table.css": {
+      "id": "DAT-15",
+      "version": "0.1.0",
+      "inputs": "587bdf480ec62366",
+      "output": "9edc4c38e20a5a71",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/angular/src/components/Table.ts": {
+      "id": "DAT-15",
+      "version": "0.1.0",
+      "inputs": "587bdf480ec62366",
+      "output": "e321fc514fce561f",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/angular/src/components/Tabs.css": {
       "id": "NAV-05",
@@ -1540,6 +1612,15 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/fixtures/Accordion.fixture.ts": {
+      "id": "DAT-13",
+      "version": "0.1.0",
+      "inputs": "da3043178e0338c1",
+      "output": "5e05be0d5980b982",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/angular/src/fixtures/Alert.fixture.ts": {
       "id": "FBK-01",
       "version": "0.3.0",
@@ -1647,6 +1728,15 @@
       "model": "claude-opus-5-5",
       "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
+    },
+    "packages/angular/src/fixtures/Combobox.fixture.ts": {
+      "id": "SEL-09",
+      "version": "0.1.0",
+      "inputs": "3aab6278ff18a009",
+      "output": "aa0f5486218408d5",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/angular/src/fixtures/Container.fixture.ts": {
       "id": "PRI-09",
@@ -1846,6 +1936,15 @@
       "via": "docs/targets/angular.md",
       "stamped": "2026-12-14"
     },
+    "packages/angular/src/fixtures/ItemList.fixture.ts": {
+      "id": "DAT-07",
+      "version": "0.1.0",
+      "inputs": "bd1c5cb77b0a8ae3",
+      "output": "27a88da0da343aaa",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/angular/src/fixtures/Kbd.fixture.ts": {
       "id": "TYP-07",
       "version": "0.1.0",
@@ -1876,20 +1975,20 @@
     "packages/angular/src/fixtures/List.fixture.ts": {
       "id": "TYP-09",
       "version": "0.1.0",
-      "inputs": "44e26fe376ee0aaf",
-      "output": "16f2df409da4c3c3",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D2 platform agents)",
-      "stamped": "2026-12-14"
+      "inputs": "eb6842d4cd87afc3",
+      "output": "d2cef7da58cd12f9",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/angular/src/fixtures/Listbox.fixture.ts": {
       "id": "SEL-08",
       "version": "0.3.0",
-      "inputs": "07e25d767be4af05",
-      "output": "fa21f4021e532097",
-      "model": null,
+      "inputs": "fa58e45f4a899bfd",
+      "output": "f43e96e41e724c6c",
+      "model": "claude-opus-5-5",
       "via": null,
-      "stamped": "2026-12-15"
+      "stamped": "2026-12-17"
     },
     "packages/angular/src/fixtures/LocaleProvider.fixture.ts": {
       "id": "SYS-02",
@@ -2065,11 +2164,11 @@
     "packages/angular/src/fixtures/Select.fixture.ts": {
       "id": "SEL-05",
       "version": "0.2.0",
-      "inputs": "aeae8d4e0884e28c",
-      "output": "9f6e43b279a04f71",
+      "inputs": "0f536c26ad749f20",
+      "output": "e56d0179641fac48",
       "model": "claude-opus-5-5",
-      "via": "morphical-angular",
-      "stamped": "2026-12-15"
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/angular/src/fixtures/Show.fixture.ts": {
       "id": "PRI-18",
@@ -2142,6 +2241,15 @@
       "model": "claude-sonnet-5-5",
       "via": "morphical-<target> (D3 platform agents)",
       "stamped": "2026-12-14"
+    },
+    "packages/angular/src/fixtures/Table.fixture.ts": {
+      "id": "DAT-15",
+      "version": "0.1.0",
+      "inputs": "587bdf480ec62366",
+      "output": "53e434c74e97ad23",
+      "model": "claude-opus-5-5",
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/angular/src/fixtures/Tabs.fixture.ts": {
       "id": "NAV-05",
@@ -3082,11 +3190,11 @@
     "packages/figma/components/Listbox.js": {
       "id": "SEL-08",
       "version": "0.3.0",
-      "inputs": "07e25d767be4af05",
-      "output": "6e8ef59a2f26285b",
+      "inputs": "fa58e45f4a899bfd",
+      "output": "a959b69803c23549",
       "model": null,
       "via": null,
-      "stamped": "2026-12-15"
+      "stamped": "2026-12-17"
     },
     "packages/figma/components/NavItem.js": {
       "id": "NAV-10",
@@ -3145,11 +3253,11 @@
     "packages/figma/components/Select.js": {
       "id": "SEL-05",
       "version": "0.2.0",
-      "inputs": "aeae8d4e0884e28c",
-      "output": "f2a746df009a760c",
-      "model": "claude-opus-5-5",
-      "via": "morphical-angular",
-      "stamped": "2026-12-15"
+      "inputs": "0f536c26ad749f20",
+      "output": "883597536b85aab8",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/figma/components/SkipLink.js": {
       "id": "NAV-16",
@@ -3313,6 +3421,15 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/react-native/src/components/Accordion.tsx": {
+      "id": "DAT-13",
+      "version": "0.1.0",
+      "inputs": "da3043178e0338c1",
+      "output": "a3ccb97c1f7d16e0",
+      "model": "claude-opus-5-5",
+      "via": "morphical-react-native",
+      "stamped": "2026-12-17"
+    },
     "packages/react-native/src/components/Alert.tsx": {
       "id": "FBK-01",
       "version": "0.3.0",
@@ -3456,6 +3573,15 @@
       "model": "claude-opus-5-5",
       "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Combobox.tsx": {
+      "id": "SEL-09",
+      "version": "0.1.0",
+      "inputs": "3aab6278ff18a009",
+      "output": "d8b5a6eed3ca316f",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react-native/src/components/Container.tsx": {
       "id": "PRI-09",
@@ -3700,6 +3826,15 @@
       "via": null,
       "stamped": "2026-12-16"
     },
+    "packages/react-native/src/components/ItemList.tsx": {
+      "id": "DAT-07",
+      "version": "0.1.0",
+      "inputs": "bd1c5cb77b0a8ae3",
+      "output": "60c3e2c47e511f9f",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/react-native/src/components/Kbd.tsx": {
       "id": "TYP-07",
       "version": "0.1.0",
@@ -3730,20 +3865,20 @@
     "packages/react-native/src/components/List.tsx": {
       "id": "TYP-09",
       "version": "0.1.0",
-      "inputs": "44e26fe376ee0aaf",
-      "output": "bb824e8600f69cff",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D2 platform agents)",
-      "stamped": "2026-12-14"
+      "inputs": "eb6842d4cd87afc3",
+      "output": "d380b6ec50a79e95",
+      "model": "claude-opus-5-5",
+      "via": "morphical-react-native",
+      "stamped": "2026-12-17"
     },
     "packages/react-native/src/components/Listbox.tsx": {
       "id": "SEL-08",
       "version": "0.3.0",
-      "inputs": "07e25d767be4af05",
-      "output": "b66a006e8c413dc0",
-      "model": null,
-      "via": null,
-      "stamped": "2026-12-15"
+      "inputs": "fa58e45f4a899bfd",
+      "output": "f126d80b24c3ca74",
+      "model": "claude-opus-5-5",
+      "via": "morphical-react-native",
+      "stamped": "2026-12-17"
     },
     "packages/react-native/src/components/LocaleProvider.tsx": {
       "id": "SYS-02",
@@ -3937,11 +4072,11 @@
     "packages/react-native/src/components/Select.tsx": {
       "id": "SEL-05",
       "version": "0.2.0",
-      "inputs": "aeae8d4e0884e28c",
-      "output": "1b9ad08753b2278b",
+      "inputs": "0f536c26ad749f20",
+      "output": "d1ddb00f2a2430de",
       "model": "claude-opus-5-5",
-      "via": "morphical-angular",
-      "stamped": "2026-12-15"
+      "via": "morphical-react-native",
+      "stamped": "2026-12-17"
     },
     "packages/react-native/src/components/Show.tsx": {
       "id": "PRI-18",
@@ -4059,6 +4194,15 @@
       "model": "claude-sonnet-5-5",
       "via": "morphical-<target> (D3 platform agents)",
       "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/components/Table.tsx": {
+      "id": "DAT-15",
+      "version": "0.1.0",
+      "inputs": "587bdf480ec62366",
+      "output": "75536143f16c2215",
+      "model": "claude-opus-5-5",
+      "via": "morphical-react-native",
+      "stamped": "2026-12-17"
     },
     "packages/react-native/src/components/Tabs.tsx": {
       "id": "NAV-05",
@@ -4186,6 +4330,15 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/react-native/src/fixtures/Accordion.fixture.tsx": {
+      "id": "DAT-13",
+      "version": "0.1.0",
+      "inputs": "da3043178e0338c1",
+      "output": "72e2a03cf4de4fce",
+      "model": "claude-opus-5-5",
+      "via": "morphical-react-native",
+      "stamped": "2026-12-17"
+    },
     "packages/react-native/src/fixtures/Alert.fixture.tsx": {
       "id": "FBK-01",
       "version": "0.3.0",
@@ -4293,6 +4446,15 @@
       "model": "claude-opus-5-5",
       "via": "main thread (adapters D13)",
       "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/Combobox.fixture.tsx": {
+      "id": "SEL-09",
+      "version": "0.1.0",
+      "inputs": "3aab6278ff18a009",
+      "output": "789c76da6e023321",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react-native/src/fixtures/Container.fixture.tsx": {
       "id": "PRI-09",
@@ -4492,6 +4654,15 @@
       "via": "docs/targets/react-native.md",
       "stamped": "2026-12-14"
     },
+    "packages/react-native/src/fixtures/ItemList.fixture.tsx": {
+      "id": "DAT-07",
+      "version": "0.1.0",
+      "inputs": "bd1c5cb77b0a8ae3",
+      "output": "2c476434a3640813",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/react-native/src/fixtures/Kbd.fixture.tsx": {
       "id": "TYP-07",
       "version": "0.1.0",
@@ -4522,20 +4693,20 @@
     "packages/react-native/src/fixtures/List.fixture.tsx": {
       "id": "TYP-09",
       "version": "0.1.0",
-      "inputs": "44e26fe376ee0aaf",
-      "output": "50c9ce188d239d49",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D2 platform agents)",
-      "stamped": "2026-12-14"
+      "inputs": "eb6842d4cd87afc3",
+      "output": "846f295be2d23b02",
+      "model": "claude-opus-5-5",
+      "via": "morphical-react-native",
+      "stamped": "2026-12-17"
     },
     "packages/react-native/src/fixtures/Listbox.fixture.tsx": {
       "id": "SEL-08",
       "version": "0.3.0",
-      "inputs": "07e25d767be4af05",
-      "output": "36a8c9af91ac5ade",
-      "model": null,
-      "via": null,
-      "stamped": "2026-12-15"
+      "inputs": "fa58e45f4a899bfd",
+      "output": "84eff5ecbaf3ea9c",
+      "model": "claude-opus-5-5",
+      "via": "morphical-react-native",
+      "stamped": "2026-12-17"
     },
     "packages/react-native/src/fixtures/LocaleProvider.fixture.tsx": {
       "id": "SYS-02",
@@ -4711,11 +4882,11 @@
     "packages/react-native/src/fixtures/Select.fixture.tsx": {
       "id": "SEL-05",
       "version": "0.2.0",
-      "inputs": "aeae8d4e0884e28c",
-      "output": "874ce2680d8804e9",
+      "inputs": "0f536c26ad749f20",
+      "output": "e5b55cdf076c3aae",
       "model": "claude-opus-5-5",
-      "via": "morphical-angular",
-      "stamped": "2026-12-15"
+      "via": "morphical-react-native",
+      "stamped": "2026-12-17"
     },
     "packages/react-native/src/fixtures/Show.fixture.tsx": {
       "id": "PRI-18",
@@ -4779,6 +4950,15 @@
       "model": "claude-sonnet-5-5",
       "via": "morphical-<target> (D3 platform agents)",
       "stamped": "2026-12-14"
+    },
+    "packages/react-native/src/fixtures/Table.fixture.tsx": {
+      "id": "DAT-15",
+      "version": "0.1.0",
+      "inputs": "587bdf480ec62366",
+      "output": "5539ea8026ef4ff5",
+      "model": "claude-opus-5-5",
+      "via": "morphical-react-native",
+      "stamped": "2026-12-17"
     },
     "packages/react-native/src/fixtures/Tabs.fixture.tsx": {
       "id": "NAV-05",
@@ -5032,6 +5212,24 @@
       "via": null,
       "stamped": "2026-12-14"
     },
+    "packages/react/src/components/Accordion.css": {
+      "id": "DAT-13",
+      "version": "0.1.0",
+      "inputs": "da3043178e0338c1",
+      "output": "d941a712cb69db24",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/react/src/components/Accordion.tsx": {
+      "id": "DAT-13",
+      "version": "0.1.0",
+      "inputs": "da3043178e0338c1",
+      "output": "efb6d6ec1d6bacc6",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/react/src/components/Alert.css": {
       "id": "FBK-01",
       "version": "0.3.0",
@@ -5244,18 +5442,36 @@
       "version": "0.2.0",
       "inputs": "0b182d0053d26707",
       "output": "4eb5b8043371cd6d",
-      "model": "claude-opus-5-5",
-      "via": "main thread (adapters D13)",
-      "stamped": "2026-12-14"
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react/src/components/Collapsible.tsx": {
       "id": "DAT-14",
       "version": "0.2.0",
       "inputs": "0b182d0053d26707",
-      "output": "5219fc0578a0ee57",
-      "model": "claude-opus-5-5",
-      "via": "main thread (adapters D13)",
-      "stamped": "2026-12-14"
+      "output": "801b97de60d6909d",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/react/src/components/Combobox.css": {
+      "id": "SEL-09",
+      "version": "0.1.0",
+      "inputs": "3aab6278ff18a009",
+      "output": "fa9517c4fb32c66a",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/react/src/components/Combobox.tsx": {
+      "id": "SEL-09",
+      "version": "0.1.0",
+      "inputs": "3aab6278ff18a009",
+      "output": "b71d9b15a076facd",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react/src/components/Container.css": {
       "id": "PRI-09",
@@ -5626,6 +5842,24 @@
       "via": null,
       "stamped": "2026-12-16"
     },
+    "packages/react/src/components/ItemList.css": {
+      "id": "DAT-07",
+      "version": "0.1.0",
+      "inputs": "bd1c5cb77b0a8ae3",
+      "output": "d991ee09895fd3d2",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/react/src/components/ItemList.tsx": {
+      "id": "DAT-07",
+      "version": "0.1.0",
+      "inputs": "bd1c5cb77b0a8ae3",
+      "output": "7ffa549059327da6",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/react/src/components/Kbd.tsx": {
       "id": "TYP-07",
       "version": "0.1.0",
@@ -5656,38 +5890,38 @@
     "packages/react/src/components/List.css": {
       "id": "TYP-09",
       "version": "0.1.0",
-      "inputs": "44e26fe376ee0aaf",
-      "output": "12de775daf1e4014",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D2 platform agents)",
-      "stamped": "2026-12-14"
+      "inputs": "eb6842d4cd87afc3",
+      "output": "1bfadb763bdb9806",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react/src/components/List.tsx": {
       "id": "TYP-09",
       "version": "0.1.0",
-      "inputs": "44e26fe376ee0aaf",
-      "output": "0512e509f625191e",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D2 platform agents)",
-      "stamped": "2026-12-14"
+      "inputs": "eb6842d4cd87afc3",
+      "output": "b529254e5beddb36",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react/src/components/Listbox.css": {
       "id": "SEL-08",
       "version": "0.3.0",
-      "inputs": "07e25d767be4af05",
-      "output": "077df6d1a31a90c7",
+      "inputs": "fa58e45f4a899bfd",
+      "output": "538fdcd957f2861b",
       "model": null,
       "via": null,
-      "stamped": "2026-12-15"
+      "stamped": "2026-12-17"
     },
     "packages/react/src/components/Listbox.tsx": {
       "id": "SEL-08",
       "version": "0.3.0",
-      "inputs": "07e25d767be4af05",
-      "output": "56ab9c47383dbe2c",
+      "inputs": "fa58e45f4a899bfd",
+      "output": "873ee1504516171b",
       "model": null,
       "via": null,
-      "stamped": "2026-12-15"
+      "stamped": "2026-12-17"
     },
     "packages/react/src/components/LocaleProvider.tsx": {
       "id": "SYS-02",
@@ -5891,7 +6125,7 @@
       "id": "OVL-01",
       "version": "0.2.0",
       "inputs": "babec56e8e933cf7",
-      "output": "e2c9eb954d5d203f",
+      "output": "49b3b61303cc9b6d",
       "model": null,
       "via": null,
       "stamped": "2026-12-17"
@@ -6016,11 +6250,11 @@
     "packages/react/src/components/Select.tsx": {
       "id": "SEL-05",
       "version": "0.2.0",
-      "inputs": "aeae8d4e0884e28c",
-      "output": "9d86419b645f2a16",
-      "model": "claude-opus-5-5",
-      "via": "morphical-angular",
-      "stamped": "2026-12-15"
+      "inputs": "0f536c26ad749f20",
+      "output": "25ea238e2ff23ab7",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react/src/components/Show.tsx": {
       "id": "PRI-18",
@@ -6219,6 +6453,24 @@
       "model": "claude-sonnet-5-5",
       "via": "morphical-<target> (D3 platform agents)",
       "stamped": "2026-12-14"
+    },
+    "packages/react/src/components/Table.css": {
+      "id": "DAT-15",
+      "version": "0.1.0",
+      "inputs": "587bdf480ec62366",
+      "output": "465c2b67705892ae",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/react/src/components/Table.tsx": {
+      "id": "DAT-15",
+      "version": "0.1.0",
+      "inputs": "587bdf480ec62366",
+      "output": "db1efddc9354994a",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react/src/components/Tabs.css": {
       "id": "NAV-05",
@@ -6436,6 +6688,15 @@
       "via": "morphical-react (D5 platform agent)",
       "stamped": "2026-12-15"
     },
+    "packages/react/src/fixtures/Accordion.fixture.tsx": {
+      "id": "DAT-13",
+      "version": "0.1.0",
+      "inputs": "da3043178e0338c1",
+      "output": "7d6ea985962c4a58",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/react/src/fixtures/Alert.fixture.tsx": {
       "id": "FBK-01",
       "version": "0.3.0",
@@ -6540,9 +6801,18 @@
       "version": "0.2.0",
       "inputs": "0b182d0053d26707",
       "output": "cd77b1e0d709a015",
-      "model": "claude-opus-5-5",
-      "via": "main thread (adapters D13)",
-      "stamped": "2026-12-14"
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
+    "packages/react/src/fixtures/Combobox.fixture.tsx": {
+      "id": "SEL-09",
+      "version": "0.1.0",
+      "inputs": "3aab6278ff18a009",
+      "output": "f689f834c239a58c",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react/src/fixtures/Container.fixture.tsx": {
       "id": "PRI-09",
@@ -6742,6 +7012,15 @@
       "via": null,
       "stamped": "2026-12-16"
     },
+    "packages/react/src/fixtures/ItemList.fixture.tsx": {
+      "id": "DAT-07",
+      "version": "0.1.0",
+      "inputs": "bd1c5cb77b0a8ae3",
+      "output": "92d44945fd2b2912",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
+    },
     "packages/react/src/fixtures/Kbd.fixture.tsx": {
       "id": "TYP-07",
       "version": "0.1.0",
@@ -6772,20 +7051,20 @@
     "packages/react/src/fixtures/List.fixture.tsx": {
       "id": "TYP-09",
       "version": "0.1.0",
-      "inputs": "44e26fe376ee0aaf",
-      "output": "97123b8ca4f9d4e6",
-      "model": "claude-sonnet-5-5",
-      "via": "morphical-<target> (D2 platform agents)",
-      "stamped": "2026-12-14"
+      "inputs": "eb6842d4cd87afc3",
+      "output": "36d5ffef7c5f94c9",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react/src/fixtures/Listbox.fixture.tsx": {
       "id": "SEL-08",
       "version": "0.3.0",
-      "inputs": "07e25d767be4af05",
-      "output": "51f91a9fd56a5476",
+      "inputs": "fa58e45f4a899bfd",
+      "output": "c17e737df0a4d93e",
       "model": null,
       "via": null,
-      "stamped": "2026-12-15"
+      "stamped": "2026-12-17"
     },
     "packages/react/src/fixtures/LocaleProvider.fixture.tsx": {
       "id": "SYS-02",
@@ -6961,11 +7240,11 @@
     "packages/react/src/fixtures/Select.fixture.tsx": {
       "id": "SEL-05",
       "version": "0.2.0",
-      "inputs": "aeae8d4e0884e28c",
-      "output": "6508f92c8a9164c5",
-      "model": "claude-opus-5-5",
-      "via": "morphical-angular",
-      "stamped": "2026-12-15"
+      "inputs": "0f536c26ad749f20",
+      "output": "e5f9e249f6b1fb98",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react/src/fixtures/Show.fixture.tsx": {
       "id": "PRI-18",
@@ -7038,6 +7317,15 @@
       "model": "claude-sonnet-5-5",
       "via": "morphical-<target> (D3 platform agents)",
       "stamped": "2026-12-14"
+    },
+    "packages/react/src/fixtures/Table.fixture.tsx": {
+      "id": "DAT-15",
+      "version": "0.1.0",
+      "inputs": "587bdf480ec62366",
+      "output": "aaa66a7154d66245",
+      "model": null,
+      "via": null,
+      "stamped": "2026-12-17"
     },
     "packages/react/src/fixtures/Tabs.fixture.tsx": {
       "id": "NAV-05",
@@ -7789,6 +8077,6 @@
   },
   "contractVersion": "0.3.0",
   "generator": {
-    "morphical": "9bac1d4"
+    "morphical": "717e950"
   }
 }

@@ -8,7 +8,7 @@ phase: MVP
 status: draft
 summary: List of selectable items with single or multiple selection, arrow key navigation and typeahead.
 description: >
-  Standalone selection from a list and the base for Select (SEL-05) and Combobox (SEL-06), which render it in a Popover.
+  Standalone selection from a list and the base for Select (SEL-05) and Combobox (SEL-09), which render it in a Popover.
   Items have a key, a text and optionally a description and a disabled flag (collection model BHV-09). Sections and virtualization
   (BHV-19) come in phase 2.
 rationale: One accessible list with roving focus and typeahead is the base that Select and Combobox reuse, so selection works the same everywhere.
@@ -206,7 +206,7 @@ mustNot:
   - Select an item merely because focus moved to it.
   - Make every item a separate tab stop. The list is one tab stop with roving focus.
   - Show the selected item by color alone. The item carries the selected state and the check mark.
-  - Open itself in an overlay. Select (SEL-05) and Combobox (SEL-06) put it in a Popover.
+  - Open itself in an overlay. Select (SEL-05) and Combobox (SEL-09) put it in a Popover.
 
 fixture:
   description: Four items with keys apple, banana (disabled), lemon, date.

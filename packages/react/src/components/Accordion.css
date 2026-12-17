@@ -1,0 +1,8 @@
+/* @morphical-generated DAT-13 Accordion 0.1.0 inputs:da3043178e0338c1 output:d941a712cb69db24 */
+/* The heading only carries the outline level: no own margins or type, the Collapsible trigger inside sets the look. */
+@layer mf-reset {
+  .mf-Accordion .mf-Accordion__heading {
+    margin: 0;
+    font: inherit;
+  }
+}

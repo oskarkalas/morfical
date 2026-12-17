@@ -9,7 +9,7 @@ status: draft
 summary: Selection of one option from a drop-down list. Trigger in a FormField, Listbox in a Popover, full keyboard support.
 description: >
   For choosing from 5 to about 15 options. Fewer options: RadioGroup (SEL-02). Many options or search:
-  Combobox (SEL-06). The platform's native select is NativeSelect (phase 1). A single value is selected, selecting
+  Combobox (SEL-09). The platform's native select is NativeSelect (phase 1). A single value is selected, selecting
   multiple values is MultiSelect (phase 1).
 rationale: A custom select keeps the look of a form field and full keyboard support on every platform, while the list itself is the shared Listbox.
 
@@ -217,7 +217,7 @@ invariants:
     rule: A disabled select cannot be opened and is skipped in the focus order.
 
 mustNot:
-  - Allow text input in the trigger. Filtering or search is a Combobox (SEL-06).
+  - Allow text input in the trigger. Filtering or search is a Combobox (SEL-09).
   - Select multiple values. That is a MultiSelect.
   - Leave focus in the closed list or on the page after selection instead of returning it to the trigger.
   - Reimplement the list. The panel holds a Listbox (SEL-08) in a Popover (OVL-01).

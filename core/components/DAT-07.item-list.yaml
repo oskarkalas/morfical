@@ -234,7 +234,7 @@ platforms:
     element: ul
     notes: ul/li; the row action is a button or an a stretched over the row (a pseudo element), trailing controls positioned above it.
   angular:
-    notes: Items are directives with a fixed selector ([mfListItem]) found in the projected DOM, like Tabs.
+    notes: Items are directives with a fixed selector ([mfItemListItem]; [mfListItem] belongs to List, TYP-09) found in the projected DOM, like Tabs.
   react-native:
     notes: A View with role list, rows with role listitem; the action is a Pressable over the row with the trailing control beside it, not inside it.
   swiftui:

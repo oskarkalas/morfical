@@ -13,6 +13,10 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Added
 
+- D8 on React, Angular and React Native: Combobox, Accordion, ItemList (items `ItemListItem`, on Angular
+  `[mfItemListItem]`, since List owns `ListItem`) and Table (☑ in the catalog). Listbox gets a virtual focus mode for
+  Combobox (focus stays in the input), Popover on React an anchor prop, Collapsible on React heading props for
+  Accordion.
 - Specs for D8: SEL-09 Combobox, DAT-13 Accordion, DAT-07 ItemList and DAT-15 Table, all with guardrails (◐ in the
   catalog). Combobox selects from the items by default (allowsCustomValue accepts any text), filters by contains,
   startsWith or not at all (asynchronous data with loading) and keeps focus in the input with a virtual focus in the
@@ -113,6 +117,9 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Fixed
 
+- Wrong IDs in prose: Select (SEL-05) and Listbox (SEL-08) named Combobox SEL-06 (it is SEL-09), List (TYP-09) pointed
+  to List/ListItem (now ItemList). SEL-09 scenario typing-filters types "lem" (Apple contains "le"); its React Native
+  note puts the list in the dropdown layer instead of a Modal.
 - React FocusScope (BHV-06): a trapping scope no longer pulls focus back from a layer opened above it (a Popover
   opened from a Dialog could not take focus). React Dialog makes the page inert also when the layers sit inside an
   OverlayProvider.

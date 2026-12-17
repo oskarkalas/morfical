@@ -1,0 +1,53 @@
+/* @morphical-generated DAT-07 ItemList 0.1.0 inputs:bd1c5cb77b0a8ae3 output:d991ee09895fd3d2 */
+/* List reset, the row action stretched over the row (pseudo element), trailing controls above it, separators at the row edge. */
+@layer mf-reset {
+  .mf-ItemList {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mf-ItemList .mf-ItemList__action {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0 solid transparent;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    outline: none;
+  }
+}
+@layer mf-base {
+  .mf-ItemList .mf-ItemList__item {
+    position: relative;
+  }
+  .mf-ItemList .mf-ItemList__action::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .mf-ItemList .mf-ItemList__leading {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+  .mf-ItemList .mf-ItemList__trailing {
+    display: inline-flex;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+  .mf-ItemList .mf-ItemList__separator {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+  }
+}
+@layer mf-states {
+  .mf-ItemList .mf-ItemList__item[data-state~="disabled"] .mf-ItemList__action {
+    cursor: default;
+  }
+}

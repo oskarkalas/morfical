@@ -4,7 +4,7 @@ Reference target for Angular 22 (profile `core/platforms/angular.yaml`). Angular
 platform of its own: the DOM contract, the token and component CSS and the WAI-ARIA semantics are the same as
 [React](react.md). The shared generator contract, input hash, platform profiles and conformance results are in
 [targets.md](../targets.md). The MVP is complete on Angular: all 34 MVP components plus the first phase 1 components
-(97 components after session D7, 557 scenarios, all full, no debt; Status table in [targets.md](../targets.md#status)).
+(101 components after session D8, 596 scenarios, all full, no debt; Status table in [targets.md](../targets.md#status)).
 
 ## Stack
 
@@ -363,6 +363,31 @@ scenarios do not observe (selector, host attributes) against the idioms the cont
 - **OverlayProvider (SYS-06):** a display-contents wrapper with the layer host (`mf-OverlayProvider__layers`) after the
   subtree; one container per layer created on demand in the order of the layer tokens. The dismiss stack (BHV-05) is the
   module-level one shared by the whole window, which is one stack for the subtree and also for nested providers.
+- **Combobox (SEL-09):** TextField's markup (`mf-FormField mf-TextField mf-Combobox`, the frame's hover and focused
+  states added to the root's data-state) with an input of role combobox, a toggle button (`tabindex="-1"`, "Show
+  suggestions") and Popover's and Listbox's markup in the popover layer. `listboxCore()` has a `virtualFocus` option:
+  the items are then no tab stops and their focused state follows the key the input's `aria-activedescendant` points to
+  (the items get ids from the combobox). The `[mfOption]` items live in a holder taken out of the document after the
+  first render; only the items that match the typed text (`Intl.Collator` with base sensitivity, contains or startsWith)
+  move into the list while it is open. Opening with the toggle or an arrow key shows every item. `mousedown` on the
+  frame, toggle and panel is prevented, so focus never leaves the input; leaving it (blur) closes and commits the text.
+  Escape is handled by the input (it stops propagation, so a Dialog below stays open).
+- **Accordion (DAT-13):** items are `[mfAccordionItem]` elements (key, `disabled`) with a child
+  `button[mfAccordionTrigger]` as the trigger and the rest as content; the trigger reaches its item through DI (both are
+  declared in the same template), the items register in a `WeakMap` like Tabs. The item is Collapsible's markup
+  (`mf-Collapsible mf-Accordion__item`, data-state from Collapsible's states), the trigger sits in an h1–h6 with
+  `aria-level`, the content is a region named by the trigger. Arrow keys use `rovingFocus` only for moving
+  (every trigger keeps its tab stop).
+- **ItemList (DAT-07):** rows are `li[mfItemListItem]` (key, `itemTitle`, `description`, `href`, `disabled`; leading
+  and trailing children marked `mfLeading` / `mfTrailing`), not `[mfListItem]`, which is List's (TYP-09) item: two
+  components cannot match one element. In an interactive list the title is the row action (a button, or a link with
+  href) whose `::after` covers the row, as Card's title; the trailing slot sits above it. The row actions are drawn by
+  the row, so the fixture marks them after render (`actionX` from row `itemX`).
+- **Table (DAT-15):** columns `th[mfColumn]` (key, `align` start / end), rows `tr[mfRow]` with `[mfCell]` cells (a cell
+  finds its row through DI and its index through the row's `contentChildren`); Table moves them from a hidden holder
+  into the header row and the body after render. The first cell of a row gets role rowheader with rowHeaders (the
+  element stays the project's td). The scroller has `overflow-x: auto` only in the scrollable state, measured with a
+  ResizeObserver: a scroll container would make the sticky header stick to the scroller instead of the page.
 - **Checkbox (SEL-01):** `checked` is an interaction state from ControllableState, merged with the pointer states into
   `interaction` by an `effect`.
 

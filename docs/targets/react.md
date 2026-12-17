@@ -198,6 +198,21 @@ the logic. It is LLM output with a header and hash.
   region does not see pointer or focus events of the toasts portaled into it: it listens on its DOM element
   (`pointerenter`, `focusin`). The queue is the registration order of open toasts; only the first `maxVisible` mount,
   announce and run their timer (remaining dwell time from `--mf-motion-dwell-<duration>`, kept across pauses).
+- **Collections and data (D8):** Combobox is a TextField (`slots.inputProps` carry the combobox role, `aria-expanded`,
+  `aria-controls`, `aria-activedescendant`) with a Listbox in virtual focus mode (`virtualFocusKey`: items are not
+  focusable, carry ids from `listboxOptionId`, a press prevents focus; `busy` sets `aria-busy`) in a Popover anchored to
+  the field frame (`anchor`: positions the panel, sets its width and counts as the trigger for outside presses; an
+  anchored Popover does not return focus on closing, because focus never left the input, and a return would pull focus
+  back from the element Tab moved to: React commits the close in a microtask between the input's `blur` and the next
+  element's `focus`). Filtering is React Aria's `useFilter` with base sensitivity (locale-aware, case-insensitive).
+  Accordion items are `AccordionItem` elements rendered as Collapsibles; Collapsible takes `headingLevel`,
+  `headingClassName`, `triggerId` and `triggerProps` (an `h<level>` with an explicit `aria-level`, since a native heading
+  has no attribute to read), and the arrows use `useRovingFocus` movement without its single tab stop. ItemList rows are
+  `ItemListItem` elements (List, TYP-09, already exports `ListItem`); the row action (`actionProps` for its attributes)
+  is a button or a link with an `::after` stretched over the positioned row, the trailing slot sits above it with
+  `z-index`. Table items are `TableColumn`, `TableRow` and `TableCell`; the scroller measures overflow with a
+  ResizeObserver and gets `overflow-x: auto` and `tabIndex 0` only while scrollable, so without overflow a sticky header
+  sticks to the page (an `overflow` scroller would otherwise become its sticky container).
 - **Icons:** abstract name → lucide through a map in `Icon.tsx` (`close` → X, `alertCircle` → CircleExclamationPoint,
   `alertTriangle`, `checkCircle`), others PascalCase.
 - **Fill in a scenario:** a `width` or `height` `fill` check compares with an absolutely positioned probe, which sizes against the

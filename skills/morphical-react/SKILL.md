@@ -66,5 +66,10 @@ Content portaled into another component's element (toasts in a ToastProvider reg
 component, not to the element it is rendered in: listen on that DOM element. Portals go into the OverlayProvider host
 when there is one.
 
+A popover anchored to a field that keeps focus (Combobox) must not return focus when it closes: the close commits in
+a microtask between the input's `blur` and the next element's `focus`, so a return would undo Tab. A sticky table
+header only sticks to the page when no ancestor has `overflow` other than visible: make the scroller scroll only while
+the table overflows.
+
 Count props (Grid `columns`, Truncate `lines`) have no visual property: pass them to the component's own CSS as an
 inline custom property.

@@ -1,0 +1,55 @@
+/* @morphical-generated DAT-15 Table 0.1.0 inputs:587bdf480ec62366 output:465c2b67705892ae */
+/* Table layout, alignment by column, the hidden caption, the scroller and the sticky header. */
+@layer mf-reset {
+  .mf-Table .mf-Table__table {
+    border-collapse: collapse;
+    inline-size: 100%;
+  }
+  .mf-Table .mf-Table__columnHeader,
+  .mf-Table .mf-Table__cell {
+    text-align: start;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+}
+@layer mf-base {
+  .mf-Table .mf-Table__caption {
+    text-align: start;
+    caption-side: top;
+  }
+  .mf-Table .mf-Table__columnHeader[data-align="end"],
+  .mf-Table .mf-Table__cell[data-align="end"] {
+    text-align: end;
+  }
+  /* hideCaption: the visually hidden technique (PRI-14) on the caption itself, so it stays the table's name. */
+  .mf-Table .mf-Table__caption[data-hidden] {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  .mf-Table[data-sticky-header] .mf-Table__columnHeader {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+  }
+}
+@layer mf-states {
+  /* Overflowing: the scroller scrolls (also vertically with a sticky header, so the header sticks inside it). */
+  .mf-Table[data-state~="scrollable"] {
+    overflow-x: auto;
+  }
+  .mf-Table[data-sticky-header][data-state~="scrollable"] {
+    max-block-size: 100vh;
+    overflow-y: auto;
+  }
+  /* The spec draws the focus ring in the scrollable state; it shows only while the scroller has keyboard focus. */
+  .mf-Table[data-state~="scrollable"]:not(:focus-visible) {
+    outline-style: none;
+  }
+}

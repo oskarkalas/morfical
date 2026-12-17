@@ -278,7 +278,7 @@ platforms:
   angular:
     notes: The input keeps focus and points to the active option (activedescendant); Listbox in virtual focus mode.
   react-native:
-    notes: A TextInput with role combobox and a list in the Popover's Modal below it; no virtual focus on touch, items are pressed directly.
+    notes: A TextInput with role combobox; the list renders through the Portal in the dropdown layer below the field, not in a Modal (a Modal takes the keyboard from the input). No virtual focus on touch, items are pressed directly.
   swiftui:
     implementation:
       - { library: SwiftUI, api: "TextField + .searchSuggestions or a custom List in .popover" }
@@ -311,8 +311,8 @@ conformance:
     steps:
       - { do: render }
       - { do: focus, target: input }
-      - { do: type, text: le }
-      - { expect: event, name: onInputChange, times: 2, with: { value: le } }
+      - { do: type, text: lem }
+      - { expect: event, name: onInputChange, times: 3, with: { value: lem } }
       - { expect: attribute, target: input, name: expanded, value: true }
       - { expect: present, target: optLemon, value: true }
       - { expect: present, target: optApple, value: false }

@@ -5,7 +5,7 @@ code base for iOS and Android, so React Native is its own platform with its own 
 native one of the device (VoiceOver, TalkBack), not ARIA in a browser. The shared generator contract, input hash,
 platform profiles and conformance results are in [targets.md](../targets.md).
 
-Status: 97 components (34 MVP plus phase 1 up to session D7), 346 scenarios full, 26 partial, 6 N/A and 175 untestable in Node, 0 debt. The MVP had all 34 components, with the behaviors BHV-02 controllable state, BHV-04 positioning, BHV-05 dismissable
+Status: 101 components (34 MVP plus phase 1 up to session D8), 369 scenarios full, 28 partial, 6 N/A and 187 untestable in Node, 0 debt. The MVP had all 34 components, with the behaviors BHV-02 controllable state, BHV-04 positioning, BHV-05 dismissable
 layer, BHV-09 collection selection and BHV-10 presence. 113 scenarios run (10 of them partly, where a step is
 untestable or a state is N/A), 53 are untestable in Node: keyboard, focus, typing and layout need a device runner.
 
@@ -186,6 +186,23 @@ through the Portal into the toast layer at the bottom end, or hands its content 
 (also in the toast layer) shows the first `maxVisible` toasts in render order and queues the rest; a queued toast neither
 announces nor starts its timer. Toasts announce through the LiveAnnouncer, pause on pointer hover (not touch), on focus
 of their controls, while the region is hovered and while the app is in the background (`AppState`).
+
+**D8.** Combobox (SEL-09) is the one layer with a text field that keeps typing, so its suggestions panel is not a Modal:
+a Modal would take the focus and the keyboard from the TextInput after the first letter. The panel (Popover's tokens,
+a Listbox inside) renders through the Portal into the dropdown layer at the field's window rect, in place under the
+field without an OverlayProvider; it closes on leaving the field, on the toggle and on the Android back button. Filtering
+compares with `Intl.Collator` at base strength in the locale from the context; the result count is announced. The
+listbox part is a wrapper View carrying `aria-busy` around Listbox (Listbox takes no busy prop). Accordion (DAT-13)
+draws each section with Collapsible's tokens under its own identity: the items are `AccordionItem` markers whose
+`testID` goes to the trigger, a `heading`-role View wraps the trigger (no heading level, N/A). ItemList (DAT-07) rows
+are `ItemListItem` markers (the name `ListItem` is TYP-09 List's item in the same package); an interactive row is a
+surface Pressable that is not an accessibility element around the action Pressable (button, or link with `href`, named
+by the title, the description as hint) and the trailing slot, so the innermost pressable takes a touch, as in Card. A link
+row fires onAction and the app navigates. Table (DAT-15) has `TableColumn`, `TableRow` and `TableCell` markers; columns
+take the width of their widest measured cell, the root is a horizontal ScrollView that scrolls and is focusable only
+while the content is wider (`scrollable`). Only a scroll container can pin: with stickyHeader the header row is pinned by
+the table's own vertical ScrollView (`stickyHeaderIndices`), which works when the app bounds the table's height; a
+page scroller cannot pin a nested row.
 
 The harness models the covering Modal: `press` on an element outside the top open Modal presses its `mfBackdrop`
 instead, or nothing when it has none.

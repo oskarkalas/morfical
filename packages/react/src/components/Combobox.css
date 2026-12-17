@@ -1,0 +1,41 @@
+/* @morphical-generated SEL-09 Combobox 0.1.0 inputs:3aab6278ff18a009 output:fa9517c4fb32c66a */
+/* The toggle is a part (not the root), so the native button reset is not in the generated CSS. Chevron rotation. */
+@layer mf-reset {
+  .mf-Combobox .mf-Combobox__toggle {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    border: 0 solid transparent;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    outline: none;
+    flex-shrink: 0;
+  }
+}
+@layer mf-base {
+  .mf-Combobox .mf-Combobox__chevron {
+    transition-property: rotate;
+  }
+  .mf-Combobox .mf-Combobox__spinner {
+    display: block;
+    margin-inline: auto;
+  }
+}
+@layer mf-states {
+  .mf-Combobox[data-state~="open"] .mf-Combobox__chevron {
+    rotate: 180deg;
+  }
+  .mf-Combobox[data-state~="disabled"] .mf-Combobox__toggle {
+    cursor: default;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mf-Combobox .mf-Combobox__chevron {
+    transition: none;
+  }
+}

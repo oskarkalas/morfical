@@ -1,0 +1,47 @@
+/* @morphical-generated DAT-07 ItemList 0.1.0 inputs:bd1c5cb77b0a8ae3 output:c6ab741cb2f67f3d */
+/* Native list reset; the row action's ::after covers the row, the trailing slot sits above it; separators on the top edge. */
+@layer mf-reset {
+  .mf-ItemList {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .mf-ItemList :is(button, a).mf-ItemList__action {
+    all: unset;
+  }
+}
+@layer mf-base {
+  .mf-ItemList .mf-ItemList__item {
+    position: relative;
+  }
+  .mf-ItemList .mf-ItemList__action {
+    cursor: pointer;
+  }
+  .mf-ItemList .mf-ItemList__action::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .mf-ItemList .mf-ItemList__item[data-state~="disabled"] .mf-ItemList__action {
+    cursor: default;
+  }
+  .mf-ItemList .mf-ItemList__leading,
+  .mf-ItemList .mf-ItemList__trailing {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .mf-ItemList .mf-ItemList__trailing {
+    position: relative;
+    z-index: 1;
+  }
+  .mf-ItemList .mf-ItemList__separator {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 0;
+  }
+  .mf-ItemList .mf-ItemList__item:first-child > .mf-ItemList__separator {
+    display: none;
+  }
+}

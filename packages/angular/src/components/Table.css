@@ -1,0 +1,46 @@
+/* @morphical-generated DAT-15 Table 0.1.0 inputs:587bdf480ec62366 output:9edc4c38e20a5a71 */
+/* Native table reset; the scroller scrolls only while the table overflows it (a visible overflow keeps a sticky header
+   relative to the page); end-aligned columns; the hidden caption is clipped like VisuallyHidden; sticky header cells. */
+@layer mf-reset {
+  .mf-Table .mf-Table__table {
+    border-collapse: collapse;
+    border-spacing: 0;
+  }
+  .mf-Table :is(th, td) {
+    text-align: start;
+    vertical-align: middle;
+  }
+}
+@layer mf-base {
+  .mf-Table .mf-Table__table {
+    inline-size: 100%;
+  }
+  .mf-Table .mf-Table__caption {
+    text-align: start;
+  }
+  .mf-Table .mf-Table__caption[data-hidden] {
+    border: 0;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    inline-size: 1px;
+    white-space: nowrap;
+  }
+  .mf-Table :is(th, td)[data-align="end"] {
+    text-align: end;
+  }
+  .mf-Table[data-sticky-header] .mf-Table__columnHeader {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+  }
+}
+@layer mf-states {
+  .mf-Table[data-state~="scrollable"] {
+    overflow-x: auto;
+  }
+}

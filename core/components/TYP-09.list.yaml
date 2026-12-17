@@ -9,7 +9,7 @@ status: draft
 summary: A bulleted or numbered list of text items, announced as a list with its item count.
 description: >
   For enumerations in running content (steps, features, requirements). Items are text or inline content. A list of
-  rows with leading and trailing slots and interactive items is List/ListItem (DAT-07); a selectable list is Listbox
+  rows with leading and trailing slots and interactive items is ItemList (DAT-07); a selectable list is Listbox
   (SEL-08).
 rationale: Screen reader users rely on hearing that something is a list and how many items it has, so the list semantics must survive however the markers are drawn.
 
@@ -104,7 +104,7 @@ invariants:
 
 mustNot:
   - Draw markers as characters inside the item text (a bullet or "1." typed into the content).
-  - Use List for navigation menus, selectable options or rows with actions. Those are NavItem, Listbox and List/ListItem (DAT-07).
+  - Use List for navigation menus, selectable options or rows with actions. Those are NavItem, Listbox and ItemList (DAT-07).
   - Drop the list semantics when markers are none.
 
 platforms:
