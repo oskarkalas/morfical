@@ -1,0 +1,306 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: DTM-05
+name: DatePicker
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: DateField with a calendar button that opens a Calendar in a popover, or the system date picker on mobile.
+description: >
+  For dates people either type or look up: a DateField (DTM-03) for typing, and a calendar IconButton (ACT-02) at its
+  end that opens a Calendar (DTM-01) in a Popover (OVL-01). Selecting a day fills the field, closes the popover and
+  returns focus to the button. On mobile the system date picker is used instead (author's decision 2026-12-17): the
+  native targets (iOS, Android) show it directly, and on React Native or any other target the project plugs it in
+  through the datePicker adapter (D13), which the button then calls instead of opening the popover. minValue,
+  maxValue and unavailableDates apply to the field, the calendar and the adapter. A range is DateRangePicker
+  (DTM-06, phase 2).
+rationale: >
+  Typing and picking are both needed, and on phones the system picker is what people know. One component with one
+  value contract and an adapter seam keeps the choice of picker out of the app's forms.
+
+dependsOn:
+  - DTM-03   # DateField
+  - DTM-01   # Calendar
+  - OVL-01   # Popover
+  - ACT-02   # IconButton – the calendar button
+  - FND-03   # Spacing
+
+anatomy:
+  root:
+    role: container
+    composes: DTM-03
+    description: The DateField with the label, the segments, description and error.
+  button:
+    role: control
+    composes: ACT-02
+    description: IconButton calendar (ghost, neutral) at the end of the field, named by pickerLabel.
+    change: fixed
+    rationale: The picker is reachable as a named button, not only by pointer.
+  popover:
+    parent: none
+    role: container
+    composes: OVL-01
+    description: Panel with the calendar, anchored to the field.
+  calendar:
+    parent: popover
+    role: container
+    composes: DTM-01
+
+props:
+  label:
+    type: string
+    required: true
+    change: fixed
+  value:
+    type: string
+    description: The date, ISO 8601 calendar date (YYYY-MM-DD).
+    controllable: { defaultProp: defaultValue, changeEvent: onChange }
+    change: fixed
+  defaultValue:
+    type: string
+  minValue:
+    type: string
+  maxValue:
+    type: string
+  unavailableDates:
+    type: list
+    items: string
+  open:
+    type: boolean
+    controllable: { defaultProp: defaultOpen, changeEvent: onOpenChange }
+  defaultOpen:
+    type: boolean
+    default: false
+  pickerLabel:
+    type: string
+    default: Choose date
+    description: Accessible name of the calendar button (localized by the app).
+  locale:
+    type: string
+    default: null
+  description:
+    type: string
+    default: null
+  errorMessage:
+    type: string
+    default: null
+  invalid:
+    type: boolean
+    default: false
+  required:
+    type: boolean
+    default: false
+  disabled:
+    type: boolean
+    default: false
+  readOnly:
+    type: boolean
+    default: false
+  size:
+    type: enum
+    values: [sm, md, lg]
+    default: md
+
+events:
+  onChange:
+    description: The date changed, typed in the field or picked in the calendar or the system picker.
+    payload: { value: string }
+    suppressedWhen: { $state: [disabled, readOnly] }
+    change: fixed
+  onOpenChange:
+    payload: { open: boolean }
+    suppressedWhen: { $state: [disabled, readOnly] }
+
+variants:
+  axes: [size]
+
+states:
+  open:
+    from: DTM-05
+    priority: 5
+    description: The calendar popover is open.
+  invalid:
+    when: { invalid: true }
+    priority: 30
+  readOnly:
+    when: { readOnly: true }
+    priority: 35
+  disabled:
+    when: { disabled: true }
+    priority: 40
+
+visual:
+  base:
+    root:
+      gap: "{space.inline.sm}"
+    popover:
+      paddingX: "{space.inset.sm}"
+      paddingY: "{space.inset.sm}"
+
+a11y:
+  role: group
+  accessibleName:
+    required: true
+    sources: [label]
+  focus:
+    focusable: false
+  keyboard:
+    - keys: [Enter, Space]
+      action: On the button, opens the calendar (or the system picker) with focus on the selected day, otherwise today.
+    - keys: [Escape]
+      action: Closes the calendar without changing the value and returns focus to the button.
+  attributes:
+    - name: expanded
+      value: true
+      target: button
+      when: { $state: open }
+  notes: >
+    The field keeps the DateField semantics. The button is named by pickerLabel, reports expanded and opens a dialog
+    holding the calendar, named by the label. Selecting a day closes it and returns focus to the button; the new
+    date is read from the field.
+
+invariants:
+  - id: button-opens-calendar
+    rule: The button reports expanded and opens the calendar with focus on the selected day.
+  - id: pick-fills-and-closes
+    rule: Selecting a day fires onChange with its ISO date, closes the calendar and returns focus to the button.
+  - id: escape-keeps-value
+    rule: Escape closes the calendar without changing the value and returns focus to the button.
+  - id: constraints-shared
+    rule: minValue, maxValue and unavailableDates apply to the calendar as they do to the field.
+  - id: system-picker-adapter
+    rule: With the datePicker adapter the button calls it instead of opening the popover, and its date fires onChange.
+  - id: disabled-inert
+    rule: A disabled DatePicker opens nothing and fires nothing.
+
+mustNot:
+  - Open the calendar on focus of the field (typing must stay possible).
+  - Close the calendar on month navigation or keep it open after a day is picked.
+  - Accept or emit a value other than an ISO calendar date, from the field, the calendar or the adapter.
+  - Ignore minValue, maxValue or unavailableDates in the system picker or the calendar.
+
+adapters:
+  datePicker:
+    description: Opens the platform's system date picker and returns the picked ISO date (empty when cancelled).
+    params:
+      value: { type: string }
+      minValue: { type: string }
+      maxValue: { type: string }
+    returns: string
+    fallback: >
+      The Calendar in a Popover. The native targets (SwiftUI, Compose) use the system picker directly; React Native
+      uses the Calendar until the project plugs in its system picker (for example @react-native-community/datetimepicker).
+
+fixture:
+  description: >
+    The picker with label "Due date"; days of the calendar are found by their accessible name. The test datePicker
+    adapter returns 2026-12-24. Closing waits 1000 ms.
+  parts:
+    day5: Day December 5, 2026 in the calendar.
+    day16: Day December 16, 2026 in the calendar.
+    day20: Day December 20, 2026 in the calendar.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useDatePicker (react-stately useDatePickerState) with DateField (DTM-03) and Calendar (DTM-01)" }
+  angular:
+    notes: DateField, IconButton and Popover with Calendar composed; the adapter through provideMorphicalAdapters.
+  react-native:
+    notes: Without the adapter the Calendar in the Popover; with it the project's system picker (no native dependency in the package).
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "DatePicker(selection:in:displayedComponents: .date) compact style (the system picker)" }
+    unsupportedProps: [unavailableDates, pickerLabel]
+  compose:
+    implementation:
+      - { library: Compose Material 3, api: "DateField (DTM-03) + DatePickerDialog with the system DatePicker" }
+  figma:
+    componentSetName: DatePicker
+    stateAxis: [open, invalid, disabled]
+    textProps: [label, description, errorMessage]
+    unsupportedProps: [value, defaultValue, minValue, maxValue, unavailableDates, open, defaultOpen, pickerLabel, locale]
+
+conformance:
+  - id: opens-calendar
+    title: The button opens the calendar with focus on the selected day.
+    covers: [button-opens-calendar]
+    given: { label: Due date, defaultValue: "2026-12-16", locale: en-US }
+    platforms: { exclude: [figma, swiftui, compose], reason: "The native targets use the system date picker (author's decision 2026-12-17)." }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, target: button, value: Choose date }
+      - { do: press, target: button }
+      - { expect: event, name: onOpenChange, times: 1, with: { open: true } }
+      - { expect: attribute, target: button, name: expanded, value: true }
+      - { expect: present, target: calendar, value: true }
+      - { expect: focused, target: day16 }
+
+  - id: pick
+    title: Picking a day fills the value, closes the calendar and returns focus to the button.
+    covers: [pick-fills-and-closes]
+    given: { label: Due date, defaultValue: "2026-12-16", locale: en-US }
+    platforms: { exclude: [figma, swiftui, compose], reason: "The native targets use the system date picker." }
+    steps:
+      - { do: render }
+      - { do: press, target: button }
+      - { do: press, target: day20 }
+      - { expect: event, name: onChange, times: 1, with: { value: "2026-12-20" } }
+      - { expect: event, name: onOpenChange, times: 2, with: { open: false } }
+      - { do: wait, ms: 1000 }
+      - { expect: present, target: calendar, value: false }
+      - { expect: focused, target: button }
+
+  - id: escape
+    title: Escape closes the calendar and keeps the value.
+    covers: [escape-keeps-value]
+    given: { label: Due date, defaultValue: "2026-12-16", locale: en-US }
+    platforms: { exclude: [figma, swiftui, compose], reason: "The native targets use the system date picker." }
+    steps:
+      - { do: render }
+      - { do: press, target: button }
+      - { do: keyDown, key: Escape }
+      - { expect: event, name: onOpenChange, times: 2, with: { open: false } }
+      - { expect: event, name: onChange, times: 0 }
+      - { expect: focused, target: button }
+
+  - id: constraints
+    title: minValue reaches the calendar.
+    covers: [constraints-shared]
+    given: { label: Due date, defaultValue: "2026-12-16", minValue: "2026-12-10", locale: en-US }
+    platforms: { exclude: [figma, swiftui, compose], reason: "The native targets use the system date picker." }
+    steps:
+      - { do: render }
+      - { do: press, target: button }
+      - { expect: attribute, target: day5, name: disabled, value: true }
+
+  - id: system-picker
+    title: With the datePicker adapter the button uses it instead of the calendar.
+    covers: [system-picker-adapter]
+    given: { label: Due date, defaultValue: "2026-12-16", locale: en-US }
+    adapters: [datePicker]
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: button }
+      - { expect: event, name: onChange, times: 1, with: { value: "2026-12-24" } }
+      - { expect: present, target: calendar, value: false }
+
+  - id: disabled
+    title: A disabled DatePicker does not open.
+    covers: [disabled-inert]
+    given: { label: Due date, defaultValue: "2026-12-16", locale: en-US, disabled: true }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: button }
+      - { expect: event, name: onOpenChange, times: 0 }
+      - { expect: event, name: onChange, times: 0 }
+
+  - id: tokens
+    title: The calendar button sits beside the field with the small inline gap (applies to Figma too).
+    given: { label: Due date, defaultValue: "2026-12-16", locale: en-US }
+    steps:
+      - { do: render }
+      - { expect: style, property: gap, value: "{space.inline.sm}" }

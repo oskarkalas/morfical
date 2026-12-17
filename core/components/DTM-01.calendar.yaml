@@ -1,0 +1,448 @@
+# yaml-language-server: $schema=../schema/component.schema.json
+specVersion: "0.3"
+id: DTM-01
+name: Calendar
+kind: component
+version: 0.1.0
+phase: "1"
+status: draft
+summary: Month grid for picking one date, with month navigation, keyboard movement by day, week and month, and unavailable dates.
+description: >
+  For picking a date when seeing the month matters (bookings, deadlines). Shows one month: a heading with the month and
+  year, Previous and Next month buttons (ACT-02), weekday headers and the days in a grid starting on the locale's
+  first day of the week (BHV-14). The value is an ISO 8601 calendar date (YYYY-MM-DD), like FormattedDate (TYP-14).
+  Dates before minValue, after maxValue or listed in unavailableDates cannot be selected. The grid is one tab stop;
+  the arrow keys move by day and week, Page Up and Page Down by month, and moving past the month edge turns the
+  month. Typing a date is a DateField (DTM-03), both together are a DatePicker (DTM-05); a range is RangeCalendar
+  (DTM-02, phase 2). Only the Gregorian calendar in 0.1.
+rationale: >
+  A calendar grid has a demanding keyboard and announcement contract (one tab stop, arrows across month edges, the
+  month heard when it turns, every day named by its full date). One spec keeps every date picker of the app the same.
+
+dependsOn:
+  - ACT-02   # IconButton – Previous and Next month
+  - PRI-12   # Pressable – day cells
+  - TYP-01   # Text – heading and weekdays
+  - BHV-07   # RovingFocus – one tab stop in the grid
+  - BHV-12   # LiveAnnouncer – the month when it turns
+  - BHV-14   # I18n – first day of the week, names, direction
+  - FND-01   # Color
+  - FND-02   # Typography
+  - FND-03   # Spacing
+  - FND-04   # Sizing – day cells
+  - FND-05   # Radius
+  - FND-08   # Opacity
+  - FND-16   # Focus ring
+
+anatomy:
+  root:
+    role: container
+    description: The calendar, a group named by label.
+  header:
+    role: container
+    description: Row with Previous, the heading and Next.
+  previous:
+    parent: header
+    role: control
+    composes: ACT-02
+    description: IconButton chevronLeft named by previousLabel; mirrored in right-to-left text.
+  heading:
+    parent: header
+    role: text
+    description: Month and year of the visible month, formatted by the locale ("December 2026").
+  next:
+    parent: header
+    role: control
+    composes: ACT-02
+    description: IconButton chevronRight named by nextLabel; mirrored in right-to-left text.
+  grid:
+    role: container
+    description: The month grid, named by the heading.
+    change: fixed
+    rationale: The grid carries the grid role and the single tab stop of the days.
+  weekday:
+    parent: grid
+    role: text
+    repeat: true
+    description: Weekday header showing the short name ("Mo"), named by the full name ("Monday").
+  day:
+    parent: grid
+    role: control
+    composes: PRI-12
+    repeat: true
+    description: A day of the visible month, showing its number and named by its full date. Cells before the first and after the last day stay empty.
+    change: fixed
+    rationale: Every day is named by its full date and carries selected, current and disabled.
+
+props:
+  value:
+    type: string
+    description: Selected date, ISO 8601 calendar date (YYYY-MM-DD).
+    controllable: { defaultProp: defaultValue, changeEvent: onChange }
+    change: fixed
+    rationale: One unambiguous date format on every platform, the same as FormattedDate.
+  defaultValue:
+    type: string
+  defaultFocusedValue:
+    type: string
+    description: Date whose month is shown first when there is no value. Without it the month of today.
+  minValue:
+    type: string
+    description: Earliest selectable date (ISO).
+  maxValue:
+    type: string
+    description: Latest selectable date (ISO).
+  unavailableDates:
+    type: list
+    items: string
+    description: Dates that cannot be selected (holidays, booked days), ISO calendar dates.
+  label:
+    type: string
+    default: null
+    description: Accessible name of the calendar ("Delivery date").
+  previousLabel:
+    type: string
+    default: Previous month
+    description: Accessible name of Previous (localized by the app).
+  nextLabel:
+    type: string
+    default: Next month
+    description: Accessible name of Next (localized by the app).
+  locale:
+    type: string
+    default: null
+    description: BCP 47 tag that overrides the nearest LocaleProvider (names, first day of the week).
+  disabled:
+    type: boolean
+    default: false
+  readOnly:
+    type: boolean
+    default: false
+  size:
+    type: enum
+    values: [sm, md]
+    default: md
+
+events:
+  onChange:
+    description: A day was selected; the payload is its ISO date.
+    payload: { value: string }
+    suppressedWhen: { $state: [disabled, readOnly] }
+    change: fixed
+
+variants:
+  axes: [size]
+
+states:
+  hover:
+    from: PRI-12
+    priority: 10
+  focusVisible:
+    from: PRI-12
+    priority: 15
+  pressed:
+    from: PRI-12
+    priority: 20
+  today:
+    from: DTM-01
+    priority: 25
+    description: The day is today.
+  selected:
+    from: DTM-01
+    priority: 30
+    description: The day is the value.
+  unavailable:
+    from: DTM-01
+    priority: 35
+    description: The day is before minValue, after maxValue or in unavailableDates.
+    suppresses: [hover, pressed]
+  disabled:
+    when: { disabled: true }
+    priority: 40
+    suppresses: [hover, pressed, focusVisible]
+  readOnly:
+    when: { readOnly: true }
+    priority: 38
+
+behaviors:
+  - id: BHV-07
+    config: { orientation: both, loop: false }
+    description: The grid is one tab stop on the focused day; the arrows move by date (see keyboard), not by cell.
+  - id: BHV-12
+    description: Announces the heading politely when the visible month changes.
+  - id: BHV-14
+    config: { locale: $locale }
+    description: Month and weekday names, the first day of the week, number formatting and direction.
+
+visual:
+  base:
+    root:
+      direction: vertical
+      align: stretch
+      gap: "{space.stack.sm}"
+      width: hug
+    header:
+      direction: horizontal
+      justify: between
+      align: center
+      gap: "{space.inline.sm}"
+    heading:
+      typography: "{typography.label.md}"
+      foreground: "{color.fg.default}"
+    weekday:
+      typography: "{typography.label.sm}"
+      foreground: "{color.fg.muted}"
+      width: "{size.control.$size.height}"
+    day:
+      width: "{size.control.$size.height}"
+      height: "{size.control.$size.height}"
+      radius: "{radius.control.$size}"
+      typography: "{typography.body.$size}"
+      foreground: "{color.fg.default}"
+  states:
+    hover:
+      day:
+        background: "{color.intent.neutral.ghost.bgHover}"
+    pressed:
+      day:
+        background: "{color.intent.neutral.ghost.bgPressed}"
+    focusVisible:
+      day:
+        focusRing: "{focus.ring.default}"
+    today:
+      day:
+        borderColor: "{color.border.strong}"
+        borderWidth: "{border.width.thin}"
+    selected:
+      day:
+        background: "{color.intent.primary.solid.bg}"
+        foreground: "{color.intent.primary.solid.fg}"
+    unavailable:
+      day:
+        foreground: "{color.fg.disabled}"
+    disabled:
+      root:
+        opacity: "{opacity.disabled}"
+
+a11y:
+  role: group
+  accessibleName:
+    required: false
+    sources: [label]
+  focus:
+    focusable: false
+    indicator: "{focus.ring.default}"
+  keyboard:
+    - keys: [ArrowLeft, ArrowRight]
+      action: Previous / next day (swapped in right-to-left text); past the month edge the month turns.
+    - keys: [ArrowUp, ArrowDown]
+      action: Same weekday in the previous / next week.
+    - keys: [Home, End]
+      action: First / last day of the week.
+    - keys: [PageUp, PageDown]
+      action: Same day in the previous / next month (the last day when it does not exist).
+    - keys: [Shift+PageUp, Shift+PageDown]
+      action: Same day in the previous / next year.
+    - keys: [Enter, Space]
+      action: Selects the focused day unless it is unavailable.
+  attributes:
+    - name: selected
+      value: true
+      target: day
+      when: { $state: selected }
+    - name: current
+      value: true
+      target: day
+      when: { $state: today }
+    - name: disabled
+      value: true
+      target: day
+      when: { $state: unavailable }
+  minTargetSize: "{size.target.min}"
+  notes: >
+    The grid has the grid role named by the heading; weekday headers are column headers named by the full weekday;
+    each day is a gridCell named by its full date ("Wednesday, December 16, 2026") that carries selected, current for
+    today, and disabled when unavailable (still focusable, so the arrows can pass it). Tab enters the grid on the
+    selected day, otherwise today, otherwise the first day of the month, and leaves it in one step. When the month
+    turns, the heading is announced politely. Previous and Next are disabled when the month before minValue or after
+    maxValue has no selectable day.
+
+invariants:
+  - id: named-days
+    rule: The month is a grid named by the heading; every day is named by its full date in the locale.
+  - id: week-start
+    rule: The first column is the locale's first day of the week.
+  - id: select
+    rule: Pressing or pressing Enter on an available day fires onChange with its ISO date and marks it selected.
+  - id: keyboard-moves
+    rule: Arrows move by day and week, Page Up and Page Down by month, and moving past the month edge turns the visible month.
+  - id: month-buttons
+    rule: Previous and Next turn the visible month without changing the value.
+  - id: unavailable
+    rule: Days before minValue, after maxValue or in unavailableDates are disabled and never fire onChange.
+  - id: month-announced
+    rule: When the visible month turns, its heading is announced politely.
+  - id: controlled-respected
+    rule: A controlled calendar only reports the selection and shows the value it is given.
+  - id: calendar-date-unshifted
+    rule: Dates are calendar dates; no time zone shifts a day to its neighbour.
+    verifiedBy: review
+
+mustNot:
+  - Accept or emit platform date objects, timestamps or formatted strings instead of ISO calendar dates.
+  - Hard-code Sunday or Monday as the first day of the week.
+  - Make every day a tab stop.
+  - Remove unavailable days from the arrow path or show them only by color.
+  - Move focus out of the grid when the month turns.
+
+fixture:
+  description: >
+    The calendar alone. Scenarios give locale en-US and a value or defaultFocusedValue in December 2026, so the
+    result does not depend on today. Days are found by their accessible name.
+  parts:
+    day5: Day December 5, 2026.
+    day16: Day December 16, 2026.
+    day17: Day December 17, 2026.
+    day18: Day December 18, 2026.
+    day20: Day December 20, 2026.
+    day23: Day December 23, 2026.
+    jan23: Day January 23, 2027.
+
+platforms:
+  react:
+    implementation:
+      - { library: react-aria, api: "useCalendar + useCalendarGrid + useCalendarCell (react-stately useCalendarState, @internationalized/date)" }
+  angular:
+    notes: Date math with ISO strings (or @internationalized/date); the grid is a table with role grid, days are gridcells with a button.
+  react-native:
+    notes: A View grid of Pressables; no keyboard grid on touch, the screen reader swipes through the days in order.
+  swiftui:
+    implementation:
+      - { library: SwiftUI, api: "DatePicker(selection:in:displayedComponents: .date).datePickerStyle(.graphical)" }
+    unsupportedProps: [unavailableDates, size]
+    notes: The system graphical picker; unavailable single days are not supported natively.
+  compose:
+    implementation:
+      - { library: Compose Material 3, api: "DatePicker(state, selectableDates) with rememberDatePickerState" }
+  figma:
+    componentSetName: Calendar
+    stateAxis: [hover, today, selected, unavailable]
+    unsupportedProps: [value, defaultValue, defaultFocusedValue, minValue, maxValue, unavailableDates, label, locale]
+    notes: A Day component by size and state; Calendar is a composed month.
+
+conformance:
+  - id: structure
+    title: The month is a grid named by its heading and days are named by their full date.
+    covers: [named-days]
+    given: { value: "2026-12-16", locale: en-US }
+    platforms: { exclude: [figma], reason: Runtime behavior. }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, target: heading, value: December 2026 }
+      - { expect: role, target: grid, value: grid }
+      - { expect: accessibleName, target: grid, value: December 2026 }
+      - { expect: role, target: day16, value: gridCell }
+      - { expect: accessibleName, target: day16, value: "Wednesday, December 16, 2026" }
+      - { expect: attribute, target: day16, name: selected, value: true }
+
+  - id: week-start
+    title: The first column follows the locale's first day of the week.
+    covers: [week-start]
+    given: { value: "2026-12-16", locale: en-US }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, target: weekday, value: Sunday }
+      - { do: setProps, props: { locale: de-DE } }
+      - { expect: accessibleName, target: weekday, value: Montag }
+
+  - id: select
+    title: Pressing a day selects it.
+    covers: [select]
+    given: { defaultValue: "2026-12-16", locale: en-US }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: day20 }
+      - { expect: event, name: onChange, times: 1, with: { value: "2026-12-20" } }
+      - { expect: attribute, target: day20, name: selected, value: true }
+      - { expect: attribute, target: day16, name: selected, value: false }
+
+  - id: keyboard
+    title: Arrows move by day and week, Page Down turns the month, Enter selects.
+    covers: [keyboard-moves, select, month-announced]
+    given: { defaultValue: "2026-12-16", locale: en-US }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: focus, target: day16 }
+      - { do: keyDown, key: ArrowRight }
+      - { expect: focused, target: day17 }
+      - { do: keyDown, key: ArrowDown }
+      - { expect: focused, target: day23 }
+      - { do: keyDown, key: PageDown }
+      - { expect: accessibleName, target: heading, value: January 2027 }
+      - { expect: announced, text: January 2027, politeness: polite }
+      - { expect: focused, target: jan23 }
+      - { do: keyDown, key: Enter }
+      - { expect: event, name: onChange, times: 1, with: { value: "2027-01-23" } }
+
+  - id: month-buttons
+    title: Next and Previous turn the month without changing the value.
+    covers: [month-buttons]
+    given: { defaultValue: "2026-12-16", locale: en-US }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: accessibleName, target: next, value: Next month }
+      - { do: press, target: next }
+      - { expect: accessibleName, target: heading, value: January 2027 }
+      - { do: press, target: previous }
+      - { do: press, target: previous }
+      - { expect: accessibleName, target: heading, value: November 2026 }
+      - { expect: event, name: onChange, times: 0 }
+
+  - id: min-max
+    title: Days outside minValue and maxValue cannot be selected.
+    covers: [unavailable]
+    given: { defaultValue: "2026-12-16", minValue: "2026-12-10", maxValue: "2026-12-20", locale: en-US }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: attribute, target: day5, name: disabled, value: true }
+      - { do: press, target: day5 }
+      - { expect: event, name: onChange, times: 0 }
+      - { expect: attribute, target: previous, name: disabled, value: true }
+
+  - id: unavailable-dates
+    title: A listed date is disabled but the arrows still reach it.
+    covers: [unavailable]
+    given: { defaultValue: "2026-12-16", unavailableDates: ["2026-12-18"], locale: en-US }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { expect: attribute, target: day18, name: disabled, value: true }
+      - { do: press, target: day18 }
+      - { expect: event, name: onChange, times: 0 }
+      - { do: focus, target: day17 }
+      - { do: keyDown, key: ArrowRight }
+      - { expect: focused, target: day18 }
+
+  - id: controlled
+    title: A controlled calendar only reports the selection.
+    covers: [controlled-respected]
+    given: { value: "2026-12-16", locale: en-US }
+    platforms: { exclude: [figma] }
+    steps:
+      - { do: render }
+      - { do: press, target: day20 }
+      - { expect: event, name: onChange, times: 1, with: { value: "2026-12-20" } }
+      - { expect: attribute, target: day16, name: selected, value: true }
+
+  - id: tokens
+    title: Days are control-sized and the selected day is solid primary (applies to Figma too).
+    given: { value: "2026-12-16", locale: en-US, size: md }
+    steps:
+      - { do: render }
+      - { expect: style, target: day, property: height, value: "{size.control.md.height}" }
+      - { expect: style, target: day16, property: background, value: "{color.intent.primary.solid.bg}" }

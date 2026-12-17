@@ -144,7 +144,7 @@ not the web vocabulary:
 
 - **roles** (`a11y.role`, `{ expect: role }`): `a11yRole` in the schema: `button`, `link`, `image`, `progressBar`,
   `checkbox`, `switch`, `radio`, `radioGroup`, `slider`, `spinButton`, `textField`, `heading`, `tab`, `tabList`, `tabPanel`, `dialog`, `alertDialog`, `menu`, `menuItem`, `menuItemCheckbox`, `menuItemRadio`, `tooltip`, `listBox`, `option`,
-  `comboBox`, `list`, `listItem`, `table`, `row`, `columnHeader`, `rowHeader`, `cell`, `separator`, `group`, `article`, `navigation`, `region`, `none` (no role);
+  `comboBox`, `list`, `listItem`, `table`, `row`, `columnHeader`, `rowHeader`, `cell`, `grid`, `gridCell`, `separator`, `group`, `article`, `navigation`, `region`, `none` (no role);
 - **states** (`a11y.attributes[].name`, `{ expect: attribute, name }`): `a11yState`: `busy`, `checked`, `current`, `disabled`,
   `expanded`, `hidden`, `invalid`, `level`, `live`, `modal`, `multiSelectable`, `orientation`, `pressed`, `readOnly`,
   `required`, `selected`, `valueNow`.
@@ -162,6 +162,8 @@ have no menu role (the items are buttons), React Native has only `menuitem` (che
 `table` (Table, DAT-15) holds `row`s of `cell`s; `columnHeader` and `rowHeader` cells name the cells of their
 column and row. iOS has no table or row role (cells are read in order, headers carry the header trait), Android carries
 the position through collection item info.
+`grid` is an interactive two-dimensional widget navigated with the arrow keys (the month of Calendar, DTM-01) made of
+`gridCell`s that carry `selected`; React Native and iOS carry a cell as a button.
 `navigation` is a landmark around a set of navigation links (Pagination, NAV-07; Breadcrumbs, NAV-06; later side navigation), `region`
 a landmark for a section named by its heading (Section, LAY-03); both have no counterpart on iOS and Android, where the items and
 the heading carry the structure. `current` marks the item that stands for where the user is (the current page in Pagination, the
@@ -255,7 +257,8 @@ A project copy adds `implementations: { react: custom/brand-icon.tsx }`; the fil
 The adapter interface is part of the component interface (a change makes dependents stale, D12). The generated contract
 types it (`<Name>Adapters`) and the app plugs implementations in once near its root (`MorphicalAdapters`,
 `provideMorphicalAdapters`, see the platform documents); every adapter is optional and the component uses the `fallback`
-without it. Core adapters: `iconArtwork` (Icon), `logoArtwork` (Logo), `imageSource` (Image). An app-wide setting the
+without it. Core adapters: `iconArtwork` (Icon), `logoArtwork` (Logo), `imageSource` (Image), `filePicker` (FileUpload) and
+`datePicker` (DatePicker, the system date picker on React Native). An app-wide setting the
 project supplies as code is an adapter of the component that uses it, not a provider component (SYS-07 IconProvider was
 dropped for `iconArtwork`).
 

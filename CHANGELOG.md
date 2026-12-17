@@ -13,6 +13,11 @@ commit. Commit hashes mentioned in the entries below refer to that private histo
 
 ### Added
 
+- Specs for D9: DTM-01 Calendar, DTM-03 DateField and DTM-05 DatePicker, all with guardrails (◐ in the catalog).
+  Values are ISO calendar dates; minValue, maxValue and unavailableDates (a list) mark days that cannot be picked.
+  DateField has spin-button segments in the locale's order. DatePicker opens the Calendar in a Popover; on mobile the
+  system picker (native targets directly, React Native through the new datePicker adapter; author's decision).
+- Abstract roles `grid` and `gridCell` (the Calendar month), translated in every code profile; icon `calendar`.
 - D8 on React, Angular and React Native: Combobox, Accordion, ItemList (items `ItemListItem`, on Angular
   `[mfItemListItem]`, since List owns `ListItem`) and Table (☑ in the catalog). Listbox gets a virtual focus mode for
   Combobox (focus stays in the input), Popover on React an anchor prop, Collapsible on React heading props for

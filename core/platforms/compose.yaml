@@ -45,6 +45,8 @@ semantics:
     columnHeader: CollectionItemInfo
     rowHeader: CollectionItemInfo
     cell: CollectionItemInfo
+    grid: CollectionInfo
+    gridCell: CollectionItemInfo
     separator: { na: "A separator in Compose is purely visual." }
     group: { na: "Android has no group role, semantics are merged (mergeDescendants)." }
     article: { na: "Android has no article role." }

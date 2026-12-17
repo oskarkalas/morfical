@@ -43,6 +43,8 @@ semantics:
     columnHeader: columnheader
     rowHeader: rowheader
     cell: cell
+    grid: grid
+    gridCell: gridcell
     separator: separator
     group: group
     article: article

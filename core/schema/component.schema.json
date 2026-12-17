@@ -625,6 +625,8 @@
         "columnHeader",
         "rowHeader",
         "cell",
+        "grid",
+        "gridCell",
         "separator",
         "group",
         "article",

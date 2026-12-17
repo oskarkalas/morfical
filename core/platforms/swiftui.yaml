@@ -47,6 +47,8 @@ semantics:
     columnHeader: [staticText, header]
     rowHeader: [staticText, header]
     cell: [staticText, other]
+    grid: { na: "iOS has no grid role; the cells are buttons read in order, the heading names the month." }
+    gridCell: button
     separator: other
     group: other
     article: { na: "iOS has no article role, the content is a regular container." }
